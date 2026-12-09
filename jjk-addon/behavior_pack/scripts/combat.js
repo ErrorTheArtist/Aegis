@@ -15,7 +15,7 @@
 
 import { world, system } from "@minecraft/server";
 import {
-  getProp, bump, now, isPlayer, alive, health, canHit, fx, sound, effect, clearEffect, mid, title, COLOR, V, shake, pvpBlocked,
+  getProp, bump, now, isPlayer, alive, health, canHit, fx, sound, effect, clearEffect, mid, title, COLOR, V, shake, pvpBlocked, currentMove,
 } from "./core.js";
 import { gradeOf, dmgMult, maxCE, addXp, fingersOf } from "./grades.js";
 import { getCE, setCE, addCE, isHeavenly, statusHooks } from "./energy.js";
@@ -48,6 +48,7 @@ export const hitHooks = []; // (caster, target) => after any technique or melee 
 export const dmgCaps = []; // (caster, target, damage) => damage (a sparring partner never takes you below 1 health)
 export const infinityBlockers = []; // (player) => true when Infinity can't run (burnout)
 export const lastHit = new Map(); // target id -> { tick, caster, how: "technique" | "sure" | "melee" } (Mahoraga adapts by kind)
+export const SURE_HIT = 1.6; // a domain's sure-hit lands this much harder than a technique's hit
 
 export function capBoss(target, amount) {
   if (!BOSSES.has(target?.typeId)) return amount;
@@ -62,11 +63,14 @@ export function hurt(caster, target, base, opts = {}) {
   let dmg = base * (opts.flat || !isPlayer(caster) ? 1 : dmgMult(caster) * clanDamage(caster)); // (Fujiwara: +10%)
   for (const f of dmgHooks) {
     try {
-      dmg *= f(caster, target) ?? 1;
+      dmg *= f(caster, target, opts) ?? 1;
     } catch {
       /* ignore */
     }
   }
+  const cast = currentMove(); // (a Grade 2 or Grade 1 move hits harder: techniques.moveBoost)
+  if (cast?.boost && cast.caster?.id === caster?.id) dmg *= cast.boost;
+  if (opts.sure) dmg *= SURE_HIT;
   dmg *= vowMult(caster, "dmg") * vowMult(target, "taken"); // Binding Vows
   if (isCurseThing(caster)) dmg *= clanWard(target); // (Abe: curses hurt you 15% less)
   if (isPlayer(target) && isPlayer(caster)) dmg *= PVP_SCALE;

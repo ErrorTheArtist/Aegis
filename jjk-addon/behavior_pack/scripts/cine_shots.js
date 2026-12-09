@@ -7,8 +7,8 @@
 //   shots   the camera            text    titles (title, sub, stay ticks)        fades   fade to a colour and back
 //   fog     the fog its watchers see from fogAt on (resource_pack/fogs; a domain's stays while you're inside it)
 //   shakes  camera shakes         fx      particles in the world (id, at, size)  sounds  sounds in the world
-// The caster watches from tick 0; players caught inside a domain watch from `victim` on (the domain is already
-// opening around them). Every domain cinematic: the hand sign -> DOMAIN EXPANSION -> a flash in the domain's colour
+// The caster watches from tick 0; the players it's done to watch from `victim` on (a domain is already opening around
+// them; Blue and Red are already out) until `victimEnd` (default: the end). Every domain cinematic: the hand sign -> DOMAIN EXPANSION -> a flash in the domain's colour
 // at 22 -> the domain revealed -> its name at 40 -> a last shot -> the camera comes back at `length`.
 
 const SIGN = (colour, jp = "§f領域展開") => ({ t: 2, title: `${colour}§lDOMAIN EXPANSION`, sub: jp, stay: 16 });
@@ -289,7 +289,7 @@ export const CINE = {
   // Gojo — Hollow Purple: from behind as Blue and Red close in, face to face between them, from the side as they merge
   // in front of him, a purple flash, alongside it as it tears away, and back behind him down the empty path.
   purple: {
-    name: "Hollow Purple", length: 50, fog: "purple", fogAt: 13, color: [0.72, 0.36, 1],
+    name: "Hollow Purple", length: 50, victim: 6, victimEnd: 22, fog: "purple", fogAt: 13, color: [0.72, 0.36, 1],
     shots: [
       { t: 0, name: "1 Blue and Red", pos: [-2.6, 0, 2.3], look: [3, 0, 1.4] },
       { t: 1, pos: [-2.2, 0, 2.15], look: [3, 0, 1.45], ease: 0.3 },

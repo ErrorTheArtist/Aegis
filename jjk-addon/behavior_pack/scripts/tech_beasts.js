@@ -8,7 +8,7 @@
 //                      line, and a wave of water.
 
 import { world, system } from "@minecraft/server";
-import { V, look, fx, fxMust, sound, mid, anim, COLOR, foes, knock, effect, alive, health, rayEnd, shake, bar, clearEffect } from "./core.js";
+import { V, look, fx, fxMust, sound, mid, anim, COLOR, foes, knock, effect, alive, health, rayEnd, shake, bar, clearEffect, later } from "./core.js";
 import { hurt } from "./combat.js";
 import { alongLine } from "./projectile.js";
 import { fly, mark, marked } from "./summon.js";
@@ -87,7 +87,7 @@ function ryu(p) {
     },
   });
   // the line it sweeps, as it lands
-  system.runTimeout(() => {
+  later(() => {
     if (!alive(p)) return;
     for (const e of alongLine(p, V.add(base, { x: 0, y: 1, z: 0 }), V.add(end, { x: 0, y: 1, z: 0 }), 2.6)) {
       hurt(p, e, 30);

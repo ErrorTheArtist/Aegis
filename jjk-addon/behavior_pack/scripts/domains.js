@@ -13,8 +13,10 @@
 //   Horizon of the Captivating Skandha  (Disaster Tides, Cursed Spirits only)  barrier, radius 12, 9 s: shikigami fish
 //                                       bite everyone inside for 3 a second and slow them
 // Those five live in their technique's own module (registerDomain).
-// It costs 70% of your maximum cursed energy. When it ends your technique burns out for 15 s (Reverse Cursed
-// Technique and Simple Domain still work).
+// It costs 60% of your maximum cursed energy and lasts 30% longer than the times above. Its sure-hit lands 60% harder
+// than a technique's hit (combat.SURE_HIT). Inside your own open domain your technique is at its height: moves cost half
+// as much, recharge twice as fast, and hit everyone inside 25% harder. When it ends your technique burns out for 10 s
+// (Reverse Cursed Technique and Simple Domain still work).
 // Two domains that overlap CLASH: the stronger sorcerer (grade, cursed energy left, fingers, a little luck) keeps
 // theirs, the other one collapses and burns out.
 // Simple Domain (Grade 2): 8 s in which no sure-hit can touch you — at the cost of moving slowly.
@@ -34,8 +36,10 @@ import { gradeOf, fingersOf, maxCE } from "./grades.js";
 import { getCE, isHeavenly, statusHooks } from "./energy.js";
 import { hurt, stun, dmgHooks, infinityBlockers, suppressInfinity, capBoss } from "./combat.js";
 
-export const DOMAIN_COST = 0.7; // of max CE
-export const BURNOUT = 300; // ticks
+export const DOMAIN_COST = 0.6; // of max CE
+export const DOMAIN_TIME = 1.3; // × each domain's own duration
+export const BURNOUT = 200; // ticks
+export const OWN_DOMAIN = { cost: 0.5, cd: 0.5, dmg: 1.25 }; // your moves inside your own open domain
 export const REVEAL = 22; // ticks after it opens: the flash in its cinematic, when its fog rolls in
 export const KINDS = {
   void: { name: "Unlimited Void", tech: "limitless", radius: 12, ticks: 160, color: COLOR.blue, dome: "void" },
@@ -64,6 +68,11 @@ export function setBurnout(p, ticks) {
   burnout.set(p.id, now() + ticks);
 }
 export const insideDomain = (d, e) => inside(d, e);
+// Standing in your own open domain (your moves are cheaper, quicker and stronger there).
+export function inOwnDomain(p) {
+  const d = domainOf(p);
+  return !!d && inside(d, p);
+}
 export const shielded = (d, e) => protectedFrom(d, e); // (sure-hits never touch them)
 function inside(d, e) {
   return e.dimension?.id === d.dim.id && V.dist(e.location, d.center) <= d.def.radius;
@@ -82,6 +91,12 @@ function protectedFrom(d, e) {
   })) return true;
   return active.some((o) => o !== d && o.caster.id === e.id && inside(o, e));
 }
+// Inside your own domain your technique hits everyone in it harder (the sure-hit has its own ×1.6).
+dmgHooks.push((caster, target, opts) => {
+  if (opts?.sure) return 1;
+  const d = caster && domainOf(caster);
+  return d && inside(d, target) ? OWN_DOMAIN.dmg : 1;
+});
 function power(p) {
   if (!isPlayer(p)) return getProp(p, "grade", 4) + 1 + Math.random() * 1.5; // a character NPC: its grade, at full strength
   return gradeOf(p) + getCE(p) / Math.max(1, maxCE(p)) + fingersOf(p) * 0.05 + Math.random() * 1.5;
@@ -119,7 +134,7 @@ export function expand(p, kind) {
     return false;
   }
   const center = { ...p.location };
-  const d = { kind, def, caster: p, center, dim: p.dimension, start: now(), until: now() + def.ticks, fx: [] };
+  const d = { kind, def, caster: p, center, dim: p.dimension, start: now(), until: now() + Math.round(def.ticks * DOMAIN_TIME), fx: [] };
   anim(p, "domain_sign");
   if (!CINE[kind]) { // (a domain with no cinematic of its own)
     sound(d.dim, "mob.wither.spawn", center, 0.5, 1.4);

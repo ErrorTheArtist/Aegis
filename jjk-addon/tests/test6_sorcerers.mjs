@@ -112,7 +112,7 @@ if (D.domainOf(sukuna)) {
   const before = p._dmgLog.filter((d) => d.by === sukuna.id).length;
   await tick(40);
   const sure = p._dmgLog.filter((d) => d.by === sukuna.id).slice(before);
-  check("an NPC's sure-hit lands at half strength (4 x0.5 x1.5 = 3)", sure.some((d) => Math.abs(d.amount - 3) < 0.01), JSON.stringify(sure.map((d) => d.amount)));
+  check("an NPC's sure-hit lands at half strength (4 x0.5 x1.5, x1.6 for a sure-hit = 4.8)", sure.some((d) => Math.abs(d.amount - 4.8) < 0.01), JSON.stringify(sure.map((d) => d.amount)));
   D.collapse(D.domainOf(sukuna));
 }
 D._state.burnout.clear();

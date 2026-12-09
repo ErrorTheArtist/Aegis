@@ -357,8 +357,21 @@ export function removeFx(e) {
 // One task runner: task(fn) calls fn(age) every tick until it returns false (or maxTicks pass)
 // ---------------------------------------------------------------------------
 const tasks = [];
+// The move being cast. A task started while a move runs carries it, so a hit that lands ticks later (a projectile, a
+// beam after its charge) still knows which move it came from — Grade 2 and Grade 1 moves hit harder (combat.hurt).
+let moveCtx = null;
+export const currentMove = () => moveCtx;
+export function withMove(ctx, fn) {
+  const prev = moveCtx;
+  moveCtx = ctx;
+  try {
+    return fn();
+  } finally {
+    moveCtx = prev;
+  }
+}
 export function task(fn, maxTicks = 400) {
-  tasks.push({ fn, age: 0, max: maxTicks });
+  tasks.push({ fn, age: 0, max: maxTicks, ctx: moveCtx });
 }
 export function later(fn, ticks) {
   task((age) => {
@@ -374,7 +387,7 @@ export function initTasks() {
       const t = tasks[i];
       let keep = false;
       try {
-        keep = t.fn(t.age) !== false;
+        keep = (t.ctx ? withMove(t.ctx, () => t.fn(t.age)) : t.fn(t.age)) !== false;
       } catch {
         keep = false;
       }

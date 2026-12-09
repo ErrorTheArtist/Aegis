@@ -12,12 +12,12 @@
 
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import {
-  getProp, setProp, bump, bar, tell, title, sound, fx, mid, anim, COLOR, health, alive, effect, gameMode, isSafe,
+  getProp, setProp, bump, bar, tell, title, sound, fx, mid, anim, COLOR, health, alive, effect, gameMode, isSafe, withMove,
 } from "./core.js";
 import { gradeOf, GRADES, G, addFinger, fingersOf, MAX_FINGERS, onPromote, applyStats, maxCE } from "./grades.js";
 import { getCE, spendCE, isHeavenly } from "./energy.js";
 import { stunned } from "./combat.js";
-import { burnedOut, startSimpleDomain, DOMAIN_COST } from "./domains.js";
+import { burnedOut, startSimpleDomain, DOMAIN_COST, inOwnDomain, OWN_DOMAIN } from "./domains.js";
 import { LIMITLESS } from "./tech_limitless.js";
 import { SHRINE } from "./tech_shrine.js";
 import { TEN_SHADOWS } from "./tech_shadows.js";
@@ -171,7 +171,11 @@ export { CURSE_MOVES };
 export const rarityFor = (p, id) => (isCurse(p) && TECHNIQUES[id]?.curseRarity) || TECHNIQUES[id]?.rarity || "";
 
 export const techniqueOf = (p) => getProp(p, "technique");
-export const moveCost = (p, m) => Math.round((m.cost === "domain" ? maxCE(p) * DOMAIN_COST : m.cost) * vowMult(p, "ce"));
+export const moveCost = (p, m) => Math.round((m.cost === "domain" ? maxCE(p) * DOMAIN_COST : m.cost * (inOwnDomain(p) ? OWN_DOMAIN.cost : 1))
+  * vowMult(p, "ce"));
+// The strong moves hit harder than their listed damage: Grade 2 and Semi-Grade 1 moves ×1.3, Grade 1 and up ×1.4
+// (a domain's own strength is its sure-hit instead).
+export const moveBoost = (m) => (m.cost === "domain" ? 1 : m.grade >= G.ONE ? 1.4 : m.grade >= G.TWO ? 1.3 : 1);
 
 // The move items this player should be holding right now.
 export function itemsFor(p) {
@@ -287,7 +291,7 @@ export function resetCooldowns(p) {
 }
 function startCooldown(p, id, secs) {
   const c = cooldowns.get(p.id) ?? {};
-  secs *= clanCooldown(p) * vowMult(p, "cd");
+  secs *= clanCooldown(p) * vowMult(p, "cd") * (inOwnDomain(p) ? OWN_DOMAIN.cd : 1);
   c[id] = Date.now() + secs * 1000;
   cooldowns.set(p.id, c);
   try {
@@ -329,7 +333,7 @@ export function useMove(p, id) {
   if (vow?.hp && h && h.currentValue <= vow.hp + 1) return nag(p, "§4Blood Price: §cyou haven't the blood to pay for that."), false;
   let ok = false;
   try {
-    ok = m.run(p) !== false;
+    ok = withMove({ caster: p, id, boost: moveBoost(m) }, () => m.run(p)) !== false;
   } catch {
     ok = false;
   }

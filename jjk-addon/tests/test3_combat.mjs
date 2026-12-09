@@ -84,7 +84,7 @@ await use(a, "jjk:malevolent_shrine");
 await tick(1);
 const d = D.domainOf(a);
 check("Malevolent Shrine opens (no barrier: a shrine model)", !!d && H.entities.some((e) => e.typeId === "jjk:shrine" && e._valid));
-check("domain costs 70% of max CE", Math.abs(E.getCE(a) - (Gr.maxCE(a) * 0.3)) < 2, E.getCE(a));
+check("domain costs 60% of max CE", D.DOMAIN_COST === 0.6 && Math.abs(E.getCE(a) - (Gr.maxCE(a) * (1 - D.DOMAIN_COST))) < 2, E.getCE(a));
 await tick(40);
 check("sure-hit slashes the victim", hp(victim) < 999, hp(victim));
 // Simple Domain protects; Heavenly is immune
@@ -114,10 +114,10 @@ check("Unlimited Void stuns the people inside", C.stunned(a), D.domainOf(b)?.cen
 const before = a._dmgLog.length;
 a._lastHurt = -99;
 C.hurt(b, a, 10);
-check("+50% to the frozen (10 x2.0 x1.5 x0.6 = 18)", Math.abs(a._dmgLog.at(-1).amount - 18) < 0.01, JSON.stringify(a._dmgLog.at(-1)));
+check("+50% to the frozen, +25% inside the caster's own domain (10 x2.0 x1.5 x1.25 x0.6 = 22.5)", Math.abs(a._dmgLog.at(-1).amount - 22.5) < 0.01, JSON.stringify(a._dmgLog.at(-1)));
 // the domain ends on time and burns its caster out
-await tick(200);
-check("Unlimited Void closes after 8 s", !D.domainOf(b));
+await tick(240);
+check("Unlimited Void closes on time (8 s, x1.3 = 10.4 s)", !D.domainOf(b) && D.DOMAIN_TIME === 1.3);
 check("…its dome is removed", !H.entities.some((e) => e.typeId === "jjk:domain_dome" && e._valid));
 check("…and its caster burns out", D.burnedOut(b) > 0);
 check("burnout switches Infinity off", !b.getEffect("resistance") || b.getEffect("resistance").duration <= 0);
@@ -125,7 +125,8 @@ check("burnout switches Infinity off", !b.getEffect("resistance") || b.getEffect
 T.resetCooldowns(a); E.setCE(a, 999); a._hp = 10;
 await tick(20);
 check("no longer frozen", !C.stunned(a));
-check("still burnt out from the clash", D.burnedOut(a) > 0, D.burnedOut(a));
+D.setBurnout(a, D.BURNOUT); // (the clash's burnout has run out by now)
+check("burnout lasts 10 s", D.BURNOUT === 200 && D.burnedOut(a) > 0, D.burnedOut(a));
 await use(a, "jjk:dismantle");
 check("burnt out: no technique", a._bars.at(-1)?.includes("Burnout"), a._bars.at(-1));
 await tick(10);

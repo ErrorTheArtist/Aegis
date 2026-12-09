@@ -9,7 +9,7 @@ import { show } from "./ui.js";
 import { getProp, setProp, worldProp, setWorldProp, tell, valid } from "./core.js";
 import { GRADES, gradeOf, gradeLabel, xpOf, nextGrade, fingersOf, maxCE, regenCE, setXp, MAX_FINGERS, dmgMult, applyStats } from "./grades.js";
 import { getCE, setCE, isHeavenly } from "./energy.js";
-import { TECHNIQUES, UNIVERSAL, CURSE_MOVES, rarityFor, techniqueOf, moveCost, setTechnique, resetCooldowns, syncItems, cooldownLeft } from "./techniques.js";
+import { TECHNIQUES, UNIVERSAL, CURSE_MOVES, rarityFor, techniqueOf, moveCost, moveBoost, setTechnique, resetCooldowns, syncItems, cooldownLeft } from "./techniques.js";
 import { CLANS, OPEN, CURSE_POOL, clanOf, clanInfo, ensureClan, rollTechnique, canInherit, isCurse, syncPathTag } from "./clans.js";
 import { confirmStartOver } from "./paths.js";
 import { creditLine, creditPage } from "./credits.js";
@@ -84,6 +84,8 @@ function moveLine(p, id, m) {
   if (cost) parts.push(`${cost} CE`);
   if (m.hp) parts.push(`${m.hp} HP`);
   parts.push(`${m.cd}s`);
+  const boost = moveBoost(m);
+  if (boost > 1) parts.push(`§c×${boost} damage§7`); // (a strong move hits harder than its listed numbers)
   const cd = cooldownLeft(p, id);
   return `${g < m.grade ? "§8" : "§f"}${m.name}§7 — ${parts.join(" · ")}${lock}${cd > 0 ? ` §e(${cd.toFixed(0)}s)` : ""}\n§8  ${m.info}`;
 }
@@ -105,7 +107,8 @@ function movesPage(p) {
     lines.push("", "§e§lYour body", "§7Strength (II at Grade 1), Speed, Resistance, Jump Boost; Regeneration at Semi-Grade 1.",
       "§7No domain's sure-hit can touch you. Cursed tools are weapons: hit with them, right-click for their art.");
   }
-  lines.push("", "§7Domains cost 70% of your max cursed energy and burn your technique out for 15 s afterwards.");
+  lines.push("", "§7Grade 2 and Semi-Grade 1 moves hit 30% harder than the numbers above, Grade 1 and Special Grade moves 40%.",
+    "§7Domains cost 60% of your max cursed energy and last 30% longer than listed; their sure-hit lands 60% harder. Inside your own domain your moves cost half, recharge twice as fast and hit everyone in it 25% harder. When it ends your technique burns out for 10 s.");
   return back(p, "§5Technique & Moves", lines.join("\n"), () => openRecord(p));
 }
 
@@ -168,10 +171,11 @@ function guidePage(p) {
     "§l§fUsing moves", "§7Right-click a move item. It costs cursed energy (CE) and recharges; the bar above your hotbar shows your CE.",
     "§7Sneak and stand still to focus: CE comes back twice as fast.", "",
     "§l§fBlack Flash", "§7Any punch or weapon hit can distort into a Black Flash: x2.5 damage, 30% of your CE back, and 30 s in the zone (+10% chance).", "",
-    "§l§fDomain Expansion", "§7Grade 1. Everyone inside who isn't protected is hit by its sure-hit — Infinity included. Overlapping domains clash: the stronger sorcerer keeps theirs.",
+    "§l§fDomain Expansion", "§7Grade 1. Everyone inside who isn't protected is hit by its sure-hit (60% harder than a technique) — Infinity included. Overlapping domains clash: the stronger sorcerer keeps theirs.",
+    "§7Inside your own domain your technique is at its height: moves cost half as much, recharge twice as fast and hit everyone inside 25% harder. It lasts 30% longer than listed; afterwards your technique burns out for 10 s.",
     "§7Protection: Simple Domain (Grade 2), Heavenly Restriction, or your own domain. The Inverted Spear of Heaven breaks a domain by stabbing its caster.",
     "", "§l§4Cursed Spirits", "§7Players who chose the curse's path. Curses leave them alone — they grow by devouring them (Devour) and by beating sorcerers. Jujutsu High hunts them at night; Mahito, Jogo, Geto and Choso treat them as kin. Their body heals itself while it has cursed energy.",
-    "§7Every domain, and Hollow Purple, opens with a cinematic of its own — you can't move or use moves while it plays. Switch it off in Settings.", "",
+    "§7Every domain, and Hollow Purple, opens with a cinematic of its own — for its caster and for every player it's done to: whoever is caught inside a domain (or walks in while it opens), whoever is near Hollow Purple (until it fires, so they can still dodge). You can't move or use moves while it plays. Switch it off in Settings.", "",
     "§l§fCurses", "§7Curses gather around sorcerers at night — the higher your grade, the stronger they come. At Grade 1 a Special Grade curse may come for you: the Finger Bearer. Bring friends.", "",
     "§l§fSukuna's Fingers & Cursed Wombs", "§7Eat a finger for permanent power. A Cursed Womb rerolls your innate technique — always into one your clan's blood allows.", "",
     "§l§fBinding Vows", "§7Give something up, get something back: more damage for more risk, faster moves for more CE... One vow at a time (this Record, Binding Vows).", "",

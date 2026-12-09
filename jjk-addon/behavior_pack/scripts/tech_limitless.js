@@ -11,7 +11,7 @@
 import { world } from "@minecraft/server";
 import {
   V, eye, look, fx, fxMust, sound, task, spawnFx, removeFx, tp, valid, foes, mid, knock, anim, COLOR, rayEnd, effect, worldProp, alive, aimed,
-  title, shake, isSafeSpot,
+  title, shake, isSafeSpot, isSafe, isPlayer,
 } from "./core.js";
 import { hurt } from "./combat.js";
 import { expand } from "./domains.js";
@@ -95,7 +95,11 @@ function purple(p) {
   sound(dim, "mob.warden.sonic_charge", p.location, 1, 1.2);
   let filmed = false;
   try {
-    filmed = play("purple", p, { until: () => alive(p) });
+    filmed = play("purple", p, {
+      until: () => alive(p),
+      // everyone near watches Blue and Red close in, and gets their camera back as it fires (in time to dodge)
+      victims: () => world.getAllPlayers().filter((q) => q.id !== p.id && q.dimension?.id === dim.id && V.dist(q.location, p.location) <= 28 && !isSafe(q)),
+    });
   } catch {
     /* (it fires whatever happens to its cinematic) */
   }
@@ -104,7 +108,9 @@ function purple(p) {
       if (q.dimension?.id === dim.id && V.dist(q.location, p.location) <= 32 && !inCinematic(q)) title(q, "§5§lHOLLOW PURPLE", "§d虚式「茈」", 20);
     }
   }
-  const facing = () => (filmed ? aim : look(p)); // (watching, you can't turn: it all happens where you faced)
+  // (watching, you can't turn: it all happens where you faced; a character NPC's is filmed for the players near, so its
+  // aim is kept too)
+  const facing = () => (filmed || !isPlayer(p) ? aim : look(p));
   const side = () => {
     const f = V.flat(facing());
     return { x: -f.z, y: 0, z: f.x };

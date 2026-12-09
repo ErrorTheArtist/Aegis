@@ -126,7 +126,7 @@ await use(p, "jjk:self_embodiment");
 await tick(170);
 const perSecond = last(soul);
 check("Self-Embodiment of Perfection: touched every second, slowed and sick", soul._dmgLog.length >= 8 && !!soul.getEffect("nausea"));
-await tick(15);
+await tick(Math.round(D.KINDS.perfection.ticks * D.DOMAIN_TIME) - 170 + 15); // (a domain lasts 30% longer than its listed time)
 check("…and the final touch when it runs its full course (12 vs 3)", Math.abs(last(soul) / perSecond - 4) < 0.01, JSON.stringify(soul._dmgLog.slice(-2)));
 check("…a dome of its own", H.entities.some((e) => e.typeId === "jjk:domain_dome" && e._events.includes("jjk:as_perfection")));
 
@@ -205,7 +205,8 @@ const blasted = mob("minecraft:zombie", { x: 0, y: 64, z: 10 }, 2000);
 await use(p, "jjk:uzumaki");
 await tick(18);
 check("Maximum: Uzumaki — 10 + 3 per curse, and every curse is used up",
-  blasted._dmgLog.length === 1 && Math.abs(last(blasted) - (10 + 3 * 5) * Gr.dmgMult(p)) < 0.01 && Sp.spiritsOf(p).length === 0, JSON.stringify(blasted._dmgLog));
+  blasted._dmgLog.length === 1 && Math.abs(last(blasted) - (10 + 3 * 5) * Gr.dmgMult(p) * T.moveBoost(T.MOVES.uzumaki)) < 0.01 && Sp.spiritsOf(p).length === 0,
+  JSON.stringify(blasted._dmgLog));
 T.resetCooldowns(p);
 const ce1 = E.getCE(p);
 await use(p, "jjk:uzumaki");

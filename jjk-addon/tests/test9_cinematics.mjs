@@ -1,5 +1,6 @@
 // The cinematics (cinematic.js + cine_shots.js) and the VFX budget (core.js): every domain has its own cinematic, what
-// the camera does, who watches (the caster; players caught inside from the reveal), each domain's fog, early ends,
+// the camera does, who watches (the caster; players caught inside from the reveal, late-comers part-way; Hollow Purple's
+// onlookers until it fires — whoever casts it), one camera command a tick, glides that end in time, each domain's fog, early ends,
 // death and rejoining, the watchdog, the off switches, the preview command — and the per-tick particle budget.
 import { H, mkPlayer, spawn, tick, fire, use, check, done, world, system, answers } from "./harness.mjs";
 import { readFileSync, existsSync } from "node:fs";
@@ -35,14 +36,31 @@ for (const [k, c] of Object.entries(CINE)) {
     check(`${k}: titled with its name, in Japanese too`, c.text.some((x) => x.title.toUpperCase().includes(D.KINDS[k].name.toUpperCase()) && /[぀-鿿]/.test(x.sub)));
     check(`${k}: its fog is the domain's own`, c.fog === k && c.victim > 0 && c.victim < c.length);
   }
+  const shots = CI._timeline(k).flatMap((b) => b.shots).sort((a, b) => a.t - b.t);
+  check(`${k}: every glide ends before the next shot (or the end)`, shots.every((s, i) => !(s.ease > 0) || s.t + s.ease * 20 < (shots[i + 1]?.t ?? c.length)),
+    shots.filter((s) => s.ease > 0).map((s) => [s.t, s.ease]));
 }
+check("Hollow Purple's onlookers watch Blue and Red close in, and get their camera back as it fires",
+  CINE.purple.victim > 0 && CINE.purple.victimEnd > CINE.purple.victim && CINE.purple.victimEnd < CINE.purple.length);
 
 // --- a player's domain --------------------------------------------------------------------------------------------
 const g = mkPlayer("Gojo", { x: 0, y: 64, z: 0 });
 const yuji = mkPlayer("Yuji", { x: 5, y: 64, z: 0 }); // inside
 const builder = mkPlayer("Builder", { x: -5, y: 64, z: 0 }); builder._mode = "creative"; // inside, but building
 const far = mkPlayer("Far", { x: 0, y: 64, z: 40 }); // outside
-for (const q of [yuji, builder, far]) q._props["jjk:technique"] = "boogie";
+const ghost = mkPlayer("Ghost", { x: 0, y: 64, z: -5 }); ghost._mode = "spectator"; // inside, but only looking
+const walker = mkPlayer("Walker", { x: 0, y: 64, z: 600 }); // walks in while it opens
+for (const q of [yuji, builder, far, ghost, walker]) q._props["jjk:technique"] = "boogie";
+// (when each camera command lands, by tick)
+const camTicks = new Map();
+for (const q of [yuji, walker]) {
+  const run = q.runCommand.bind(q);
+  q.runCommand = (c) => {
+    if (c.startsWith("camera @s set") || c.startsWith("camera @s fade")) camTicks.set(q.id, [...(camTicks.get(q.id) ?? []), system.currentTick]);
+    return run(c);
+  };
+}
+const oneATick = (q) => { const t = camTicks.get(q.id) ?? []; return t.length > 0 && new Set(t).size === t.length; };
 await tick(2);
 const f3 = (v) => `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.z.toFixed(2)}`;
 function setup(p, tech) {
@@ -52,7 +70,7 @@ function setup(p, tech) {
   p.location = { x: 0, y: 64, z: 0 }; p._view = { x: 0, y: 0, z: 1 }; p._hp = 40;
 }
 const camSets = (p) => p._cmds.filter((c) => c.startsWith("camera @s set minecraft:free"));
-const all = [g, yuji, builder, far];
+const all = [g, yuji, builder, far, ghost, walker];
 const clear = () => { for (const q of all) { q._cmds.length = 0; q._titles.length = 0; } };
 
 setup(g, "limitless");
@@ -69,23 +87,30 @@ check("…the domain is open all the same", !!D.domainOf(g));
 check("a cinematic shows instead of the plain announcement", !g._titles.some((t) => t.startsWith("§5§lDOMAIN EXPANSION")) && yuji._titles.some((t) => t.startsWith("§5§lDOMAIN EXPANSION")));
 await tick(22); // (ticks 0-22 played)
 check("players inside aren't watching yet", camSets(yuji).length === 0 && !CI.inCinematic(yuji));
-await tick(2); // tick 24: the reveal
+await tick(3); // tick 24: the reveal (the cut lands a tick after the flash that hides it)
 check("players caught inside watch from the reveal", CI.inCinematic(yuji) && camSets(yuji).length >= 1);
 check("…straight in with a cut, flashing in", !camSets(yuji)[0].includes(" ease ") && yuji._cmds.some((c) => c.startsWith("camera @s fade time 0 ")));
-check("creative players are left alone", !CI.inCinematic(builder) && camSets(builder).length === 0);
+check("…the flash first, the cut on the next tick", yuji._cmds.findIndex((c) => c.startsWith("camera @s fade")) < yuji._cmds.findIndex((c) => c.startsWith("camera @s set")));
+check("players in creative watch it too", CI.inCinematic(builder) && camSets(builder).length >= 1);
+check("…spectators are left alone", !CI.inCinematic(ghost) && camSets(ghost).length === 0);
+ghost.location = { x: 0, y: 64, z: -900 };
+walker.location = { x: 0, y: 64, z: -6 }; // (walks in now)
 check("players outside aren't pulled in", !CI.inCinematic(far) && camSets(far).length === 0);
 check("the camera glides and cuts", camSets(g).some((c) => c.includes(" ease ")) && camSets(g).some((c) => !c.includes(" ease ")));
 check("a white-out as it opens", g._cmds.some((c) => c.startsWith("camera @s fade time") && c.endsWith("color 235 245 255")));
 check("its fog rolls in at the reveal", g._cmds.includes("fog @s push jjk:fog_void jjk_cine"));
 await tick(8);
+check("someone who walks in while it opens joins part-way", CI.inCinematic(walker) && camSets(walker).length >= 1 && walker._cmds.includes("fog @s push jjk:fog_void jjk_cine"));
 check("from the reveal everyone inside sees the domain's fog", [g, yuji, builder].every((q) => q._cmds.includes("fog @s push jjk:fog_void jjk_domain")));
 check("…nobody outside does", !far._cmds.some((c) => c.includes("fog_void")));
 check("the world sees it: the sigil, the stars", ["jjk:glyph", "jjk:stars", "jjk:pillar"].every((id) => H.particles.some((x) => x.id === id)));
 check("…and the screen shakes for everyone near", yuji._cmds.some((c) => c.startsWith("camerashake add @s")) && !far._cmds.some((c) => c.startsWith("camerashake")));
 await tick(30);
 check("its name, in Japanese too", g._titles.some((t) => t.includes("UNLIMITED VOID") && t.includes("無量空処")) && yuji._titles.some((t) => t.includes("UNLIMITED VOID")));
-check("the camera comes back at the end", [g, yuji].every((q) => !CI.inCinematic(q) && ["camera @s clear", "inputpermission set @s movement enabled",
+check("the camera comes back at the end", [g, yuji, builder, walker].every((q) => !CI.inCinematic(q) && ["camera @s clear", "inputpermission set @s movement enabled",
   "inputpermission set @s camera enabled", "hud @s reset", "fog @s remove jjk_cine"].every((c) => q._cmds.includes(c))));
+check("never two camera commands in one tick", oneATick(yuji) && oneATick(walker), JSON.stringify([...camTicks.values()]));
+walker.location = { x: 0, y: 64, z: 600 };
 check("…the domain still open, its fog still there", !!D.domainOf(g) && !yuji._cmds.includes("fog @s remove jjk_domain"));
 D.collapse(D.domainOf(g));
 check("when it closes the fog lifts", [g, yuji, builder].every((q) => q._cmds.includes("fog @s remove jjk_domain")) && D._state.fogged.size === 0);
@@ -120,6 +145,8 @@ check("…it goes where you faced when you cast it", ahead._dmgLog.length === 1 
 check("…titled", g._titles.some((t) => t.includes("HOLLOW PURPLE") && t.includes("虚式")));
 check("…its fog, then the camera back", g._cmds.includes("fog @s push jjk:fog_purple jjk_cine") && !CI.inCinematic(g) && g._cmds.includes("camera @s clear"));
 check("…the rubble it tears up", H.particles.some((x) => x.id === "jjk:debris") && H.particles.some((x) => x.id === "jjk:vortex"));
+check("…the players near watched it too, and had their camera back as it fired", [yuji, builder].every((q) => camSets(q).length >= 1 && q._cmds.includes("camera @s clear"))
+  && camSets(far).length === 0);
 // Gojo the NPC: a warning for the players near, nobody's camera
 const npc = S.spawnSorcerer(H.dim(), "gojo", { x: 100, y: 64, z: 0 });
 const near = mkPlayer("Near", { x: 110, y: 64, z: 0 }); near._props["jjk:technique"] = "boogie";
@@ -127,8 +154,12 @@ const gTitles = g._titles.length;
 T.MOVES.hollow_purple.run(npc);
 await tick(1);
 check("Gojo the NPC's Hollow Purple: a warning for players near (not 100 blocks away)", near._titles.some((t) => t.includes("HOLLOW PURPLE")) && g._titles.length === gTitles);
-check("…their camera stays their own", !CI.inCinematic(near) && camSets(near).length === 0);
-await tick(60);
+check("…who aren't watching yet", !CI.inCinematic(near));
+await tick(7);
+check("…then watch Blue and Red close in on him", CI.inCinematic(near) && camSets(near).length >= 1 && !CI.inCinematic(g));
+await tick(16);
+check("…and get their camera back as it fires, in time to dodge", !CI.inCinematic(near) && near._cmds.includes("camera @s clear"));
+await tick(40);
 
 // --- a villain's domain: players caught inside watch it open ---------------------------------------------------------
 const sukuna = S.spawnSorcerer(H.dim(), "sukuna", { x: 300, y: 64, z: 0 });

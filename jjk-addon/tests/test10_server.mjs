@@ -222,9 +222,11 @@ check("…but never in the sanctuary", around(5000.5, 5000.5, 30).length === 0);
 check("…the CE bar counts down", E.hudLine(hunter).includes("OUTBREAK"), E.hudLine(hunter));
 const prey = spawn("jjk:fly_head", { x: 302, y: 64, z: 300 });
 x0 = Gr.xpOf(hunter);
+const rnd = Math.random; Math.random = () => 0.999; // (the kill counts as a punch: no Black Flash, which pays its own 15 XP)
 prey.applyDamage(999, { cause: "entityAttack", damagingEntity: hunter });
 await tick(1);
-check("…exorcisms give 1.5x XP", Gr.xpOf(hunter) - x0 === 15, Gr.xpOf(hunter) - x0);
+Math.random = rnd;
+check("…exorcisms give 1.5x XP", Gr.xpOf(hunter) - x0 === 15, [Gr.xpOf(hunter) - x0, ...hunter._bars.slice(-3)].join(" / "));
 U._upkeep.evState.until = now();
 await tick(21);
 check("…and the top exorcist wins a Cursed Womb", inv(hunter).includes("jjk:cursed_womb") && H.worldMsgs.some((m) => m.includes("Top exorcist") && m.includes("Hunter")));

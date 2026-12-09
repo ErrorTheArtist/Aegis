@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Generates the custom HUD (resource_pack/ui/hud_screen.json) and its textures.
-
-Style: slanted bars with thick black outlines and the value written inside —
-  HP bar · Chakra bar · "Level N" · XP bar · "Points N"
-The script side (behavior_pack/scripts/hud.js) encodes the data into the title / subtitle text;
-this UI reads it through #hud_title_text_string / #hud_subtitle_text_string.
-Run from the shinobi-addon folder:  python3 tools/gen_hud.py
-"""
 import json
 from pathlib import Path
 from PIL import Image
@@ -14,7 +6,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 RP = ROOT / "resource_pack"
 TEX = RP / "textures" / "ui" / "aegis"
-BUCKETS = 50  # must match hud.js
+BUCKETS = 50
 
 S = "#hud_title_text_string"
 SUB = "#hud_subtitle_text_string"
@@ -23,7 +15,6 @@ G_S = {"binding_name": SUB, "binding_type": "global"}
 
 
 def code(b):
-    """Fill level 0..50 -> two lowercase letters (never parsed as a number by JSON UI)."""
     return chr(97 + b // 26) + chr(97 + b % 26)
 
 
@@ -36,13 +27,8 @@ def view(expr, target):
     return {"binding_type": "view", "source_property_name": expr, "target_property_name": target}
 
 
-# ---------------------------------------------------------------------------
-# Bars. Each bar has a black "tab" at its left end: the label's leading code characters are drawn
-# in black on top of it (invisible), and the visible text continues in white over the bar.
-# ---------------------------------------------------------------------------
-LH = 10      # label line height (subtitle lines 2-4 land on the Level / XP / Points rows)
-TEXT_X = 5   # labels start here; Minecraft's font is ~6px per character
-# cap = black tab width: must cover the hidden code prefix (title 7 chars ≈ 42px, subtitle 5 chars ≈ 30px)
+LH = 10
+TEXT_X = 5
 BARS = {
     "hp": dict(w=184, h=13, s=6, cap=50, top=(240, 95, 90), bot=(170, 35, 40)),
     "ck": dict(w=160, h=12, s=6, cap=38, top=(120, 210, 255), bot=(30, 100, 210)),
@@ -51,7 +37,6 @@ BARS = {
 
 
 def left_x(y, h, s):
-    """x of the parallelogram's left edge on row y (top leans right)."""
     return round(s * (h - 1 - y) / (h - 1))
 
 
@@ -95,7 +80,6 @@ def img(tex, size, offset, layer, bindings=None):
 
 
 def whole_label(glob, src, offset):
-    """Shows the whole title/subtitle string — no string operations at all."""
     return {"type": "label", "anchor_from": "top_left", "anchor_to": "top_left", "offset": offset, "text": "#text",
             "color": [0, 0, 0], "shadow": True, "layer": 30, "localize": False,
             "bindings": [{"binding_name": src, "binding_name_override": "#text", "binding_type": "global"}]}
@@ -122,11 +106,8 @@ HP_Y, CK_Y = 0, 16
 XP_Y = CK_Y + 2 * LH
 hp_codes = [code(i) for i in range(BUCKETS + 1)]
 hud_controls = [
-    # HP fill: first 5 characters of the title = "AEG" + HP code
     *bar("hp", HP_Y, lambda k: f"(('%.5s' * {S}) = 'AEG{code(k)}')", G_T),
-    # chakra fill: first 5 characters of the subtitle = "AEC" + chakra code
     *bar("ck", CK_Y, lambda k: f"(('%.5s' * {SUB}) = 'AEC{code(k)}')", G_S),
-    # XP fill: first 7 characters of the title = "AEG" + (any HP code) + XP code
     *bar("xp", XP_Y, lambda k: "(" + " or ".join(f"(('%.7s' * {S}) = 'AEG{h}{code(k)}')" for h in hp_codes) + ")", G_T),
     {"hp_text": whole_label(G_T, S, [TEXT_X, HP_Y + 3])},
     {"ck_text": whole_label(G_S, SUB, [TEXT_X, CK_Y + 2])},
@@ -134,16 +115,14 @@ hud_controls = [
 
 hud = {
     "namespace": "hud",
-    # Hide the vanilla hearts (replaced by the HP bar).
     "heart_renderer": {"ignored": True},
-    # Hide the vanilla title whenever it carries our HUD data.
     "hud_title_text": {"bindings": [G_T, view(f"(not {IS_OURS})", "#visible")]},
     "aegis_hud": {
         "type": "panel", "size": ["100%", "100%"], "layer": 5,
         "bindings": [G_T, view(IS_OURS, "#visible")],
         "controls": [
             {"aegis_bars": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left",
-                            "offset": [6, 6], "size": [200, 104], "controls": hud_controls}},  # (v1.62: + bounty & honor lines)
+                            "offset": [6, 6], "size": [200, 104], "controls": hud_controls}},
         ]},
     "root_panel": {"modifications": [
         {"array_name": "controls", "operation": "insert_back", "value": [{"aegis_hud@hud.aegis_hud": {}}]}]},

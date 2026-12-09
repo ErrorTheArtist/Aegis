@@ -1,14 +1,3 @@
-// Fourth wave of jutsu scrolls (v1.55) — none of them clan-bound. Sold by the Jutsu Sensei; the new legends drop them.
-//   Fire:      Toad Oil Flame Bomb            Water:     Great Waterfall
-//   Wind:      Gale Palm                      Lightning: Raikiri · Black Panther
-//   Earth:     Mud River
-//   Ninjutsu:  Planetary Rasengan · Striking Shadow Snakes · Shadow Clone Explosion
-//   Sealing & Space-Time: Flying Thunder God · Five Elements Seal
-//   Genjutsu:  Tree Binding Death · Temple of Nirvana · Crow Genjutsu
-//   Medical:   Hundred Healings
-//   Taijutsu:  Morning Peacock · Daytime Tiger (needs the Eight Inner Gates open)
-// main.js merges these into its JUTSU table (cost, cooldown, chakra and affinity all work like every scroll).
-
 import { world, system } from "@minecraft/server";
 import { impactFx, sfx, shake, chargeFx } from "./cinematic.js";
 import { showTitle } from "./hud.js";
@@ -23,15 +12,10 @@ const COL = {
   raijin: [1, 0.9, 0.4],
 };
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 function eff(e, id, ticks, amp = 0, show = false) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const up = (p, h) => ({ x: p.x, y: p.y + h, z: p.z });
 const flat = (d) => api.norm({ x: d.x, y: 0, z: d.z });
@@ -57,7 +41,6 @@ function foes(player, pos, r) {
   }
 }
 
-// Room for a body (feet and head) at pos?
 function open(dim, pos) {
   try {
     const a = dim.getBlock(pos);
@@ -71,19 +54,15 @@ function open(dim, pos) {
 function setFire(e, s) {
   try {
     e.setOnFire(s, true);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Is `e` inside the cone in front of `o` (direction f)?
 function inCone(e, o, f, range, minDot) {
   const v = api.sub(e.location, o);
   const dist = Math.hypot(v.x, v.z);
   return dist > 0.4 && dist < range && (v.x * f.x + v.z * f.z) / dist > minDot;
 }
 
-// Is `e` in the lane of width 2·half starting at `o` along f, from `from` to `to` blocks?
 function inLane(e, o, f, from, to, half) {
   const v = api.sub(e.location, o);
   const along = v.x * f.x + v.z * f.z;
@@ -91,10 +70,6 @@ function inLane(e, o, f, from, to, half) {
   return along >= from && along <= to && side <= half;
 }
 
-// ===========================================================================
-// FIRE
-// ===========================================================================
-// Toad Oil Flame Bomb: a gush of toad oil set alight — a long cone of fire, and the oil keeps burning on the ground.
 function castToadOil(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.jutsu_breath");
@@ -116,7 +91,6 @@ function castToadOil(player) {
         }
       }, k * 5);
     }
-    // the oil burns on for three seconds
     for (let t = 20; t < 80; t += 10) {
       system.runTimeout(() => {
         if (!api.isValid(player)) return;
@@ -132,10 +106,6 @@ function castToadOil(player) {
   return true;
 }
 
-// ===========================================================================
-// WATER
-// ===========================================================================
-// Great Waterfall: a wall of water rises in front and rolls forward, sweeping everything away.
 function castGreatWaterfall(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.water_seals");
@@ -158,7 +128,7 @@ function castGreatWaterfall(player) {
         }
         for (const e of foes(player, at(o, f, d), 4.2)) {
           if (hit.has(e.id)) {
-            api.knockback(e, f.x, f.z, 1.2, 0.15); // still carried along
+            api.knockback(e, f.x, f.z, 1.2, 0.15);
             continue;
           }
           hit.add(e.id);
@@ -167,9 +137,7 @@ function castGreatWaterfall(player) {
           eff(e, "slowness", 100, 1, true);
           try {
             e.extinguishFire?.();
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }
       }, step * 3);
     }
@@ -177,10 +145,6 @@ function castGreatWaterfall(player) {
   return true;
 }
 
-// ===========================================================================
-// WIND
-// ===========================================================================
-// Gale Palm: a palm thrust that fires a compressed beam of wind straight ahead.
 function castGalePalm(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.wind_palm");
@@ -206,11 +170,6 @@ function castGalePalm(player) {
   return true;
 }
 
-// ===========================================================================
-// LIGHTNING
-// ===========================================================================
-// Raikiri: the Lightning Blade — charge it in the hand, then cross 14 blocks in a flash, cutting through everyone in
-// the way.
 function castRaikiri(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.chidori_charge");
@@ -231,9 +190,7 @@ function castRaikiri(player) {
     for (let i = 0; i <= len; i += 1) api.particle(dim, "aegis:chidori_arc", at(o, f, i, 0, 1), COL.bolt);
     try {
       player.teleport(end, { facingLocation: at(end, f, 3, 0, 1.6) });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.anim(player, "animation.aegis.ram_strike");
     sfx(dim, "aegis.lightning", end, 1.8, 1.3);
     for (const e of struck) {
@@ -246,7 +203,6 @@ function castRaikiri(player) {
   return true;
 }
 
-// Black Panther: a panther of black lightning races along the ground to the target, stuns it, and jumps to one more.
 function castBlackPanther(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 30);
@@ -268,7 +224,7 @@ function castBlackPanther(player) {
         const first = pr.hitEntity && api.isValid(pr.hitEntity) ? pr.hitEntity : foes(player, pr.pos, 2.5)[0];
         if (!first) return;
         api.hurt(first, 18, player);
-        eff(first, "slowness", 30, 255, true); // stunned
+        eff(first, "slowness", 30, 255, true);
         const next = foes(player, first.location, 5).find((e) => e.id !== first.id);
         if (!next) return;
         const a = up(first.location, 1);
@@ -282,10 +238,6 @@ function castBlackPanther(player) {
   return true;
 }
 
-// ===========================================================================
-// EARTH
-// ===========================================================================
-// Mud River: the ground ahead turns into a river of mud that drags enemies away and bogs them down.
 function castMudRiver(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.earth_slam");
@@ -303,7 +255,7 @@ function castMudRiver(player) {
           if (!inLane(e, o, f, 1, 13, 2)) continue;
           api.hurt(e, 4, player);
           eff(e, "slowness", 30, 2, true);
-          api.knockback(e, f.x, f.z, 0.9, 0.05); // dragged downstream
+          api.knockback(e, f.x, f.z, 0.9, 0.05);
         }
       }, t);
     }
@@ -311,10 +263,6 @@ function castMudRiver(player) {
   return true;
 }
 
-// ===========================================================================
-// NINJUTSU
-// ===========================================================================
-// Planetary Rasengan: a Rasengan orbited by three smaller ones; the big one bursts and the three hit around it.
 function castPlanetaryRasengan(player) {
   const dim = player.dimension;
   const CHARGE = 20;
@@ -355,7 +303,6 @@ function castPlanetaryRasengan(player) {
   return true;
 }
 
-// Striking Shadow Snakes: three snakes lash out of the sleeve — poisonous bites that hold the target.
 function castShadowSnakes(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.palm_thrust");
@@ -382,8 +329,7 @@ function castShadowSnakes(player) {
   return true;
 }
 
-// Shadow Clone Explosion: a clone runs at the enemy and blows itself up (or goes off when it's hit).
-const bombClones = new Map(); // clone id -> { owner, born, target }
+const bombClones = new Map();
 function castCloneExplosion(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 24) ?? foes(player, player.location, 16)[0];
@@ -403,9 +349,7 @@ function castCloneExplosion(player) {
       c.setDynamicProperty("aegis:no_xp", true);
       c.nameTag = `${player.name}'s Shadow Clone`;
       c.addTag("aegis_bomb_clone");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(dim, "aegis:smoke_puff", c.location);
     bombClones.set(c.id, { owner: player, born: system.currentTick, target });
   }, 8);
@@ -421,9 +365,7 @@ function explodeClone(c, owner) {
   api.sound(dim, "random.explode", pos, 1.4, 0.9);
   try {
     c.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (!api.isValid(owner)) return;
   for (const e of foes(owner, pos, 4)) {
     if (e.typeId === "aegis:chakra_clone") continue;
@@ -454,14 +396,9 @@ function tickBombClones() {
   }
 }
 
-// ===========================================================================
-// SEALING & SPACE-TIME
-// ===========================================================================
-// Flying Thunder God: plant a seal (sneak + use) or mark someone with a Flying Raijin Kunai — then use the scroll to
-// flash to the seal, or behind the marked enemy with a strike.
-const SPOT_TICKS = 6000; // a planted seal lasts 5 minutes
-const MARK_TICKS = 400; // a marked enemy stays marked for 20 s
-const marks = new Map(); // player id -> { spot: { dim, pos, until }, foe: { id, until } }
+const SPOT_TICKS = 6000;
+const MARK_TICKS = 400;
+const marks = new Map();
 
 export function setRaijinSpot(player, dim, pos) {
   const m = marks.get(player.id) ?? {};
@@ -527,8 +464,6 @@ function castFlyingRaijin(player) {
   return false;
 }
 
-// Five Elements Seal: a five-fingered seal struck into the enemy — a player can't use jutsu for 10 s, an NPC can't for
-// 10 s (a boss for 5 s).
 function castFiveElementsSeal(player) {
   const target = lookTarget(player, 5);
   if (!target) {
@@ -549,9 +484,7 @@ function castFiveElementsSeal(player) {
     } else {
       try {
         target.setDynamicProperty("aegis:sealed_until", system.currentTick + (isBig(target) ? 100 : 200));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       eff(target, "weakness", 200, 1, true);
     }
     bar(player, "§6Five Elements Seal — their chakra is sealed!");
@@ -559,7 +492,6 @@ function castFiveElementsSeal(player) {
   return true;
 }
 
-// Is this NPC's chakra sealed (Five Elements Seal)? Their AI skips its jutsu while it is.
 export function npcSealed(e) {
   try {
     return (e.getDynamicProperty("aegis:sealed_until") ?? 0) > system.currentTick;
@@ -568,11 +500,6 @@ export function npcSealed(e) {
   }
 }
 
-// ===========================================================================
-// GENJUTSU
-// ===========================================================================
-// Demonic Illusion: Tree Binding Death — the target is caught by a tree: it can't move, can't see, and the branches
-// squeeze (3 s; a boss shakes it off in 1.5 s).
 function castTreeBinding(player) {
   const target = lookTarget(player, 16);
   if (!target) {
@@ -603,7 +530,6 @@ function castTreeBinding(player) {
   return true;
 }
 
-// Temple of Nirvana: feathers drift down all around you and every enemy within 10 blocks grows drowsy.
 function castNirvana(player) {
   const dim = player.dimension;
   const o = { ...player.location };
@@ -639,7 +565,6 @@ function castNirvana(player) {
   return true;
 }
 
-// Crow Genjutsu: you burst into a flock of crows that blinds the enemies in front, and re-form 6 blocks back, unseen.
 function castCrows(player) {
   const dim = player.dimension;
   const o = { ...player.location };
@@ -666,19 +591,12 @@ function castCrows(player) {
   if (open(dim, back)) {
     try {
       player.teleport(back, { facingLocation: up(o, 1.6) });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return true;
 }
 
-// ===========================================================================
-// MEDICAL
-// ===========================================================================
-// Hundred Healings: the seal on your forehead spreads over your body — 20 s of fast healing (4% of your health a
-// second) and a little toughness.
-const healing = new Map(); // player id -> until tick
+const healing = new Map();
 function castHundredHealings(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.heal_palms");
@@ -704,19 +622,12 @@ function tickHealing() {
     try {
       const h = p.getComponent("minecraft:health");
       if (h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + Math.max(1, h.effectiveMax * 0.04)));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(p.dimension, "aegis:heal", p.location, COL.heal);
   }
 }
 export const isHundredHealing = (p) => (healing.get(p?.id) ?? 0) > system.currentTick;
 
-// ===========================================================================
-// TAIJUTSU
-// ===========================================================================
-// Morning Peacock: a blazing storm of punches into the enemy in front of you, the last one launching them
-// (twice as many punches with the Eight Inner Gates open).
 function castMorningPeacock(player) {
   const target = lookTarget(player, 5) ?? foes(player, at(player.location, fwdOf(player), 2), 3)[0];
   if (!target) {
@@ -750,7 +661,6 @@ function castMorningPeacock(player) {
   return true;
 }
 
-// Daytime Tiger: one punch that fires a tiger-shaped cannon of air — only with the Eight Inner Gates open.
 function castDaytimeTiger(player) {
   if (!isGatesOpen(player)) {
     bar(player, "§cDaytime Tiger needs the Eight Inner Gates open §7— cast Eight Inner Gates Release first.");
@@ -773,7 +683,6 @@ function castDaytimeTiger(player) {
         if (pr.age % 2 === 0) api.particle(dim, "aegis:wind_gust", pr.pos, COL.tiger);
       },
       onHit: (pr) => {
-        // a taijutsu blow: it scales with the Taijutsu stat, like a punch
         api.particle(dim, "aegis:chakra_burst", pr.pos, COL.tiger);
         api.particle(dim, "minecraft:huge_explosion_emitter", pr.pos);
         impactFx(dim, pr.pos, COL.tiger, 2.6);
@@ -790,21 +699,16 @@ function castDaytimeTiger(player) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function makeJutsu4(helpers) {
   api = helpers;
   system.runInterval(tickBombClones, 2);
   system.runInterval(tickHealing, 20);
-  // a bomb clone that's hit goes off at once
   world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
     if (hurtEntity.typeId !== "aegis:chakra_clone" || !bombClones.has(hurtEntity.id)) return;
     const b = bombClones.get(hurtEntity.id);
     bombClones.delete(hurtEntity.id);
     system.run(() => api.isValid(hurtEntity) && explodeClone(hurtEntity, b.owner));
   });
-  // seals placed by the planter are visible to them now and then
   system.runInterval(() => {
     const now = system.currentTick;
     for (const [id, m] of marks) {
@@ -817,9 +721,7 @@ export function makeJutsu4(helpers) {
       if (!m.spot) continue;
       try {
         api.particle(world.getDimension(m.spot.dim), "aegis:cine_ring", m.spot.pos, COL.raijin);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 40);
 

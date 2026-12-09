@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Jutsu Clash energy dome (aegis:clash_orb): a translucent voxel sphere with a white-hot core that swells around the
-two jutsu as they grind together, then bursts. Tinted from script through the entity properties aegis:cr/cg/cb.
-Key times are mirrored in behavior_pack/scripts/clash_shots.js.   Run from the shinobi-addon folder:  python3 tools/gen_clash_orb.py
-"""
 import json
 import math
 import random
@@ -20,7 +16,6 @@ def w(path, obj):
     path.write_text(json.dumps(obj, separators=(",", ":")) + "\n")
 
 
-# --- texture: left 32×32 = the shell (cloudy, translucent), right 32×32 = the core (near-solid white) ---
 tex = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
 px = tex.load()
 for x in range(32):
@@ -36,7 +31,6 @@ tex.save(RP / "textures" / "entity" / "aegis" / "clash_orb.png")
 
 
 def shell(radius, voxel, u0):
-    """Cubes for a voxel sphere; only the faces that touch empty space are drawn."""
     inside = set()
     r = radius
     for x in range(-r, r):
@@ -56,8 +50,8 @@ def shell(radius, voxel, u0):
     return cubes
 
 
-SHELL = shell(6, 4, 0)   # 1.5 blocks radius at scale 1
-CORE = shell(3, 3, 32)   # ~0.56 blocks
+SHELL = shell(6, 4, 0)
+CORE = shell(3, 3, 32)
 w(RP / "models" / "entity" / "clash_orb.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
     "description": {"identifier": "geometry.aegis.clash_orb", "texture_width": 64, "texture_height": 32,
                     "visible_bounds_width": 14, "visible_bounds_height": 14, "visible_bounds_offset": [0, 0, 0]},
@@ -76,18 +70,18 @@ B, G = TIMES["burst"], TIMES["gone"]
 
 def shell_scale(t):
     if t < 0.08:
-        k = 0.05 + 0.4 * (t / 0.08)                         # the flash of contact
+        k = 0.05 + 0.4 * (t / 0.08)
     elif t < 0.2:
         k = 0.45 - 0.25 * ((t - 0.08) / 0.12)
     elif t < 0.75:
-        k = 0.2 + 0.35 * ((t - 0.2) / 0.55) + 0.03 * math.sin(t * 30)      # a ball between their fists
+        k = 0.2 + 0.35 * ((t - 0.2) / 0.55) + 0.03 * math.sin(t * 30)
     elif t < 0.9:
-        k = 0.55 + 1.05 * ((t - 0.75) / 0.15) ** 0.7        # it surges out and swallows them both
+        k = 0.55 + 1.05 * ((t - 0.75) / 0.15) ** 0.7
     elif t < B:
         u = (t - 0.9) / (B - 0.9)
-        k = 1.6 + 1.2 * u ** 1.4 + 0.05 * math.sin(t * 26) * (0.5 + u)     # swelling, shuddering
+        k = 1.6 + 1.2 * u ** 1.4 + 0.05 * math.sin(t * 26) * (0.5 + u)
     elif t < B + 0.12:
-        k = 2.8 + 1.9 * ((t - B) / 0.12)                    # bursts
+        k = 2.8 + 1.9 * ((t - B) / 0.12)
     else:
         k = max(0.0, 4.7 * (1 - (t - B - 0.12) / (G - B - 0.12)))
     return [k, k, k]

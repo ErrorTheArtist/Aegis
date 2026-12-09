@@ -1,12 +1,8 @@
-// Second wave of jutsu scrolls: Great Fire Annihilation, Kirin, Water Prison, Vacuum Bullets,
-// Earth Spikes, Chidori Sharp Spear, Thousand Needles of Death and the Eight Inner Gates.
-// main.js merges these into its JUTSU table, so cost / cooldown / chakra checks work like every other scroll.
-
 import { world, system } from "@minecraft/server";
 import { impactFx, sfx, shake, chargeFx, castFx, aura } from "./cinematic.js";
 
 let api;
-const gates = new Map(); // playerId -> tick the Eight Gates end
+const gates = new Map();
 
 const FIRE = [1, 0.45, 0.1];
 const BOLT = [0.6, 0.85, 1];
@@ -17,15 +13,12 @@ const GATE = [0.35, 1, 0.45];
 function eff(e, id, ticks, amp = 0, show = true) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 const flat = (d) => api.norm({ x: d.x, y: 0, z: d.z });
 const isBig = (e) => e.typeId === "aegis:legend" || e.typeId === "aegis:akatsuki" || e.matches?.({ families: ["tailed_beast"] });
 
-// The living thing you're looking at (within range), or undefined.
 function lookTarget(player, range) {
   try {
     return player.getEntitiesFromViewDirection({ maxDistance: range }).map((h) => h.entity).find((e) => api.canBeHit(e, player));
@@ -34,7 +27,6 @@ function lookTarget(player, range) {
   }
 }
 
-// Highest solid block at or below `y` (searching a few blocks), returned as the air position on top of it.
 function groundAt(dim, x, y, z) {
   for (let dy = 2; dy >= -4; dy--) {
     try {
@@ -48,9 +40,6 @@ function groundAt(dim, x, y, z) {
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Fire Style: Great Fire Annihilation — a huge wall of fire rolls forward.
-// ---------------------------------------------------------------------------
 function castGreatFire(player) {
   const dim = player.dimension;
   const CHARGE = 16;
@@ -61,7 +50,7 @@ function castGreatFire(player) {
     const d = flat(player.getViewDirection());
     const side = { x: -d.z, y: 0, z: d.x };
     const origin = { ...player.location };
-    const hits = new Map(); // entity id -> times burned
+    const hits = new Map();
     sfx(dim, "aegis.fire", player.location, 2, 0.7);
     api.sound(dim, "aegis.fire_roar", player.location, 1.5, 0.85);
     shake(dim, player.location, 0.35, 1.2, 20);
@@ -80,14 +69,12 @@ function castGreatFire(player) {
         for (const e of dim.getEntities({ location: centre, maxDistance: half + 1.5 })) {
           if (!api.canBeHit(e, player) || (hits.get(e.id) ?? 0) >= 3) continue;
           const rel = api.sub(e.location, centre);
-          if (Math.abs(rel.x * d.x + rel.z * d.z) > 1.8) continue; // only things inside the wall
+          if (Math.abs(rel.x * d.x + rel.z * d.z) > 1.8) continue;
           hits.set(e.id, (hits.get(e.id) ?? 0) + 1);
           api.hurt(e, 6, player, "fire");
           try {
             e.setOnFire(6, true);
-          } catch {
-            /* ignore */
-          }
+          } catch {}
           api.knockback(e, d.x, d.z, 0.6, 0.2);
         }
       }, k * 2);
@@ -95,18 +82,13 @@ function castGreatFire(player) {
   }, CHARGE);
 }
 
-// ---------------------------------------------------------------------------
-// Lightning Style: Kirin — call down a dragon of lightning on the spot you aim at.
-// ---------------------------------------------------------------------------
 function castKirin(player) {
   const dim = player.dimension;
   let spot;
   try {
     const hit = player.getBlockFromViewDirection({ maxDistance: 48 });
     if (hit) spot = { x: hit.block.location.x + 0.5, y: hit.block.location.y + 1, z: hit.block.location.z + 0.5 };
-  } catch {
-    /* none */
-  }
+  } catch {}
   const ent = lookTarget(player, 48);
   if (ent) spot = { ...ent.location };
   if (!spot) {
@@ -128,9 +110,7 @@ function castKirin(player) {
     api.particle(dim, "aegis:lightning_burst", api.add(spot, { x: 0, y: 1, z: 0 }));
     try {
       dim.spawnEntity("minecraft:lightning_bolt", spot);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     sfx(dim, "aegis.lightning", spot, 3, 0.7);
     sfx(dim, "aegis.boom", spot, 2.5, 0.8);
     sfx(dim, "aegis.thunder", spot, 3.5, 1);
@@ -147,9 +127,6 @@ function castKirin(player) {
   }, DELAY);
 }
 
-// ---------------------------------------------------------------------------
-// Water Style: Water Prison — trap the target in a sphere of water.
-// ---------------------------------------------------------------------------
 function castWaterPrison(player) {
   const t = lookTarget(player, 12);
   if (!t) {
@@ -168,9 +145,7 @@ function castWaterPrison(player) {
       if (!api.isValid(t)) return;
       try {
         t.teleport(at);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       if (k % 4 === 0) {
         for (let i = 0; i < 6; i++) {
           const a = Math.random() * Math.PI * 2;
@@ -187,9 +162,6 @@ function castWaterPrison(player) {
   system.runTimeout(() => api.isValid(t) && api.particle(dim, "aegis:water_splash", api.add(at, { x: 0, y: 1, z: 0 })), dur);
 }
 
-// ---------------------------------------------------------------------------
-// Wind Style: Vacuum Bullets — five compressed air bullets in quick succession.
-// ---------------------------------------------------------------------------
 function castVacuum(player) {
   api.anim(player, "animation.aegis.jutsu_breath");
   chargeFx(player, [0.75, 1, 0.85], 8);
@@ -208,9 +180,6 @@ function castVacuum(player) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Earth Style: Earth Spikes — a line of stone spikes rips out of the ground.
-// ---------------------------------------------------------------------------
 function castEarthSpikes(player) {
   const dim = player.dimension;
   const d = flat(player.getViewDirection());
@@ -233,9 +202,7 @@ function castEarthSpikes(player) {
             b.setType("minecraft:pointed_dripstone");
             placed.push(g);
           }
-        } catch {
-          /* ignore */
-        }
+        } catch {}
         api.particle(dim, "aegis:earth_burst", g);
         if (k % 2 === 0) api.sound(dim, "aegis.earth_break", g, 1, 0.6 + Math.random() * 0.3);
         if (!api.isValid(player)) return;
@@ -254,17 +221,12 @@ function castEarthSpikes(player) {
       try {
         const b = dim.getBlock(l);
         if (b?.typeId === "minecraft:pointed_dripstone") b.setType("minecraft:air");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.particle(dim, "aegis:dust", l);
     }
   }, 80);
 }
 
-// ---------------------------------------------------------------------------
-// Lightning Style: Chidori Sharp Spear — the Chidori stretches into a long blade that pierces everything in line.
-// ---------------------------------------------------------------------------
 function castChidoriSpear(player) {
   const dim = player.dimension;
   const CHARGE = 10;
@@ -317,9 +279,6 @@ function castChidoriSpear(player) {
   }, CHARGE);
 }
 
-// ---------------------------------------------------------------------------
-// Ice Style: Thousand Needles of Death — a ring of ice needles closes in on the target.
-// ---------------------------------------------------------------------------
 function castIceNeedles(player) {
   const dim = player.dimension;
   const t = lookTarget(player, 18);
@@ -333,14 +292,12 @@ function castIceNeedles(player) {
     const a = (i / N) * Math.PI * 2;
     needles.push({ x: Math.cos(a) * 3.5, y: 0.4 + (i % 3) * 0.7, z: Math.sin(a) * 3.5 });
   }
-  // form
   for (let k = 0; k < 12; k += 2) {
     system.runTimeout(() => {
       for (const n of needles) api.particle(dim, "aegis:ice_trail", api.add(centre, n), ICE);
       api.particle(dim, "aegis:ice_burst", api.add(centre, { x: 0, y: 1, z: 0 }));
     }, k);
   }
-  // close in
   for (let k = 0; k < 6; k++) {
     system.runTimeout(() => {
       const f = 1 - (k + 1) / 6;
@@ -358,16 +315,11 @@ function castIceNeedles(player) {
       eff(e, "mining_fatigue", 100, 1);
       try {
         e.extinguishFire?.();
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 18);
 }
 
-// ---------------------------------------------------------------------------
-// Eight Inner Gates Release — open the gates: huge taijutsu power for 20s, then exhaustion.
-// ---------------------------------------------------------------------------
 function castEightGates(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.gates_release");
@@ -399,16 +351,13 @@ function tickGates() {
     }
     if (now >= end) {
       gates.delete(id);
-      // the price: exhaustion
       eff(p, "slowness", 200, 1);
       eff(p, "weakness", 200, 1);
       eff(p, "hunger", 200, 1);
       try {
         const h = p.getComponent("minecraft:health");
         if (h.currentValue > 6) h.setCurrentValue(h.currentValue - 4);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       p.onScreenDisplay.setActionBar("§7The gates close… your body is exhausted.");
       continue;
     }
@@ -423,7 +372,6 @@ export function makeJutsu2(helpers) {
   api = helpers;
   system.runInterval(tickGates, 1);
 
-  // While the gates are open every punch lands like a cannon.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player" || !gates.has(damagingEntity.id) || !api.isValid(hitEntity)) return;
     const d = flat(api.sub(hitEntity.location, damagingEntity.location));

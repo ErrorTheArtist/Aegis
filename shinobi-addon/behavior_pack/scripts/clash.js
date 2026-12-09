@@ -1,14 +1,3 @@
-// Jutsu Clash — when two fighters throw jutsu at each other at the same moment (or two jutsu projectiles collide),
-// a cinematic plays, staged like Naruto's Rasengan meeting Sasuke's Chidori:
-//   the standoff → each fighter gathers their jutsu (hero shot, then close on the hand) → the eyes, cutting faster →
-//   black → both sprint (tracking shots) → they leap → the jutsu meet in mid-air → a dome of chakra swells around
-//   them as they strain against each other → it bursts, hurls them apart and tears a crater → who is left standing.
-// The choreography and every camera position live in clash_shots.js and are storyboarded offline with
-// tools/cine_preview.py. Works for players (their own skins) and the Legend / Akatsuki bosses.
-//
-//   /scriptevent aegis:clash destruction off|on   — turn the crater on/off for the whole world
-//   /scriptevent aegis:clash test                  — clash with the nearest player / boss you're looking at
-
 import { world, system } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { sfx, shake, fogFor, setCinematicBusy, inCinematic } from "./cinematic.js";
@@ -16,19 +5,16 @@ import { JUTSU_NATURE } from "./natures.js";
 import { STAGE, T, PATH, ANIMS, FAMILY_ANIMS, POSES, SHOTS } from "./clash_shots.js";
 
 let api;
-const recent = new Map(); // entity id -> { tick, kind, target id, cost }
-const pairCd = new Map(); // "idA|idB" -> tick when the pair may clash again
-const active = new Set(); // entity ids inside a clash
-const WINDOW = 14; // ticks: both jutsu must be thrown within 0.7s
-const PAIR_COOLDOWN = 600; // 30s
+const recent = new Map();
+const pairCd = new Map();
+const active = new Set();
+const WINDOW = 14;
+const PAIR_COOLDOWN = 600;
 const DESTRUCTION_PROP = "aegis:clash_destruction";
 
 const CLASHERS = new Set(["minecraft:player", "aegis:legend", "aegis:akatsuki"]);
 const PROTECTED = /bedrock|barrier|command_block|structure_block|structure_void|jigsaw|end_portal|portal|light_block|border_block|allow|deny|reinforced_deepslate|npc_spawner|spawner|chest|barrel|shulker|furnace|hopper|dispenser|dropper|bed|sign|banner|lectern|beacon|respawn_anchor|enchanting|anvil|brewing|campfire|crafter|vault|trial_spawner/;
 
-// ---------------------------------------------------------------------------
-// What each kind of jutsu looks like in the clash
-// ---------------------------------------------------------------------------
 const STYLES = {
   lightning: { color: [0.6, 0.85, 1], hand: "aegis:chidori", family: "chidori", sound: "aegis.chidori", name: "Chidori" },
   rasengan: { color: [0.4, 0.75, 1], hand: "aegis:rasengan", family: "orb", sound: "aegis.rasengan", name: "Rasengan" },
@@ -65,15 +51,10 @@ export function styleOf(kind = "") {
   return "chakra";
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 function cmd(e, c) {
   try {
     e.runCommand(c);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const f3 = (v) => `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.z.toFixed(2)}`;
 const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
@@ -90,9 +71,7 @@ function camera(p, pos, facing, ease = 0) {
 function eff(e, id, ticks, amp = 0) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function passable(dim, loc) {
@@ -120,9 +99,6 @@ function groundY(dim, x, y, z) {
 export const inClash = (e) => active.has(e?.id);
 export const destructionOn = () => world.getDynamicProperty(DESTRUCTION_PROP) !== false;
 
-// ---------------------------------------------------------------------------
-// Detection
-// ---------------------------------------------------------------------------
 function lookTarget(e, range) {
   try {
     return e.getEntitiesFromViewDirection({ maxDistance: range }).map((h) => h.entity)
@@ -142,10 +118,6 @@ function facing(a, b) {
   }
 }
 
-/**
- * Call whenever a fighter throws a jutsu. kind = scroll / ability id (or "legend:naruto" etc.), cost = its chakra cost.
- * target = who it's aimed at (players: worked out from where they look).
- */
 export function registerCast(e, kind, cost = 30, target) {
   if (!api || !e || !CLASHERS.has(e.typeId) || active.has(e.id)) return;
   const now = system.currentTick;
@@ -156,9 +128,9 @@ export function registerCast(e, kind, cost = 30, target) {
   if (!other || now - other.tick > WINDOW) return;
   if (other.target && other.target !== e.id) return;
   if (!other.target && !facing(tgt, e)) return;
-  if (!isPlayer(e) && !isPlayer(tgt)) return; // bosses don't clash with each other
+  if (!isPlayer(e) && !isPlayer(tgt)) return;
   if (!isPlayer(e) || !isPlayer(tgt)) {
-    if (Math.random() > 0.5) return; // vs a boss, half the time
+    if (Math.random() > 0.5) return;
   }
   const key = [e.id, tgt.id].sort().join("|");
   if ((pairCd.get(key) ?? 0) > now) return;
@@ -166,7 +138,6 @@ export function registerCast(e, kind, cost = 30, target) {
   startClash(tgt, other, e, recent.get(e.id));
 }
 
-// Two jutsu projectiles from different casters met in mid-air.
 export function projectilesMet(a, b) {
   if (!api || !a?.caster || !b?.caster || a.caster.id === b.caster.id) return false;
   if (!CLASHERS.has(a.caster.typeId) || !CLASHERS.has(b.caster.typeId)) return false;
@@ -182,12 +153,8 @@ export function projectilesMet(a, b) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// The cinematic
-// ---------------------------------------------------------------------------
 const EASES = { lin: (u) => u, in: (u) => u * u, out: (u) => 1 - (1 - u) ** 2, io: (u) => 0.5 - 0.5 * Math.cos(Math.PI * u) };
 
-// Who wins is settled the moment the jutsu are thrown (the final shot needs to know); the damage lands at the burst.
 function decide(A, castA, B, castB) {
   const power = (e, c) => (c.cost ?? 30) * (1 + (isPlayer(e) ? 0 : 0.4)) * (0.85 + Math.random() * 0.3);
   const pa = power(A, castA);
@@ -225,9 +192,8 @@ function startClash(A, castA, B, castB) {
   }
   const outcome = decide(A, castA, B, castB);
 
-  // ----- the stage -----
-  const dir = api.norm({ x: pb0.x - pa0.x, y: 0, z: pb0.z - pa0.z }); // A → B
-  const perp = { x: -dir.z, y: 0, z: dir.x }; // the camera's side (A's right hand)
+  const dir = api.norm({ x: pb0.x - pa0.x, y: 0, z: pb0.z - pa0.z });
+  const perp = { x: -dir.z, y: 0, z: dir.x };
   const mid = lerp(pa0, pb0, 0.5);
   mid.y = groundY(dim, mid.x, Math.max(pa0.y, pb0.y), mid.z);
   const sign = { A: -1, B: 1 };
@@ -240,13 +206,12 @@ function startClash(A, castA, B, castB) {
   const start = dist / 2;
   const canMeet = passable(dim, spotAt("A", STAGE.strike)) && passable(dim, spotAt("B", STAGE.strike));
   let H = Math.max(start, STAGE.half);
-  if (!canMeet || !standable(spotAt("A", H)) || !standable(spotAt("B", H))) H = start; // no room to spring apart
+  if (!canMeet || !standable(spotAt("A", H)) || !standable(spotAt("B", H))) H = start;
   const air = canMeet && clearColumn(dim, mid, 1, Math.ceil(STAGE.air + 3)) ? STAGE.air : 0;
   const back = standable(spotAt("A", STAGE.back)) && standable(spotAt("B", STAGE.back)) ? STAGE.back : H;
   const baseY = { A: spotAt("A", H).y, B: spotAt("B", H).y };
   const val = (v) => (v === "start" ? start : v === "H" ? H : v === "air" ? air : v === "back" ? back : v);
 
-  // where a fighter is at a tick: distance from the middle and height (clash_shots.js PATH)
   const pathAt = (tick) => {
     if (!canMeet) return { d: tick < T.apart ? start + (H - start) * (tick / T.apart) : H, h: 0 };
     if (tick <= PATH[0].t) return { d: val(PATH[0].d), h: val(PATH[0].h) };
@@ -267,7 +232,6 @@ function startClash(A, castA, B, castB) {
     p.y = mid.y + (baseY[who] - mid.y) * Math.min(1, d / Math.max(H, 0.01)) + h;
     return p;
   };
-  // which pose a fighter is in at a tick (for the hand / head anchors)
   const poseAt = (who, tick) => {
     let key = "ready";
     for (const [t, target, k] of ANIMS) {
@@ -277,7 +241,6 @@ function startClash(A, castA, B, castB) {
     if (!canMeet && ["run", "leap", "recoil", "land", "rise", "kneel"].includes(key)) key = "hold";
     return FAMILY_ANIMS.includes(key) ? `${key}_${S[who].family}` : key;
   };
-  // an anchor from the shot list → a point in the world
   const anchor = (a, tick) => {
     const [name, f, p, h0, airK] = a;
     const h = h0 + (airK ?? 0) * air;
@@ -301,9 +264,7 @@ function startClash(A, castA, B, castB) {
   const run = (fn, t) => system.runTimeout(() => {
     try {
       fn();
-    } catch {
-      /* a participant left — the finish step still runs */
-    }
+    } catch {}
   }, Math.max(1, t));
   const ok = (e) => api.isValid(e);
   const tagFog = `aegis_clash_${Math.floor(Math.random() * 1e6)}`;
@@ -320,7 +281,6 @@ function startClash(A, castA, B, castB) {
   const clashPt = add(mid, { x: 0, y: air + STAGE.hit, z: 0 });
   const mixed = mixColor(S.A.color, S.B.color);
 
-  // ===== setup =====
   for (const e of all) {
     eff(e, "resistance", T.end + 10, 4);
     eff(e, "slowness", T.run, 255);
@@ -331,7 +291,6 @@ function startClash(A, castA, B, castB) {
     cmd(e, "camera @s fade time 0 0.3 0.7 color 0 0 0");
   }
 
-  // ===== the fighters: positions every tick while they move, animations from the list =====
   const place = (tick) => {
     for (const who of ["A", "B"]) {
       const e = F[who];
@@ -339,9 +298,7 @@ function startClash(A, castA, B, castB) {
       const other = feet(who === "A" ? "B" : "A", tick);
       try {
         e.teleport(feet(who, tick), { facingLocation: { x: other.x, y: other.y + 1.5, z: other.z }, keepVelocity: false });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   };
   place(0);
@@ -353,9 +310,7 @@ function startClash(A, castA, B, castB) {
   run(() => all.forEach((e) => {
     try {
       e.removeEffect("slowness");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }), T.run - 1);
   for (const [t, target, key] of ANIMS) {
     for (const who of ["A", "B"]) {
@@ -367,7 +322,6 @@ function startClash(A, castA, B, castB) {
     }
   }
 
-  // ===== the camera (participants only) =====
   for (let i = 0; i < SHOTS.length; i++) {
     const shot = outcome.even && SHOTS[i].even ? { ...SHOTS[i], ...SHOTS[i].even } : SHOTS[i];
     const next = SHOTS[i + 1]?.t ?? T.release;
@@ -381,7 +335,6 @@ function startClash(A, castA, B, castB) {
     if (shot.track) for (let t = shot.t + 2; t < next; t += 2) run(() => go(t + 2, 0.1), t);
   }
 
-  // ===== 1. the standoff =====
   sfx(dim, "aegis.clash_wind", mid, 2.5, 1);
   run(() => title("§l§fJUTSU CLASH", `${colorCode(S.A.color)}${name(A)} §7vs ${colorCode(S.B.color)}${name(B)}`, 22), 6);
   for (let t = 0; t < T.chargeA; t += 4) run(() => {
@@ -390,7 +343,6 @@ function startClash(A, castA, B, castB) {
     if (t < T.apart) for (const who of ["A", "B"]) api.particle(dim, "aegis:dust", feet(who, t));
   }, t);
 
-  // ===== 2–5. each gathers their jutsu =====
   const gather = (who, t0) => {
     const s = S[who];
     run(() => {
@@ -420,7 +372,6 @@ function startClash(A, castA, B, castB) {
       api.particle(dim, "aegis:cine_ring", feet(who, t0 + 40), s.color);
       sfx(dim, "aegis.transform", feet(who, t0 + 40), 1.6, 1.1);
     }, t0 + 40);
-    // from now until the burst the jutsu burns in their hand
     for (let t = t0 + 8; t < T.burst; t += 2) {
       run(() => {
         const h = handAt(who, t);
@@ -433,14 +384,12 @@ function startClash(A, castA, B, castB) {
   gather("A", T.chargeA);
   gather("B", T.chargeB);
 
-  // ===== 6–9. the eyes =====
   run(() => fog(mixed), T.eyes);
   for (const [dt, vol, pitch] of [[0, 2.4, 1], [11, 2.6, 1], [20, 2.8, 0.97], [26, 3, 0.94]]) run(() => sfx(dim, "aegis.clash_heartbeat", mid, vol, pitch), T.eyes + dt);
   run(() => {
     for (const p of players) cmd(p, "camera @s fade time 0.1 0.15 0.15 color 0 0 0");
   }, T.black);
 
-  // ===== 10–12. the charge and the leap =====
   if (canMeet) {
     run(() => {
       sfx(dim, "aegis.clash_dash", mid, 2.5, 1);
@@ -466,7 +415,6 @@ function startClash(A, castA, B, castB) {
     }, T.leap);
   }
 
-  // ===== 13–15. impact: the dome swells while they strain =====
   run(() => {
     for (const p of players) cmd(p, "camera @s fade time 0.03 0.06 0.2 color 255 255 255");
     sfx(dim, "aegis.clash_struggle", clashPt, 3, 1);
@@ -481,11 +429,9 @@ function startClash(A, castA, B, castB) {
       orb.setProperty("aegis:cg", Math.min(1, mixed[1] + 0.15));
       orb.setProperty("aegis:cb", Math.min(1, mixed[2] + 0.15));
       system.runTimeout(() => api.isValid(orb) && orb.remove(), T.burst - T.impact + 7);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, T.impact);
-  run(() => sfx(dim, "aegis.clash_dash", clashPt, 2, 0.6), T.impact + 15); // the dome surges out
+  run(() => sfx(dim, "aegis.clash_dash", clashPt, 2, 0.6), T.impact + 15);
   for (let t = T.impact + 1; t < T.burst; t += 2) {
     run(() => {
       const k = (t - T.impact) / (T.burst - T.impact);
@@ -500,7 +446,6 @@ function startClash(A, castA, B, castB) {
   }
   run(() => sfx(dim, "aegis.clash_heartbeat", mid, 3, 0.9), T.burst - 12);
 
-  // ===== 16. the burst =====
   run(() => impact(dim, mid, clashPt, S.A, S.B, players, nearby, tagFog), T.burst);
   run(() => resolve(A, B, outcome), T.burst + 3);
   for (let t = T.burst + 8; t < T.release; t += 5) run(() => {
@@ -518,7 +463,6 @@ function startClash(A, castA, B, castB) {
     shake(dim, mid, 0.35, 0.3, 32);
   }, T.land);
 
-  // ===== 17. who is left standing =====
   run(() => {
     const [w, l] = [F[outcome.win], F[outcome.lose]];
     for (const p of nearby) {
@@ -527,7 +471,6 @@ function startClash(A, castA, B, castB) {
     }
   }, T.result + 2);
 
-  // ===== finish =====
   system.runTimeout(() => {
     for (const p of nearby) if (ok(p)) cmd(p, `fog @s remove ${tagFog}`);
     for (const e of all) {
@@ -595,8 +538,6 @@ function impact(dim, mid, c, sa, sb, players, nearby, tagFog) {
   if (destructionOn()) crater(dim, mid, 4.6, 2.6);
 }
 
-// Carve a crater, a few layers per tick so it never spikes the server. Protected blocks and containers are skipped;
-// the rim is left cracked.
 function crater(dim, c, R, D) {
   const cx = Math.floor(c.x);
   const cy = Math.floor(c.y);
@@ -621,15 +562,11 @@ function crater(dim, c, R, D) {
           if (horiz <= edge) {
             try {
               b.setType("minecraft:air");
-            } catch {
-              /* ignore */
-            }
+            } catch {}
           } else if (horiz <= edge + 1.4 && dy <= 0 && !b.isLiquid && Math.random() < 0.45) {
             try {
-              b.setType(Math.random() < 0.5 ? "minecraft:cobblestone" : "minecraft:gravel");   // cracked rim
-            } catch {
-              /* ignore */
-            }
+              b.setType(Math.random() < 0.5 ? "minecraft:cobblestone" : "minecraft:gravel");
+            } catch {}
           }
         }
       }
@@ -637,8 +574,6 @@ function crater(dim, c, R, D) {
   });
 }
 
-// The burst lands: the loser takes the worst of it (both do when it's even). The fighters stay protected until the
-// cinematic lets them go.
 function resolve(A, B, outcome) {
   const F = { A, B };
   const hit = (e, frac) => {
@@ -647,9 +582,7 @@ function resolve(A, B, outcome) {
       e.removeEffect("resistance");
       const h = e.getComponent("minecraft:health");
       api.hurt(e, Math.min(isPlayer(e) ? 16 : 120, h.effectiveMax * frac), undefined, "entityExplosion");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     eff(e, "resistance", T.release - T.burst + 10, 4);
   };
   if (outcome.even) {
@@ -661,7 +594,6 @@ function resolve(A, B, outcome) {
   }
 }
 
-// ---------------------------------------------------------------------------
 export function initClash(helpers) {
   api = helpers;
   system.runInterval(() => {

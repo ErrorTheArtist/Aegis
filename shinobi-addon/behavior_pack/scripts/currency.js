@@ -1,20 +1,9 @@
-// Ryō — the shinobi currency. Every player has a Ryō wallet (shown on the HUD).
-// Enemies drop Ryō notes (aegis:ryo, 100 Ryō each); picking them up deposits them straight into the wallet.
-// Players can pay each other from the Shinobi Record, and swap old emeralds for Ryō at any shop.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
 export const RYO_ITEM = "aegis:ryo";
-export const NOTE_VALUE = 100; // one Ryō note
-export const EMERALD_RATE = 100; // one emerald exchanges for 100 Ryō
-// The economy (v1.58), set by the server's admins (Admin Panel → Economy, or /scriptevent aegis:economy):
-//   prices — what everything costs (shops, the merchant, training, repairs, hiring genin, fast travel), in % of the v1.57
-//            prices. Default 200%: twice as expensive.
-//   quests — the Ryō quests pay (Quest Board quests, starter and village quests, Kage missions, daily missions, story
-//            chapters, faction contracts), in % of the v1.57 rewards. Default 50%: half. Quests a Quest Giver was given by
-//            hand pay exactly what was set. Achievements, events, bounties and Ryō notes are not affected.
-// (v1.52 had already made everything 20% dearer: MARKUP. The prices setting multiplies on top of it.)
+export const NOTE_VALUE = 100;
+export const EMERALD_RATE = 100;
 const MARKUP = 1.2;
 const PRICE_PROP = "aegis:econ_prices";
 const QUEST_PROP = "aegis:econ_quests";
@@ -32,15 +21,12 @@ function setting(prop, def, [lo, hi]) {
 }
 export const pricePercent = () => setting(PRICE_PROP, DEFAULT_PRICES, PRICE_RANGE);
 export const questPercent = () => setting(QUEST_PROP, DEFAULT_QUESTS, QUEST_RANGE);
-// the multiplier on a price written in plain Ryō (the v1.51 prices)
 export const priceMultiplier = () => (MARKUP * pricePercent()) / 100;
 export const price = (ryo) => Math.max(1, Math.round(ryo * priceMultiplier()));
-// what a quest that was worth `n` Ryō pays now (rounded to tens)
 export function questRyo(n) {
   const v = ((Number(n) || 0) * questPercent()) / 100;
   return v <= 0 ? 0 : Math.max(10, Math.round(v / 10) * 10);
 }
-// Changes the economy (either setting may be left out) and tells the server.
 export function setEconomy({ prices, quests } = {}) {
   if (prices !== undefined) world.setDynamicProperty(PRICE_PROP, Math.max(PRICE_RANGE[0], Math.min(PRICE_RANGE[1], Math.round(prices))));
   if (quests !== undefined) world.setDynamicProperty(QUEST_PROP, Math.max(QUEST_RANGE[0], Math.min(QUEST_RANGE[1], Math.round(quests))));
@@ -72,7 +58,6 @@ export function addRyo(player, n, quiet = false) {
   if (!quiet) player.onScreenDisplay?.setActionBar(`§6+${fmtRyo(n)}`);
 }
 
-// Takes `n` Ryō if the player can afford it. Returns true on success.
 export function spendRyo(player, n) {
   const have = getRyo(player);
   if (have < n) return false;
@@ -84,7 +69,6 @@ function container(player) {
   return player.getComponent("minecraft:inventory")?.container;
 }
 
-// Ryō notes in the inventory go straight into the wallet.
 function depositNotes(player) {
   const inv = container(player);
   if (!inv) return;
@@ -101,7 +85,6 @@ function depositNotes(player) {
   }
 }
 
-// Swaps every emerald in the inventory for Ryō. Returns how many were exchanged.
 export function exchangeEmeralds(player) {
   const inv = container(player);
   if (!inv) return 0;
@@ -116,7 +99,6 @@ export function exchangeEmeralds(player) {
   return n;
 }
 
-// Shinobi Record → Wallet: pay another player.
 export async function walletMenu(player) {
   const f = new ActionFormData()
     .title("§l§6Ryō Wallet")
@@ -154,10 +136,6 @@ export function initCurrency(helpers) {
     for (const p of world.getAllPlayers()) depositNotes(p);
   }, 10);
 
-  // /scriptevent aegis:economy                       — the current settings
-  // /scriptevent aegis:economy prices 300            — everything costs 300% of the v1.57 prices
-  // /scriptevent aegis:economy quests 25             — quests pay 25% of their v1.57 Ryō
-  // /scriptevent aegis:economy reset                 — back to the defaults (200% / 50%)
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
     if (id !== "aegis:economy") return;
     const tell = (t) => (p?.typeId === "minecraft:player" ? p.sendMessage(t) : world.sendMessage(t));
@@ -169,7 +147,6 @@ export function initCurrency(helpers) {
     tell(`${economyText()}\n§7Change it: §f/scriptevent aegis:economy prices <${PRICE_RANGE.join("-")}>§7 · §fquests <${QUEST_RANGE.join("-")}>§7 · §freset`);
   });
 
-  // /scriptevent aegis:ryo [give <n> | take <n> | set <n>] — admin tools; no argument shows the balance
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
     if (id !== "aegis:ryo" || p?.typeId !== "minecraft:player") return;
     const [cmd, arg] = String(message ?? "").trim().toLowerCase().split(/\s+/);

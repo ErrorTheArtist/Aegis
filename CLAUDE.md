@@ -4,6 +4,14 @@ A Naruto add-on for Minecraft Bedrock, in `shinobi-addon/`. This file explains *
 into the game**: Tailed Beasts and other big bosses, humanoid NPCs and legends, swords (held items), armour, summons
 and effect models. Read it before adding or changing any model.
 
+## No comments in the add-ons
+
+The user's rule, for every add-on here (Naruto, Jujutsu Legacy and the One Piece packs): **no comments and no
+docstrings** in scripts, tools, tests or build scripts, and generators must not write comment headers into the files
+they produce. Explanations belong in this file or the README, never in the code. The only comments allowed are the
+credit/licence notices (the Jujutsu Legacy authorship line in `credits.js`, the One Piece packs' original-author and
+no-redistribution notices).
+
 ## The one rule: models are generated, never hand-edited
 
 Every model, texture, attachable, client entity and most entity/item JSON is **written by a Python generator in

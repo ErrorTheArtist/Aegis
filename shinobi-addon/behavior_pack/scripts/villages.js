@@ -1,16 +1,3 @@
-// Village loyalty: a [Village] tag over your head, no friendly fire between village-mates (toggle for events),
-// a village chat, a Return Home jutsu, and Village Honor — every kill earns honor for you and your village, shown on
-// the village leaderboard in the Shinobi Record (Village button).
-//   /scriptevent aegis:village friendlyfire on|off   — allow village-mates to hurt each other (e.g. for a tournament)
-//   /scriptevent aegis:village honor                 — print the village leaderboard
-//
-// Choosing a village: the first time a player joins (or the first time after this update) they pick one of the
-// great nations, get teleported there (it becomes their spawn point), receive a starter kit, and only then roll
-// their clan and chakra nature and begin the starter quests.
-//   /scriptevent aegis:village            — show your village
-//   /scriptevent aegis:village choose     — pick again (admins / testing)
-//   /scriptevent aegis:village home       — go back to your village
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -26,8 +13,6 @@ export const VILLAGES = {
 };
 const SHORT = { leaf: "Leaf", sand: "Sand", rain: "Rain", stone: "Stone", cloud: "Cloud", mist: "Mist" };
 
-// Village spirit: every village's own element hits 10% harder after you cast one of its jutsu (the Rain: any jutsu,
-// while it rains), and each village has one more perk of its own.
 export const VILLAGE_PERKS = {
   leaf: { element: "fire", name: "Will of Fire", text: "Fire Release jutsu +10% damage · +10% chakra regen", regen: 1.1 },
   sand: { element: "wind", name: "Desert Shield", text: "Wind Release jutsu +10% damage · 6% chance the sand blocks a hit", block: 0.06 },
@@ -44,7 +29,6 @@ export const villageEffectLevels = (player) => villagePerk(player)?.effects ?? {
 let raining = false;
 export const isRaining = () => raining;
 
-// Every village's shinobi gear: its headband (worn for faster chakra regen) and its flak jacket.
 export const VILLAGE_GEAR = {
   leaf: { headband: "aegis:headband", headbandName: "Hidden Leaf Headband", jacket: "aegis:flak_jacket", jacketName: "Leaf Flak Jacket" },
   sand: { headband: "aegis:sand_headband", headbandName: "Hidden Sand Headband", jacket: "aegis:sand_flak_jacket", jacketName: "Sand Flak Jacket" },
@@ -53,7 +37,6 @@ export const VILLAGE_GEAR = {
   stone: { headband: "aegis:stone_headband", headbandName: "Hidden Stone Headband", jacket: "aegis:stone_flak_jacket", jacketName: "Stone Flak Jacket" },
   rain: { headband: "aegis:rain_headband", headbandName: "Hidden Rain Headband", jacket: "aegis:rain_cloak", jacketName: "Rain Cloak" },
 };
-// One block per blow: the Sand perk and the Sand / Kazekage sets never both refund the same hit.
 const blockTick = new Map();
 export function claimBlock(entity) {
   const t = system.currentTick;
@@ -64,14 +47,13 @@ export function claimBlock(entity) {
 export const HEADBANDS = new Set([...Object.values(VILLAGE_GEAR).map((g) => g.headband),
   ...["leaf", "sand", "mist", "cloud", "stone", "rain"].map((v) => (v === "leaf" ? "aegis:headband_scratched" : `aegis:${v}_headband_scratched`))]);
 export const gearOf = (player) => VILLAGE_GEAR[getVillage(player)] ?? VILLAGE_GEAR.leaf;
-const GEAR_PROP = "aegis:vgear"; // got their village's headband (v1.51)
+const GEAR_PROP = "aegis:vgear";
 const KAGE_OF = { hokage: "leaf", kazekage: "sand", mizukage: "mist", raikage: "cloud", tsuchikage: "stone" };
-const STATS_PROP = "aegis:vstats"; // world: { leaf: { members, honor, top: [[name, honor], ...] }, ... }
-const COUNTED_PROP = "aegis:vcounted"; // player: the village this player is counted as a member of
+const STATS_PROP = "aegis:vstats";
+const COUNTED_PROP = "aegis:vcounted";
 const HONOR_PROP = "aegis:honor";
 const FF_PROP = "aegis:ff";
-const HOME_CD = 12000; // Return Home: 10 min
-// honor per kill
+const HOME_CD = 12000;
 const HONOR = { monster: 1, ninja: 3, akatsuki: 25, legend: 40, bijuu: 60, juubi: 150 };
 const BEASTS = ["shukaku", "matatabi", "isobu", "son_goku", "kokuo", "saiken", "chomei", "gyuki", "kurama"];
 const PROP = "aegis:village";
@@ -79,7 +61,7 @@ const KIT_PROP = "aegis:starter_kit";
 const STARTER_KIT = [["aegis:kusanagi", 1], ["aegis:kunai", 8], ["aegis:chakra_pill", 3], ["aegis:ramen", 2]];
 
 let api;
-let after = () => {}; // clan roll → nature roll → starter quests (set by main.js)
+let after = () => {};
 const asking = new Set();
 
 export function getVillage(player) {
@@ -93,13 +75,8 @@ export function getVillage(player) {
 export const villageLabel = (v) => (VILLAGES[v] ? `${VILLAGES[v].color}${VILLAGES[v].name}` : "§8none");
 export const villageTag = (v) => (VILLAGES[v] ? `${VILLAGES[v].color}[${SHORT[v]}]§r ` : "");
 
-// ---------------------------------------------------------------------------
-// Leaving the village (v1.54): from the Shinobi Record → Village. You become a rogue ninja (missing-nin): no village
-// perks, no protection from your old village-mates, no Return Home or village quests — and a scratched headband.
-// Only a server admin can let a rogue join a village again (/scriptevent aegis:village choose, run as that player).
-// ---------------------------------------------------------------------------
-const ROGUE_PROP = "aegis:rogue_of"; // the village a rogue left
-const LEFT_PROP = "aegis:left_village"; // has ever left a village (titles care)
+const ROGUE_PROP = "aegis:rogue_of";
+const LEFT_PROP = "aegis:left_village";
 export const SCRATCHED = { leaf: "aegis:headband_scratched", sand: "aegis:sand_headband_scratched", mist: "aegis:mist_headband_scratched",
   cloud: "aegis:cloud_headband_scratched", stone: "aegis:stone_headband_scratched", rain: "aegis:rain_headband_scratched" };
 export function rogueOf(player) {
@@ -120,9 +97,6 @@ export function everLeft(player) {
 }
 export const rogueTag = "§c[Rogue]§r ";
 
-// ---------------------------------------------------------------------------
-// Friendly fire
-// ---------------------------------------------------------------------------
 export const friendlyFire = () => !!world.getDynamicProperty(FF_PROP);
 export function setFriendlyFire(on) {
   world.setDynamicProperty(FF_PROP, on ? true : undefined);
@@ -134,9 +108,6 @@ export function sameVillage(a, b) {
   return !!v && v === getVillage(b);
 }
 
-// ---------------------------------------------------------------------------
-// Village stats: members, honor, top shinobi
-// ---------------------------------------------------------------------------
 function readStats() {
   let s;
   try {
@@ -151,7 +122,6 @@ const writeStats = (s) => world.setDynamicProperty(STATS_PROP, JSON.stringify(s)
 
 export const getHonor = (p) => Number(p.getDynamicProperty(HONOR_PROP) ?? 0) || 0;
 
-// Keeps the member count right when a player chooses (or changes) a village.
 function syncMember(player) {
   const v = getVillage(player);
   const c = player.getDynamicProperty(COUNTED_PROP);
@@ -189,9 +159,7 @@ function killHonor(dead) {
   if (t === "aegis:juubi") return HONOR.juubi;
   try {
     if (dead.matches?.({ families: ["monster"] })) return HONOR.monster;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return 0;
 }
 
@@ -203,7 +171,6 @@ function kageHolders() {
   }
 }
 
-// The most honored shinobi of every village together (from each village's top five).
 export function topHonor(n = 5) {
   const s = readStats();
   return Object.keys(VILLAGES).flatMap((v) => s[v].top.map(([name, honor]) => ({ name, honor, village: v })))
@@ -228,11 +195,7 @@ export function leaderboardText() {
     .join("\n");
 }
 
-// ---------------------------------------------------------------------------
-// Village menu (from the Shinobi Record)
-// ---------------------------------------------------------------------------
-const lastHurt = new Map(); // player id -> tick
-// Hit by an enemy in the last 10 seconds (no Return Home or Fast Travel then).
+const lastHurt = new Map();
 export const inFight = (player) => (lastHurt.get(player.id) ?? -1e9) > system.currentTick - 200;
 
 export async function villageMenu(player) {
@@ -335,9 +298,6 @@ function returnHome(player) {
   system.runTimeout(() => api.isValid(player) && (api.particle(player.dimension, "aegis:smoke_puff", player.location), showTitle(player, `${VILLAGES[v].color}${VILLAGES[v].name}`, { subtitle: "§7Welcome home", stayDuration: 30 })), 4);
 }
 
-// ---------------------------------------------------------------------------
-// Sand Gourd (Hidden Sand's village quest reward): Sand Coffin / Sand Shield
-// ---------------------------------------------------------------------------
 export const GOURD = "aegis:sand_gourd";
 const SAND = [0.85, 0.72, 0.45];
 export function handleGourdUse(player, itemStack) {
@@ -359,9 +319,7 @@ export function handleGourdUse(player, itemStack) {
     api.anim(player, "animation.aegis.both_palms");
     try {
       player.addEffect("resistance", 80, { amplifier: 2, showParticles: false });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     for (let k = 0; k < 80; k += 5) system.runTimeout(() => api.isValid(player) && api.particle(player.dimension, "aegis:cine_ring", player.location, SAND), k);
     sfx(dim, "aegis.whoosh", player.location, 1, 0.6);
     player.onScreenDisplay.setActionBar("§6Sand Shield §7— damage reduced for 4s");
@@ -381,9 +339,7 @@ export function handleGourdUse(player, itemStack) {
     sfx(dim, "aegis.whoosh", t.location, 1.2, 0.5);
     try {
       t.addEffect("slowness", 40, { amplifier: 6 });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     for (let k = 0; k < 20; k += 2) {
       system.runTimeout(() => {
         if (!api.isValid(t)) return;
@@ -408,17 +364,12 @@ function goHome(player, v) {
   const overworld = world.getDimension("overworld");
   try {
     player.teleport({ x: V.pos.x + 0.5, y: V.pos.y, z: V.pos.z + 0.5 }, { dimension: overworld });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     player.setSpawnPoint({ dimension: overworld, x: V.pos.x, y: V.pos.y, z: V.pos.z });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Players who chose their village before v1.51 (whose starter kit had no headband): one headband of their own village.
 function giftHeadband(player) {
   if (player.getDynamicProperty(GEAR_PROP)) return;
   player.setDynamicProperty(GEAR_PROP, true);
@@ -451,7 +402,6 @@ function giveKit(player) {
   player.sendMessage(`§7You received your starter kit: §fKusanagi§7, kunai, Soldier Pills, ramen and your §f${gearOf(player).headbandName}§7.`);
 }
 
-// Shows the choice until the player picks (forms can't open while the world is still loading).
 export async function askVillage(player, force = false) {
   if (asking.has(player.id) || (!force && getVillage(player))) return;
   asking.add(player.id);
@@ -465,13 +415,12 @@ export async function askVillage(player, force = false) {
     const r = await f.show(player);
     if (r.canceled || r.selection === undefined) {
       asking.delete(player.id);
-      // closed or the screen was busy: ask again shortly
       system.runTimeout(() => api.isValid(player) && askVillage(player, force), 60);
       return;
     }
     const v = ids[r.selection];
     player.setDynamicProperty(PROP, v);
-    player.setDynamicProperty(ROGUE_PROP, undefined); // (an admin letting a rogue back in)
+    player.setDynamicProperty(ROGUE_PROP, undefined);
     asking.delete(player.id);
     goHome(player, v);
     syncMember(player);
@@ -496,33 +445,27 @@ export function initVillages(helpers, onChosen) {
   if (onChosen) after = onChosen;
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     if (!getVillage(player) && !isRogue(player)) system.runTimeout(() => api.isValid(player) && askVillage(player), 40);
-    else if (!getVillage(player)) return; // a rogue ninja
+    else if (!getVillage(player)) return;
     else {
-      syncMember(player); // players from before the leaderboard existed
+      syncMember(player);
       if (!player.getDynamicProperty(GEAR_PROP)) system.runTimeout(() => api.isValid(player) && giftHeadband(player), 60);
     }
   });
 
-  // The Rain's spirit follows the weather.
   try {
     const w = world.getDimension("overworld").getWeather?.();
     if (w) raining = String(w) !== "Clear";
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   world.afterEvents.weatherChange?.subscribe(({ newWeather, dimension }) => {
     if (!dimension || String(dimension).includes("overworld")) raining = String(newWeather) !== "Clear";
   });
 
-  // Village perks that need a moment of their own: poison immunity (Rain), the sand's block (Sand), less damage (Stone).
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       for (const id of villagePerk(p)?.immune ?? []) {
         try {
           if (p.getEffect(id)) p.removeEffect(id);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
   }, 10);
@@ -543,12 +486,9 @@ export function initVillages(helpers, onChosen) {
         api.sound(hurtEntity.dimension, "dig.sand", hurtEntity.location, 0.8, 0.8);
         hurtEntity.onScreenDisplay.setActionBar("§6The sand blocks the blow!");
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
-  // Village honor for every kill (yours or your companions' / summons')
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     let k = damageSource?.damagingEntity;
     if (!k || deadEntity.typeId === "minecraft:player") return;
@@ -570,8 +510,6 @@ export function initVillages(helpers, onChosen) {
     if (n) addHonor(k, n);
   });
 
-  // No friendly fire: village-mates' blows can't land (weakness while aiming at one), and anything that still gets
-  // through (arrows, splash, summons) is healed straight back.
   system.runInterval(() => {
     if (friendlyFire()) return;
     for (const p of world.getAllPlayers()) {
@@ -585,9 +523,7 @@ export function initVillages(helpers, onChosen) {
       if (t && sameVillage(p, t)) {
         try {
           p.addEffect("weakness", 6, { amplifier: 50, showParticles: false });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
   }, 3);
@@ -597,9 +533,7 @@ export function initVillages(helpers, onChosen) {
     if (a && a.typeId !== "minecraft:player") {
       try {
         a = world.getEntity(a.getDynamicProperty("aegis:owner")) ?? a;
-      } catch {
-        /* keep */
-      }
+      } catch {}
     }
     if (!sameVillage(hurtEntity, a)) {
       if (a) lastHurt.set(hurtEntity.id, system.currentTick);
@@ -608,9 +542,7 @@ export function initVillages(helpers, onChosen) {
     try {
       const h = hurtEntity.getComponent("minecraft:health");
       if (h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     a.onScreenDisplay?.setActionBar(`§aYou can't hurt a fellow ${villageLabel(getVillage(a))}§a shinobi.`);
   });
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {

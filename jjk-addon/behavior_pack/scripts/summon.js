@@ -1,13 +1,3 @@
-// Shared by the techniques added in 1.7: a shikigami that fights for its summoner, an effect model flown along a path
-// (a crow, an auspicious beast, Rika's reach), and a small "status" store for marks that last a few seconds.
-//
-//   summonShikigami(owner, typeId, loc, secs, label)  a real mob (family "shikigami") tamed to its owner: it fights what
-//                                                    its owner fights, is never hit by its owner's techniques (owner
-//                                                    property, see core.canHit) and leaves after `secs`
-//   fly(dim, typeId, event, a, b, ticks, opts)       an effect model glides from a to b (eased, optional arc), facing
-//                                                    where it flies; opts.trail(pos, age) every tick, opts.onArrive(b)
-//   marks                                            mark(e, kind, ticks) / marked(e, kind) — rot, crow sight…
-
 import { system } from "@minecraft/server";
 import { setProp, nameOf, fx, COLOR, task, valid, removeFx, tp, V, alive, spawnFx, now } from "./core.js";
 
@@ -21,19 +11,13 @@ export function summonShikigami(owner, typeId, loc, secs, label) {
   setProp(e, "owner", owner.id);
   try {
     e.nameTag = `§7${nameOf(owner)}'s ${label}`;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     e.getComponent("minecraft:tameable")?.tame(owner);
-  } catch {
-    /* (an NPC owner can't tame: it still hunts curses and monsters) */
-  }
+  } catch {}
   try {
     e.triggerEvent("jjk:tamed");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   fx(owner.dimension, "jjk:smoke", loc, COLOR.dark, 1.2);
   task((age) => {
     if (!valid(e)) return false;
@@ -55,22 +39,18 @@ export function fly(dim, typeId, event, a, b, ticks, opts = {}) {
     if (e && valid(e)) tp(e, pos, { facingLocation: V.add(pos, dir) });
     try {
       opts.trail?.(pos, age);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (u < 1) return true;
     try {
       opts.onArrive?.(b);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (!opts.keep) removeFx(e);
     return false;
   }, ticks + 2);
   return e;
 }
 
-const markMap = new Map(); // "kind:id" -> tick until
+const markMap = new Map();
 export function mark(e, kind, ticks) {
   if (!e?.id) return;
   const k = `${kind}:${e.id}`;

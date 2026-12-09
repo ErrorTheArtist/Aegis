@@ -1,20 +1,3 @@
-// The Bingo Book (v1.55) — bounties on players, and a record of who each shinobi has defeated.
-//   Shinobi Record → Bingo Book: the most wanted shinobi, your own bounty, place a bounty, your PvP record.
-//   • Place a bounty: pick an online player and pay at least 1,000 Ryō — it's added to the price on their head
-//     (anonymously, like a real bounty).
-//   • Claim it: defeat the wanted player (your clone, companion or summon counts) and the whole bounty is paid to you.
-//   • v1.62: every player kill is worth 50,000 (the admins can change it: Admin Panel → Server Settings) —
-//       HONOR for justice: a village shinobi who defeats a wanted player or a rogue ninja;
-//       BOUNTY for anything else: a rogue's kills, or a village shinobi cutting down someone who wasn't wanted.
-//     (Before v1.62 a killer's bounty grew by 1,000 Ryō + 50 per level of the victim.)
-//   • A bounty of 100,000 Ryō or more shows [Wanted] over your name.
-//   • Your PvP record counts the players you've defeated and the bounties you've claimed, and remembers if you've ever
-//     defeated a Kage, the Toad Sage, or a feared and respected Jōnin (Jōnin rank and 10,000+ honor) — the titles in the
-//     Shinobi Record check these, and the bounty amounts.
-//   /scriptevent aegis:bounty                     — the ten most wanted
-//   /scriptevent aegis:bounty set <player> <ryo>  — set a player's bounty (admins)
-//   /scriptevent aegis:bounty clear <player>      — clear it
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getRyo, addRyo, spendRyo, fmtRyo } from "./currency.js";
@@ -24,12 +7,11 @@ import { isRogue, getHonor, getVillage, addHonor } from "./villages.js";
 import { getKage, sanninOf } from "./armor.js";
 import { anbuBountyBonus, factionProgress } from "./factions.js";
 
-const BOOK = "aegis:bingo"; // world: { [player id]: { n: name, b: bounty } }
-const RECORD = "aegis:pvp"; // player: { kills, claimed, kage, toad, jonin }
+const BOOK = "aegis:bingo";
+const RECORD = "aegis:pvp";
 export const MIN_BOUNTY = 1000;
 export const WANTED_AT = 100000;
 const FEARED_HONOR = 10000;
-// v1.62: what one player kill is worth, in honor or in bounty
 const KILL_PROP = "aegis:kill_reward";
 export const KILL_REWARD_DEFAULT = 50000;
 export const KILL_REWARD_RANGE = [0, 500000];
@@ -47,7 +29,6 @@ export function setKillReward(n) {
   world.sendMessage(`§6Bingo Book:§7 every player kill is now worth §f${v.toLocaleString("en-US")}§7 honor or bounty.`);
   return v;
 }
-// Does defeating `victim` earn `killer` honor (justice) rather than a bounty?
 export const isJustice = (killer, victim) => !!getVillage(killer) && !isRogue(killer) && (bountyOf(victim) > 0 || isRogue(victim));
 
 let api;
@@ -96,7 +77,6 @@ export function pvpRecord(p) {
 export const mostWanted = (n = 10) =>
   Object.entries(readBook()).filter(([, e]) => e.b > 0).sort((a, b) => b[1].b - a[1].b).slice(0, n).map(([id, e]) => ({ id, name: e.n, bounty: e.b }));
 
-// The player behind a kill: the player, or the owner of the clone / companion / summon that landed it.
 function killerOf(damageSource) {
   let k = damageSource?.damagingEntity;
   if (k && k.typeId !== "minecraft:player") {
@@ -110,19 +90,17 @@ function killerOf(damageSource) {
   return k?.typeId === "minecraft:player" ? k : undefined;
 }
 
-// A player defeated another: the record, the bounty on the victim (claimed), and 50,000 honor or bounty for the killer.
 export function onPlayerKill(killer, victim) {
   const rec = pvpRecord(killer);
   rec.kills = (rec.kills ?? 0) + 1;
   if (getKage(victim)) rec.kage = true;
-  if (sanninOf(victim) === "jiraiya" || victim.hasTag?.("toad_sage")) rec.toad = true; // (v1.65: or the holder of the Toad Sage title)
+  if (sanninOf(victim) === "jiraiya" || victim.hasTag?.("toad_sage")) rec.toad = true;
   if (getRank(victim) >= 2 && getHonor(victim) >= FEARED_HONOR) rec.jonin = true;
   if (isWarKill(killer, victim)) {
-    // (v1.64) the Great Shinobi War: a kill there is war — merit (war.js), never bounty, honor or a claimed bounty
     killer.setDynamicProperty(RECORD, JSON.stringify(rec));
     return { war: true };
   }
-  const justice = isJustice(killer, victim); // (decided before the victim's bounty is claimed)
+  const justice = isJustice(killer, victim);
   const out = claim(killer, victim, rec);
   const reward = killReward();
   if (reward > 0) {
@@ -141,7 +119,6 @@ export function onPlayerKill(killer, victim) {
   return out;
 }
 
-// The victim's bounty, if any, goes to the killer.
 function claim(killer, victim, rec) {
   const wanted = bountyOf(victim);
   if (wanted > 0) {
@@ -152,7 +129,7 @@ function claim(killer, victim, rec) {
     addRyo(killer, wanted, true);
     world.sendMessage(`§6${killer.name}§e claimed the §6${fmtRyo(wanted)}§e bounty on §c${victim.name}§e!`);
     killer.onScreenDisplay?.setActionBar(`§6Bounty claimed: +${fmtRyo(wanted)}`);
-    const extra = anbuBountyBonus(killer, victim, wanted); // (v1.56) the village pays its Anbu half again for a rogue
+    const extra = anbuBountyBonus(killer, victim, wanted);
     if (extra) {
       addRyo(killer, extra, true);
       killer.sendMessage(`§8[Anbu]§7 The village adds §6${fmtRyo(extra)}§7 for bringing a missing-nin to justice.`);
@@ -164,9 +141,6 @@ function claim(killer, victim, rec) {
   return {};
 }
 
-// ---------------------------------------------------------------------------
-// The Bingo Book page (Shinobi Record → Bingo Book)
-// ---------------------------------------------------------------------------
 export async function bingoBook(player, back) {
   const top = mostWanted(10);
   const rec = pvpRecord(player);
@@ -257,11 +231,8 @@ export function initBounty(helpers) {
     if (!killer || killer.id === deadEntity.id) return;
     try {
       onPlayerKill(killer, deadEntity);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
-  // keep names in the book current (a player who renamed)
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     if (!initialSpawn) return;
     const book = readBook();
@@ -274,7 +245,6 @@ export function initBounty(helpers) {
     if (id !== "aegis:bounty") return;
     const tell = (t) => (by?.typeId === "minecraft:player" ? by.sendMessage(t) : world.sendMessage(t));
     const [cmd, name, amount] = String(message ?? "").trim().split(/\s+/);
-    // (v1.62) what every player kill is worth — also Admin Panel → Server Settings
     if (cmd === "reward") {
       if (name !== undefined && name !== "") setKillReward(name);
       return tell(`§7Every player kill is worth §f${killReward().toLocaleString("en-US")}§7 honor or bounty §8(0 = off; default ${KILL_REWARD_DEFAULT.toLocaleString("en-US")})§7.`);

@@ -1,15 +1,8 @@
-// Straw Doll Technique (Nobara's technique) — of no clan. A hammer, nails, and a straw doll: anything you've hurt has
-// left a piece of itself behind, and what you do to the doll happens to them.
-//   Hairpin                three nails fly out; a moment later every nail that struck bursts.
-//   Resonance              strike the doll: the last enemy you hurt (within 64 blocks) takes the blow, wherever it is.
-//   Nail Barrage           (Grade 2) slam the hammer down: nails burst out in every direction.
-//   Resonance: Cursed Doll (Grade 1) every enemy you've hurt in the last 30 s takes the blow at once.
-
 import { V, eye, look, fx, sound, mid, anim, COLOR, effect, bar, alive, byId, later, now } from "./core.js";
 import { hurt, hitHooks } from "./combat.js";
 import { projectile } from "./projectile.js";
 
-const pieces = new Map(); // caster id -> Map(target id -> tick of the last hit)
+const pieces = new Map();
 hitHooks.push((caster, target) => {
   if (!caster?.id || !target?.id) return;
   const m = pieces.get(caster.id) ?? new Map();
@@ -17,7 +10,6 @@ hitHooks.push((caster, target) => {
   if (m.size > 24) m.delete(m.keys().next().value);
   pieces.set(caster.id, m);
 });
-// Enemies this caster has a piece of: hurt within `ticks`, still alive, same dimension, within `range` blocks.
 export function piecesOf(caster, ticks = 600, range = 64) {
   const out = [];
   for (const [id, t] of pieces.get(caster.id) ?? []) {

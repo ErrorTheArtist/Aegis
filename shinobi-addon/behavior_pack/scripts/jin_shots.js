@@ -1,20 +1,4 @@
-// Tailed Beast Mode transformation cinematic — the shot list. Pure data (no imports) so tools/jin_preview.py can render
-// the storyboard offline from exactly what the game plays.
-//
-// Positions are (f, r, h): blocks in FRONT of the Jinchūriki, to their RIGHT, and ABOVE their feet. Times are game
-// ticks (20 per second) from the moment the cloak goes on. A shot with ease = 0 is a cut; with ease > 0 the camera
-// glides there over that many seconds.
-//
-// Everything is timed with the player animation (animation.aegis.jin_transform / _m) and the cloak's own "form"
-// animation (tools/gen_jinchuriki.py: the shroud bubbles up at 1.18–1.6 s, the ears pop at 1.62 s, the tails sprout
-// from 2.05 s, one every 0.13 s), so the shroud forms and the tails grow in front of the camera.
-//
-// Feral (V1): the seal burns — ba-dum 8, BA-DUM 17 — the chakra erupts 24 → down on all fours 41 → the tails sprout
-// 41+ → coil 67 → ROAR 72 (shockwave) → hero shot, title 78 → camera and movement return 106.
-// Mastered: calm in the Ram seal → golden flash 24 → the flames rise, the tails sprout 41+ → a shout of power 72 →
-// confident stance, title 78 → 106.
-
-export const EQUIP_LAG = 1; // the cloak goes on about a tick before the cinematic starts
+export const EQUIP_LAG = 1;
 
 export const FERAL = {
   ANIM: "animation.aegis.jin_transform",

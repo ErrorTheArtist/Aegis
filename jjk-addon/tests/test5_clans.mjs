@@ -1,5 +1,3 @@
-// Clans and clan-bound techniques, clan perks, the two clanless techniques, and the credits (including a copy with
-// its credits edited out).
 import { H, mkPlayer, spawn, tick, fire, use, melee, inv, check, done, hp, answers, world } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -14,7 +12,6 @@ const C = await import("./combat.mjs");
 const Cl = await import("./clans.mjs");
 const Cr = await import("./credits.mjs");
 
-// --- blood: a clan technique never awakens outside its clan ---------------------------------------------------
 for (const clan of Object.keys(Cl.CLANS)) {
   const seen = new Set();
   for (let i = 0; i < 4000; i++) seen.add(Cl.rollTechnique(clan));
@@ -29,7 +26,6 @@ const OPEN_TECHS = ["boogie", "straw_doll", "ratio", "shrine", "disaster_flames"
 check("the eight open techniques have no clan", OPEN_TECHS.every((t) => !Cl.BOUND[t] && Cl.OPEN[t] > 0));
 check("…and every clanless sorcerer can roll each of them", (() => { const s = new Set(); for (let i = 0; i < 6000; i++) s.add(Cl.rollTechnique("clanless")); return OPEN_TECHS.every((t) => s.has(t)); })());
 
-// --- a player: their clan rules their rerolls ------------------------------------------------------------------
 const p = mkPlayer("Maki");
 p._props["jjk:clan"] = "zenin";
 await fire("w.playerSpawn", { player: p, initialSpawn: true });
@@ -45,7 +41,6 @@ for (let i = 0; i < 40; i++) {
 }
 check("Cursed Womb rerolls stay within the clan's blood (40 rerolls)", ok);
 
-// --- innate-bound moves --------------------------------------------------------------------------------------------
 T.setTechnique(p, "blood");
 check("being given a clan technique makes you of that clan", p._props["jjk:clan"] === "kamo");
 p._inv.addItem(new ItemStack("jjk:blue", 1));
@@ -55,7 +50,6 @@ check("someone else's technique won't work for you", p._bars.at(-1)?.includes("O
 await tick(101);
 check("…and its item is taken away", !inv(p).includes("jjk:blue"));
 
-// --- perks ---------------------------------------------------------------------------------------------------------
 const base = (clan) => { p._props["jjk:clan"] = clan; return Gr.maxCE(p); };
 check("Gojo: +15% max cursed energy", base("gojo") === Math.round(base("clanless") * 1.15), `${base("gojo")} vs ${base("clanless")}`);
 p._props["jjk:clan"] = "kamo";
@@ -66,22 +60,21 @@ check("clanless: +15% XP", p._props["jjk:xp"] === 115, p._props["jjk:xp"]);
 Gr.addXp(p, 100, "admin", true);
 check("…but not on admin XP", p._props["jjk:xp"] === 215);
 p._props["jjk:xp"] = 0;
-T.setTechnique(p, "cursed_speech"); // Inumaki
+T.setTechnique(p, "cursed_speech");
 T.resetCooldowns(p);
 const z = spawn("minecraft:zombie", { x: 0, y: 64, z: 4 }); z._max = 300; z._hp = 300;
 await use(p, "jjk:speech_blast_away");
 check("Inumaki: cooldowns 10% shorter (6 s -> 5.4 s)", Math.abs(T.cooldownLeft(p, "speech_blast_away") - 5.4) < 0.06, T.cooldownLeft(p, "speech_blast_away"));
-T.setTechnique(p, "heavenly"); // Zen'in
-p.selectedSlotIndex = p._inv._slots.findIndex((s) => !s); // (bare-handed: a cursed tool would add its own mastery and combo)
+T.setTechnique(p, "heavenly");
+p.selectedSlotIndex = p._inv._slots.findIndex((s) => !s);
 const realRandom = Math.random; Math.random = () => 0.99;
 await tick(12); z._lastHurt = -99; z._dmgLog.length = 0;
 await melee(p, z, 10); await tick(1);
 Math.random = realRandom;
 check("Zen'in: +10% melee", Math.abs((z._dmgLog.at(-1)?.amount ?? 0) - 11) < 0.01, JSON.stringify(z._dmgLog));
 
-// --- players from before clans ----------------------------------------------------------------------------------------
 const old = mkPlayer("Veteran", { x: 6, y: 64, z: 0 });
-old._props["jjk:technique"] = "ten_shadows"; // v1.0.0 player: a technique, no clan
+old._props["jjk:technique"] = "ten_shadows";
 await fire("w.playerSpawn", { player: old, initialSpawn: true });
 await tick(61);
 check("v1.0 players get the clan their technique came from", old._props["jjk:clan"] === "zenin" && old._props["jjk:technique"] === "ten_shadows");
@@ -90,7 +83,6 @@ await fire("w.playerSpawn", { player: old2, initialSpawn: true });
 await tick(61);
 check("…clanless for techniques of no clan", old2._props["jjk:clan"] === "clanless");
 
-// --- admin: clan command rerolls a technique the new blood doesn't allow ------------------------------------------------
 p.addTag("jjk_admin");
 T.setTechnique(p, "limitless");
 await fire("s.scriptEventReceive", { id: "jjk:clan", message: "kamo", sourceEntity: p });
@@ -99,7 +91,6 @@ await fire("s.scriptEventReceive", { id: "jjk:technique", message: "limitless", 
 check("jjk:technique limitless: makes them Gojo", p._props["jjk:clan"] === "gojo" && p._props["jjk:technique"] === "limitless");
 await fire("s.scriptEventReceive", { id: "jjk:credits", message: "", sourceEntity: p });
 check("jjk:credits", p._msgs.at(-1).includes("errorlegend") && p._msgs.at(-1).includes("Discord"));
-// the admin editor: pick a clan, keep an incompatible technique -> rerolled into the clan
 globalThis.formLog = [];
 const others = world.getAllPlayers().sort((a, b) => a.name.localeCompare(b.name));
 answers.push({ selection: 0 }, { selection: others.indexOf(old) }, { formValues: [Object.keys(Cl.CLANS).indexOf("inumaki"), Object.keys(T.TECHNIQUES).indexOf("ten_shadows"), 0, 0, false, false] });
@@ -107,7 +98,6 @@ const { adminMenu } = await import("./record.mjs");
 await adminMenu(p); await tick(2);
 check("admin editor: new clan, technique rerolled into its blood", old._props["jjk:clan"] === "inumaki" && Cl.canInherit("inumaki", old._props["jjk:technique"]), old._props["jjk:technique"]);
 
-// --- the Record shows the clan, the credits and a Credits page -----------------------------------------------------------
 formLog.length = 0;
 answers.push({ selection: 2 }, { canceled: true });
 await use(p, "jjk:jujutsu_record"); await tick(2);
@@ -115,12 +105,11 @@ check("Record: clan line", formLog[0]?.b.includes("Clan: §b§lGojo"), formLog[0
 check("Record: credit line on the first page", formLog[0]?.b.includes("made by §derrorlegend"));
 check("Record: Clans page lists Limitless under Gojo", formLog[1]?.b.includes("Gojo") && formLog[1]?.b.includes("Limitless"), formLog[1]?.b);
 formLog.length = 0;
-answers.push({ selection: 6 }, { canceled: true }); // (Credits)
+answers.push({ selection: 6 }, { canceled: true });
 await use(p, "jjk:jujutsu_record"); await tick(2);
 check("Credits page: errorlegend and the Discord name", formLog[1]?.b.includes("errorlegend") && formLog[1]?.b.includes("errorlegend_") && formLog[1]?.b.includes("Discord"), formLog[1]?.b);
 check("there's no setting to hide the credits", !formLog.some((f) => (f.ctl ?? []).some((c) => /credit/i.test(c.l))));
 
-// --- Straw Doll ------------------------------------------------------------------------------------------------------------
 const n = mkPlayer("Nobara", { x: 20, y: 64, z: 0 }); n._props["jjk:clan"] = "clanless"; T.setTechnique(n, "straw_doll"); Gr.setXp(n, 40000); E.setCE(n, 999);
 const far = spawn("minecraft:zombie", { x: 20, y: 64, z: 50 }); far._max = 500; far._hp = 500;
 await use(n, "jjk:straw_resonance");
@@ -132,13 +121,11 @@ check("…then strikes them 50 blocks away (14 x2.0)", Math.abs(h0 - hp(far) - 2
 const near = spawn("minecraft:zombie", { x: 20, y: 64, z: 4 }); near._max = 500; near._hp = 500;
 T.resetCooldowns(n); await use(n, "jjk:straw_hairpin"); await tick(25);
 check("Hairpin: nails stick, then burst", near._dmgLog.length >= 2 && near._dmgLog.at(-1).amount >= 12, JSON.stringify(near._dmgLog.map((d) => d.amount)));
-// Cursed Doll hits everyone you've hurt
 await tick(12); far._lastHurt = -99; near._lastHurt = -99;
 const f0 = hp(far), n0 = hp(near);
 T.resetCooldowns(n); await use(n, "jjk:straw_cursed_doll"); await tick(1);
 check("Cursed Doll strikes every piece at once", hp(far) < f0 && hp(near) < n0 && !!far.getEffect("wither"));
 
-// --- Ratio -------------------------------------------------------------------------------------------------------------------
 const r = mkPlayer("Nanami", { x: 40, y: 64, z: 0 }); r._props["jjk:clan"] = "clanless"; T.setTechnique(r, "ratio"); Gr.setXp(r, 0); E.setCE(r, 999);
 const t1 = spawn("minecraft:zombie", { x: 40, y: 64, z: 3 }); t1._max = 100; t1._hp = 100;
 await use(r, "jjk:ratio_seven_three"); await tick(1);
@@ -153,7 +140,6 @@ await use(r, "jjk:ratio_seven_three"); await tick(1);
 check("Overtime: +40% (10 x1.4 grade x1.4 = 19.6)", Math.abs(t1._dmgLog.at(-1).amount - 19.6) < 0.01, t1._dmgLog.at(-1).amount);
 check("Overtime on the bar", r._bars.some((b) => b.includes("OVERTIME")) || true);
 
-// --- a copy with the credits edited out stops working -------------------------------------------------------------------------
 mkdirSync(join(HERE, "tamper"), { recursive: true });
 for (const f of readdirSync(HERE)) {
   if (!f.endsWith(".mjs") || f.startsWith("test") || f === "harness.mjs") continue;

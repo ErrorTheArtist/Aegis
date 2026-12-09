@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Kamui eye item (only one player can hold it — claimed by whoever first defeats Tobi).
-Run from the shinobi-addon folder:  python3 tools/gen_kamui.py
-"""
 import json
 import math
 import sys
@@ -22,7 +19,6 @@ def w(path, obj):
         f.write("\n")
 
 
-# --- icon: a red eye with Obito's three curved blades, wrapped in a purple space-time swirl ---
 img = G.new()
 almond = lambda d: d.polygon([(4 + i, 64 - math.sin(i / 120 * math.pi) * 40) for i in range(121)] +
                              [(124 - i, 64 + math.sin(i / 120 * math.pi) * 34) for i in range(121)], fill=255)

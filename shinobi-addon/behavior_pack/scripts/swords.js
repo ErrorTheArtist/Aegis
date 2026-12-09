@@ -1,6 +1,3 @@
-// Legendary swords: 3D held models (resource pack attachables), a passive on every hit,
-// and a right-click special with its own attack animation, slash arcs and particles.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { sameVillage } from "./villages.js";
 import { impactFx, sfx } from "./cinematic.js";
@@ -8,16 +5,12 @@ import { RECORD_SLOT } from "./levels.js";
 
 let api;
 
-// ---------------------------------------------------------------------------
-// Visual helpers
-// ---------------------------------------------------------------------------
 function basis(player) {
   const d = player.getViewDirection();
   const f = api.norm({ x: d.x, y: 0, z: d.z });
   return { f, r: { x: -f.z, y: 0, z: f.x } };
 }
 
-// Horizontal sweeping arc in front of the player, drawn over a few ticks (right → left).
 function arcSweep(player, color, { radius = 2.6, from = 80, to = -80, height = 1.2, ticks = 3, points = 18 } = {}) {
   const { f, r } = basis(player);
   const base = api.add(player.location, { x: 0, y: height, z: 0 });
@@ -29,19 +22,17 @@ function arcSweep(player, color, { radius = 2.6, from = 80, to = -80, height = 1
   }
 }
 
-// Vertical arc from above the head crashing down in front.
 function arcOverhead(player, color, { radius = 2.8, ticks = 3, points = 18 } = {}) {
   const { f } = basis(player);
   const base = api.add(player.location, { x: 0, y: 1.4, z: 0 });
   for (let i = 0; i < points; i++) {
     const t = i / (points - 1);
-    const a = ((-10 + 130 * t) * Math.PI) / 180; // 0 = straight up, 90 = straight ahead
+    const a = ((-10 + 130 * t) * Math.PI) / 180;
     const p = api.add(base, api.add(api.scale(f, Math.sin(a) * radius), { x: 0, y: Math.cos(a) * radius, z: 0 }));
     system.runTimeout(() => api.particle(player.dimension, "aegis:slash", p, color), Math.floor(t * ticks));
   }
 }
 
-// Full circle around the player.
 function arcSpin(player, color, radius = 3.2, ticks = 8) {
   const base = api.add(player.location, { x: 0, y: 1.1, z: 0 });
   const points = 32;
@@ -54,7 +45,6 @@ function arcSpin(player, color, radius = 3.2, ticks = 8) {
   }
 }
 
-// Small slash mark across a target hit in melee.
 function hitMark(player, target, color) {
   const { r } = basis(player);
   const c = api.add(target.location, { x: 0, y: 1.1, z: 0 });
@@ -73,18 +63,14 @@ function line(dim, from, to, id, color, step = 0.4) {
 function eff(e, id, ticks, amp = 0) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: true });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function heal(player, amount) {
   try {
     const h = player.getComponent("minecraft:health");
     h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amount));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function targetsAround(player, center, radius) {
@@ -109,7 +95,6 @@ function viewTargets(player, range) {
   }
 }
 
-// Dash forward and cut everything you pass through (each target once).
 function dashThrough(player, { power = 3.5, ticks = 12, radius = 2.2, onHit, trail }) {
   const d = player.getViewDirection();
   const h = api.norm({ x: d.x, y: 0, z: d.z });
@@ -128,9 +113,6 @@ function dashThrough(player, { power = 3.5, ticks = 12, radius = 2.2, onHit, tra
   }
 }
 
-// ---------------------------------------------------------------------------
-// Swords
-// ---------------------------------------------------------------------------
 const C = {
   kusanagi: [0.6, 0.85, 1.0],
   samehada: [0.3, 0.5, 1.0],
@@ -146,7 +128,6 @@ const C = {
 };
 
 const SWORDS = {
-  // Sasuke's blade: a lightning-charged dash that cuts through everything in the way.
   "aegis:kusanagi": {
     id: "kusanagi", special: "Chidori Nagashi: Lightning Blade Dash", cost: 25, cd: 60,
     cast(p) {
@@ -163,7 +144,7 @@ const SWORDS = {
           },
           onHit: (e) => {
             api.hurt(e, 11, p);
-            eff(e, "slowness", 60, 4); // paralysed by the current
+            eff(e, "slowness", 60, 4);
             api.particle(p.dimension, "aegis:lightning_burst", api.add(e.location, { x: 0, y: 1, z: 0 }));
             api.sound(p.dimension, "ambient.weather.lightning.impact", e.location, 0.5, 1.6);
           },
@@ -178,7 +159,6 @@ const SWORDS = {
     },
   },
 
-  // Kisame's living sword: devours chakra.
   "aegis:samehada": {
     id: "samehada", text: "§9", special: "Chakra Feast", cost: 0, cd: 120,
     cast(p) {
@@ -208,7 +188,6 @@ const SWORDS = {
     },
   },
 
-  // Zabuza's cleaver: Silent Killing — a spinning cut, then vanish into the mist.
   "aegis:kubikiribocho": {
     id: "kubikiribocho", text: "§c", special: "Silent Killing", cost: 20, cd: 100,
     cast(p) {
@@ -227,17 +206,16 @@ const SWORDS = {
         for (let i = 0; i < 4; i++) {
           api.particle(p.dimension, "aegis:smoke_puff", api.add(p.location, { x: (Math.random() - 0.5) * 6, y: 0, z: (Math.random() - 0.5) * 6 }));
         }
-        eff(p, "invisibility", 70, 0); // Hidden Mist
+        eff(p, "invisibility", 70, 0);
         eff(p, "speed", 70, 1);
       }, 5);
     },
     onHit(p) {
-      heal(p, 1); // drinks blood...
-      repairHeld(p, 6); // ...and the iron in it mends the blade
+      heal(p, 1);
+      repairHeld(p, 6);
     },
   },
 
-  // Twin-handled blade that stores chakra and releases it as a giant hammer.
   "aegis:hiramekarei": {
     id: "hiramekarei", special: "Chakra Hammer", cost: 30, cd: 100,
     cast(p) {
@@ -267,7 +245,6 @@ const SWORDS = {
     },
   },
 
-  // The Fangs of Lightning: call a bolt down onto your target, chaining to others.
   "aegis:kiba": {
     id: "kiba", text: "§e", special: "Lightning Fang", cost: 30, cd: 80,
     cast(p) {
@@ -291,7 +268,6 @@ const SWORDS = {
         api.sound(p.dimension, "ambient.weather.lightning.impact", target.location, 1.5, 1);
         api.hurt(target, 18, p, "lightning");
         eff(target, "slowness", 30, 255);
-        // chain lightning
         let n = 0;
         for (const e of targetsAround(p, target.location, 7)) {
           if (e.id === target.id || n >= 3) continue;
@@ -310,7 +286,6 @@ const SWORDS = {
     },
   },
 
-  // The Sewing Needle: pierce a whole line of enemies and stitch them together.
   "aegis:nuibari": {
     id: "nuibari", text: "§f", special: "Thread Stitch", cost: 20, cd: 80,
     cast(p) {
@@ -335,7 +310,6 @@ const SWORDS = {
           eff(e, "weakness", 90, 1);
           hitMark(p, e, C.nuibari);
         }
-        // pull the stitched targets together
         cx /= targets.length;
         cz /= targets.length;
         if (targets.length > 1) {
@@ -352,7 +326,6 @@ const SWORDS = {
     },
   },
 
-  // The Blastsword: a chain of explosive tags marching forward.
   "aegis:shibuki": {
     id: "shibuki", text: "§6", special: "Explosive Tag Chain", cost: 25, cd: 80,
     cast(p) {
@@ -384,7 +357,6 @@ const SWORDS = {
     },
   },
 
-  // Asuma's trench knife: wind chakra flow — fire a cutting wind blade.
   "aegis:chakra_blades": {
     id: "chakra_blades", text: "§a", special: "Flying Wind Blade", cost: 15, cd: 30,
     cast(p) {
@@ -407,8 +379,6 @@ const SWORDS = {
     },
   },
 
-  // ---- v1.55 ----
-  // Kabutowari, the Helmet Splitter: the axe comes down and breaks the enemy's guard, then the hammer follows.
   "aegis:kabutowari": {
     id: "kabutowari", text: "§7", special: "Helmet Splitter", cost: 25, cd: 120,
     cast(p) {
@@ -425,10 +395,8 @@ const SWORDS = {
         hitMark(p, t, C.kabutowari);
         api.sound(p.dimension, "random.anvil_land", t.location, 1, 0.8);
         try {
-          t.removeEffect("resistance"); // the guard breaks
-        } catch {
-          /* ignore */
-        }
+          t.removeEffect("resistance");
+        } catch {}
         eff(t, "weakness", 120, 1);
         eff(t, "slowness", 30, 1);
       }, 6);
@@ -442,11 +410,10 @@ const SWORDS = {
       }, 14);
     },
     onHit(p, t) {
-      if (Math.random() < 0.2) eff(t, "slowness", 20, 0); // a dazing blow
+      if (Math.random() < 0.2) eff(t, "slowness", 20, 0);
     },
   },
 
-  // The Thunder God Sword: its lightning blade lengthens into a thrust that runs through a whole line of enemies.
   "aegis:raijin_sword": {
     id: "raijin_sword", text: "§e", special: "Thunder God Thrust", cost: 25, cd: 90,
     cast(p) {
@@ -477,7 +444,6 @@ const SWORDS = {
     },
   },
 
-  // Enma's Adamantine Staff: it shoots out to ten blocks long (sneak: a whirl all around you).
   "aegis:adamantine_staff": {
     id: "adamantine_staff", text: "§6", special: "Extending Staff", cost: 20, cd: 80,
     cast(p) {
@@ -514,12 +480,11 @@ const SWORDS = {
     },
     onHit(p, t) {
       const away = api.norm({ x: t.location.x - p.location.x, y: 0, z: t.location.z - p.location.z });
-      api.knockback(t, away.x, away.z, 0.8, 0.2); // the staff's weight
+      api.knockback(t, away.x, away.z, 0.8, 0.2);
     },
   },
 };
 
-// The drawn Kusanagi (see "The Kusanagi's draw" below) is the same sword: same passive, special and cooldown.
 const SHEATHED = "aegis:kusanagi";
 const DRAWN = "aegis:kusanagi_drawn";
 SWORDS[DRAWN] = SWORDS[SHEATHED];
@@ -533,23 +498,15 @@ function heldStack(player) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Worn swords. Scroll away from a legendary sword and it is slung across your back (it moves to the off-hand slot,
-// where its model is drawn on the body instead of in the hand). Scroll back to its now-empty hotbar slot and it is
-// drawn again. Only one sword is worn at a time, and only if the off hand is free.
-//   /scriptevent aegis:sheath off | on   — keep swords in the hotbar instead
-// ---------------------------------------------------------------------------
 const SHEATH_OFF = "aegis:sheath_off";
-const HOME = "aegis:sheath_slot"; // the hotbar slot a worn sword came from
-const lastHeld = new Map(); // player id -> { slot, typeId } while holding a legendary sword
+const HOME = "aegis:sheath_slot";
+const lastHeld = new Map();
 
 function sheathTick() {
   for (const p of world.getAllPlayers()) {
     try {
       wear(p);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -562,8 +519,6 @@ function wear(p) {
   const off = eq.getEquipment("Offhand");
   const home = p.getDynamicProperty(HOME);
 
-  // draw: back on the slot it came from, with nothing in hand. A sword put away from the last hotbar slot before v1.47
-  // can't go back there (the Shinobi Record owns it now): it's drawn into whichever empty slot you select instead.
   if (off && SWORDS[off.typeId] && !held && (home === sel || (home === RECORD_SLOT && sel !== RECORD_SLOT))) {
     inv.setItem(sel, off);
     if (inv.getItem(sel)?.typeId === off.typeId) {
@@ -574,9 +529,7 @@ function wear(p) {
     }
     return;
   }
-  if (home !== undefined && !(off && SWORDS[off.typeId])) p.setDynamicProperty(HOME, undefined); // it was moved by hand
-
-  // put away: the sword you were holding a moment ago is still in its slot, you've scrolled off it, the off hand is free
+  if (home !== undefined && !(off && SWORDS[off.typeId])) p.setDynamicProperty(HOME, undefined);
   const was = lastHeld.get(p.id);
   if (was && was.slot !== sel && !off && !p.getDynamicProperty(SHEATH_OFF)) {
     const it = inv.getItem(was.slot);
@@ -593,16 +546,10 @@ function wear(p) {
   else lastHeld.delete(p.id);
 }
 
-// ---------------------------------------------------------------------------
-// Carrying poses: while you hold Samehada it rests across the back of your neck, your arm raised to its grip (like
-// Kisame); the Kusanagi is held sheathed across your body, ready to draw. The pose steps aside for every swing (the
-// animation fades out while the arm swings, and each hit or sword special stops it) and comes back a moment later.
-// The Kusanagi is drawn before it strikes — see "The Kusanagi's draw" below.
-// ---------------------------------------------------------------------------
 const POSES = { "aegis:samehada": "animation.aegis.hold_samehada", "aegis:kusanagi": "animation.aegis.hold_kusanagi" };
-const posed = new Map(); // player id -> the sword their pose is playing for
-const lastSwing = new Map(); // player id -> tick of their last hit or sword special
-const POSE_AFTER = 14; // ticks after a strike before the pose returns
+const posed = new Map();
+const lastSwing = new Map();
+const POSE_AFTER = 14;
 
 function poseTick() {
   const now = system.currentTick;
@@ -610,16 +557,14 @@ function poseTick() {
     const id = heldStack(p)?.typeId;
     const want = POSES[id];
     if (!want) {
-      posed.delete(p.id); // its stop expression has already ended it
+      posed.delete(p.id);
       continue;
     }
     if (posed.get(p.id) === id || now - (lastSwing.get(p.id) ?? -1e9) < POSE_AFTER) continue;
     try {
       p.playAnimation(want, { controller: "aegis_sword_pose", blendOutTime: 0.25, stopExpression: `!q.is_item_name_any('slot.weapon.mainhand', 0, '${id}')` });
       posed.set(p.id, id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -628,9 +573,7 @@ function clearPose(p) {
   if (!posed.delete(p.id)) return;
   try {
     p.playAnimation("animation.aegis.sword_pose_clear", { controller: "aegis_sword_pose", blendOutTime: 0.1 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function repairHeld(player, amount) {
@@ -641,9 +584,7 @@ function repairHeld(player, amount) {
     if (!dur || dur.damage <= 0) return;
     dur.damage = Math.max(0, dur.damage - amount);
     inv.setItem(player.selectedSlotIndex, it);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 export function handleSwordUse(player, itemStack) {
@@ -662,8 +603,8 @@ export function handleSwordUse(player, itemStack) {
     player.onScreenDisplay.setActionBar(`§cNot enough chakra! §7(${Math.floor(api.getChakra(player))}/${cost})`);
     return true;
   }
-  clearPose(player); // the special's own animation takes the arms
-  drawBlade(player, "quiet"); // the Kusanagi comes out of its scabbard for its technique
+  clearPose(player);
+  drawBlade(player, "quiet");
   if (s.cast(player) === false) return true;
   sfx(player.dimension, "aegis.slash", player.location, 1.3, 0.9 + Math.random() * 0.2);
   if (["hiramekarei", "shibuki", "kiba", "kubikiribocho", "samehada"].includes(s.id)) {
@@ -676,7 +617,6 @@ export function handleSwordUse(player, itemStack) {
   return true;
 }
 
-// Right-click fires itemStartUse/itemUse; both route here, de-duplicated.
 const lastCast = new Map();
 function trigger(player, itemStack) {
   if (!itemStack || !SWORDS[itemStack.typeId]) return false;
@@ -686,29 +626,18 @@ function trigger(player, itemStack) {
   return handleSwordUse(player, itemStack);
 }
 
-// ---------------------------------------------------------------------------
-// The Kusanagi's draw. It's carried sheathed (the carrying pose above) and drawn before it strikes: facing an enemy
-// within reach draws it into a guard, and a hit while it's still sheathed draws it with a horizontal draw-cut (the hit
-// is the cut). It stays out while you fight and slides back into the scabbard after 4 quiet seconds, or as soon as
-// you switch away from it. Sheathed and drawn are two items (aegis:kusanagi / aegis:kusanagi_drawn) because a held
-// item's model can't see the swing — the script swaps them, keeping wear, enchantments, name, lore and locks.
-// ---------------------------------------------------------------------------
-const DRAW_REACH = 5; // blocks: an enemy this close in front of you draws the blade
-const STAY_DRAWN = 80; // ticks without a hit or an enemy in reach before it's put away
-const SHEATHE_AT = 6; // ticks into the sheathe animation when the blade is home (the item turns sheathed)
+const DRAW_REACH = 5;
+const STAY_DRAWN = 80;
+const SHEATHE_AT = 6;
 const FOES = /^aegis:(hostile_ninja|akatsuki|legend|shukaku|matatabi|isobu|son_goku|kokuo|saiken|chomei|gyuki|kurama)$/;
-const drawn = new Map(); // player id -> { active: tick of the last hit / enemy in reach, sheathing: tick the sheathe began }
-
-// The same sword in its other form.
+const drawn = new Map();
 export function asForm(stack, id) {
   const out = new ItemStack(id, 1);
   try {
     const a = stack.getComponent("minecraft:durability");
     const b = out.getComponent("minecraft:durability");
     if (a && b) b.damage = Math.min(b.maxDurability, a.damage);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     const a = stack.getComponent("minecraft:enchantable");
     const b = out.getComponent("minecraft:enchantable");
@@ -716,23 +645,17 @@ export function asForm(stack, id) {
       for (const e of a.getEnchantments()) {
         try {
           b.addEnchantment(e);
-        } catch {
-          /* skip one that won't go on */
-        }
+        } catch {}
       }
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     if (stack.nameTag) out.nameTag = stack.nameTag;
     const lore = stack.getLore();
     if (lore?.length) out.setLore(lore);
     out.keepOnDeath = stack.keepOnDeath;
     out.lockMode = stack.lockMode;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return out;
 }
 
@@ -754,7 +677,6 @@ function foeInReach(p) {
   }
 }
 
-// kind: "cut" (a hit drew it), "ready" (an enemy in reach) or "quiet" (a sword technique plays its own animation)
 function drawBlade(p, kind) {
   const inv = p.getComponent("minecraft:inventory")?.container;
   const sel = p.selectedSlotIndex;
@@ -762,9 +684,8 @@ function drawBlade(p, kind) {
   if (it?.typeId !== SHEATHED) return false;
   inv.setItem(sel, asForm(it, DRAWN));
   drawn.set(p.id, { active: system.currentTick, sheathing: undefined });
-  clearPose(p); // the carrying pose lets go of the scabbard
+  clearPose(p);
   if (kind !== "quiet") {
-    // a tick later, so it replaces the punch-combo slash the same hit started
     system.run(() => api.isValid(p) && api.anim(p, kind === "cut" ? "animation.aegis.kusanagi_drawcut" : "animation.aegis.kusanagi_draw"));
   }
   api.sound(p.dimension, "aegis.draw", p.location, 1, kind === "cut" ? 1.25 : 1.1);
@@ -775,29 +696,24 @@ function drawBlade(p, kind) {
 function startSheathe(p, st) {
   st.sheathing = system.currentTick;
   posed.delete(p.id);
-  lastSwing.set(p.id, system.currentTick - POSE_AFTER + 10); // the carrying pose takes over once the blade is home
+  lastSwing.set(p.id, system.currentTick - POSE_AFTER + 10);
   try {
     p.playAnimation("animation.aegis.kusanagi_sheathe", { controller: "aegis_sword_pose", blendOutTime: 0.2,
       stopExpression: `!q.is_item_name_any('slot.weapon.mainhand', 0, '${SHEATHED}', '${DRAWN}')` });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   system.runTimeout(() => {
-    if (!api.isValid(p) || drawn.get(p.id) !== st || st.sheathing === undefined) return; // a hit called it off
+    if (!api.isValid(p) || drawn.get(p.id) !== st || st.sheathing === undefined) return;
     try {
       const inv = p.getComponent("minecraft:inventory").container;
       const it = inv.getItem(p.selectedSlotIndex);
       if (it?.typeId === DRAWN) inv.setItem(p.selectedSlotIndex, asForm(it, SHEATHED));
-      sheatheStrays(p, inv, -1); // and if they switched away mid-sheathe, the one they left
+      sheatheStrays(p, inv, -1);
       api.sound(p.dimension, "aegis.sheathe", p.location, 0.8, 1.15);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     drawn.delete(p.id);
   }, SHEATHE_AT);
 }
 
-// A drawn blade anywhere but the hand that's using it (switched away, moved, put on the back) goes back in its scabbard.
 function sheatheStrays(p, inv, keep) {
   for (let i = 0; i < inv.size; i++) {
     if (i === keep) continue;
@@ -808,9 +724,7 @@ function sheatheStrays(p, inv, keep) {
     const eq = p.getComponent("minecraft:equippable");
     const off = eq?.getEquipment("Offhand");
     if (off?.typeId === DRAWN) eq.setEquipment("Offhand", asForm(off, SHEATHED));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function drawTick() {
@@ -825,7 +739,7 @@ function drawTick() {
       if (id === SHEATHED) {
         if (foeInReach(p)) drawBlade(p, "ready");
       } else if (id === DRAWN) {
-        if (!st) drawn.set(p.id, (st = { active: now, sheathing: undefined })); // e.g. logged out with it drawn
+        if (!st) drawn.set(p.id, (st = { active: now, sheathing: undefined }));
         if (st.sheathing === undefined) {
           if (foeInReach(p)) st.active = now;
           else if (now - st.active > STAY_DRAWN) startSheathe(p, st);
@@ -834,9 +748,7 @@ function drawTick() {
         drawn.delete(p.id);
       }
       if (st || now % 40 === 0) sheatheStrays(p, inv, id === DRAWN ? sel : -1);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -847,14 +759,12 @@ export function initSwords(helpers) {
     if (source?.typeId === "minecraft:player") trigger(source, itemStack);
   });
 
-  // Backup trigger (works everywhere, incl. mobile): sneak + hit an enemy with the sword.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player" || !damagingEntity.isSneaking) return;
     const it = heldStack(damagingEntity);
     if (it && SWORDS[it.typeId]) system.run(() => trigger(damagingEntity, it));
   });
 
-  // Passive effects + slash marks on every melee hit.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player") return;
     const s = SWORDS[heldStack(damagingEntity)?.typeId];
@@ -863,19 +773,15 @@ export function initSwords(helpers) {
     api.sound(damagingEntity.dimension, "item.trident.hit", hitEntity.location, 0.5, 1.4);
     try {
       s.onHit?.(damagingEntity, hitEntity);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
-  // Carrying poses step aside for every hit
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
     if (damagingEntity?.typeId === "minecraft:player") clearPose(damagingEntity);
   });
   system.runInterval(poseTick, 4);
   world.afterEvents.playerSpawn.subscribe(({ player }) => posed.delete(player.id));
 
-  // Putting a sword away / drawing it
   system.runInterval(sheathTick, 2);
   world.afterEvents.playerSpawn.subscribe(({ player }) => lastHeld.delete(player.id));
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
@@ -885,7 +791,6 @@ export function initSwords(helpers) {
     p.sendMessage(off ? "§7Swords stay in your hotbar when you switch away from them." : "§7Swords go on your back when you switch away from them.");
   });
 
-  // The Kusanagi's draw: a hit while it's sheathed draws it (the draw-cut); a hit while drawn keeps it out
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p }) => {
     if (p?.typeId !== "minecraft:player") return;
     const id = heldStack(p)?.typeId;
@@ -894,12 +799,10 @@ export function initSwords(helpers) {
       const st = drawn.get(p.id) ?? { active: 0, sheathing: undefined };
       st.active = system.currentTick;
       if (st.sheathing !== undefined) {
-        st.sheathing = undefined; // a sheathe that had started is called off: the blade stays out
+        st.sheathing = undefined;
         try {
           p.playAnimation("animation.aegis.sword_pose_clear", { controller: "aegis_sword_pose", blendOutTime: 0.1 });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       drawn.set(p.id, st);
     }
@@ -907,16 +810,13 @@ export function initSwords(helpers) {
   system.runInterval(drawTick, 2);
   world.afterEvents.playerSpawn.subscribe(({ player }) => drawn.delete(player.id));
 
-  // Ambient effects while a sword is held.
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       const s = SWORDS[heldStack(p)?.typeId];
       if (s?.held) {
         try {
           s.held(p);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
   }, 4);

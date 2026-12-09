@@ -1,20 +1,9 @@
-// The v1.62 titles of legend — their scrolls (registered into main.js JUTSU through titles.js makeTitleJutsu) and their
-// right-click gear (titles.js SPECIALS). Only the title's holder can use them (main.js checks `title`; titles.js denied()).
-//   The Toad Sage ........ Summoning: Gamabunta · Sage Art: Goemon · Toad Summoning Contract (Frog Call)
-//   The Slug Princess .... Strength of a Hundred Seal · Summoning: Katsuyu · Tsunade's Necklace (Heavenly Foot of Pain)
-//   The White Snake ...... Eight Branches · White Snake Rebirth · Kusanagi Long Sword (a twelve-block thrust)
-//   The Yellow Flash ..... Flying Thunder God: Strike · Rasengan Barrage · Minato's Tri-Pronged Kunai (throw, then warp to it)
-//   The Green Beast ...... Night Guy · Evening Elephant · Guy's Nunchaku (Dynamic Entry)
-//   The Copy Ninja ....... Kamui Raikiri · Lightning Hound V2 · Icha Icha Tactics (30 s of insight)
-//   The Sage of Six Paths  Truth-Seeking Orbs · Six Paths Sage Mode · Shakujō of the Six Paths (a planetary pull)
-//   Madara's Heir ........ Perfect Susanoo V2 · Tengai Shinsei · Madara's Gunbai (a ring of fire)
-
 import { system } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { impactFx, chargeFx, shake, sfx } from "./cinematic.js";
 
-let api; // main.js npcApi
-let h; // titles.js helpers: foesNear, eff, ready, targetInView, lookPoint, noTarget, susanooFor, noteTeleport, setSixPaths, setInsight
+let api;
+let h;
 
 const TOAD = [0.95, 0.45, 0.25];
 const FIRE = [1, 0.5, 0.12];
@@ -39,12 +28,9 @@ const later = (ticks, fn) =>
   system.runTimeout(() => {
     try {
       fn();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, ticks);
 
-// Enemies in front of `p`: within `range`, inside the cone whose half-angle has cosine `cos`.
 function cone(p, range, cos) {
   const f = fwd(p);
   return h.foesNear(p, p.location, range).filter((e) => {
@@ -67,17 +53,13 @@ function cleanse(e) {
   for (const id of DEBUFFS) {
     try {
       if (e.getEffect(id)) e.removeEffect(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 function burn(e, seconds) {
   try {
     e.setOnFire(seconds, true);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const ownedBy = (e, p) => {
   try {
@@ -86,7 +68,6 @@ const ownedBy = (e, p) => {
     return false;
   }
 };
-// A safe spot to warp to: `pos` if the body fits there, else stepped back toward `from`.
 function safeSpot(dim, pos, from) {
   for (let k = 0; k <= 4; k++) {
     const at = k === 0 ? pos : api.add(pos, api.scale(api.norm(api.sub(from, pos)), k * 0.8));
@@ -94,9 +75,7 @@ function safeSpot(dim, pos, from) {
       const feet = dim.getBlock(at);
       const head = dim.getBlock(up(at));
       if (feet && head && (feet.isAir || feet.isLiquid) && (head.isAir || head.isLiquid)) return at;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return undefined;
 }
@@ -109,9 +88,8 @@ function warp(p, pos, faceTo) {
   }
 }
 
-// The boss summons: Gamabunta and Katsuyu — the normal summon grown three times bigger ("aegis:giant", gen_npcs.py).
 function giant(p, typeId, name, at) {
-  for (const e of p.dimension.getEntities({ families: ["summon"] })) if (ownedBy(e, p)) e.remove(); // one summon at a time
+  for (const e of p.dimension.getEntities({ families: ["summon"] })) if (ownedBy(e, p)) e.remove();
   let e;
   try {
     e = p.dimension.spawnEntity(typeId, at);
@@ -121,9 +99,7 @@ function giant(p, typeId, name, at) {
   e.setDynamicProperty("aegis:owner", p.id);
   try {
     e.triggerEvent("aegis:giant");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   let tamed = false;
   try {
     tamed = !!e.getComponent("minecraft:tameable")?.tame(p);
@@ -133,14 +109,11 @@ function giant(p, typeId, name, at) {
   if (!tamed) {
     try {
       e.triggerEvent("aegis:tamed");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   e.nameTag = `${p.name}'s ${name}`;
   return e;
 }
-// Smoke, a thud and a shockwave where a giant lands.
 function landing(p, at, color, radius, damage) {
   const dim = p.dimension;
   for (let k = 0; k < 4; k++) api.particle(dim, "aegis:smoke_puff", api.add(at, { x: (k % 2 ? 1.5 : -1.5), y: 0.5 + k * 0.6, z: (k < 2 ? 1.5 : -1.5) }));
@@ -160,7 +133,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
   api = helpers;
   h = titleHelpers;
   return {
-    // ---------------------------------------------------------------- The Toad Sage
     "aegis:gamabunta_scroll": { title: "toad_sage", name: "Summoning: Gamabunta", cost: 140, cooldown: 1200, cast(p) {
       const at = h.lookPoint(p, 10);
       api.anim(p, "animation.aegis.summon_slam");
@@ -171,7 +143,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
         landing(p, at, TOAD, 7, 30);
         showTitle(p, "§aSummoning: Gamabunta", { subtitle: "§7the Toad Boss answers", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 8 });
         if (!toad) return;
-        // Gamabunta's dosu: a sweep of the blade every two seconds
         for (let t = 40; t <= 800; t += 40) {
           later(t, () => {
             if (!api.isValid(toad) || !api.isValid(p)) return;
@@ -214,7 +185,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The Slug Princess
     "aegis:hundred_seal_scroll": { title: "slug_princess", name: "Strength of a Hundred Seal", cost: 120, cooldown: 1200, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.power_up");
@@ -241,14 +211,12 @@ export function makeLegendJutsu(helpers, titleHelpers) {
         for (let t = 40; t <= 800; t += 40) {
           later(t, () => {
             if (!api.isValid(slug) || !api.isValid(p)) return;
-            // heals you and your allies near you, and washes away their ailments
             for (const q of p.dimension.getPlayers({ location: p.location, maxDistance: 14 })) {
-              if (q.id !== p.id && api.canBeHit(q, p)) continue; // not enemies
+              if (q.id !== p.id && api.canBeHit(q, p)) continue;
               heal(q, 0.06);
               cleanse(q);
               api.particle(q.dimension, "aegis:heal", up(q.location));
             }
-            // …and spits acid at your enemies
             for (const e of h.foesNear(p, slug.location, 9)) {
               api.hurt(e, 8, p, "magic");
               h.eff(e, "poison", 60, 1);
@@ -260,7 +228,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The White Snake
     "aegis:eight_branches_scroll": { title: "white_snake", name: "Eight Branches Technique", cost: 110, cooldown: 600, cast(p) {
       const foes = cone(p, 14, 0.5);
       if (!foes.length) return h.noTarget(p);
@@ -274,7 +241,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
           const alive = foes.filter((e) => api.isValid(e));
           const e = alive[k % Math.max(1, alive.length)];
           if (!e) return;
-          // the serpent's body from you to its prey, then the bite
           const a = up(p.location);
           const b = up(e.location);
           const n = Math.max(2, Math.round(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 1.5));
@@ -301,7 +267,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The Yellow Flash
     "aegis:raijin_strike_scroll": { title: "yellow_flash", name: "Flying Thunder God: Strike", cost: 70, cooldown: 200, cast(p) {
       const t = h.targetInView(p, 28);
       if (!t) return h.noTarget(p);
@@ -320,7 +285,7 @@ export function makeLegendJutsu(helpers, titleHelpers) {
         if (!api.isValid(p) || !api.isValid(t)) return;
         api.particle(dim, "aegis:slash", up(t.location, 1.2), FLASH);
         sfx(dim, "aegis.slash", t.location, 1.3, 1.2);
-        api.hurt(t, 20, p); // (the Yellow Flash: double damage on the first blow after a teleport)
+        api.hurt(t, 20, p);
         api.knockback(t, -away.x, -away.z, 1.4, 0.3);
       });
       return true;
@@ -345,7 +310,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The Green Beast
     "aegis:night_guy_scroll": { title: "green_beast", name: "Eight Gates: Night Guy", cost: 160, cooldown: 2400, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.gates_release");
@@ -371,7 +335,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
             sfx(dim, "aegis.impact", t.location, 2, 0.5);
           } });
       });
-      // the price: a body spent
       later(40, () => {
         if (!api.isValid(p)) return;
         h.eff(p, "slowness", 200, 1);
@@ -401,7 +364,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The Copy Ninja
     "aegis:kamui_raikiri_scroll": { title: "copy_ninja", name: "Kamui Raikiri", cost: 110, cooldown: 500, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.chidori_charge");
@@ -418,7 +380,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
             api.hurt(t, 34, p, "lightning");
             impactFx(dim, t.location, BOLT, 2);
             sfx(dim, "aegis.thunder", t.location, 1.5, 1);
-            // …and Kamui tears the space around the wound
             for (let k = 0; k < 3; k++) later(k * 4, () => api.isValid(t) && api.particle(dim, "aegis:cine_swirl", up(t.location), KAMUI));
             h.eff(t, "levitation", 20, 2);
             h.eff(t, "slowness", 80, 3);
@@ -445,7 +406,6 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- The Sage of Six Paths
     "aegis:truth_seeking_scroll": { title: "six_paths", name: "Truth-Seeking Orbs", cost: 130, cooldown: 900, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.eye_activate");
@@ -474,7 +434,7 @@ export function makeLegendJutsu(helpers, titleHelpers) {
     "aegis:six_paths_mode_scroll": { title: "six_paths", name: "Six Paths Sage Mode", cost: 150, cooldown: 2400, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.power_up");
-      h.setSixPaths(p, 1200); // +25% damage, chakra regen ×2
+      h.setSixPaths(p, 1200);
       for (const [id, a] of [["speed", 1], ["resistance", 0], ["jump_boost", 1]]) h.eff(p, id, 1200, a);
       impactFx(dim, p.location, SAGE, 2.5);
       sfx(dim, "aegis.transform", p.location, 1.5, 0.8);
@@ -483,14 +443,12 @@ export function makeLegendJutsu(helpers, titleHelpers) {
       return true;
     } },
 
-    // ---------------------------------------------------------------- Madara's Heir
     "aegis:susanoo_v2_scroll": { title: "madara_heir", name: "Perfect Susanoo V2", cost: 160, cooldown: 1200, cast(p) {
       const dim = p.dimension;
       api.anim(p, "animation.aegis.eye_activate");
       sfx(dim, "aegis.transform", p.location, 1.6, 0.6);
       impactFx(dim, p.location, MADARA, 2.5);
       shake(dim, p.location, 1, 1, 24);
-      // the first sweep of the great blade
       later(6, () => {
         if (!api.isValid(p)) return;
         for (let k = 0; k < 12; k++) {
@@ -542,14 +500,10 @@ export function makeLegendJutsu(helpers, titleHelpers) {
   };
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Right-click gear
-// ---------------------------------------------------------------------------------------------------------------------
 export function makeLegendSpecials(helpers, titleHelpers) {
   api = helpers;
   h = titleHelpers;
   return {
-    // The Toad Sage — Sage Art: Frog Call, a croak that stuns everything around you
     "aegis:toad_contract"(p) {
       if (!h.ready(p, "toad_contract", 300)) return;
       const dim = p.dimension;
@@ -565,7 +519,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
         api.knockback(e, away.x, away.z, 1.5, 0.4);
       }
     },
-    // The Slug Princess — Heavenly Foot of Pain: leap, then crash down heel-first
     "aegis:tsunade_necklace"(p) {
       if (!h.ready(p, "tsunade_necklace", 200)) return;
       const dim = p.dimension;
@@ -592,7 +545,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
       };
       for (let t = 6; t <= 30; t++) later(t, () => (t === 30 || p.isOnGround) && slam());
     },
-    // The White Snake — the Kusanagi stretches twelve blocks and pierces everything in its line
     "aegis:long_kusanagi"(p) {
       if (!h.ready(p, "long_kusanagi", 120)) return;
       const dim = p.dimension;
@@ -606,9 +558,7 @@ export function makeLegendSpecials(helpers, titleHelpers) {
         if (i % 1.5 < 0.75) api.particle(dim, "aegis:slash", at, SNAKE);
         try {
           for (const e of dim.getEntities({ location: at, maxDistance: 1.3 })) if (api.canBeHit(e, p)) hit.set(e.id, e);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       for (const e of hit.values()) {
         api.hurt(e, 22, p);
@@ -616,9 +566,8 @@ export function makeLegendSpecials(helpers, titleHelpers) {
         h.eff(e, "slowness", 40, 1);
       }
     },
-    // The Yellow Flash — throw the marked kunai, and be where it lands
     "aegis:minato_kunai"(p) {
-      if (!h.ready(p, "aegis:minato_kunai", 160)) return; // (half that for the Yellow Flash)
+      if (!h.ready(p, "aegis:minato_kunai", 160)) return;
       const dim = p.dimension;
       const d = p.getViewDirection();
       api.anim(p, "animation.aegis.throw_overhead");
@@ -642,7 +591,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
           }
         } });
     },
-    // The Green Beast — Dynamic Entry
     "aegis:guy_nunchaku"(p) {
       if (!h.ready(p, "guy_nunchaku", 100)) return;
       const dim = p.dimension;
@@ -658,7 +606,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
           sfx(dim, "aegis.hit_heavy", t.location, 1.5, 0.8);
         } });
     },
-    // The Copy Ninja — Icha Icha Tactics: 30 seconds of insight (−50% chakra, −30% cooldowns)
     "aegis:icha_icha"(p) {
       if (!h.ready(p, "icha_icha", 1800)) return;
       h.setInsight(p, 600);
@@ -666,7 +613,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
       api.particle(p.dimension, "aegis:cine_ring", p.location, [1, 0.55, 0.7]);
       showTitle(p, "§aIcha Icha Tactics", { subtitle: "§7insight — jutsu cost half the chakra and recharge 30% faster for 30 s", fadeInDuration: 2, stayDuration: 40, fadeOutDuration: 8 });
     },
-    // The Sage of Six Paths — the Shakujō drags every enemy in, then the pull detonates
     "aegis:six_paths_staff"(p) {
       if (!h.ready(p, "six_paths_staff", 200)) return;
       const dim = p.dimension;
@@ -691,7 +637,6 @@ export function makeLegendSpecials(helpers, titleHelpers) {
         for (const e of h.foesNear(p, core, 4)) api.hurt(e, 24, p);
       });
     },
-    // Madara's Heir — Uchiha Flame Formation: a ring of fire bursts out around you
     "aegis:gunbai_v2"(p) {
       if (!h.ready(p, "gunbai_v2", 160)) return;
       const dim = p.dimension;

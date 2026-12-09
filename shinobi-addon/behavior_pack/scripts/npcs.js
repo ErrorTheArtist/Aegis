@@ -1,11 +1,3 @@
-// NPCs: the creative-only NPC Spawner block, friendly NPC menus (shops, Mission Desk, Chūnin Exam
-// Proctor, chatter), missions, rank exams and ramen.
-//
-// NPC Spawner: place it (creative) → a settings form opens. Cover it with anything; the NPC appears
-// in the first free space above and respawns according to its settings. Interact with the block
-// (or sneak-interact with one of its NPCs) in creative to reconfigure it.
-//   /scriptevent aegis:spawner   — open the settings of the spawner you're looking at
-
 import { VILLAINS } from "./legends.js";
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
@@ -34,7 +26,7 @@ const SKIN_NAMES = ["Sensei", "Elder", "Leaf weaponsmith", "Ramen chef", "Hokage
   "Mist jōnin", "Cloud jōnin", "Stone jōnin", "Rain jōnin", "Mist swordsman", "Cloud blademaster", "Stone smith", "Umbrella master",
   "Mist genin (boy)", "Mist genin (girl)", "Cloud genin (boy)", "Cloud genin (girl)", "Stone genin (boy)", "Stone genin (girl)",
   "Rain genin (boy)", "Rain genin (girl)", "Gaara", "Zabuza", "Killer B", "Ōnoki", "Hanzō", "Travel master",
-  "Kakashi", "Might Guy", "Jiraiya", "Orochimaru", "Obito (Ten-Tails)", "Kaguya"]; // index = skin number (tools/gen_npcs.py SKINS)
+  "Kakashi", "Might Guy", "Jiraiya", "Orochimaru", "Obito (Ten-Tails)", "Kaguya"];
 
 export const NPC_TYPES = {
   sensei: { label: "Jutsu Sensei (jutsu shop)", entity: "aegis:npc", skin: 0, name: "§bJutsu Sensei", friendly: true,
@@ -61,20 +53,17 @@ export const NPC_TYPES = {
   sound: { label: "Sound Ninja (hostile)", entity: "aegis:hostile_ninja", skin: 10, name: "§5Sound Ninja", tier: "sound" },
   anbu: { label: "Anbu (hostile)", entity: "aegis:hostile_ninja", skin: 11, name: "§7Rogue Anbu", tier: "anbu" },
   akatsuki: { label: "Akatsuki (boss)", entity: "aegis:akatsuki", skin: 12, name: "Akatsuki", boss: true },
-  // Legendary bosses — only ever appear from an NPC Spawner.
   naruto_boss: { label: "§6Legend: Naruto Uzumaki (boss)", entity: "aegis:legend", skin: 16, name: "§6Naruto Uzumaki", boss: true, legend: "naruto" },
   sasuke_boss: { label: "§5Legend: Sasuke Uchiha (boss)", entity: "aegis:legend", skin: 17, name: "§5Sasuke Uchiha", boss: true, legend: "sasuke" },
   tsunade_boss: { label: "§aLegend: Tsunade (boss)", entity: "aegis:legend", skin: 18, name: "§aTsunade", boss: true, legend: "tsunade" },
   sarutobi_boss: { label: "§cLegend: Hiruzen Sarutobi (boss)", entity: "aegis:legend", skin: 19, name: "§cHiruzen Sarutobi", boss: true, legend: "sarutobi" },
   minato_boss: { label: "§eLegend: Minato Namikaze (boss)", entity: "aegis:legend", skin: 20, name: "§eMinato Namikaze", boss: true, legend: "minato" },
   madara_boss: { label: "§4Legend: Edo Madara Uchiha (raid boss)", entity: "aegis:legend", skin: 29, name: "§4Madara Uchiha §8[Edo Tensei]", boss: true, legend: "madara" },
-  // v1.51: a legend for every other village
   gaara_boss: { label: "§6Legend: Gaara of the Desert (Hidden Sand)", entity: "aegis:legend", skin: 64, name: "§6Gaara of the Desert", boss: true, legend: "gaara" },
   zabuza_boss: { label: "§bLegend: Zabuza Momochi (Hidden Mist)", entity: "aegis:legend", skin: 65, name: "§bZabuza Momochi", boss: true, legend: "zabuza" },
   killer_bee_boss: { label: "§eLegend: Killer B (Hidden Cloud)", entity: "aegis:legend", skin: 66, name: "§eKiller B", boss: true, legend: "killer_bee" },
   onoki_boss: { label: "§6Legend: Ōnoki, the Third Tsuchikage (Hidden Stone)", entity: "aegis:legend", skin: 67, name: "§6Ōnoki §7the Third Tsuchikage", boss: true, legend: "onoki" },
   hanzo_boss: { label: "§5Legend: Hanzō of the Salamander (Hidden Rain)", entity: "aegis:legend", skin: 68, name: "§5Hanzō of the Salamander", boss: true, legend: "hanzo" },
-  // v1.55: eight more
   kakashi_boss: { label: "§bLegend: Kakashi Hatake (Hidden Leaf)", entity: "aegis:legend", skin: 70, name: "§bKakashi Hatake", boss: true, legend: "kakashi" },
   guy_boss: { label: "§aLegend: Might Guy (Hidden Leaf)", entity: "aegis:legend", skin: 71, name: "§aMight Guy", boss: true, legend: "guy" },
   jiraiya_boss: { label: "§cLegend: Jiraiya the Toad Sage (Hidden Leaf)", entity: "aegis:legend", skin: 72, name: "§cJiraiya §7the Toad Sage", boss: true, legend: "jiraiya" },
@@ -86,11 +75,6 @@ export const NPC_TYPES = {
 };
 const TYPE_IDS = Object.keys(NPC_TYPES);
 
-// ---------------------------------------------------------------------------
-// Villages. A friendly village NPC's job comes from its type; its village (the spawner's Village setting) picks the
-// outfit, name, greeting, shop title and small talk. The Leaf looks are the types' own defaults; the Ramen Shop, the
-// Travelling Merchant and Travel Master look the same everywhere.
-// ---------------------------------------------------------------------------
 export const VILLAGE_IDS = ["leaf", "sand", "mist", "cloud", "stone", "rain"];
 const VILLAGE_LABELS = ["§aHidden Leaf", "§6Hidden Sand", "§bHidden Mist", "§eHidden Cloud", "§7Hidden Stone", "§9Hidden Rain"];
 export const VILLAGE_LOOKS = {
@@ -188,26 +172,21 @@ export const VILLAGE_LOOKS = {
     genin: { skins: [62, 63], name: "§fRain Genin", greeting: "I know every alley in the rain. Hire me!" },
   },
 };
-// v1.49 had a separate Sand type for each job; their spawners become the job + Village: Hidden Sand.
 const LEGACY = { sand_mission_desk: "mission_desk", sand_sensei: "sensei", sand_weaponsmith: "weaponsmith", sand_proctor: "proctor",
   sand_villager: "villager", sand_quest_giver: "quest_giver", sand_genin: "genin" };
 export const roleOf = (type) => LEGACY[type] ?? NPC_TYPES[type]?.role ?? type;
-// What a friendly NPC of this type looks like (and says) in this village.
 export function lookOf(type, village) {
   const role = roleOf(type);
   const own = VILLAGE_LOOKS[village]?.[role];
   return own ? { ...NPC_TYPES[role], ...own } : NPC_TYPES[role] ?? {};
 }
-// The type and village of an NPC that's standing in the world (its spawner's settings, or what it was spawned with).
 function npcIdentity(npc, cfg) {
   let raw;
   let village;
   try {
     raw = npc.getDynamicProperty("aegis:role");
     village = npc.getDynamicProperty("aegis:village");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return { type: roleOf(cfg?.type ?? raw), village: cfg?.village ?? village ?? (LEGACY[raw] ? "sand" : "leaf") };
 }
 export const AKATSUKI = {
@@ -225,11 +204,7 @@ export const AKATSUKI = {
 const MEMBER_IDS = ["random", ...Object.keys(AKATSUKI)];
 
 let api;
-const configs = new Map(); // key -> config
-
-// ---------------------------------------------------------------------------
-// Inventory / economy helpers
-// ---------------------------------------------------------------------------
+const configs = new Map();
 function container(player) {
   return player.getComponent("minecraft:inventory")?.container;
 }
@@ -286,13 +261,9 @@ const isCreative = (p) => {
   }
 };
 
-// Prices are written in "units" of 100 Ryō (the old emerald prices); a spawner's price % scales them, and so does the
-// server's economy setting (currency.js: v1.52's +20%, and since v1.58 twice that by default). Mission rewards use the
-// same units, scaled by the economy's quest-reward setting instead (rewardOf).
 const priceOf = (base, cfg) => Math.max(1, Math.round(base * 100 * priceMultiplier() * ((cfg?.price ?? 100) / 100)));
 const rewardOf = (base, cfg) => questRyo(base * 100 * ((cfg?.price ?? 100) / 100));
 
-// The default greeting of this NPC's own type (a Sand sensei greets differently from a Leaf one).
 function greetingOf(npc, fallback) {
   const { type, village } = npcIdentity(npc, cfgForEntity(npc));
   return lookOf(type, village).greeting ?? NPC_TYPES[fallback]?.greeting ?? "";
@@ -302,9 +273,6 @@ function say(player, npc, text) {
   player.sendMessage(`${npc.nameTag || "NPC"}§r§7: ${text}`);
 }
 
-// ---------------------------------------------------------------------------
-// Spawner storage
-// ---------------------------------------------------------------------------
 const keyOf = (dim, loc) => `${dim.id.replace("minecraft:", "")}_${loc.x}_${loc.y}_${loc.z}`;
 const tagOf = (key) => `aegis_sp_${key}`;
 
@@ -320,35 +288,29 @@ function loadAll() {
     try {
       const c = JSON.parse(world.getDynamicProperty(`aegis:sp:${k}`) ?? "null");
       if (!c) continue;
-      if (c.type === "clan_elder") {   // v1.54: the Clan Elder is gone (clan training is at the Jutsu Sensei now)
+      if (c.type === "clan_elder") {
         system.run(() => retire(c));
         continue;
       }
-      if (LEGACY[c.type]) {   // a v1.49 Sand spawner: the job + Village: Hidden Sand (its NPCs respawn with the new settings)
+      if (LEGACY[c.type]) {
         c.type = LEGACY[c.type];
         c.village = "sand";
         c.spawned = false;
         world.setDynamicProperty(`aegis:sp:${k}`, JSON.stringify(c));
       }
       configs.set(k, c);
-    } catch {
-      /* skip corrupt entry */
-    }
+    } catch {}
   }
 }
 
-export const reloadSpawners = () => loadAll(); // (tests / admin tools)
-
-// A spawner whose NPC type no longer exists: its NPCs, its block and its record go.
+export const reloadSpawners = () => loadAll();
 function retire(c) {
   try {
     const dim = world.getDimension(c.dim);
     for (const e of dim.getEntities({ tags: [tagOf(c.key)] })) e.remove();
     const b = dim.getBlock({ x: c.x, y: c.y, z: c.z });
     if (b?.typeId === SPAWNER) b.setType("minecraft:air");
-  } catch {
-    /* unloaded: the record still goes */
-  }
+  } catch {}
   forget(c.key);
 }
 
@@ -364,13 +326,12 @@ function forget(key) {
   world.setDynamicProperty(INDEX_PROP, JSON.stringify([...configs.keys()]));
 }
 
-// Every quest designed on a Quest Giver spawner (for "requires a previous quest").
 export function listQuests() {
   return [...configs.values()].filter((c) => roleOf(c.type) === "quest_giver" && c.quest?.id).map((c) => ({ id: c.quest.id, title: c.quest.title, key: c.key }));
 }
 
 export function defaultsFor(type) {
-  type = roleOf(type); // (a v1.49 Sand type name is its job now)
+  type = roleOf(type);
   const t = NPC_TYPES[type];
   const hostile = !t.friendly;
   const role = roleOf(type);
@@ -381,14 +342,11 @@ export function defaultsFor(type) {
   };
 }
 
-// Creates (or replaces) a spawner block + config.
 export function createSpawner(dim, loc, overrides = {}) {
   const pos = { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) };
   try {
     dim.getBlock(pos)?.setType(SPAWNER);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const type = roleOf(overrides.type ?? "sensei");
   const village = LEGACY[overrides.type] ? "sand" : overrides.village;
   const cfg = { ...defaultsFor(type), ...overrides, type, ...(village ? { village } : {}), key: keyOf(dim, pos), dim: dim.id, ...pos, spawned: false };
@@ -399,14 +357,9 @@ export function createSpawner(dim, loc, overrides = {}) {
 function removeNpcs(cfg) {
   try {
     for (const e of world.getDimension(cfg.dim).getEntities({ tags: [tagOf(cfg.key)] })) e.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// ---------------------------------------------------------------------------
-// Spawning
-// ---------------------------------------------------------------------------
 function passable(b) {
   if (!b) return false;
   if (b.isAir) return true;
@@ -432,7 +385,7 @@ function resolveSkin(cfg) {
   if (cfg.skin >= 0) return cfg.skin;
   const look = lookOf(cfg.type, cfg.village);
   const skins = look.skins;
-  if (skins?.length) return skins[Math.floor(Math.random() * skins.length)]; // a random look each time one spawns
+  if (skins?.length) return skins[Math.floor(Math.random() * skins.length)];
   if (VILLAGE_LOOKS[cfg.village]?.[roleOf(cfg.type)]?.skin !== undefined) return look.skin;
   if (cfg.type === "genin") return 6 + Math.floor(Math.random() * 3);
   if (cfg.type === "akatsuki") return AKATSUKI[cfg.memberResolved]?.skin ?? 12;
@@ -451,11 +404,10 @@ export function setupNpc(e, cfg, extra = {}) {
     if (t.friendly) e.setDynamicProperty("aegis:village", cfg.village ?? "leaf");
     if (cfg.key) e.setDynamicProperty("aegis:spawner", cfg.key);
     if (member) e.setDynamicProperty("aegis:member", member);
-    if (member === "kisame") e.triggerEvent("aegis:equip_kisame"); // Samehada in hand
+    if (member === "kisame") e.triggerEvent("aegis:equip_kisame");
     if (t.legend) {
       e.setDynamicProperty("aegis:member", t.legend);
       e.triggerEvent(`aegis:legend_${t.legend}`);
-      // v1.54: a legend waits calmly for a challenger (legends.js) — unless a quest called it to fight
       if ((extra.tags ?? []).some((g) => g.startsWith("aegis_q_"))) {
         e.setDynamicProperty("aegis:state", "fighting");
         e.triggerEvent("aegis:challenge");
@@ -475,9 +427,7 @@ export function setupNpc(e, cfg, extra = {}) {
       e.triggerEvent(cfg.stay ? "aegis:stay" : "aegis:wander");
       e.triggerEvent(cfg.invuln ? "aegis:invulnerable" : "aegis:vulnerable");
     } else if (cfg.invuln) e.triggerEvent("aegis:invulnerable");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function spawnOne(dim, cfg) {
@@ -487,9 +437,7 @@ function spawnOne(dim, cfg) {
     const e = dim.spawnEntity(NPC_TYPES[cfg.type].entity, at);
     setupNpc(e, cfg);
     api.particle(dim, "aegis:smoke_puff", at);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function tickSpawners() {
@@ -501,7 +449,7 @@ function tickSpawners() {
       dim = world.getDimension(cfg.dim);
       block = dim.getBlock({ x: cfg.x, y: cfg.y, z: cfg.z });
     } catch {
-      continue; // unloaded
+      continue;
     }
     if (!block) continue;
     if (block.typeId !== SPAWNER) {
@@ -511,7 +459,6 @@ function tickSpawners() {
     }
     if (!NPC_TYPES[cfg.type]) continue;
     const existing = dim.getEntities({ tags: [tagOf(cfg.key)] });
-    // keep friendly NPCs near their post
     if (NPC_TYPES[cfg.type].friendly) {
       for (const e of existing) {
         const dx = e.location.x - (cfg.x + 0.5);
@@ -547,9 +494,6 @@ function tickSpawners() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Spawner settings UI
-// ---------------------------------------------------------------------------
 async function spawnerMenu(player, cfg) {
   const t = NPC_TYPES[cfg.type];
   const form = new ActionFormData()
@@ -584,9 +528,7 @@ async function spawnerMenu(player, cfg) {
     forget(cfg.key);
     try {
       world.getDimension(cfg.dim).getBlock({ x: cfg.x, y: cfg.y, z: cfg.z })?.setType("minecraft:air");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     player.sendMessage("§7Spawner deleted.");
   }
 }
@@ -618,7 +560,6 @@ async function configure(player, cfg) {
   const oldType = cfg.type;
   cfg.type = TYPE_IDS[v[0]];
   if (cfg.type !== oldType) {
-    // sensible defaults for the new type, then apply the rest of the form
     Object.assign(cfg, { ...defaultsFor(cfg.type), type: cfg.type });
   }
   cfg.village = VILLAGE_IDS[Number(v[1])] ?? "leaf";
@@ -639,7 +580,7 @@ async function configure(player, cfg) {
   cfg.height = Number(v[14]);
   cfg.restock = Number(v[15]) || cfg.restock || 20;
   if (v[16] !== undefined) cfg.place = String(v[16]).trim() || undefined;
-  cfg.stock = undefined; // a merchant re-rolls its wares with the new settings
+  cfg.stock = undefined;
   removeNpcs(cfg);
   cfg.spawned = false;
   cfg.missingSince = undefined;
@@ -647,7 +588,7 @@ async function configure(player, cfg) {
   player.sendMessage(`§aSpawner saved: §f${NPC_TYPES[cfg.type].label}${NPC_TYPES[cfg.type].friendly ? ` §7(${VILLAGE_LABELS[VILLAGE_IDS.indexOf(cfg.village)]}§7)` : ""}§7. Cover the block if you like — the NPC spawns in the first free space above it.`);
   if (roleOf(cfg.type) === "quest_giver") {
     if (!cfg.quest) {
-      cfg.quest = { board: true }; // a new Quest Giver starts as a Quest Board (every premade quest)
+      cfg.quest = { board: true };
       save(cfg);
     }
     system.runTimeout(() => questSetup(player, cfg, save).catch(() => {}), 10);
@@ -662,10 +603,6 @@ function cfgForEntity(e) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Shops
-// ---------------------------------------------------------------------------
-// The Jutsu Sensei teaches by school: pick a category, then a scroll. [item, amount, label, price (×100 Ryō), level]
 const SENSEI = [
   ["§cFire Release", [
     ["aegis:fireball_scroll", 1, "Fire Style: Fireball Jutsu", 8, 1],
@@ -711,7 +648,7 @@ const SENSEI = [
   ]],
   ["§bNinjutsu", [
     ["aegis:flash_scroll", 1, "Body Flicker", 6, 1],
-    ["aegis:thousand_years_scroll", 1, "A Thousand Years of Death (prank!)", 4, 1], // v1.63
+    ["aegis:thousand_years_scroll", 1, "A Thousand Years of Death (prank!)", 4, 1],
     ["aegis:substitution_scroll", 1, "Substitution Jutsu", 10, 5],
     ["aegis:explosive_tags_scroll", 1, "Explosive Tag Barrage", 8, 10],
     ["aegis:clone_scroll", 1, "Shadow Clone Jutsu", 16, 15],
@@ -798,13 +735,11 @@ const SHOPS = {
     ["aegis:blood_pill", 3, "Blood Increasing Pills ×3", 5, 5],
     ["aegis:food_pill", 3, "Akimichi Food Pills ×3 (+80 chakra)", 6, 10],
     ["aegis:curry_of_life", 1, "Curry of Life (full heal!)", 24, 40],
-    ["__contest", 0, "Eating Contest — as many bowls as you can in 30 s", 3, 1], // v1.63
+    ["__contest", 0, "Eating Contest — as many bowls as you can in 30 s", 3, 1],
   ],
 };
 
-// A village's headband and flak jacket (the Rain's is a cloak), as shop entries: [id, amount, label, price ×100 Ryō, level].
 const villageGear = (g) => [[g.headband, 1, g.headbandName, 6, 1], [g.jacket, 1, g.jacketName, 8, 1]];
-// Every Weaponsmith forges their own village's gear — and, for a customer from another village, that village's too.
 function smithList(village, player) {
   const here = VILLAGE_GEAR[village] ?? VILLAGE_GEAR.leaf;
   const theirs = VILLAGE_GEAR[getVillage(player)];
@@ -863,14 +798,6 @@ async function shop(player, npc, cfg, list, title, back) {
   return shop(player, npc, cfg, list, title, back);
 }
 
-// The Jutsu Sensei's front page: one button per school.
-// ---------------------------------------------------------------------------
-// Travelling Merchant — random wares that change every `cfg.restock` minutes (real time). Cheap ramen is always on the
-// cart; 4–5 more wares are drawn at random (weighted) from WARES. Quantities are limited and shared by everyone who
-// shops there. The stock is kept in the spawner's settings, so killing or respawning the merchant never re-rolls it
-// (an NPC without a spawner keeps it on itself).
-// ---------------------------------------------------------------------------
-// price / was: ×100 Ryō (was = the usual shop price, shown as a discount). lvl: level needed. stock: [min, max] on the cart.
 const STAPLES = [
   { id: "aegis:ramen", n: 1, label: "Ichiraku Ramen", price: 0.5, was: 3, stock: [4, 8] },
   { id: "aegis:miso_ramen", n: 1, label: "Miso Ramen", price: 0.3, was: 2, stock: [4, 8] },
@@ -884,8 +811,7 @@ const WARES = [
   { id: "aegis:bijuu_scroll", n: 1, label: "Tailed Beast Summoning Scroll", price: 45, lvl: 50, weight: 2, stock: [1, 1], rare: true },
   { id: "aegis:akatsuki_cloak", n: 1, label: "Akatsuki Cloak", price: 16, lvl: 20, weight: 4, stock: [1, 1] },
   { id: "aegis:akatsuki_hat", n: 1, label: "Akatsuki Straw Hat", price: 6, lvl: 10, weight: 5, stock: [1, 1] },
-  // bargains: something the Jutsu Sensei or the Weaponsmith sells, at a cut price (level requirements still apply)
-  { id: "aegis:mystery_scroll", n: 1, label: "Mystery Scroll (a random prize)", price: 8, weight: 10, stock: [1, 3] }, // v1.63
+  { id: "aegis:mystery_scroll", n: 1, label: "Mystery Scroll (a random prize)", price: 8, weight: 10, stock: [1, 3] },
   { deal: "scroll", weight: 14 },
   { deal: "scroll", weight: 10 },
   { deal: "weapon", weight: 7 },
@@ -902,7 +828,7 @@ const DEALS = {
 };
 const MERCHANT_PICKS = [4, 5];
 const BLANK_SCROLL = "aegis:blank_scroll";
-const BLANK_BUYBACK = 25; // Ryō each — blank scrolls were only ever used for crafting
+const BLANK_BUYBACK = 25;
 const STOCK_PROP = "aegis:stock";
 const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
 
@@ -915,7 +841,6 @@ function offerOf(w, taken) {
   }
   let { id, label } = w;
   if (w.pick) {
-    // one of several items (e.g. any village's headband)
     const options = w.pick().filter((o) => !taken.has(o.id));
     if (!options.length) return undefined;
     ({ id, label } = options[Math.floor(Math.random() * options.length)]);
@@ -953,9 +878,7 @@ function saveStock(npc, cfg, stock) {
   } else {
     try {
       npc.setDynamicProperty(STOCK_PROP, JSON.stringify(stock));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -993,7 +916,7 @@ async function merchantMenu(player, npc, cfg) {
   const i = r.selection;
   if (i < stock.offers.length) {
     const shown = stock.offers[i];
-    const now = loadStock(npc, cfg); // someone else may have bought it, or new wares arrived while the menu was open
+    const now = loadStock(npc, cfg);
     const o = now.until === stock.until ? now.offers[i] : undefined;
     const price = priceOf(shown.price, cfg);
     if (!o || o.id !== shown.id) player.sendMessage("§7The merchant has unpacked new wares — have another look.");
@@ -1039,9 +962,6 @@ async function senseiMenu(player, npc, cfg) {
   return shop(player, npc, cfg, list, `§lJutsu Sensei §r§8· ${label}`, () => senseiMenu(player, npc, cfg));
 }
 
-// ---------------------------------------------------------------------------
-// Missions
-// ---------------------------------------------------------------------------
 const MISSIONS = {
   D: { lvl: 1, kind: "monster", need: 10, xp: 400, ems: 5, items: [], text: "Defeat 10 hostile mobs" },
   C: { lvl: 10, kind: "ninja", need: 5, xp: 1200, ems: 10, items: [["aegis:chakra_pill", 3]], text: "Defeat 5 enemy ninja" },
@@ -1094,7 +1014,7 @@ async function missionDesk(player, npc, cfg) {
     gainXp(player, Math.round(def.xp * mult));
     addRyo(player, rewardOf(def.ems, cfg), true);
     for (const [id, n] of def.items) giveItem(player, id, n);
-    player.setDynamicProperty("aegis:missions_done", Number(player.getDynamicProperty("aegis:missions_done") ?? 0) + 1); // (Naruto's title)
+    player.setDynamicProperty("aegis:missions_done", Number(player.getDynamicProperty("aegis:missions_done") ?? 0) + 1);
     showTitle(player, `§a${m.rank}-rank complete!`, { subtitle: `§7+${Math.round(def.xp * mult)} XP, ${fmtRyo(rewardOf(def.ems, cfg))}`, stayDuration: 50 });
     api.sound(player.dimension, "random.levelup", player.location, 1, 1.2);
   } else if (choice) {
@@ -1117,14 +1037,11 @@ function missionProgress(killer, kind) {
   killer.onScreenDisplay.setActionBar(m.progress >= def.need ? "§aMission complete — report to the Mission Desk!" : `§eMission: §f${m.progress}/${def.need}`);
 }
 
-// ---------------------------------------------------------------------------
-// Rank exams
-// ---------------------------------------------------------------------------
 const EXAMS = {
   1: { lvl: 20, waves: [["rogue", 4]], time: 90, bonus: 5, text: "Defeat 4 rogue ninja in 90 seconds" },
   2: { lvl: 60, waves: [["anbu", 3], ["sound", 3]], time: 120, bonus: 10, text: "Defeat 3 Anbu and 3 Sound ninja in 2 minutes" },
 };
-const exams = new Map(); // player id -> { tag, deadline, rank }
+const exams = new Map();
 
 async function proctor(player, npc, cfg) {
   const rank = getRank(player);
@@ -1154,9 +1071,7 @@ function startExam(player, toRank) {
         const e = dim.spawnEntity(NPC_TYPES[type].entity, at);
         setupNpc(e, { ...defaultsFor(type), type }, { tags: [tag] });
         api.particle(dim, "aegis:smoke_puff", at);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   exams.set(player.id, { tag, deadline: system.currentTick + def.time * 20, rank: toRank, dim: dim.id });
@@ -1169,9 +1084,7 @@ function endExam(player, passed) {
   exams.delete(player.id);
   try {
     for (const e of world.getDimension(ex.dim).getEntities({ tags: [ex.tag] })) e.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (!player || !api.isValid(player)) return;
   if (passed) {
     setRank(player, ex.rank);
@@ -1195,22 +1108,15 @@ function tickExams() {
     let left = 0;
     try {
       left = world.getDimension(ex.dim).getEntities({ tags: [ex.tag] }).length;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (left === 0) endExam(player, true);
     else if (system.currentTick > ex.deadline) endExam(player, false);
     else player.onScreenDisplay.setActionBar(`§eExam: §f${left} left §7· ${Math.ceil((ex.deadline - system.currentTick) / 20)}s`);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Clan Training
-// ---------------------------------------------------------------------------
 const MASTERY = [null, { lvl: 15, ems: 20 }, { lvl: 40, ems: 40 }, { lvl: 80, ems: 64 }];
 
-// Clan Training (the Jutsu Sensei, v1.54 — it used to be the Clan Elder's): Clan Mastery, your clan's kekkei genkai
-// release scrolls and, for the Uchiha, the Eternal Mangekyō.
 async function clanTraining(player, npc, cfg, back) {
   const clanId = getClanId(player);
   const clan = CLANS[clanId];
@@ -1263,9 +1169,6 @@ async function clanTraining(player, npc, cfg, back) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Talking to NPCs
-// ---------------------------------------------------------------------------
 const CHATTER = [
   "Have you tried focusing your chakra? Sneak and stand still.",
   "They say a Tailed Beast was spotted beyond the hills…",
@@ -1298,7 +1201,7 @@ async function talk(player, npc) {
       return missionDesk(player, npc, cfg);
     case "proctor":
       return proctor(player, npc, cfg);
-    case "clan_elder": // (removed in v1.54 — its training moved to the Jutsu Sensei)
+    case "clan_elder":
       say(player, npc, "The elders have retired. Ask a Jutsu Sensei about clan training.");
       return void system.runTimeout(() => api.isValid(npc) && npc.remove(), 40);
     case "quest_giver":
@@ -1311,9 +1214,6 @@ async function talk(player, npc) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 function killerOf(damageSource) {
   let k = damageSource?.damagingEntity;
   if (k && k.typeId !== "minecraft:player") {
@@ -1334,9 +1234,7 @@ function killKind(dead) {
   if (["shukaku", "matatabi", "isobu", "son_goku", "kokuo", "saiken", "chomei", "gyuki", "kurama", "juubi"].some((b) => t === `aegis:${b}`)) return "bijuu";
   try {
     if (dead.matches?.({ families: ["monster"] })) return "monster";
-  } catch {
-    /* fall through */
-  }
+  } catch {}
   return /zombie|skeleton|creeper|spider|witch|pillager|vindicator|evoker|ravager|phantom|drowned|husk|stray|slime|blaze|ghast|piglin_brute|hoglin|enderman|silverfish|guardian|warden|breeze|bogged/.test(t) ? "monster" : "other";
 }
 
@@ -1348,20 +1246,16 @@ export function initNpcs(helpers) {
   system.runInterval(() => {
     try {
       tickSpawners();
-    } catch {
-      /* keep going */
-    }
+    } catch {}
   }, 40);
   system.runInterval(tickExams, 20);
 
-  // Place → register + open settings
   world.afterEvents.playerPlaceBlock.subscribe(({ block, player }) => {
     if (block.typeId !== SPAWNER) return;
     const cfg = createSpawner(block.dimension, block.location, { type: "sensei" });
     system.runTimeout(() => configure(player, cfg).catch(() => {}), 5);
   });
 
-  // Interact with the block (creative) → spawner menu
   const lastOpen = new Map();
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     if (ev.block.typeId !== SPAWNER) return;
@@ -1400,24 +1294,19 @@ export function initNpcs(helpers) {
     if (killer) missionProgress(killer, killKind(deadEntity));
   });
 
-  // Ramen
   world.afterEvents.itemCompleteUse.subscribe(({ source: player, itemStack }) => {
     if (itemStack?.typeId === "aegis:ramen") {
       try {
         const h = player.getComponent("minecraft:health");
         h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 8));
         player.addEffect("regeneration", 200, { amplifier: 0 });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.setChakra(player, api.getChakra(player) + 60);
       player.onScreenDisplay.setActionBar("§6Delicious! §a+60 chakra");
     } else if (itemStack?.typeId === "aegis:miso_ramen") {
       try {
         player.addEffect("speed", 600, { amplifier: 0 });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.setChakra(player, api.getChakra(player) + 30);
       player.onScreenDisplay.setActionBar("§eTasty! §a+30 chakra");
     }

@@ -1,5 +1,3 @@
-// Test world for the mock tests: entities with health, effects, hurt cooldowns and inventories; after-events are
-// queued and delivered at the end of each tick (like the game); tick(n) runs intervals and timeouts.
 import { system, world, __subs, ItemStack } from "@minecraft/server";
 import { readFileSync, existsSync } from "node:fs";
 export { answers } from "@minecraft/server-ui";
@@ -15,7 +13,6 @@ const FAM = (t) => t === "minecraft:player" ? ["player", "mob"]
 const MAXHP = { "minecraft:player": 20, "jjk:fly_head": 14, "jjk:lanky_curse": 30, "jjk:mouth_curse": 70, "jjk:eye_curse": 180, "jjk:finger_bearer": 1500,
   "minecraft:zombie": 20, "jjk:divine_dog_white": 40, "jjk:divine_dog_black": 40, "minecraft:iron_golem": 100, "jjk:mahoraga": 1600 };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-// the real behaviour file of the character NPCs: its "jjk:as_<who>" events apply their component groups here
 const SORC_BP = process.env.JJK_ROOT && existsSync(`${process.env.JJK_ROOT}/behavior_pack/entities/sorcerer.json`)
   ? JSON.parse(readFileSync(`${process.env.JJK_ROOT}/behavior_pack/entities/sorcerer.json`, "utf8"))["minecraft:entity"] : null;
 function applyEvent(e, x) {
@@ -63,7 +60,6 @@ export function mkEntity(typeId, loc, dimId = "minecraft:overworld") {
       const r = e.getEffect("resistance");
       if (r) a *= Math.max(0, 1 - 0.2 * (r.amplifier + 1));
       let applied = a;
-      // Bedrock's hurt cooldown: for 10 ticks after a hit only damage above that hit's lands (the difference); after that, a new window
       if (now() - e._lastHurt < 10) { if (a <= e._lastDmg) return false; applied = a - e._lastDmg; e._lastDmg = a; }
       else { e._lastHurt = now(); e._lastDmg = a; }
       e._hp -= applied;

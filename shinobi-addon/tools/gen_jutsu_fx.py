@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Assets for the newer jutsu: water orb variant, Rasenshuriken model, extra particles,
-and the scroll items. Run from the shinobi-addon folder:  python3 tools/gen_jutsu_fx.py
-"""
 import json
 from pathlib import Path
 from PIL import Image
@@ -21,7 +18,6 @@ def rj(path):
     return json.loads(Path(path).read_text())
 
 
-# --- water orb = jutsu_orb variant 3 --------------------------------------------
 p = BP / "entities" / "jutsu_orb.json"; d = rj(p); e = d["minecraft:entity"]
 e["component_groups"]["aegis:water"] = {"minecraft:variant": {"value": 3}}
 e["events"]["aegis:as_water"] = {"add": {"component_groups": ["aegis:water"]}}
@@ -49,7 +45,6 @@ def orb_tex(core, a, b):
 
 orb_tex((220, 240, 255, 255), (40, 120, 230, 170), (130, 200, 255, 140)).save(RP / "textures" / "entity" / "aegis" / "water_orb.png")
 
-# --- Rasenshuriken: glowing core + four spinning blades ---------------------------
 blades = []
 for i, (x, z, sx, sz) in enumerate(((3, -2.5, 14, 5), (-17, -2.5, 14, 5), (-2.5, 3, 5, 14), (-2.5, -17, 5, 14))):
     blades.append({"origin": [x, 3.6, z], "size": [sx, 0.8, sz], "uv": [0, 20]})
@@ -87,7 +82,6 @@ w(BP / "entities" / "rasenshuriken.json", {"format_version": "1.21.0", "minecraf
     "components": {k: v for k, v in orb["components"].items() if k != "minecraft:variant"},
     "events": {"aegis:expire": {"add": {"component_groups": ["aegis:expire"]}}}}})
 
-# --- particles ---------------------------------------------------------------------
 LIFE = "v.particle_age / v.particle_lifetime"
 
 
@@ -130,7 +124,6 @@ part("heal", "spark", "particles_add", {
     shrink("0.2"),
     {"0.0": [0.9, 1, 0.9, 1], "0.5": [0.4, 1, 0.5, 0.9], "1.0": [0.2, 0.9, 0.3, 0]})
 
-# --- scroll items (no recipes) -----------------------------------------------------------
 SCROLLS = {
     "phoenix_scroll": ("Fire Style: Phoenix Sage Fire", "minecraft:fire_charge"),
     "water_dragon_scroll": ("Water Style: Water Dragon Bullet", "minecraft:kelp"),
@@ -152,13 +145,11 @@ for sid, (name, cat) in SCROLLS.items():
         "description": {"identifier": f"aegis:{sid}", "menu_category": {"category": "equipment"}},
         "components": {"minecraft:icon": {"textures": {"default": f"aegis_{sid}"}}, "minecraft:display_name": {"value": f"Jutsu Scroll: {name}"},
                        "minecraft:max_stack_size": 1, "minecraft:glint": True}}})
-    # No crafting since v1.46: scrolls are bought from the Jutsu Sensei or the Travelling Merchant.
     (BP / "recipes" / f"{sid}.json").unlink(missing_ok=True)
     atlas["texture_data"][f"aegis_{sid}"] = {"textures": f"textures/items/aegis/{sid}"}
 w(atlas_p, atlas)
 print("Jutsu FX generated.")
 
-# Particles are owned by tools/gen_particles.py — regenerate them so they win over anything written above.
 import subprocess as _sp  # noqa: E402
 import sys as _sys  # noqa: E402
 _sp.run([_sys.executable, str(Path(__file__).resolve().parent / "gen_particles.py")], check=True)

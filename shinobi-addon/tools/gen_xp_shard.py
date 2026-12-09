@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""XP Shard item (v1.52): a glowing crystal of chakra dropped by bosses — right-click to absorb its XP
-(behavior_pack/scripts/xpshards.js). Run from anywhere:  python3 tools/gen_xp_shard.py
-"""
 import json
 import sys
 from pathlib import Path
@@ -21,12 +18,10 @@ def w(path, obj):
         f.write("\n")
 
 
-# --- icon: a cluster of three faceted crystals, teal-green, glowing ------------------------------------------------
 LIGHT, MID, DARK, EDGE = (200, 255, 236), (90, 222, 190), (34, 140, 128), (16, 70, 74)
 
 
 def crystal(img, cx, base, h, wdt, tilt):
-    """One crystal: a tall six-sided point, its left facets lit, the right ones in shadow."""
     top = (cx + tilt, base - h)
     left = [(cx - wdt, base - h * 0.32), (cx - wdt * 0.55, base), (cx, base + wdt * 0.15), (cx, base - h * 0.4), top]
     right = [(cx, base - h * 0.4), (cx, base + wdt * 0.15), (cx + wdt * 0.55, base), (cx + wdt, base - h * 0.32), top]
@@ -45,7 +40,7 @@ crystal(layer, 64, 116, 98, 22, 0)
 img = G.new()
 G.glow(img, layer, (120, 255, 210), 7, 1.4)
 d = ImageDraw.Draw(img)
-for x, y, r in ((22, 30, 4), (104, 24, 3), (110, 62, 2), (16, 70, 2)):   # sparkles
+for x, y, r in ((22, 30, 4), (104, 24, 3), (110, 62, 2), (16, 70, 2)):
     d.line([x - r * 2, y, x + r * 2, y], fill=(230, 255, 245, 255), width=2)
     d.line([x, y - r * 2, x, y + r * 2], fill=(230, 255, 245, 255), width=2)
 G.finish(img, "xp_shard")

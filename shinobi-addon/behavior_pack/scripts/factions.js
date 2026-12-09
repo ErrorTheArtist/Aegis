@@ -1,17 +1,3 @@
-// Factions (v1.56) — the Akatsuki for rogue ninja, the Anbu for a village's most trusted shinobi.
-//   Shinobi Record → Faction shows both, what each asks of you, and a Join button once you qualify.
-//   • Akatsuki — a rogue ninja, level 60+, with a bounty of 25,000+ Ryō. You get the cloak and hat, [Akatsuki] over
-//     your name, +10% jutsu damage against Tailed Beasts and Jinchūriki, and the Akatsuki's own members leave you alone.
-//   • Anbu — a village shinobi, level 60+, Jōnin rank (or level 80) and 2,000+ honor. You get the mask and armour,
-//     [Anbu] over your name, +10% jutsu damage against rogue ninja (NPCs and rogue players), and the village pays half
-//     again on top of any bounty you claim on a rogue.
-//   • Contracts: one at a time from your faction (hunt a Tailed Beast, eliminate rogue ninja, bring a missing-nin to
-//     justice…) for Ryō and standing; standing raises your rank in the faction.
-//   Leave whenever you like (the page has a button). An Akatsuki member who rejoins a village, or an Anbu who leaves
-//   theirs, is dropped from the faction automatically.
-//   /scriptevent aegis:faction                — your faction
-//   /scriptevent aegis:faction leave           — leave it
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -21,7 +7,7 @@ import { getVillage, isRogue, getHonor } from "./villages.js";
 import { bountyOf } from "./bounty.js";
 
 const PROP = "aegis:faction";
-const STATE = "aegis:faction_state"; // { standing, contract: { id, have }, done }
+const STATE = "aegis:faction_state";
 const BEASTS = ["shukaku", "matatabi", "isobu", "son_goku", "kokuo", "saiken", "chomei", "gyuki", "kurama", "juubi"];
 
 export const FACTIONS = {
@@ -93,7 +79,6 @@ const isJinchuriki = (p) => {
   }
 };
 
-// Damage multiplier for a faction member's jutsu.
 export function factionDamageMultiplier(attacker, target) {
   const f = factionOf(attacker);
   if (!f || !target) return 1;
@@ -105,13 +90,11 @@ export function factionDamageMultiplier(attacker, target) {
   return 1;
 }
 
-// The Akatsuki's NPC members and an Akatsuki player don't fight each other (used by main.js canBeHit).
 export function factionAllies(a, b) {
   const member = (x) => x?.typeId === "minecraft:player" && factionOf(x) === "akatsuki";
   return (member(a) && b?.typeId === "aegis:akatsuki") || (member(b) && a?.typeId === "aegis:akatsuki");
 }
 
-// Extra Ryō the village pays an Anbu who claims a bounty on a rogue (bounty.js).
 export const anbuBountyBonus = (killer, victim, amount) => (factionOf(killer) === "anbu" && isRogue(victim) ? Math.round(amount * 0.5) : 0);
 
 function join(p, f) {
@@ -124,9 +107,7 @@ function join(p, f) {
     try {
       const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(id, n));
       if (left) p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   newContract(p);
   api?.refreshName?.(p);
@@ -158,14 +139,13 @@ function newContract(p) {
   p.sendMessage(`${FACTIONS[f].color}✦ New contract: §f${text}§7 (0/${goal})`);
 }
 
-// Progress on the member's contract.
 export function factionProgress(p, id, by = 1) {
   const f = factionOf(p);
   if (!f) return;
   const st = state(p);
   if (!st.contract || st.contract.id !== id) return;
   const [text, goal, base] = FACTIONS[f].contracts[id];
-  const pay = questRyo(base); // (the economy's quest-reward setting)
+  const pay = questRyo(base);
   st.contract.have = Math.min(goal, st.contract.have + by);
   if (st.contract.have < goal) {
     saveState(p, st);
@@ -277,9 +257,7 @@ export function initFactions(helpers) {
     }
     try {
       if (e.getDynamicProperty("aegis:no_xp")) return;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (BEASTS.some((b) => t === `aegis:${b}`)) factionProgress(k, "beast");
     else if (t === "aegis:legend") factionProgress(k, "legends");
     else if (t === "aegis:akatsuki") factionProgress(k, "akatsuki");
@@ -294,7 +272,6 @@ export function initFactions(helpers) {
       else factionProgress(k, "rogues");
     }
   });
-  // a member who no longer belongs is dropped; members keep their tag (the Akatsuki NPCs read it)
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       const f = factionOf(p);

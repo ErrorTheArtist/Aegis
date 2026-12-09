@@ -1,30 +1,4 @@
 #!/usr/bin/env python3
-"""The Jujutsu Kaisen cast as NPCs: a painted 128x128 skin (both layers, 16x16 faces) on the cast's own body geometry,
-plus a 3D gear model for each character (collars, coats, hems, props, extra arms, weapons on the back...), all drawn on
-ONE entity, jjk:sorcerer, whose int property jjk:npc picks the character (its position in ROSTER). The painting and
-modelling kit is tools/sorcerer_kit.py.
-
-Hair is PLAIN: painted on the skin's two layers (the head and the outer layer just above it) — strand by strand, with a
-fringe on the outer layer — never spikes or blocks of hair. Only a few small, smooth shapes stick out where a character
-needs them: Maki's ponytail, Geto's and Todo's buns, Choso's pigtails, Mei Mei's braid.
-
-  Jujutsu High (allies): Satoru Gojo, Yuji Itadori, Megumi Fushiguro, Nobara Kugisaki, Maki Zen'in, Toge Inumaki, Panda,
-    Kento Nanami, Mei Mei, Aoi Todo, Yuta Okkotsu, Kinji Hakari
-  Villains (bosses): Ryomen Sukuna (four arms), Toji Fushiguro, Suguru Geto (Kenjaku), Mahito, Choso, Jogo, Naoya Zen'in
-
-Writes: textures/entity/jjk/sorcerer/<id>.png and gear_<id>.png, models/entity/sorcerer_body.geo.json and
-sorcerer_gear_<id>.geo.json, the client and BP entity, render controllers, the gear sway animation, names, and
-behavior_pack/scripts/roster_ids.js (the index of every character, read by sorcerers.js — never edit it by hand). New
-characters go at the END of ROSTER (the index is stored on every NPC already in a world).
-
-Same conventions as every model here: 16 px = 1 block, the front is -Z, the character's right is -X. Gear bones are
-named like the body's (head, body, rightArm...), so the walk, look and attack animations move the gear too. Texture
-coordinates are texels on 128x128 textures: 2 per model pixel (a face is 16 x 16, the body's front 16 x 24).
-
-  python3 tools/gen_sorcerers.py                         # build everything
-  python3 tools/gen_sorcerers.py --preview out.png       # every character: front, back and a close-up of the head
-  python3 tools/gen_sorcerers.py --preview out.png --only gojo,sukuna
-"""
 import argparse
 import json
 import math
@@ -47,11 +21,7 @@ NAVY = (34, 37, 58)
 GOLD = (226, 186, 80)
 
 
-# ===========================================================================
-# Shared pieces
-# ===========================================================================
 def band(s, rows, col, layers=(0, 1)):
-    """A band round the head (Gojo's blindfold) on the given rows, on both layers."""
     for layer in layers:
         for f in SIDES:
             for u in range(16):
@@ -61,7 +31,6 @@ def band(s, rows, col, layers=(0, 1)):
 
 
 def stitches(s, pts, col, ticks=True, layer=0):
-    """A stitched scar: the line, and little cross-stitches every other texel."""
     for i, (u, v) in enumerate(pts):
         s.put("head", "front", u, v, col, layer)
         if ticks and i % 2 == 0:
@@ -71,7 +40,6 @@ def stitches(s, pts, col, ticks=True, layer=0):
 
 
 def recolor_eye(s, c, iris2, left=True):
-    """The other eye in another colour (Mahito): repaints the iris texels of one eye."""
     pal = palette(c)
     swap = {pal["J"]: iris2, pal["I"]: mix(iris2, (255, 255, 255), 0.32), pal["j"]: mul(iris2, 0.6)}
     for u in (range(9, 14) if left else range(2, 7)):
@@ -82,7 +50,6 @@ def recolor_eye(s, c, iris2, left=True):
 
 
 def jjh_gear(g, J, sole=(30, 30, 34), toe=None, collar_h=1.3, button=GOLD, hem_=True, cuffs_=True):
-    """The Jujutsu High jacket's 3D parts: high collar (and its spiral button), flared hem, cuffs, sneaker soles."""
     collar(g, J, h=collar_h, button=button)
     if hem_:
         hem(g, J)
@@ -92,7 +59,6 @@ def jjh_gear(g, J, sole=(30, 30, 34), toe=None, collar_h=1.3, button=GOLD, hem_=
 
 
 def plain_tail(g, c, base, size, angle, name="g_tail", tie=(180, 40, 50)):
-    """A smooth ponytail or pigtail: one block of hair hanging from `base`, tilted by `angle`, and its tie."""
     H = Hair(g, c["hair"], c.get("hair_d"), c.get("hair_h"), name=f"{name}_h")
     b = g.bone(name, "head", base, angle)
     x, y, z = base
@@ -105,7 +71,6 @@ def plain_tail(g, c, base, size, angle, name="g_tail", tie=(180, 40, 50)):
 
 
 def plain_bun(g, c, center, r=1.7, name="g_bun"):
-    """A smooth bun of hair (Geto, Todo)."""
     H = Hair(g, c["hair"], c.get("hair_d"), c.get("hair_h"), name=f"{name}_h")
     b = g.bone(name, "head")
     x, y, z = center
@@ -114,9 +79,6 @@ def plain_bun(g, c, center, r=1.7, name="g_bun"):
     return b
 
 
-# ===========================================================================
-# The cast — every head: skin, face (16 x 16), plain hair on both layers; then the clothes; then the 3D gear
-# ===========================================================================
 def gojo():
     c = dict(skin=(242, 226, 214), hair=(236, 238, 246), hair_d=(156, 168, 206), hair_h=(255, 255, 255), jacket=(26, 28, 46),
              mouth=(150, 84, 88), lip=(214, 150, 150))
@@ -125,7 +87,7 @@ def gojo():
     face(s, c, eyes="none", brows="none", mouth="small_smile", mouth_y=13)
     hair_skin(s, c, front=4, fringe=[6, 7, 6, 7, 7, 6, 7, 6, 6, 7, 6, 7, 7, 6, 7, 6],
               side=[14, 14, 14, 13, 11, 8, 7, 7, 7, 7, 7, 7, 8, 8, 8, 7], back=[14, 15, 14, 15, 14, 15, 15, 14, 15, 14, 15, 14, 15, 14, 15, 14])
-    band(s, [6, 7, 8, 9, 10], (22, 22, 28))                                           # the blindfold
+    band(s, [6, 7, 8, 9, 10], (22, 22, 28))
     J = c["jacket"]
     top, arm = jjh_uniform(c, buttons=False, collar_rows=4)
     outfit(s, c, J, J, (22, 24, 38), (18, 18, 22), top_fn=top, arm_fn=arm, leg_fn=sneakers((18, 18, 22), (40, 40, 46)), shoe_rows=2)
@@ -152,9 +114,9 @@ def yuji():
 
     def body(f, u, v, wd, ht):
         if v < 3:
-            return mul(c["red"], 1.12 if v == 0 else 0.9)                           # the red hood's collar
+            return mul(c["red"], 1.12 if v == 0 else 0.9)
         if f == "back" and v < 10 and 3 <= u <= 12:
-            return s.cloth(c["red"], f, u, v, wd, ht)                               # the hood down the back
+            return s.cloth(c["red"], f, u, v, wd, ht)
         return top(f, u, v, wd, ht)
     outfit(s, c, J, J, (28, 30, 48), (200, 46, 52), top_fn=body, arm_fn=arm,
            leg_fn=sneakers((200, 46, 52), stripe=(240, 240, 240)), shoe_rows=2)
@@ -208,11 +170,11 @@ def nobara():
 
     def legs(leg, f, u, v, wd, ht):
         if v >= 20:
-            return mul((116, 74, 46), 1.12 if v == 20 else (0.7 if v == 23 else 1.0))  # loafers
-        return s.cloth((32, 30, 36), f, u, v, wd, ht)                                  # black tights
+            return mul((116, 74, 46), 1.12 if v == 20 else (0.7 if v == 23 else 1.0))
+        return s.cloth((32, 30, 36), f, u, v, wd, ht)
     outfit(s, c, J, J, (32, 30, 36), (116, 74, 46), top_fn=body, arm_fn=arm, leg_fn=legs)
     for leg in ("rleg", "lleg"):
-        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(mul(J, 1.04), f, u, v, wd, ht) if v < 8 else None, layer=1)   # the skirt
+        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(mul(J, 1.04), f, u, v, wd, ht) if v < 8 else None, layer=1)
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_nobara")
     collar(g, J, button=GOLD)
@@ -266,7 +228,7 @@ def inumaki():
     outfit(s, c, J, J, (28, 30, 48), (20, 20, 24), top_fn=top, arm_fn=arm, leg_fn=sneakers((20, 20, 24), (50, 50, 56)), shoe_rows=2)
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_inumaki")
-    high_collar(g, J, y_top=25.9, zipper=(214, 200, 126))                            # zipped up over the mouth
+    high_collar(g, J, y_top=25.9, zipper=(214, 200, 126))
     hem(g, J)
     cuffs(g, J)
     soles(g, (50, 50, 56))
@@ -303,9 +265,9 @@ def panda():
 
     def body(f, u, v, wd, ht):
         if v < 8:
-            return s.cloth(B, f, u, v, wd, ht, 0.03)                                    # the black band over the shoulders
+            return s.cloth(B, f, u, v, wd, ht, 0.03)
         if f == "front" and 4 <= u <= 11 and 10 <= v <= 21:
-            return mul(Wt, 1.04)                                                         # belly
+            return mul(Wt, 1.04)
         return s.cloth(Wt, f, u, v, wd, ht, 0.03)
     outfit(s, c, Wt, B, B, B, hands=B, top_fn=body, sleeve_to=12, shoe_rows=1)
     bake(s)
@@ -338,13 +300,13 @@ def nanami():
     def top(f, u, v, wd, ht):
         if f == "front":
             if u in (7, 8) and v < 17:
-                return shirt if v < 2 else leopard(u, v)                                  # the leopard tie
+                return shirt if v < 2 else leopard(u, v)
             if 5 <= u <= 10 and v < 12:
-                return mul(shirt, 1.06 - 0.01 * v)                                       # the shirt, between the lapels
+                return mul(shirt, 1.06 - 0.01 * v)
             if v in (15, 16) and (u <= 2 or u >= 13):
-                return mul(suit, 0.84)                                                   # pockets
+                return mul(suit, 0.84)
             if u in (4, 11) and v < 14:
-                return mul(suit, 0.86)                                                   # lapel edges
+                return mul(suit, 0.86)
         return None
     outfit(s, c, suit, suit, mul(suit, 0.92), (88, 58, 38), top_fn=top, leg_fn=sneakers((88, 58, 38), (60, 40, 26), rows=1))
     bake(s)
@@ -373,7 +335,7 @@ def mei_mei():
             return mul(dress, 1.3)
         return None
     outfit(s, c, dress, dress, dress, (20, 18, 22), top_fn=top, leg_fn=boots((26, 24, 30), 5))
-    hair_on(s, c, "body", "back", 18)                                                  # long hair down the back
+    hair_on(s, c, "body", "back", 18)
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_mei_mei")
     H = Hair(g, c["hair"], c["hair_d"], c["hair_h"], name="g_braid_h")
@@ -409,7 +371,7 @@ def todo():
 
     def top(f, u, v, wd, ht):
         if f == "front" and 4 <= u <= 11:
-            return s.cloth(tank, f, u, v, wd, ht, 0.03)                                  # the tank top under the open jacket
+            return s.cloth(tank, f, u, v, wd, ht, 0.03)
         return None
     outfit(s, c, J, J, (28, 30, 48), (24, 22, 24), top_fn=top, sleeve_to=6, leg_fn=sneakers((24, 22, 24), (60, 56, 56)), shoe_rows=2)
     bake(s)
@@ -447,7 +409,6 @@ def hakari():
     s = Skin(18)
     head_base(s, c, 0, 0, 0)
     face(s, c, eyes="sharp", brows="raised", mouth="grin")
-    # slicked straight back: a high hairline, the hair combed up off the forehead, the sides shaved short and dark
     hair_skin(s, c, front=4, fringe=[3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 3],
               side=[11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 9, 9, 9], side_hat=[4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
               back=12, back_hat=5, under=(74, 66, 60), under_rows=8)
@@ -456,7 +417,7 @@ def hakari():
 
     def top(f, u, v, wd, ht):
         if f == "front" and 5 <= u <= 10:
-            return s.cloth(shirt, f, u, v, wd, ht, 0.02)                                 # the shirt under the open jacket
+            return s.cloth(shirt, f, u, v, wd, ht, 0.02)
         if f == "front" and u in (4, 11):
             return mul(J, 1.25)
         return None
@@ -481,7 +442,7 @@ def sukuna():
     s = Skin(2)
     head_base(s, c, 0, 0, 0)
     marks = []
-    for x0 in (2, 11):                                                                  # the second pair of eyes, under the first
+    for x0 in (2, 11):
         marks += [(x0 + i, 12, "X") for i in range(3)] + [(x0 + 1, 13, "R")]
     face(s, c, eyes="fierce", brows="angry_thick", mouth="grin", mouth_y=13, extra=marks)
     hair_skin(s, c, front=2, fringe=[2, 3, 3, 2, 2, 3, 2, 1, 1, 2, 3, 2, 2, 3, 3, 2],
@@ -491,18 +452,18 @@ def sukuna():
 
     def kimono(f, u, v, wd, ht):
         if f == "front" and v < 10 and abs(u - 7.5) < 4.5 - v * 0.45:
-            return c["skin"]                                                             # the V of the collar
+            return c["skin"]
         if f == "front" and v < 14 and abs(abs(u - 7.5) - (4.5 - v * 0.45)) < 0.9:
             return mul(Wt, 0.8)
         if v in (14, 15, 16):
-            return B if v != 16 else mul(B, 1.4)                                          # the obi
+            return B if v != 16 else mul(B, 1.4)
         return None
 
     def tattoo_arm(arm, f, u, v, wd, ht):
         if v < 8:
             return s.cloth(Wt, f, u, v, wd, ht)
         if v in (12, 13, 18, 19):
-            return c["mark"]                                                             # the black bands round his arms
+            return c["mark"]
         return None
     outfit(s, c, Wt, Wt, (34, 32, 38), (40, 34, 30), top_fn=kimono, arm_fn=tattoo_arm, sleeve_to=4, leg_fn=sandals(c["skin"]))
     bake(s)
@@ -552,18 +513,18 @@ def geto():
     s = Skin(14)
     head_base(s, c, 0, 0, 0)
     face(s, c, eyes="squint", brows="soft", mouth="smile")
-    stitches(s, [(u, 4) for u in range(2, 14)], c["scar"])                              # Kenjaku's stitches across the brow
+    stitches(s, [(u, 4) for u in range(2, 14)], c["scar"])
     hair_skin(s, c, front=3, fringe=[12, 11, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 2, 2, 3, 3], side=16, side_hat=15, back=16)
     robe, kesa = (30, 28, 34), (198, 122, 50)
 
     def top(f, u, v, wd, ht):
         if f == "front" and abs(u - (12 - v * 0.55)) < 1.8 and v < 22:
-            return mul(kesa, 1.0 + (0.1 if v % 6 < 2 else 0))                          # the kesa over one shoulder
+            return mul(kesa, 1.0 + (0.1 if v % 6 < 2 else 0))
         if f == "back" and abs(u - (3 + v * 0.55)) < 1.8 and v < 22:
             return kesa
         return None
     outfit(s, c, robe, robe, robe, (60, 44, 34), top_fn=top, leg_fn=sandals(c["skin"]))
-    hair_on(s, c, "body", "back", 10)                                                  # the loose hair over the shoulders
+    hair_on(s, c, "body", "back", 10)
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_geto")
     plain_bun(g, c, (0, 31.6, 3.9), r=1.6)
@@ -581,17 +542,17 @@ def mahito():
     s = Skin(15)
     head_base(s, c, 0, 0, 0)
     face(s, c, eyes="wide", brows="raised", mouth="evil_grin")
-    recolor_eye(s, c, (150, 172, 140), left=True)                                      # one eye of each colour
-    stitches(s, [(4, v) for v in list(range(2, 7)) + list(range(12, 16))], c["mark"])  # the seam down his face (round the eye)...
-    stitches(s, [(u, 11) for u in range(6, 13)], c["mark"])                             # ...and across his nose
+    recolor_eye(s, c, (150, 172, 140), left=True)
+    stitches(s, [(4, v) for v in list(range(2, 7)) + list(range(12, 16))], c["mark"])
+    stitches(s, [(u, 11) for u in range(6, 13)], c["mark"])
     hair_skin(s, c, front=3, fringe=[7, 8, 6, 7, 9, 7, 5, 4, 4, 6, 8, 7, 9, 7, 8, 7], side=16, side_hat=15, back=16)
     shirt, patch, pants = (198, 200, 208), (150, 162, 186), (40, 40, 54)
 
     def top(f, u, v, wd, ht):
         if (u * 3 + v * 7) % 23 == 0:
-            return c["mark"]                                                             # stitches
+            return c["mark"]
         if (u // 6 + v // 8) % 3 == 0:
-            return s.cloth(patch, f, u, v, wd, ht, 0.02)                                 # patches
+            return s.cloth(patch, f, u, v, wd, ht, 0.02)
         return None
 
     def arms(arm, f, u, v, wd, ht):
@@ -612,7 +573,7 @@ def choso():
     s = Skin(16)
     head_base(s, c, 0, 0, 0)
     face(s, c, eyes="tired", brows="flat", mouth="line", mouth_y=13,
-         extra=[(u, 10, "X") for u in range(0, 16)])                                     # the blood mark across his nose
+         extra=[(u, 10, "X") for u in range(0, 16)])
     hair_skin(s, c, front=3, fringe=[7, 6, 5, 6, 4, 3, 2, 2, 2, 2, 3, 4, 6, 5, 6, 7],
               side=[10, 10, 10, 10, 9, 9, 9, 9, 9, 9, 10, 10, 11, 11, 11, 10], back=12)
     robe, inner = (222, 216, 208), (72, 56, 82)
@@ -624,7 +585,7 @@ def choso():
     outfit(s, c, robe, robe, (60, 50, 72), (30, 28, 32), top_fn=top, leg_fn=sandals(c["skin"], (40, 34, 40)))
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_choso")
-    for sgn, name in ((-1, "g_pig_r"), (1, "g_pig_l")):                                  # two short pigtails
+    for sgn, name in ((-1, "g_pig_r"), (1, "g_pig_l")):
         plain_tail(g, c, (sgn * 4.4, 30.8, 2.2), (2.0, 2.8, 2.0), (20, 0, -sgn * 50), name=name, tie=(26, 24, 30))
     wide_legs(g, (60, 50, 72))
     return s.img, g
@@ -667,7 +628,6 @@ def jogo():
     outfit(s, c, robe, robe, mul(robe, 0.9), (40, 36, 34), top_fn=top, leg_fn=sandals(c["skin"], (46, 40, 36)))
     bake(s)
     g = Gear("geometry.jjk.sorcerer_gear_jogo")
-    # the volcano is his head: his own pale skin, a dark crater rim, lava inside
     g.swatch("rock", 16, 12, lambda u, v, wd, ht: mul(c["skin"], 1.02 - 0.16 * v / ht - (0.06 if (u * 3 + v) % 7 == 0 else 0)))
     g.swatch("rim", 16, 4, lambda u, v, wd, ht: mul((70, 58, 54), 1.1 - 0.1 * v))
     g.swatch("lava", 8, 8, lambda u, v, wd, ht: (255, 150 + (u * 20) % 60, 40))
@@ -702,7 +662,7 @@ def naoya():
                 return c["skin"] if v < 4 else kimono
             return kimono
         if v in (16, 17, 18):
-            return (150, 120, 70) if v < 18 else mul((150, 120, 70), 0.8)               # the obi
+            return (150, 120, 70) if v < 18 else mul((150, 120, 70), 0.8)
         return None
     outfit(s, c, haori, haori, hakama, (40, 34, 30), top_fn=top, leg_fn=sandals(c["skin"], (40, 34, 30)))
     bake(s)
@@ -711,12 +671,11 @@ def naoya():
     g.plain("sleeve", haori, 8, 12, 0.03, 1.05, 0.85)
     for arm, x in (("rightArm", -8.4), ("leftArm", 4.0)):
         b = g.bone(f"g_sleeve_{arm}", arm)
-        g.box(b, (x, 11.0, -2.4), (4.4, 6.0, 4.8), "sleeve")                            # the haori's hanging sleeves
+        g.box(b, (x, 11.0, -2.4), (4.4, 6.0, 4.8), "sleeve")
     wide_legs(g, hakama)
     return s.img, g
 
 
-# id: (name, side, clan, look builder, scale, spawn egg colours) — new characters go at the end
 ROSTER = {
     "gojo": ("Satoru Gojo", "ally", "gojo", gojo, 1.06, ("#e8ecf4", "#1e2034")),
     "yuji": ("Yuji Itadori", "ally", "clanless", yuji, 1.0, ("#e8929c", "#22253a")),
@@ -740,7 +699,6 @@ ROSTER = {
 }
 
 
-# health, melee damage, speed — allies are strong teammates, villains are bosses
 STATS = {"gojo": (400, 12, 0.32), "yuji": (160, 9, 0.33), "megumi": (130, 6, 0.3), "nobara": (110, 6, 0.3), "maki": (160, 10, 0.34),
          "inumaki": (100, 5, 0.3), "panda": (200, 9, 0.28), "nanami": (220, 10, 0.3), "mei_mei": (200, 10, 0.3), "todo": (240, 11, 0.32),
          "yuta": (300, 11, 0.32), "sukuna": (3000, 20, 0.33), "toji": (900, 16, 0.38), "geto": (1400, 12, 0.3), "mahito": (1000, 12, 0.32),
@@ -767,13 +725,11 @@ def base_components():
     }
 
 
-CURSE_PLAYER = {"test": "has_tag", "subject": "other", "value": "jjk_curse"}  # a player who chose the curse's path
-KIN = {"mahito", "jogo", "geto", "choso"}  # villains who are curses, or on their side: they spare Cursed Spirit players
+CURSE_PLAYER = {"test": "has_tag", "subject": "other", "value": "jjk_curse"}
+KIN = {"mahito", "jogo", "geto", "choso"}
 
 
 def ally_group():
-    """Jujutsu High: fights curses (Cursed Spirit players too), villains and monsters (never creepers), never other players
-    on its own (the script runs spars); right-click to talk."""
     return {
         "minecraft:type_family": {"family": ["sorcerer", "jjk_ally", "mob"]},
         "minecraft:behavior.hurt_by_target": {"priority": 1, "entity_types": {"filters": {"any_of": [fam("player", "!="), CURSE_PLAYER]}}},
@@ -788,8 +744,6 @@ def ally_group():
 
 
 def villain_group(kin=False):
-    """A villain: hunts players, Jujutsu High and shikigami; stays until it's beaten (or left alone, see sorcerers.js).
-    A kin villain (KIN) spares Cursed Spirit players — unless they attack it."""
     players = {"all_of": [fam("player"), {**CURSE_PLAYER, "operator": "!="}]} if kin else fam("player")
     return {
         "minecraft:type_family": {"family": ["sorcerer", "jjk_villain", "monster", "mob"]},
@@ -801,7 +755,6 @@ def villain_group(kin=False):
     }
 
 
-# swaying bones (animation.jjk.sorcerer_gear.sway)
 SWAY = {
     "g_tail": {"rotation": ["math.sin(q.life_time * 200) * 5 - q.modified_move_speed * 14", 0, "math.sin(q.life_time * 150) * 4"]},
     "g_braid": {"rotation": ["math.sin(q.life_time * 160) * 3 + q.modified_move_speed * 10", 0, "math.sin(q.life_time * 120) * 3"]},
@@ -823,9 +776,7 @@ def build():
         g.tex.paste(Image.new("RGBA", NONE[2:], (0, 0, 0, 0)), NONE[:2])
         g.tex.save(SK / f"gear_{nid}.png")
         w(RP / "models" / "entity" / f"sorcerer_gear_{nid}.geo.json", g.json(3.4 * scale, 3.8 * scale))
-    # the cast's own body: the vanilla humanoid's bones, with 128x128 skins
     w(RP / "models" / "entity" / "sorcerer_body.geo.json", body_geometry())
-    # client entity: one skin per character + its gear, picked by q.property('jjk:npc')
     textures = {f"s{i}": f"textures/entity/jjk/sorcerer/{n}" for i, n in enumerate(names)}
     textures.update({f"gear_{n}": f"textures/entity/jjk/sorcerer/gear_{n}" for n in names})
     geos = {"default": "geometry.jjk.sorcerer_body", **{f"gear_{n}": f"geometry.jjk.sorcerer_gear_{n}" for n in names}}
@@ -835,7 +786,6 @@ def build():
     w(RP / "entity" / "sorcerer.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": "jjk:sorcerer", "materials": {"default": "entity_alphatest"}, "textures": textures, "geometry": geos,
         "animations": anims,
-        # the vanilla walk cycle reads variable.tcos0 — mobs have to compute it themselves, or the legs never move
         "scripts": {"pre_animation": ["variable.tcos0 = (math.cos(query.modified_distance_moved * 38.17) * query.modified_move_speed) * 57.3;"],
                     "animate": list(anims)},
         "render_controllers": ["controller.render.jjk.sorcerer",
@@ -849,14 +799,13 @@ def build():
                                                         "textures": [f"Texture.gear_{n}"]} for n in names}}})
     w(RP / "animations" / "sorcerer.animation.json", {"format_version": "1.8.0", "animations": {
         "animation.jjk.sorcerer_gear.sway": {"loop": True, "bones": SWAY}}})
-    # behaviour entity: the property, one component group per character (health, size), ally / villain sides
     groups, events = {}, {}
     groups["jjk:ally"] = ally_group()
     groups["jjk:villain"] = villain_group()
     groups["jjk:villain_kin"] = villain_group(kin=True)
     groups["jjk:despawn"] = {"minecraft:instant_despawn": {}}
-    groups["jjk:wanderer"] = {"minecraft:despawn": {"despawn_from_distance": {"min_distance": 48, "max_distance": 96}}}  # came to help: leaves again
-    groups["jjk:stay"] = {"minecraft:movement": {"value": 0.0}}                                                         # an admin's hub NPC
+    groups["jjk:wanderer"] = {"minecraft:despawn": {"despawn_from_distance": {"min_distance": 48, "max_distance": 96}}}
+    groups["jjk:stay"] = {"minecraft:movement": {"value": 0.0}}
     for i, n in enumerate(names):
         name, side, clan, fn, scale, egg = ROSTER[n]
         hp, dmg, speed = STATS[n]
@@ -875,18 +824,13 @@ def build():
     events["jjk:wanderer"] = {"add": {"component_groups": ["jjk:wanderer"]}}
     events["jjk:stay"] = {"add": {"component_groups": ["jjk:stay"]}}
     events["jjk:move"] = {"remove": {"component_groups": ["jjk:stay"]}}
-    # a spawn egg rolls a number; the script turns it into a random member of Jujutsu High (sorcerers.js)
     events["minecraft:entity_spawned"] = {"set_property": {"jjk:roll": "math.random_integer(1, 99)"}}
     w(BP / "entities" / "sorcerer.json", {"format_version": "1.21.0", "minecraft:entity": {
         "description": {"identifier": "jjk:sorcerer", "is_spawnable": True, "is_summonable": True, "is_experimental": False,
                         "properties": {"jjk:npc": {"type": "int", "range": [0, len(names) - 1], "default": 0, "client_sync": True},
                                        "jjk:roll": {"type": "int", "range": [0, 99], "default": 0, "client_sync": False}}},
         "component_groups": groups, "components": base_components(), "events": events}})
-    # the scripts read every character's index from here
-    (BP / "scripts" / "roster_ids.js").write_text(
-        "// Written by tools/gen_sorcerers.py — the jjk:npc property value of every character. Don't edit by hand.\n"
-        f"export const NPC_IDS = {json.dumps(names)};\n")
-    # names
+    (BP / "scripts" / "roster_ids.js").write_text(f"export const NPC_IDS = {json.dumps(names)};\n")
     lang_p = RP / "texts" / "en_US.lang"
     keep = [l for l in lang_p.read_text().splitlines() if l and "jjk:sorcerer" not in l]
     keep += ["entity.jjk:sorcerer.name=Sorcerer", "item.spawn_egg.entity.jjk:sorcerer.name=Spawn Jujutsu High Sorcerer"]
@@ -894,9 +838,6 @@ def build():
     print(f"Sorcerers: {len(names)} ({', '.join(names)}).")
 
 
-# ===========================================================================
-# Preview (uses the software renderer from the Way of The Shinobi tools)
-# ===========================================================================
 def preview(out, only=None, size=(300, 380)):
     sys.path.insert(0, str(ROOT.parent / "shinobi-addon" / "tools"))
     import cine_preview as CP
@@ -907,7 +848,6 @@ def preview(out, only=None, size=(300, 380)):
                       "rightLeg": {"rotation": [8, 0, 0]}, "leftLeg": {"rotation": [-8, 0, 0]}, "head": {"rotation": [-2, 10, 0]}}}
     names = [n for n in ROSTER if not only or n in only]
     cw, ch = size
-    # (forward, right, height) of the camera and the height it looks at, in blocks (x the character's scale)
     views = [("front", (2.9, 1.4, 1.5), 1.05, 44), ("back", (-2.9, -1.4, 1.6), 1.05, 44), ("face", (1.25, 0.45, 1.78), 1.72, 40)]
     img = Image.new("RGB", (cw * len(views), ch * len(names)), (24, 22, 28))
     d = ImageDraw.Draw(img)

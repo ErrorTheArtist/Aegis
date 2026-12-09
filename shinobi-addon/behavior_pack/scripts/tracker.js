@@ -1,13 +1,3 @@
-// The bounty & honor tracker (v1.62).
-//   • the sidebar (right of the screen, for everyone): the Bingo Book's most wanted — the top 15 bounties, highest first,
-//     offline shinobi included;
-//   • the player list (pause screen): everyone's honor next to their name;
-//   • optionally, every player's bounty under their name;
-//   • the HUD (top-left): your own bounty and honor;
-//   • Shinobi Record → Bounty & Honor: your standing, what a kill earns you, the leaders, and the titles' goals.
-// Every player kill is worth 50,000 honor or bounty (bounty.js). The admins switch the boards on and off and set the
-// amount in Admin Panel → Server Settings.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { bountyOf, mostWanted, killReward, WANTED_AT } from "./bounty.js";
@@ -16,9 +6,9 @@ import { fmtRyo } from "./currency.js";
 import { TITLES, TITLE_IDS, hasTitle } from "./titles.js";
 import { warOn } from "./war.js";
 
-const WANTED_OBJ = "aegis_wanted"; // the sidebar: fake players named after the most wanted (they show while offline)
-const HONOR_OBJ = "aegis_honor"; // the player list
-const TAG_OBJ = "aegis_bounty_tag"; // under the names
+const WANTED_OBJ = "aegis_wanted";
+const HONOR_OBJ = "aegis_honor";
+const TAG_OBJ = "aegis_bounty_tag";
 const TOP = 15;
 const DEFAULTS = { sidebar: true, list: true, below: false };
 export const TRACKERS = {
@@ -57,60 +47,45 @@ function objective(sb, id, name) {
 function display(sb, slot, obj, on) {
   try {
     const cur = sb.getObjectiveAtDisplaySlot(slot)?.objective;
-    if (on && obj && cur?.id !== obj.id) sb.setObjectiveAtDisplaySlot(slot, { objective: obj, sortOrder: 1 }); // highest first
+    if (on && obj && cur?.id !== obj.id) sb.setObjectiveAtDisplaySlot(slot, { objective: obj, sortOrder: 1 });
     else if (!on && cur && [WANTED_OBJ, HONOR_OBJ, TAG_OBJ].includes(cur.id)) sb.clearObjectiveAtDisplaySlot(slot);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const score = (n) => Math.max(0, Math.min(2000000000, Math.floor(n || 0)));
 
-// Brings the boards up to date (every 2 seconds, and when a setting changes).
 export function refreshTracker() {
   const sb = board();
   if (!sb) return;
   const wanted = objective(sb, WANTED_OBJ, "§c§lMost Wanted §r§7(Ryō)");
   const honor = objective(sb, HONOR_OBJ, "§eHonor");
   const tag = objective(sb, TAG_OBJ, "§cRyō bounty");
-  // the sidebar: exactly the top bounties
   if (wanted) {
     const top = mostWanted(TOP);
     const names = new Set(top.map((e) => e.name));
     try {
       for (const id of wanted.getParticipants()) if (!names.has(id.displayName)) wanted.removeParticipant(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     for (const e of top) {
       try {
         wanted.setScore(e.name, score(e.bounty));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   for (const p of world.getAllPlayers()) {
     try {
       honor?.setScore(p, score(getHonor(p)));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     try {
       const b = bountyOf(p);
       if (b > 0) tag?.setScore(p, score(b));
       else tag?.removeParticipant(p);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
-  display(sb, "Sidebar", wanted, trackerOn("sidebar") && !warOn()); // (the Great Shinobi War has the sidebar while it lasts)
+  display(sb, "Sidebar", wanted, trackerOn("sidebar") && !warOn());
   display(sb, "List", honor, trackerOn("list"));
   display(sb, "BelowName", tag, trackerOn("below"));
 }
 
-// ---------------------------------------------------------------------------
-// Shinobi Record → Bounty & Honor
-// ---------------------------------------------------------------------------
 const fmt = (n) => Math.floor(n).toLocaleString("en-US");
 function bar(have, need, n = 12) {
   const f = Math.max(0, Math.min(n, Math.round((have / Math.max(1, need)) * n)));

@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Storyboards for the cinematics (Hollow Purple and every Domain Expansion), rendered offline from exactly what the
-game plays: the shot lists in behavior_pack/scripts/cine_shots.js (read through node), the cast's real models posed
-by their real animations, the domain's barrier (or Sukuna's shrine), its fog, fades, titles and a sketch of its
-particles. One row per cinematic, one frame per shot.
-
-  python3 tools/cine_board.py -o board.png                   # every cinematic
-  python3 tools/cine_board.py -o board.png --only void,purple
-  python3 tools/cine_board.py -o void.gif --gif void         # one cinematic, animated
-
-It uses the software renderer from the Way of The Shinobi tools (../shinobi-addon/tools/cine_preview.py).
-"""
 import argparse
 import json
 import math
@@ -27,8 +16,6 @@ TEX = RP / "textures" / "entity" / "jjk"
 sys.path.insert(0, str(ROOT.parent / "shinobi-addon" / "tools"))
 import cine_preview as CP  # noqa: E402
 
-# who casts each one: drawn as a player (scale 0.9375, eyes 1.62 blocks up) in that character's skin and gear — in the
-# game it's the player's own model (an NPC caster is the character, a little taller)
 PLAYER_SCALE = 0.9375
 CASTER = {"void": "gojo", "shrine": "sukuna", "garden": "megumi", "moon": "naoya", "volcano": "jogo", "perfection": "mahito", "tides": "jogo",
           "jackpot": "hakari", "purple": "gojo"}
@@ -51,7 +38,6 @@ def font(size):
 
 
 def plain(text):
-    """Minecraft text without its § colour codes."""
     out, skip = [], False
     for ch in text:
         if skip:
@@ -63,11 +49,7 @@ def plain(text):
     return "".join(out)
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
 def quads(model, anim, t, place, maxdiv=None):
-    """CP.model_quads, with each face cut into at most maxdiv x maxdiv cells (for the huge barrier and shrine)."""
     xf = CP.bone_xforms(model, anim, t)
     tw, th = model.tex.size
     out = []
@@ -119,7 +101,6 @@ class Assets:
 
 
 def orb(assets, tex, scale, at):
-    """The jjk:orb effect entity (its model is centred on its position) at (f, r, h), at its event's scale."""
     m = assets.geo("orb", tex)
     f, r, h = at
     place = lambda q, s_: (q[0] * CP.PX * scale - r, q[1] * CP.PX * scale + h, q[2] * CP.PX * scale - f)
@@ -127,7 +108,6 @@ def orb(assets, tex, scale, at):
 
 
 def static(assets, kind):
-    """The world around the caster that doesn't move: the barrier (or the shrine behind them), the dogs."""
     key = ("static", kind)
     if key in assets.cache:
         return assets.cache[key]
@@ -136,23 +116,19 @@ def static(assets, kind):
         q += quads(assets.geo("domain_dome", f"dome_{kind}"), None, 0, CP.placer(0, 0, 0), maxdiv=3)
     if kind == "shrine":
         q += quads(assets.geo("shrine", "shrine"), None, 0, CP.placer(-7, 0, 0), maxdiv=4)
-    if kind == "garden":  # the Divine Dogs rise beside Megumi (tech_shadows.js: 1 ahead, 1.6 to each side)
+    if kind == "garden":
         for side, tex in ((1, "divine_dog_white"), (-1, "divine_dog_black")):
             q += quads(assets.geo("divine_dog", tex), None, 0, CP.placer(1, 1.6 * side, 0), maxdiv=6)
     assets.cache[key] = q
     return q
 
 
-# ---------------------------------------------------------------------------
-# A sketch of the particles (shape, colour, size and life of each effect in tools/gen_particles.py)
-# ---------------------------------------------------------------------------
 LIFE = {"flash": 0.22, "glyph": 1.4, "pillar": 0.6, "shell": 1.3, "stars": 1.7, "slash": 0.28, "ring": 0.5, "debris": 1.0,
         "ember": 1.4, "burst": 0.6, "spark": 0.3, "smoke": 1.2, "aura": 0.7, "vortex": 0.6, "streak": 0.25, "blood": 0.8,
         "implode": 0.45, "orb": 0.35, "bolt": 0.25, "beam": 0.35, "fish": 0.9}
 
 
 def octagon(c, a, b, n=8):
-    """A polygon around c in the plane of vectors a, b (half-sizes)."""
     return [tuple(c[i] + a[i] * math.cos(2 * math.pi * k / n) + b[i] * math.sin(2 * math.pi * k / n) for i in range(3)) for k in range(n)]
 
 
@@ -167,7 +143,6 @@ def flat(p, s, col, alpha):
 
 
 def particles(cam, beat, at_scene, age, default_col):
-    """Glow polygons for one particle effect `age` seconds after it was spawned."""
     pid = beat["id"]
     life = LIFE.get(pid, 0.5)
     if age < 0 or age > life:
@@ -203,12 +178,12 @@ def particles(cam, beat, at_scene, age, default_col):
         rad = vars_.get("radius", 2)
         n = 60 if pid == "shell" else int(max(10, min(40, rad * 3)))
         for i in range(n):
-            if pid == "shell":   # points on the sphere
+            if pid == "shell":
                 z = 1 - 2 * (i + 0.5) / n
                 th = math.pi * (3 - math.sqrt(5)) * i
                 q = (math.sqrt(1 - z * z) * math.cos(th) * rad, z * rad, math.sqrt(1 - z * z) * math.sin(th) * rad)
                 out.append(sprite(cam, (p[0] + q[0], p[1] + q[1], p[2] + q[2]), 0.18 * size, col, 190 * (1 - k)))
-            else:                # inside it, twinkling
+            else:
                 q = [rnd.uniform(-1, 1) for _ in range(3)]
                 n_ = math.sqrt(sum(x * x for x in q)) or 1
                 rr = rad * rnd.random() ** 0.33
@@ -223,7 +198,7 @@ def particles(cam, beat, at_scene, age, default_col):
                  p[1] + (cam.right[1] * math.cos(th) + cam.up[1] * math.sin(th)) * s,
                  p[2] + (cam.right[2] * math.cos(th) + cam.up[2] * math.sin(th)) * s)
             out.append(sprite(cam, q, 0.09 * size * (1 - abs(n - 4) / 5), col, 230 * (1 - k)))
-    elif pid == "fish":   # fish circling the point
+    elif pid == "fish":
         for n in range(10):
             th = 2 * math.pi * n / 10 + age * math.radians(420)
             rr = (0.6 + rnd.random() * 0.9) * size
@@ -235,7 +210,7 @@ def particles(cam, beat, at_scene, age, default_col):
             th = 2 * math.pi * n / 18 + age * math.radians(720)
             rr = rad * (1 - k)
             out.append(sprite(cam, (p[0] + math.cos(th) * rr, p[1] + (rnd.random() - 0.5) * rad * 0.6 * (1 - k), p[2] + math.sin(th) * rr), 0.09 * size, col, 220))
-    else:  # motes: debris, ember, burst, spark, smoke, aura, streak, blood...
+    else:
         n = {"debris": 10, "ember": 12, "burst": 16, "spark": 10, "smoke": 7, "aura": 7, "streak": 8, "blood": 10}.get(pid, 8)
         for _ in range(n):
             d = CP.norm((rnd.uniform(-1, 1), rnd.uniform(-0.3, 1), rnd.uniform(-1, 1)))
@@ -248,9 +223,6 @@ def particles(cam, beat, at_scene, age, default_col):
     return out
 
 
-# ---------------------------------------------------------------------------
-# A frame
-# ---------------------------------------------------------------------------
 def fog_colour(name):
     if not name:
         return None
@@ -262,7 +234,6 @@ def fog_colour(name):
 
 
 def fade_at(c, tick):
-    """(colour, amount 0..1) of the camera fade at this tick."""
     best = (None, 0.0)
     for f in c.get("fades", []):
         s = (tick - f["t"]) / 20
@@ -283,14 +254,14 @@ def frame(c, kind, tick, assets, w=320, h=180, fade_cap=1.0):
     anim_name = "animation.jjk.purple" if kind == "purple" else "animation.jjk.domain_sign"
     anim = assets.anims[anim_name]
     length = anim.get("animation_length", 1.5)
-    pose = anim if t <= length else None   # (after it, back to standing)
+    pose = anim if t <= length else None
     body, gear = assets.character(who)
     solid = quads(body, pose, min(t, length), CP.placer(0, 0, 0)) + quads(gear, pose, min(t, length), CP.placer(0, 0, 0))
     solid += static(assets, kind)
     glow = []
     for beat in c.get("fx", []):
         glow += particles(cam, beat, CP.scene_pt(*beat["at"]), (tick - beat["t"]) / 20, c["color"])
-    if kind == "purple":   # Blue and Red closing in, then the imaginary mass tearing away (tech_limitless.js)
+    if kind == "purple":
         if tick < 20:
             k = 1 - tick / 20
             for side, tex, sc in ((1, "orb_blue", 1.3), (-1, "orb_red", 1.0)):
@@ -325,7 +296,6 @@ def frame(c, kind, tick, assets, w=320, h=180, fade_cap=1.0):
 
 
 def picks(c):
-    """One tick per named shot: 60% of the way through it (or just before a fade that starts during it)."""
     named = [s for s in c["shots"] if s.get("name")]
     out = []
     for i, s in enumerate(named):
@@ -359,7 +329,7 @@ def main():
     board = Image.new("RGB", (cols * w, len(kinds) * h), (20, 18, 24))
     for row, kind in enumerate(kinds):
         for col, tick in enumerate(picks(cine[kind])):
-            board.paste(frame(cine[kind], kind, tick, assets, w, h, fade_cap=0.45), (col * w, row * h))  # (see under a white-out)
+            board.paste(frame(cine[kind], kind, tick, assets, w, h, fade_cap=0.45), (col * w, row * h))
         print(f"  {kind}: {len(picks(cine[kind]))} shots")
     board.save(a.out)
     print(f"wrote {a.out}")

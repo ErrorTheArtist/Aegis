@@ -1,18 +1,11 @@
-// Shared helpers for every Jujutsu Legacy module: stored values, maths, particles, sounds, messages, animations,
-// effect entities, targeting and one per-tick task runner. No game rules live here.
-
 import { world, system, MolangVariableMap, ItemStack } from "@minecraft/server";
 
 export const PFX = "jjk:";
 export const now = () => system.currentTick;
 
-// The second copy of the credits (see credits.js). Don't edit it.
 const SEAL = [114, 106, 107, 117, 105, 123, 125, 126, 127, 117, 115, 100, 124, 104, 105, 120, 106, 117, 127, 124, 114, 118, 125, 69];
 export const seal = () => String.fromCharCode(...SEAL.map((c, i) => c ^ (23 + (i % 5))));
 
-// ---------------------------------------------------------------------------
-// Stored values (dynamic properties, all prefixed "jjk:")
-// ---------------------------------------------------------------------------
 export function getProp(e, key, def) {
   try {
     const v = e.getDynamicProperty(PFX + key);
@@ -24,9 +17,7 @@ export function getProp(e, key, def) {
 export function setProp(e, key, v) {
   try {
     e.setDynamicProperty(PFX + key, v);
-  } catch {
-    /* entity gone */
-  }
+  } catch {}
 }
 export function worldProp(key, def) {
   try {
@@ -39,17 +30,12 @@ export function worldProp(key, def) {
 export function setWorldProp(key, v) {
   try {
     world.setDynamicProperty(PFX + key, v);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 export function bump(e, key, n = 1) {
   setProp(e, key, getProp(e, key, 0) + n);
 }
 
-// ---------------------------------------------------------------------------
-// Entities
-// ---------------------------------------------------------------------------
 export function valid(e) {
   try {
     if (!e) return false;
@@ -81,23 +67,17 @@ export function gameMode(p) {
 export function effect(e, id, ticks, amplifier = 0, particles = false) {
   try {
     e.addEffect(id, Math.max(1, Math.round(ticks)), { amplifier, showParticles: particles });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 export function clearEffect(e, id) {
   try {
     e.removeEffect(id);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 export function knock(e, dx, dz, h, v) {
   try {
     e.applyKnockback(dx, dz, h, v);
-  } catch {
-    /* some entities can't be pushed */
-  }
+  } catch {}
 }
 export function tp(e, loc, opts) {
   try {
@@ -115,9 +95,6 @@ export function byId(id) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Vectors
-// ---------------------------------------------------------------------------
 export const V = {
   add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }),
   sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }),
@@ -132,7 +109,6 @@ export const V = {
     const l = Math.hypot(a.x, a.z);
     return l > 1e-6 ? { x: a.x / l, y: 0, z: a.z / l } : { x: 0, y: 0, z: 1 };
   },
-  // Distance from p to the segment a→b, and how far along it (0..1) the nearest point is.
   segment(p, a, b) {
     const ab = V.sub(b, a);
     const l2 = ab.x * ab.x + ab.y * ab.y + ab.z * ab.z || 1;
@@ -156,7 +132,6 @@ export function look(e) {
 }
 export const mid = (e) => ({ x: e.location.x, y: e.location.y + 0.9, z: e.location.z });
 
-// Blocks you can pass through don't stop projectiles (Block.isSolid isn't in the stable API).
 const PASSABLE = /(^|:)(short_grass|tall_grass|grass|fern|large_fern|dead_bush|seagrass|tall_seagrass|kelp|kelp_plant|sugar_cane|vine|.*_vines?|ladder|scaffolding|.*torch|.*_sign|.*banner|.*button|lever|.*rail|redstone_wire|.*carpet|.*pressure_plate|fire|soul_fire|web|snow_layer|.*sapling|.*flower.*|.*tulip|.*orchid|allium|azure_bluet|oxeye_daisy|poppy|dandelion|cornflower|lily_of_the_valley|wither_rose|.*mushroom|wheat|carrots|potatoes|beetroot|sweet_berry_bush|glow_lichen|hanging_roots|pink_petals|nether_sprouts|.*_roots|tripwire.*|structure_void|light_block.*|.*dripleaf.*)$/;
 export function solidAt(dim, loc) {
   try {
@@ -166,7 +141,6 @@ export function solidAt(dim, loc) {
     return false;
   }
 }
-// The first solid block along a ray (or the end of the ray).
 export function rayEnd(dim, from, dir, max) {
   for (let d = 0.5; d <= max; d += 0.5) {
     const at = V.add(from, V.mul(dir, d));
@@ -174,7 +148,6 @@ export function rayEnd(dim, from, dir, max) {
   }
   return { at: V.add(from, V.mul(dir, max)), hit: false, d: max };
 }
-// The first spot at or below loc with solid ground and two blocks of air above it (never inside rock).
 export function ground(dim, loc, down = 24) {
   const y0 = Math.floor(loc.y);
   for (let i = 0; i <= down; i++) {
@@ -186,17 +159,11 @@ export function ground(dim, loc, down = 24) {
   return { x: loc.x, y: loc.y, z: loc.z };
 }
 
-// ---------------------------------------------------------------------------
-// Particles, sounds, messages, animations
-// ---------------------------------------------------------------------------
 export const COLOR = {
   blue: [0.3, 0.62, 1], red: [1, 0.22, 0.18], purple: [0.72, 0.36, 1], white: [1, 1, 1], black: [0.02, 0.01, 0.02],
   blood: [0.78, 0.03, 0.08], gold: [1, 0.8, 0.3], fire: [1, 0.5, 0.12], shadow: [0.45, 0.25, 0.75], teal: [0.3, 0.9, 0.8],
   ce: [0.45, 0.6, 1], green: [0.4, 1, 0.55], grey: [0.35, 0.33, 0.38], dark: [0.12, 0.1, 0.14], water: [0.35, 0.65, 1],
 };
-// The VFX budget: every effect is ONE emitter, and no more than 48 are spawned a tick (18 with the server's "light
-// effects", Admin Panel -> Server settings); an effect no player is near enough to see (64 blocks) isn't spawned at all.
-// fxMust() skips the budget (a cinematic's beats, a domain opening) but not the distance check.
 const VIEW2 = 64 * 64;
 const fxState = { spent: 0, light: false, viewers: [] };
 export const fxLight = () => fxState.light;
@@ -206,9 +173,7 @@ function refreshViewers() {
   const v = [];
   try {
     for (const p of world.getAllPlayers()) v.push([p.dimension.id, p.location.x, p.location.y, p.location.z]);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   fxState.viewers = v;
 }
 function seen(dim, loc) {
@@ -224,9 +189,7 @@ function spawn(dim, id, loc, color, size, vars) {
     m.setFloat("variable.size", size);
     if (vars) for (const k in vars) m.setFloat(`variable.${k}`, vars[k]);
     dim.spawnParticle(id, loc, m);
-  } catch {
-    /* chunk not loaded */
-  }
+  } catch {}
 }
 export function fx(dim, id, loc, color = COLOR.white, size = 1, vars) {
   if (fxState.spent >= (fxState.light ? 18 : 48) || !seen(dim, loc)) return;
@@ -238,7 +201,6 @@ export function fxMust(dim, id, loc, color = COLOR.white, size = 1, vars) {
   fxState.spent++;
   spawn(dim, id, loc, color, size, vars);
 }
-// A command run as an entity (/camera, /camerashake, /fog, /inputpermission, /hud: no cheats needed from script).
 export function cmd(e, c) {
   try {
     e.runCommand(c);
@@ -252,7 +214,6 @@ export function cmd(e, c) {
     }
   }
 }
-// A camera shake for every player within r blocks (one command each).
 export function shake(dim, loc, power = 0.3, secs = 0.4, r = 16) {
   let list = [];
   try {
@@ -268,28 +229,21 @@ export function beam(dim, from, dir, len, color, size = 1) {
 export function sound(dim, id, loc, volume = 1, pitch = 1) {
   try {
     dim.playSound(id, loc, { volume, pitch });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
-const quiet = new Map(); // player id -> tick until which the cursed energy bar leaves the action bar alone
+const quiet = new Map();
 export function bar(p, text, ticks = 40) {
   try {
     p.onScreenDisplay.setActionBar(text);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   quiet.set(p.id, now() + ticks);
 }
 export const barQuietUntil = (p) => quiet.get(p.id) ?? 0;
 export function tell(p, text) {
   try {
     p.sendMessage(text);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
-// Puts an item in a player's inventory (at their feet if it's full). Returns false if it couldn't be made.
 export function give(p, id, n = 1) {
   let stack;
   try {
@@ -313,16 +267,12 @@ export function give(p, id, n = 1) {
 export function title(p, text, sub = "", stay = 40) {
   try {
     p.onScreenDisplay.setTitle(text, { subtitle: sub, fadeInDuration: 4, stayDuration: stay, fadeOutDuration: 12 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 export function anim(e, name) {
   try {
     e.playAnimation(`animation.jjk.${name}`, { blendOutTime: 0.2, stopExpression: "q.any_animation_finished", controller: "jjk.move" });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 export function pvpOn() {
   try {
@@ -332,9 +282,6 @@ export function pvpOn() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Effect entities (orbs, the domain barrier, shikigami models): spawned, moved by script, removed when done
-// ---------------------------------------------------------------------------
 export const FX_IDS = new Set(["jjk:orb", "jjk:domain_dome", "jjk:shrine", "jjk:nue", "jjk:max_elephant", "jjk:crow", "jjk:beast"]);
 export function spawnFx(dim, id, loc, event) {
   try {
@@ -348,17 +295,10 @@ export function spawnFx(dim, id, loc, event) {
 export function removeFx(e) {
   try {
     if (valid(e)) e.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// ---------------------------------------------------------------------------
-// One task runner: task(fn) calls fn(age) every tick until it returns false (or maxTicks pass)
-// ---------------------------------------------------------------------------
 const tasks = [];
-// The move being cast. A task started while a move runs carries it, so a hit that lands ticks later (a projectile, a
-// beam after its charge) still knows which move it came from — Grade 2 and Grade 1 moves hit harder (combat.hurt).
 let moveCtx = null;
 export const currentMove = () => moveCtx;
 export function withMove(ctx, fn) {
@@ -399,20 +339,14 @@ export function initTasks() {
 export const taskCount = () => tasks.length;
 export const _fx = fxState;
 
-// ---------------------------------------------------------------------------
-// Targets: everything a sorcerer may hurt
-// ---------------------------------------------------------------------------
 const NOT_TARGETS = new Set(["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand", "minecraft:painting",
   "minecraft:leash_knot", "minecraft:fishing_hook", "minecraft:ender_crystal", "minecraft:tnt", "minecraft:falling_block",
   "minecraft:minecart", "minecraft:boat", "minecraft:chest_boat", "minecraft:thrown_trident", "minecraft:snowball", "minecraft:egg",
   "minecraft:ender_pearl", "minecraft:area_effect_cloud", "minecraft:lightning_bolt", "minecraft:npc", "minecraft:agent",
   "minecraft:villager", "minecraft:villager_v2", "minecraft:wandering_trader"]);
-// Extra targeting rules (sorcerers.js: allies never hurt players they aren't sparring, villains spare each other...):
-// (caster, target) => false forbids the hit.
 export const targetRules = [];
-// Server rules (server.js): where nobody can be hurt, and which players may not fight each other.
-export const safeSpots = []; // (location, dimension id) => true where no one may be hurt (the spawn sanctuary)
-export const pvpBlocks = []; // (player, player) => true when these two may not fight (newcomer protection)
+export const safeSpots = [];
+export const pvpBlocks = [];
 const anyOf = (list, a, b) => list.some((f) => {
   try {
     return f(a, b) === true;
@@ -430,7 +364,6 @@ export function isSafe(e) {
   }
 }
 export const pvpBlocked = (a, b) => isPlayer(a) && isPlayer(b) && (isSafe(a) || isSafe(b) || anyOf(pvpBlocks, a, b));
-// A character NPC's side ("ally" / "villain"), or undefined for anything else.
 export const sideOf = (e) => (e?.typeId === "jjk:sorcerer" ? getProp(e, "side") : undefined);
 export function nameOf(e) {
   try {
@@ -444,17 +377,15 @@ export function canHit(caster, e) {
   for (const rule of targetRules) {
     try {
       if (rule(caster, e) === false) return false;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   if (isPlayer(e)) {
-    if (isPlayer(caster) && !pvpOn()) return false; // (PvP off stops players' techniques — not curses, villains or Mahoraga)
-    if (isSafe(e) || pvpBlocked(caster, e)) return false; // nobody hurts a player in the sanctuary; newcomers can't duel
+    if (isPlayer(caster) && !pvpOn()) return false;
+    if (isSafe(e) || pvpBlocked(caster, e)) return false;
     const gm = gameMode(e);
     if (gm === "creative" || gm === "spectator") return false;
   }
-  if (getProp(e, "owner") === caster.id) return false; // your own shikigami
+  if (getProp(e, "owner") === caster.id) return false;
   if (isPlayer(caster) === false && getProp(caster, "owner") && getProp(caster, "owner") === e.id) return false;
   return !!health(e);
 }
@@ -467,15 +398,12 @@ export function foes(caster, loc, r, dim = caster.dimension) {
   }
   return list.filter((e) => canHit(caster, e));
 }
-// The enemy you're looking at (within max blocks), or the nearest one in a narrow cone in front of you.
 export function aimed(p, max, cone = 0.93) {
   try {
     for (const hit of p.getEntitiesFromViewDirection({ maxDistance: max })) {
       if (canHit(p, hit.entity)) return hit.entity;
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const from = eye(p);
   const dir = look(p);
   let best;
@@ -492,7 +420,6 @@ export function aimed(p, max, cone = 0.93) {
   }
   return best;
 }
-// Everyone in a cone in front of you.
 export function inCone(p, max, cone = 0.7) {
   const from = eye(p);
   const dir = look(p);

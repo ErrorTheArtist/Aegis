@@ -1,29 +1,4 @@
 #!/usr/bin/env python3
-"""NPC models v3 (built by tools/gen_npc_gear.py, which imports this file): hand-painted skins on both layers plus a
-3D gear layer whose bones are named like the body's, so the walk, look and attack animations move it too.
-
-  Leaf Shinobi (skin 15 — the chatter NPC and the Quest Giver) and Leaf Kunoichi (skin 33 — the chatter NPC picks one
-    of the two at random): the chūnin flak jacket in 3D — a thick rolled collar, four raised scroll pouches with flaps,
-    the vest over the shoulders, a darker hem band and the red swirl crest on the back — over the navy uniform with the
-    red swirl on each sleeve; the Leaf headband with its ties; taped thigh holster, hip pouch and taped shins. He has
-    spiky black hair and a bandage across his nose; she has auburn bangs and a high ponytail that swings as she walks.
-  The Hidden Sand (skins 34–39), for the Sand Village NPC types:
-    Kazekage — white Kage robe with teal trim over a sand-coloured suit, a teal sash and robe skirts, and the tall white
-      Kage hat with its teal 風 badge and a cloth veil down the back; red hair, dark rings round pale eyes.
-    Sand Shinobi — a cream desert head-wrap with the Sand headband (the hourglass mark) and a sun cloth over the neck, a
-      rust-red scarf, the tan Sand flak jacket (padded ribs, high collar, big shoulder guards, a cross-strap and pouch).
-    Sand Jōnin — a white head-wrap with a veil over the left half of the face, red marks under the right eye, the flak
-      jacket over a dark suit.
-    Puppet Master — a black hooded suit with pointed "ears", the Sand plate on the hood, purple war paint, a
-      bandage-wrapped puppet strapped to his back (wooden head and hands peeking out), belt pouches.
-    Sand Genin (boy / girl) — sand tunic and teal sash with messy brown hair and a satchel; a pale blue-grey outfit,
-      dark bob and a red scarf. Both wear the Sand headband on the forehead.
-  Sound Ninja (skin 10): a bone-white crossover tunic, the thick purple rope belt tied in a big bow at the back (its
-    tails sway), the Sound headband with the music-note plate, spiky violet-grey hair, purple eye shadow and amber eyes,
-    a sound-amplifier gauntlet on the right forearm, bandaged left forearm and shins.
-
-Each model is (skin painter, gear builder); MODELS maps the skin's file name to it. FLUTTER adds the swaying bones.
-"""
 import math
 
 from PIL import Image, ImageDraw
@@ -34,11 +9,7 @@ from gen_npc_gear import SIDES, Skin, mix, mul, ring, tex_fill, uv
 GW = G.GW
 
 
-# ===========================================================================
-# Shared pieces
-# ===========================================================================
 def symbol(rows, ink):
-    """A pixel-art emblem for a headband plate: rows of '#', centred on the plate's inner area."""
     def mark(d, r):
         x, y, wd, ht = r
         h, w_ = len(rows), max(len(row) for row in rows)
@@ -50,37 +21,37 @@ def symbol(rows, ink):
     return mark
 
 
-NOTE = ["...##..",          # the Sound village's music note
+NOTE = ["...##..",
         "...#.#.",
         "...#...",
         ".###...",
         ".##...."]
-LEAF = ["..####.",          # the Leaf village's swirl
+LEAF = ["..####.",
         ".#....#",
         ".#.##.#",
         ".#..#..",
         "..##..."]
-MIST = ["..#..#.",          # the Mist village's slanting strokes
+MIST = ["..#..#.",
         ".#..#..",
         "#..#..#",
         "..#..#.",
         ".#..#.."]
-CLOUD = [".##.##.",         # the Cloud village's cloud over a line
+CLOUD = [".##.##.",
          "#######",
          "#######",
          ".......",
          "#######"]
-STONE = ["...#...",         # the Stone village's mountain
+STONE = ["...#...",
          "..#.#..",
          ".#.#.#.",
          "#.#.#.#",
          "#######"]
-RAIN = ["#.#.#.#",          # the Rain village's four falling lines
+RAIN = ["#.#.#.#",
         "#.#.#.#",
         "#.#.#.#",
         "#.#.#.#",
         "#.#.#.#"]
-HOURGLASS = [".#####.",     # the Sand village's mark
+HOURGLASS = [".#####.",
              "..###..",
              "...#...",
              "..###..",
@@ -88,7 +59,6 @@ HOURGLASS = [".#####.",     # the Sand village's mark
 
 
 def band_plate(g, tex, band_r, plate_r, band, plate, plate_d, mark, y=29.7, plate_h=2.5, parent="head", inflate=0.55):
-    """A cloth band round the head with a metal plate on the forehead (taller than the v2 plates so the emblem reads)."""
     tex_fill(tex, band_r, lambda u, v, wd, ht: mul(band, 1.08 if v == 0 else 0.92))
     tex_fill(tex, plate_r, lambda u, v, wd, ht: plate_d if (u in (0, wd - 1) or v in (0, ht - 1)) else mul(plate, 1.08 - 0.16 * v / ht))
     mark(ImageDraw.Draw(tex), plate_r)
@@ -99,7 +69,6 @@ def band_plate(g, tex, band_r, plate_r, band, plate, plate_d, mark, y=29.7, plat
 
 
 def spikes(g, tex, r, col, parent, items, name="g_hair"):
-    """Spiky hair: items = [(origin, size, rotation)] each turned about its own base."""
     tex_fill(tex, r, lambda u, v, wd, ht: mul(col, 1.3 - 0.45 * v / ht))
     b = g.bone(name, parent, (0, 32, 0))
     for o, sz, rot in items:
@@ -108,13 +77,9 @@ def spikes(g, tex, r, col, parent, items, name="g_hair"):
 
 
 def braid(c1, c2, c3):
-    """A twisted rope: diagonal strands with a highlight."""
     return lambda u, v, wd, ht: (c3 if (u + v) % 4 == 0 else c1 if (u + v) % 4 in (1, 2) else c2)
 
 
-# ===========================================================================
-# Sound Ninja
-# ===========================================================================
 SN = dict(skin=(230, 204, 182), skin_d=(198, 168, 146), hair=(66, 60, 82), hair_h=(98, 90, 118), tunic=(214, 206, 186),
           tunic_d=(172, 164, 146), tunic_h=(232, 226, 210), inner=(44, 40, 54), rope=(112, 62, 152), rope_d=(76, 40, 108),
           rope_h=(158, 106, 200), pants=(54, 48, 66), pants_d=(40, 36, 50), wrap=(222, 216, 202), wrap_d=(184, 178, 164),
@@ -158,15 +123,13 @@ def sound_skin():
                             "HHhHHhHH",
                             "HHHHHHHH",
                             "hHHHHHHh"], pal)
-    # hat layer: strands over the fringe and the sides, longer hair at the nape
     s.rows("head", "front", ["H.h.H..H", ".H...h.."], pal, layer=1)
     for sd in ("right", "left"):
         s.rows("head", sd, ["HhHHhHhH", "H.H.H.H."], pal, layer=1)
     s.rows("head", "back", ["HhHHhHHh", "HHHhHHHH", "........", "H.HHHH.H", "HHhHHhHH", ".HHHHHH.", ".H.HH.H."], pal, layer=1)
     s.paint("head", ("top",), lambda f, u, v, wd, ht: mul(H, 1.25) if (u * 3 + v * 5) % 6 == 0 else None, layer=1)
 
-    # --- body: a bone-white crossover tunic over a dark shirt, the purple rope belt (3D over it)
-    T, t, L, R, r = c["tunic"], c["tunic_d"], c["rope_d"], c["rope"], c["rope_d"]   # the collar is trimmed in the rope's purple
+    T, t, L, R, r = c["tunic"], c["tunic_d"], c["rope_d"], c["rope"], c["rope_d"]
     tp = {"T": T, "t": t, "L": L, "D": D, "R": R, "r": r, "h": c["tunic_h"]}
     s.paint("body", SIDES, lambda f, u, v, wd, ht: s.cloth(T, f, u, v, wd, ht, 0.04))
     s.paint("body", ("top",), lambda f, u, v, wd, ht: c["tunic_h"])
@@ -186,20 +149,17 @@ def sound_skin():
     s.rows("body", "back", ["hhhhhhhh"] + ["TTTtTTTT"] * 7 + ["RRRRRRRR", "rRRRRRRr", "TTTTTTTT", "tTTTTtTt"], tp)
     for sd in ("right", "left"):
         s.rows("body", sd, ["hhhh"] + ["TTTT"] * 7 + ["RRRR", "rRRr", "TTTT", "tTTt"], tp)
-    # jacket layer: the tunic stands off the shirt and the belt
     s.rows("body", "front", ["hL....Lh", "TTL..LTT", "TTTL.LTT", "TTTTLTTT", "TTTTTLTT", "TTTTTTLT", "TTTTTTTL", "TTTTTTTT",
                              "........", "........", "TTTTTTTT", "tTTtTTTt"], tp, layer=1)
     s.paint("body", ("back", "right", "left"), lambda f, u, v, wd, ht: None if v in (8, 9) else s.cloth(T, f, u, v, wd, ht, 0.03, 1.1, 0.9),
             layer=1)
 
-    # --- arms: wide tunic sleeves, bandaged forearms, bare hands
     for arm in ("rarm", "larm"):
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: s.cloth(T, f, u, v, wd, ht) if v < 6 else
                 (t if v == 6 else ((c["wrap"] if (u + v * 2) % 4 < 2 else c["wrap_d"]) if v < 11 else S)))
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: T)
         s.paint(arm, ("bottom",), lambda f, u, v, wd, ht: s_)
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: (t if v == 6 else s.cloth(T, f, u, v, wd, ht, 0.03)) if v <= 6 else None, layer=1)
-    # --- legs: dark loose trousers, bandaged shins, sandals
     for leg in ("rleg", "lleg"):
         s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(c["pants"], f, u, v, wd, ht) if v < 7 else
                 ((c["wrap"] if (u + v * 2) % 4 < 2 else c["wrap_d"]) if v < 11 else c["sandal"]))
@@ -226,7 +186,6 @@ def sound_gear():
         ((1.5, 31.2, -1.4), (2.2, 2.7, 2.2), (-26, 0, -32)), ((-2.6, 30.8, 1.6), (2.2, 2.8, 2.2), (-56, 0, 18)),
         ((0.4, 30.6, 2.0), (2.2, 3.0, 2.2), (-62, 0, -14)), ((-1.0, 29.4, 3.2), (2.0, 2.6, 2.0), (-84, 0, 0))])
 
-    # the purple rope belt and its big bow at the back
     tex_fill(tex, ROPE, braid(c["rope"], c["rope_d"], c["rope_h"]))
     tex_fill(tex, KNOT, lambda u, v, wd, ht: c["rope_h"] if (u, v) in ((1, 1), (2, 1)) else (c["rope"] if (u + v) % 2 else c["rope_d"]))
     tex_fill(tex, LOOP, lambda u, v, wd, ht: c["rope_d"] if v in (0, ht - 1) else (c["rope_h"] if u % 3 == 0 else c["rope"]))
@@ -234,27 +193,26 @@ def sound_gear():
     belt = g.bone("g_belt", "body", (0, 13.8, 0))
     g.cube(belt, (-4, 12.7, -2), (8, 2.0, 4), ring(ROPE), inflate=0.42)
     g.cube(belt, (-1.15, 12.4, 2.25), (2.3, 2.6, 1.2), uv(rest=KNOT))
-    for sx in (-1, 1):                                           # the two loops of the bow
+    for sx in (-1, 1):
         x0 = 0.9 if sx > 0 else -4.1
         g.cube(belt, (x0, 12.5, 2.55), (3.2, 2.2, 0.9), uv(north=LOOP, south=LOOP, rest=(LOOP[0], LOOP[1], 2, 4)),
                rotation=(0, 0, -16 * sx), pivot=(0.9 * sx, 13.6, 3.0))
-    for i, x in enumerate((-0.95, 0.15)):                       # and its tails
+    for i, x in enumerate((-0.95, 0.15)):
         t = g.bone(f"g_bow_t{i}", "g_belt", (x + 0.4, 12.6, 3.0), (10, 0, (-8, 8)[i]))
         g.cube(t, (x, 7.6 + i * 0.6, 2.75), (0.85, 5.0 - i * 0.6, 0.55), uv(rest=TAIL))
 
-    # the sound-amplifier gauntlet on the right forearm: a metal sleeve full of speaker holes
     def metal(u, v, wd, ht):
         if v == 0 or v == ht - 1:
             return c["metal_d"]
         if u % 3 == 1 and v in (2, 3):
-            return (26, 24, 30)                                  # the holes
+            return (26, 24, 30)
         return mul(c["metal"], 1.12 if v == 1 else 1.0)
     tex_fill(tex, METAL, metal)
     tex_fill(tex, METAL_E, lambda u, v, wd, ht: (26, 24, 30) if 1 <= u <= 4 and 1 <= v <= 4 and (u + v) % 2 else c["metal_d"])
     ga = g.bone("g_gauntlet", "rightArm", G.BONE_PIVOT["rightArm"])
     g.cube(ga, (-8.45, 12.6, -2.45), (4.9, 4.4, 4.9), uv(north=METAL, south=METAL, east=METAL, west=METAL, up=METAL_E, down=METAL_E))
-    g.cube(ga, (-8.75, 15.4, -2.75), (5.5, 1.0, 5.5), uv(rest=(METAL[0], METAL[1], 6, 1)))        # the cuff rim
-    g.cube(ga, (-7.2, 13.2, -3.1), (2.4, 2.4, 0.7), uv(rest=METAL_E))                              # the amplifier mouth
+    g.cube(ga, (-8.75, 15.4, -2.75), (5.5, 1.0, 5.5), uv(rest=(METAL[0], METAL[1], 6, 1)))
+    g.cube(ga, (-7.2, 13.2, -3.1), (2.4, 2.4, 0.7), uv(rest=METAL_E))
 
     G.wraps(g, tex, "g_wrap_l", "leftArm", (4, 13.0, -2), (4, 3.6, 4), WRAP, c["wrap"], c["wrap_d"], 0.16)
     G.wraps(g, tex, "g_shin_r", "rightLeg", (-3.9, 1.3, -2), (4, 3.4, 4), SHIN, c["wrap"], c["wrap_d"], 0.15)
@@ -262,10 +220,6 @@ def sound_gear():
     return g, tex
 
 
-
-# ===========================================================================
-# Leaf Shinobi / Leaf Kunoichi
-# ===========================================================================
 LF3 = dict(skin=(234, 192, 156), skin_d=(202, 158, 124), cheek=(238, 168, 150), hair=(40, 36, 44), hair_h=(72, 66, 80),
            vest=(90, 118, 66), vest_d=(66, 90, 48), vest_h=(116, 146, 86), vest_dd=(52, 72, 38), pouch=(102, 132, 76),
            navy=(38, 48, 90), navy_d=(26, 34, 68), red=(198, 44, 40), band=(36, 54, 124), plate=(186, 190, 200),
@@ -307,7 +261,6 @@ def leaf_skin_v3(female=False):
     s.rows("head", "left", [r[::-1] for r in side], pal)
     s.rows("head", "back", ["HHhHHhHH", "HHHHHHHH", "BBBDDBBB", "HhHHHHhH", "HHHHHHHH", "HHhHHhHH", "HHHHHHHH",
                             "HHHHHHHH" if female else "sHHHHHHs"], pal)
-    # hat layer: hair volume
     if female:
         s.rows("head", "front", ["HhHHHHhH", "H..H...H"], pal, layer=1)
         for sd in ("right", "left"):
@@ -320,7 +273,6 @@ def leaf_skin_v3(female=False):
         s.rows("head", "back", ["HhHHhHHh", "H.hH.Hh."], pal, layer=1)
     s.paint("head", ("top",), lambda f, u, v, wd, ht: mul(H, 1.22) if (u * 5 + v * 3) % 6 == 0 else None, layer=1)
 
-    # --- body: navy shirt under the green flak jacket (the 3D vest goes over it)
     def vest(f, u, v, wd, ht):
         if v >= 11:
             return s.cloth(c["navy"], f, u, v, wd, ht)
@@ -333,17 +285,15 @@ def leaf_skin_v3(female=False):
     s.paint("body", SIDES, vest)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: c["vest"])
     s.paint("body", ("bottom",), lambda f, u, v, wd, ht: c["navy_d"])
-    # --- arms: navy sleeves with the red swirl on the shoulder, hands
     for arm in ("rarm", "larm"):
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: s.cloth(c["navy"], f, u, v, wd, ht) if v < 11 else S)
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: c["navy"])
         s.paint(arm, ("bottom",), lambda f, u, v, wd, ht: s_)
         outer = "right" if arm == "rarm" else "left"
-        s.rows(arm, outer, ["....", "....", "....", ".RR.", "R.rR", ".RR."], {"R": c["red"], "r": mul(c["red"], 0.7)})   # below the vest's shoulder
+        s.rows(arm, outer, ["....", "....", "....", ".RR.", "R.rR", ".RR."], {"R": c["red"], "r": mul(c["red"], 0.7)})
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: c["navy_d"] if v == 10 else None)
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: s.cloth(c["navy_h"] if "navy_h" in c else mul(c["navy"], 1.15), f, u, v, wd, ht, 0.03)
-                if v == 9 else None, layer=1)                                         # rolled-up cuffs
-    # --- legs: navy trousers, taped right thigh and shins, sandals
+                if v == 9 else None, layer=1)
     for leg in ("rleg", "lleg"):
         s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(c["navy"], f, u, v, wd, ht) if v < 8 else
                 ((c["tape"] if v % 2 == 0 else c["tape_d"]) if v < 11 else c["sandal"]))
@@ -356,11 +306,10 @@ def leaf_skin_v3(female=False):
 
 
 def leaf_vest(g, tex, c, VF, VB, VS, COLLAR, POUCH, CAP, VBAND):
-    """The Leaf flak jacket in 3D: the shell, a thick rolled collar, four raised pouches, shoulder caps and a hem band."""
     def front(u, v, wd, ht):
         k = 1.08 - 0.16 * v / ht
         if u in (7, 8):
-            return mul(c["vest_d"], k)                         # the zip
+            return mul(c["vest_d"], k)
         return mul(c["vest"], k * (0.95 if (u * 3 + v) % 7 == 0 else 1))
 
     def back(u, v, wd, ht):
@@ -369,9 +318,9 @@ def leaf_vest(g, tex, c, VF, VB, VS, COLLAR, POUCH, CAP, VBAND):
         rr = math.hypot(dx, dy)
         ang = (math.degrees(math.atan2(dy, dx)) + 360) % 360
         if 4.6 <= rr <= 5.6:
-            return c["red"]                                    # the crest's ring
+            return c["red"]
         if 1.6 <= rr <= 4.0 and (ang + rr * 62) % 360 < 210:
-            return c["red"]                                    # its swirl
+            return c["red"]
         if rr < 1.2:
             return c["red"]
         return mul(c["vest"], k * (0.95 if (u + v * 3) % 7 == 0 else 1))
@@ -385,15 +334,15 @@ def leaf_vest(g, tex, c, VF, VB, VS, COLLAR, POUCH, CAP, VBAND):
     tex_fill(tex, VBAND, lambda u, v, wd, ht: mul(c["vest_dd"], 1.0 if (u // 2) % 2 else 0.9))
     vest = g.bone("g_vest", "body", (0, 24, 0))
     g.cube(vest, (-4, 13.0, -2), (8, 11.0, 4), uv(north=VF, south=VB, east=VS, west=VS, up=(VS[0], VS[1], 8, 4)), inflate=0.55)
-    g.cube(vest, (-4.0, 23.3, -2.3), (8.0, 2.0, 4.6), ring(COLLAR), inflate=0.55)           # the thick rolled collar
-    g.cube(vest, (-4, 12.3, -2), (8, 1.1, 4), ring(VBAND), inflate=0.66)                   # the hem band
-    for x in (-3.9, 1.3):                                                                  # four raised pouches
+    g.cube(vest, (-4.0, 23.3, -2.3), (8.0, 2.0, 4.6), ring(COLLAR), inflate=0.55)
+    g.cube(vest, (-4, 12.3, -2), (8, 1.1, 4), ring(VBAND), inflate=0.66)
+    for x in (-3.9, 1.3):
         for y in (15.6, 18.9):
             g.cube(vest, (x, y, -3.35), (2.6, 2.7, 0.95), uv(north=POUCH, up=(POUCH[0], POUCH[1], 6, 1),
                                                               rest=(POUCH[0], POUCH[1] + 3, 6, 3)))
-    for arm, x in (("rightArm", -8.3), ("leftArm", 3.7)):                                  # the vest over the shoulders
+    for arm, x in (("rightArm", -8.3), ("leftArm", 3.7)):
         cap = g.bone(f"g_cap_{arm[0]}", arm, G.BONE_PIVOT[arm])
-        g.cube(cap, (x, 22.3, -2.3), (4.6, 2.3, 4.6), uv(rest=CAP), inflate=0.12)        # over the arm's top
+        g.cube(cap, (x, 22.3, -2.3), (4.6, 2.3, 4.6), uv(rest=CAP), inflate=0.12)
 
 
 def leaf_gear_v3(female=False):
@@ -408,16 +357,15 @@ def leaf_gear_v3(female=False):
     band_plate(g, tex, BAND, PLATE, c["band"], c["plate"], c["plate_d"], symbol(LEAF, c["leaf"]))
     G.ties(g, tex, TIES, c["band"], 3.2 if female else 2.8)
     if female:
-        # bangs over the band's edge and a high ponytail that swings
         tex_fill(tex, HAIR, lambda u, v, wd, ht: mul(c["hair"], 1.22 - 0.4 * v / ht))
         tex_fill(tex, HAIR2, lambda u, v, wd, ht: c["band"] if v < 2 else mul(c["hair"], 1.1 - 0.3 * v / ht))
         pt = g.bone("g_ponytail", "head", (0, 31.0, 3.8), (16, 0, 0))
-        g.cube(pt, (-1.1, 30.4, 3.6), (2.2, 1.4, 1.4), uv(rest=(HAIR2[0], HAIR2[1], 8, 2)))     # the tie
+        g.cube(pt, (-1.1, 30.4, 3.6), (2.2, 1.4, 1.4), uv(rest=(HAIR2[0], HAIR2[1], 8, 2)))
         g.cube(pt, (-1.5, 25.0, 4.4), (3.0, 6.0, 2.2), uv(rest=HAIR))
         g.cube(pt, (-1.1, 20.6, 4.8), (2.2, 4.6, 1.6), uv(rest=HAIR))
         g.cube(pt, (-0.6, 18.4, 5.1), (1.2, 2.4, 1.0), uv(rest=HAIR))
         locks = g.bone("g_locks", "head", (0, 28, 0))
-        for x in (-4.6, 3.8):                                                                    # side locks framing the face
+        for x in (-4.6, 3.8):
             g.cube(locks, (x, 24.2, -4.4), (0.8, 4.4, 2.2), uv(rest=HAIR))
     else:
         spikes(g, tex, HAIR, c["hair"], "head", [
@@ -432,11 +380,7 @@ def leaf_gear_v3(female=False):
     return g, tex
 
 
-
-# ===========================================================================
-# The Hidden Sand
-# ===========================================================================
-WIND = [".#####.",          # 風 (the Kazekage's hat badge), simplified
+WIND = [".#####.",
         ".#...#.",
         ".#.#.#.",
         ".#.###.",
@@ -446,33 +390,29 @@ WIND = [".#####.",          # 風 (the Kazekage's hat badge), simplified
 
 
 def folds(c1, c2):
-    """Wrapped cloth: diagonal folds."""
     return lambda u, v, wd, ht: mul(c1, 1.06 - 0.1 * ((u + 2 * v) % 5) / 4) if (u + 2 * v) % 5 else c2
 
 
 def head_wrap(g, tex, r_side, r_top, col, col_d, low=29.0):
-    """A desert head-wrap over the top of the head (down to just above the eyes)."""
     tex_fill(tex, r_side, folds(col, col_d))
     tex_fill(tex, r_top, lambda u, v, wd, ht: mul(col, 1.04 if (u + v) % 3 else 0.94))
     hw = g.bone("g_wrap", "head", (0, 30, 0))
     g.cube(hw, (-4, low, -4), (8, 32 - low + 0.3, 8), uv(north=r_side, south=r_side, east=r_side, west=r_side, up=r_top), inflate=0.62)
-    g.cube(hw, (-1.6, low + 0.6, 4.3), (3.2, 2.2, 1.2), uv(rest=r_top))                       # the knot at the back
+    g.cube(hw, (-1.6, low + 0.6, 4.3), (3.2, 2.2, 1.2), uv(rest=r_top))
     return hw
 
 
 def neck_cloth(g, tex, r, col, col_d, width=7.6, length=5.2):
-    """A sun cloth hanging from the back of the head over the neck."""
     tex_fill(tex, r, lambda u, v, wd, ht: None if (v == ht - 1 and u % 3 == 1) else mul(col if u % 4 else col_d, 1.04 - 0.12 * v / ht))
     nc = g.bone("g_neckcloth", "head", (0, 29.2, 4.4))
     g.cube(nc, (-width / 2, 29.2 - length, 4.35), (width, length, 0.4), uv(north=r, south=r, rest=(r[0], r[1], 1, 1)))
 
 
 def suna_vest(g, tex, c, VF, VB, VS, COLLAR, GUARD, VBAND, STRAP, SPOUCH):
-    """The Sand flak jacket: padded ribs, a high collar, big shoulder guards, a cross-strap with a pouch."""
     def front(u, v, wd, ht):
         k = 1.06 - 0.14 * v / ht
         if v % 5 == 4:
-            return mul(c["vest_d"], k)                         # the seams between the padded ribs
+            return mul(c["vest_d"], k)
         if u in (7, 8):
             return mul(c["vest_d"], k * 1.06)
         return mul(c["vest"], k * (0.95 if (u * 3 + v) % 7 == 0 else 1) * (1.05 if v % 5 == 0 else 1))
@@ -492,19 +432,18 @@ def suna_vest(g, tex, c, VF, VB, VS, COLLAR, GUARD, VBAND, STRAP, SPOUCH):
     tex_fill(tex, SPOUCH, lambda u, v, wd, ht: mul(c["strap"], 1.2) if v < 2 else (mul(c["strap"], 0.8) if v == 2 else c["strap"]))
     vest = g.bone("g_vest", "body", (0, 24, 0))
     g.cube(vest, (-4, 13.0, -2), (8, 11.0, 4), uv(north=VF, south=VB, east=VS, west=VS, up=(VS[0], VS[1], 8, 4)), inflate=0.55)
-    g.cube(vest, (-4.0, 23.2, -2.3), (8.0, 2.4, 4.6), ring(COLLAR), inflate=0.5)              # the high collar
+    g.cube(vest, (-4.0, 23.2, -2.3), (8.0, 2.4, 4.6), ring(COLLAR), inflate=0.5)
     g.cube(vest, (-4, 12.3, -2), (8, 1.1, 4), ring(VBAND), inflate=0.66)
-    st = g.bone("g_vstrap", "g_vest", (0, 18.5, -2.9), (0, 0, -38))                           # left shoulder → right hip
+    st = g.bone("g_vstrap", "g_vest", (0, 18.5, -2.9), (0, 0, -38))
     g.cube(st, (-0.6, 11.4, -3.25), (1.2, 14.2, 0.4), uv(north=STRAP, south=STRAP, rest=(STRAP[0], STRAP[1], 1, 1)))
     g.cube(st, (-1.3, 15.2, -3.75), (2.6, 2.4, 0.7), uv(north=SPOUCH, rest=(SPOUCH[0], SPOUCH[1] + 3, 4, 2)))
-    for arm, x in (("rightArm", -8.5), ("leftArm", 3.5)):                                    # big shoulder guards
+    for arm, x in (("rightArm", -8.5), ("leftArm", 3.5)):
         gd = g.bone(f"g_guard_{arm[0]}", arm, G.BONE_PIVOT[arm])
         g.cube(gd, (x, 21.0, -2.5), (5.0, 3.6, 5.0), uv(rest=GUARD), inflate=0.1)
         g.cube(gd, (x + 0.5, 24.6, -2.0), (4.0, 0.6, 4.0), uv(rest=(GUARD[0], GUARD[1], 4, 2)))
 
 
 def scarf_ring(g, tex, r, col, col_d, tails=((0.6, 7.0),), y=22.6):
-    """A scarf round the neck with tails behind (they stream out when running)."""
     tex_fill(tex, r, lambda u, v, wd, ht: None if (v == ht - 1 and u % 3 == 0) else mul(col, (1.08 if v < 2 else 0.95) * (0.88 if (u + v) % 5 == 0 else 1)))
     sc = g.bone("g_scarf", "body", (0, y + 1, 0))
     g.cube(sc, (-4, y, -2), (8, 2.2, 4), ring((r[0], r[1], 32, 4)), inflate=0.62)
@@ -513,7 +452,6 @@ def scarf_ring(g, tex, r, col, col_d, tails=((0.6, 7.0),), y=22.6):
         g.cube(t, (x, y + 0.9 - ln, 2.5), (1.6, ln, 0.32), uv(north=(r[0] + i * 6, r[1], 4, 8), south=(r[0] + i * 6, r[1], 4, 8)))
 
 
-# --- Kazekage --------------------------------------------------------------
 KZ = dict(skin=(232, 198, 172), skin_d=(200, 164, 138), hair=(178, 54, 44), hair_h=(212, 84, 66), eye=(228, 238, 236),
           iris=(100, 166, 154), ring=(58, 42, 50), mark=(196, 52, 48), robe=(242, 240, 234), robe_d=(208, 206, 200),
           trim=(40, 150, 120), trim_d=(28, 108, 86), under=(190, 160, 110), under_d=(142, 112, 72), sandal=(120, 96, 66))
@@ -526,7 +464,6 @@ GAARA = dict(front=["HhHHhHHh", "HSHHHSHH", "SSSSSMMS", "SRRSSRRS", "REISSIER", 
 
 
 def kage_skin(c, face, seed, sleeveless=False):
-    """A Kage in the robe of office: white with the village's trim, sash and undersuit (hat and skirts are gear)."""
     s = Skin(seed)
     H, h, S, s_ = c["hair"], c["hair_h"], c["skin"], c["skin_d"]
     pal = {"H": H, "h": h, "S": S, "s": s_, "E": c["eye"], "I": c["iris"], "R": c.get("ring", s_), "M": c.get("mark", s_),
@@ -546,7 +483,6 @@ def kage_skin(c, face, seed, sleeveless=False):
             s.rows("head", sd, face["side1"] if sd == "right" else [r[::-1] for r in face["side1"]], pal, layer=1)
     if face.get("back1"):
         s.rows("head", "back", face["back1"], pal, layer=1)
-    # --- the Kage robe
     W, w_, T, t, U, u_ = c["robe"], c["robe_d"], c["trim"], c["trim_d"], c["under"], c["under_d"]
     rp = {"W": W, "w": w_, "T": T, "t": t, "U": U, "u": u_}
     s.paint("body", SIDES, lambda f, u, v, wd, ht: s.cloth(W, f, u, v, wd, ht, 0.03))
@@ -559,7 +495,7 @@ def kage_skin(c, face, seed, sleeveless=False):
         s.rows("body", sd, ["WWWW"] * 8 + ["TTTT", "tTTt", "WWWW", "wWWw"], rp)
     s.paint("body", ("back", "right", "left"), lambda f, u, v, wd, ht: None if v in (8, 9) else s.cloth(W, f, u, v, wd, ht, 0.03, 1.08, 0.92), layer=1)
     for arm in ("rarm", "larm"):
-        if sleeveless:   # bare, muscled arms
+        if sleeveless:
             s.paint(arm, SIDES, lambda f, u, v, wd, ht: (s.cloth(W, f, u, v, wd, ht) if v < 2 else s.cloth(S, f, u, v, wd, ht, 0.03)))
             s.paint(arm, ("top",), lambda f, u, v, wd, ht: W)
             s.paint(arm, SIDES, lambda f, u, v, wd, ht: mul(S, 0.9) if (f == "front" and u in (1, 2) and v in (3, 4)) else None)
@@ -577,8 +513,6 @@ def kage_skin(c, face, seed, sleeveless=False):
 
 
 def kage_gear(c, kanji, ident, extra=None, with_hat=True):
-    """The Kage hat (woven rings rising to a point, the village's badge on the front, a veil down the back), the robe's
-    standing collar, sash and skirts. extra(g, tex) adds the Kage's own pieces in the texture's free corner (x ≥ 48)."""
     g = G.Gear(ident)
     tex = Image.new("RGBA", (GW, GW), (0, 0, 0, 0))
     TOP, UNDER, EDGE, TEDGE, PANEL = (0, 0, 16, 16), (16, 0, 16, 16), (0, 16, 16, 2), (0, 18, 16, 2), (32, 0, 9, 9)
@@ -606,7 +540,7 @@ def kage_gear(c, kanji, ident, extra=None, with_hat=True):
                        uv(up=TOP, down=UNDER, rest=side), rotation=(0, turn, 0) if turn else None, pivot=(0, y + i * 1.0, 0))
         g.cube(hat, (-0.7, y + 6.8, -0.7), (1.4, 1.2, 1.4), uv(rest=TEDGE))
         g.cube(hat, (-2.6, y + 1.1, -7.6), (5.2, 4.6, 0.5), uv(north=PANEL, rest=(PANEL[0], PANEL[1], 1, 1)),
-               rotation=(-28, 0, 0), pivot=(0, y + 1.1, -7.35))                                   # the badge
+               rotation=(-28, 0, 0), pivot=(0, y + 1.1, -7.35))
         for (o, sz, rot, pv) in (((-4.8, 24.2, 4.5), (9.6, 6.8, 0.35), None, None),
                                  ((-4.85, 24.6, -0.6), (0.35, 6.4, 5.4), (0, -8, 0), (-4.7, 31, 4.5)),
                                  ((4.5, 24.6, -0.6), (0.35, 6.4, 5.4), (0, 8, 0), (4.7, 31, 4.5))):
@@ -632,7 +566,6 @@ def kazekage_gear():
     return kage_gear(KZ, WIND, "geometry.aegis.gear_kazekage")
 
 
-# --- Sand Shinobi / Sand Jōnin --------------------------------------------
 SS = dict(skin=(214, 170, 128), skin_d=(182, 138, 100), wrap=(228, 214, 180), wrap_d=(190, 174, 138), eye=(244, 238, 228),
           iris=(60, 44, 32), brow=(56, 42, 34), vest=(192, 158, 102), vest_d=(150, 118, 72), vest_h=(216, 186, 130), vest_dd=(122, 94, 56),
           shirt=(88, 98, 112), shirt_d=(64, 72, 84), pants=(112, 94, 74), pants_d=(86, 72, 56), strap=(98, 68, 44), strap_d=(70, 48, 30),
@@ -661,7 +594,6 @@ def sand_skin(jonin=False):
                              "sSSSSSSs"], pal)
     for sd in ("right", "left", "back"):
         s.rows("head", sd, ["WWWWWWWW", "WwWWWWwW", "WWWWWWWW", "WWWWWWWW" if sd == "back" else "WWWWSSSS"[::(1 if sd == "right" else -1)]], pal)
-    # --- body: the shirt under the vest, a belt
     def under(f, u, v, wd, ht):
         if v >= 10:
             return c["strap_d"] if v == 10 else s.cloth(c["shirt"], f, u, v, wd, ht)
@@ -697,7 +629,6 @@ def sand_gear(jonin=False):
     neck_cloth(g, tex, NECK, c["wrap"], c["wrap_d"])
     suna_vest(g, tex, c, VF, VB, VS, COLLAR, GUARD, VBAND, STRAP, SPOUCH)
     if jonin:
-        # the veil over the left half of the face
         tex_fill(tex, VEIL, lambda u, v, wd, ht: mul(c["wrap"], 1.02 - 0.12 * v / ht - (0.05 if u == 0 else 0)) if not (v == ht - 1 and u % 2) else None)
         vl = g.bone("g_veil", "head", (2.3, 29.3, -4.7))
         g.cube(vl, (0.1, 23.2, -4.85), (4.5, 6.1, 0.3), uv(north=VEIL, south=VEIL, rest=(VEIL[0], VEIL[1], 1, 1)))
@@ -710,7 +641,6 @@ def sand_gear(jonin=False):
     return g, tex
 
 
-# --- Puppet Master ---------------------------------------------------------
 PP = dict(skin=(232, 196, 166), skin_d=(200, 162, 134), paint=(122, 64, 156), suit=(38, 36, 46), suit_h=(62, 60, 74),
           suit_d=(26, 24, 32), eye=(244, 238, 228), iris=(58, 42, 32), belt=(92, 70, 52), belt_d=(66, 50, 36), wrap=(210, 198, 172),
           wrap_d=(170, 158, 134), strap=(84, 62, 44), wood=(132, 94, 62), wood_d=(96, 66, 42), plate=(186, 190, 200),
@@ -732,12 +662,11 @@ def puppeteer_skin():
                              "DSPSSPSD",
                              "DSPQQPSD",
                              "DSSSSSSD"], pal)
-    # --- the black suit, a belt
     s.paint("body", SIDES, lambda f, u, v, wd, ht: c["belt"] if v in (9, 10) else s.cloth(D, f, u, v, wd, ht, 0.05))
     s.paint("body", ("top", "bottom"), lambda f, u, v, wd, ht: D)
-    s.paint("body", ("front",), lambda f, u, v, wd, ht: mul(c["suit_h"], 0.95) if (u in (3, 4) and v < 9) else None)   # the front seam
+    s.paint("body", ("front",), lambda f, u, v, wd, ht: mul(c["suit_h"], 0.95) if (u in (3, 4) and v < 9) else None)
     s.put("body", "front", 3, 9, (196, 180, 110))
-    s.put("body", "front", 4, 9, (196, 180, 110))                                                                         # the buckle
+    s.put("body", "front", 4, 9, (196, 180, 110))
     for arm in ("rarm", "larm"):
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: s.cloth(D, f, u, v, wd, ht, 0.05) if v < 11 else S)
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: D)
@@ -762,16 +691,14 @@ def puppeteer_gear():
     tex_fill(tex, PLATE, lambda u, v, wd, ht: c["plate_d"] if (u in (0, wd - 1) or v in (0, ht - 1)) else mul(c["plate"], 1.08 - 0.16 * v / ht))
     symbol(HOURGLASS, c["mark"])(ImageDraw.Draw(tex), PLATE)
     tex_fill(tex, EAR, lambda u, v, wd, ht: c["suit_h"] if (u + v) % 3 == 0 else c["suit"])
-    # the hood: top, back and sides — the face stays open
     hd = g.bone("g_hood", "head", (0, 28, 0))
     for o, sz in (((-4.55, 31.0, -4.55), (9.1, 1.8, 9.1)), ((-4.55, 23.6, 4.05), (9.1, 7.4, 0.5)),
                   ((-4.55, 23.6, -4.55), (0.5, 7.4, 8.6)), ((4.05, 23.6, -4.55), (0.5, 7.4, 8.6)),
                   ((-4.55, 29.9, -4.6), (9.1, 1.2, 0.55))):
         g.cube(hd, o, sz, uv(rest=HOOD, up=HOOD_T))
-    g.cube(hd, (-2.5, 29.95, -5.2), (5.0, 2.3, 0.55), uv(north=PLATE, rest=(PLATE[0], PLATE[1], 2, 2)))           # the Sand plate
-    for x in (-3.9, 1.7):                                                                                           # the pointed "ears"
+    g.cube(hd, (-2.5, 29.95, -5.2), (5.0, 2.3, 0.55), uv(north=PLATE, rest=(PLATE[0], PLATE[1], 2, 2)))
+    for x in (-3.9, 1.7):
         g.cube(hd, (x, 32.0, -0.9), (2.2, 2.2, 1.8), uv(rest=EAR), rotation=(0, 0, 45), pivot=(x + 1.1, 32.8, 0))
-    # the puppet on his back, wrapped in bandages and strapped on
     tex_fill(tex, BUNDLE, lambda u, v, wd, ht: mul(c["wrap"] if (v + u // 4) % 3 else c["wrap_d"], 1.04 - 0.1 * v / ht))
     tex_fill(tex, BUNDLE_S, lambda u, v, wd, ht: mul(c["wrap_d"] if (v + u // 3) % 3 == 0 else c["wrap"], 0.96))
     tex_fill(tex, BUNDLE_T, lambda u, v, wd, ht: c["wrap_d"] if (u + v) % 2 else c["wrap"])
@@ -779,17 +706,16 @@ def puppeteer_gear():
     tex_fill(tex, WOOD, lambda u, v, wd, ht: c["wood_d"] if (u in (0, wd - 1) or v == ht - 1) else mul(c["wood"], 1.06 if (u + v) % 3 else 0.94))
     pk = g.bone("g_puppet", "body", (0, 24, 2.3))
     g.cube(pk, (-3.6, 10.6, 2.35), (7.2, 14.4, 4.0), uv(north=BUNDLE_S, south=BUNDLE, east=BUNDLE_S, west=BUNDLE_S, up=BUNDLE_T, down=BUNDLE_T))
-    g.cube(pk, (-1.7, 24.8, 3.0), (3.4, 3.0, 3.0), uv(rest=WOOD))                                     # its wooden head peeking out
-    g.cube(pk, (-1.0, 26.9, 2.8), (2.0, 0.9, 0.7), uv(rest=(WOOD[0], WOOD[1], 2, 2)))                 # (a horn)
+    g.cube(pk, (-1.7, 24.8, 3.0), (3.4, 3.0, 3.0), uv(rest=WOOD))
+    g.cube(pk, (-1.0, 26.9, 2.8), (2.0, 0.9, 0.7), uv(rest=(WOOD[0], WOOD[1], 2, 2)))
     for x in (-2.9, 1.7):
-        g.cube(pk, (x, 9.0, 3.2), (1.2, 1.8, 1.4), uv(rest=WOOD))                                     # and its hands below
-    for rot in (32, -32):                                                                              # straps across the bundle
+        g.cube(pk, (x, 9.0, 3.2), (1.2, 1.8, 1.4), uv(rest=WOOD))
+    for rot in (32, -32):
         g.cube(pk, (-0.6, 11.6, 6.4), (1.2, 12.8, 0.3), uv(north=STRAP, south=STRAP, rest=(STRAP[0], STRAP[1], 1, 1)),
                rotation=(0, 0, rot), pivot=(0, 18, 6.55))
     sf = g.bone("g_straps", "body", (0, 24, 0))
     for x in (-3.0, 1.8):
         g.cube(sf, (x, 14.0, -2.62), (1.2, 10.0, 0.32), uv(north=STRAP, south=STRAP, rest=(STRAP[0], STRAP[1], 1, 1)))
-    # belt pouches, bandaged shins
     tex_fill(tex, BELT, lambda u, v, wd, ht: c["belt"] if v == 0 else c["belt_d"])
     tex_fill(tex, BPOUCH, lambda u, v, wd, ht: mul(c["belt"], 1.18) if v < 1 else c["belt"])
     bl = g.bone("g_belt", "body", (0, 14, 0))
@@ -801,7 +727,6 @@ def puppeteer_gear():
     return g, tex
 
 
-# --- Sand Genin --------------------------------------------------------------
 GA = dict(skin=(214, 172, 132), skin_d=(182, 140, 102), hair=(92, 64, 44), hair_h=(124, 90, 62), top=(226, 206, 166),
           top_d=(190, 170, 130), sash=(58, 112, 138), sash_d=(40, 82, 104), pants=(126, 104, 78), pants_d=(98, 80, 58),
           cloth=(212, 196, 160), cloth_d=(176, 160, 124), band=(84, 64, 48), plate=(186, 190, 200), plate_d=(128, 132, 144),
@@ -847,7 +772,7 @@ def sand_genin_skin(girl=False):
     s.paint("body", SIDES, lambda f, u, v, wd, ht: (X if v == 8 else x) if v in (8, 9) else s.cloth(T, f, u, v, wd, ht, 0.04))
     s.paint("body", ("top",), lambda f, u, v, wd, ht: T)
     s.paint("body", ("bottom",), lambda f, u, v, wd, ht: t)
-    s.rows("body", "front", ["tTTTTTTt", ".tTTTTt.", "..tTTt.."], {"T": mul(T, 0.9), "t": t})                 # the tunic's collar
+    s.rows("body", "front", ["tTTTTTTt", ".tTTTTt.", "..tTTt.."], {"T": mul(T, 0.9), "t": t})
     for arm in ("rarm", "larm"):
         s.paint(arm, SIDES, lambda f, u, v, wd, ht: s.cloth(T, f, u, v, wd, ht) if v < 5 else
                 ((c["cloth"] if (u + v * 2) % 4 < 2 else c["cloth_d"]) if v in (8, 9, 10) and not girl else (S if v >= 5 else T)))
@@ -859,7 +784,7 @@ def sand_genin_skin(girl=False):
         s.paint(leg, ("top",), lambda f, u, v, wd, ht: c["pants"])
         s.paint(leg, ("bottom",), lambda f, u, v, wd, ht: c["sandal"])
         s.put(leg, "front", 1, 11, S)
-    if girl:   # a short wrap skirt over the trousers
+    if girl:
         s.paint("body", ("front", "back", "right", "left"), lambda f, u, v, wd, ht: mul(c["top_d"], 0.95) if v in (10, 11) else None, layer=1)
         for leg in ("rleg", "lleg"):
             s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(c["top_d"], f, u, v, wd, ht, 0.03) if v < 3 else None, layer=1)
@@ -897,25 +822,21 @@ def sand_genin_gear(girl=False):
     return g, tex
 
 
-
-# ===========================================================================
-# Generic village shinobi: faces, bodies, the five villages' flak jackets and their accessories
-# ===========================================================================
-WATER = ["...#...",         # 水
+WATER = ["...#...",
          "#..#..#",
          ".#.#.#.",
          "..###..",
          ".#.#.#.",
          "#..#..#",
          "...#..."]
-THUNDER = ["#######",       # 雷
+THUNDER = ["#######",
            "#.#.#.#",
            "#######",
            "#..#..#",
            "#######",
            "#..#..#",
            "#######"]
-EARTH = ["...#...",         # 土
+EARTH = ["...#...",
          "...#...",
          ".#####.",
          "...#...",
@@ -923,8 +844,6 @@ EARTH = ["...#...",         # 土
          "...#...",
          "#######"]
 
-# faces: H hair · h hair light · S skin · s shade · E eye white · I iris · K brow · Q mouth · L lips · C cheek · B headband
-# D mask · X bandage · G beard · N nose · O dark glasses · W head-wrap · R eye ring
 FACE_M = dict(front=["HhHHhHHh", "HSHhSHHS", "BBBBBBBB", "SKKSSKKS", "SEISSIES", "SSSssSSS", "SSsQQsSS", "sSSSSSSs"],
               side=["HHHHHHHH", "HHHHHHHS", "BBBBBBBB", "HHHSSSSS", "HHHsSSSS", "HHHsSSSS", "HHSSSSSS", "HSSSSSSS"],
               back=["HHhHHhHH", "HHHHHHHH", "BBBBBBBB", "HhHHHHhH", "HHHHHHHH", "HHhHHhHH", "HHHHHHHH", "sHHHHHHs"],
@@ -937,7 +856,6 @@ FACE_F = dict(front=["HhHHhHHh", "HHSHHHSH", "BBBBBBBB", "SKKSSKKS", "SEISSIES",
 
 
 def masked(face, rows=(5, 6, 7), ch="D", from_u=0):
-    """A face with its lower rows covered (a mask, a bandage wrap)."""
     out = dict(face)
     out["front"] = [("S" * from_u + ch * (8 - from_u)) if i in rows else r for i, r in enumerate(face["front"])]
     out["side"] = [(r[:4] + ch * 4) if i in rows else r for i, r in enumerate(face["side"])]
@@ -965,9 +883,6 @@ def paint_head(s, c, face):
 
 
 def ninja_skin(c, face, seed):
-    """A village shinobi: the shirt under a (3D) flak jacket, sleeves, wrapped or gloved forearms, trousers and sandals.
-    c keys: torso (the jacket's colour painted under it), belt, shirt, sleeve(s), sleeve_to, forearm ('wrap'|'glove'|'skin'),
-    bare_left (a single sleeve), pants, cloth, sandal."""
     s = Skin(seed)
     paint_head(s, c, face)
     S, s_ = c["skin"], c["skin_d"]
@@ -1008,7 +923,6 @@ def ninja_skin(c, face, seed):
     return s.img
 
 
-# regions of every ninja gear texture (64x64)
 NR = dict(BAND=(0, 0, 32, 2), PLATE=(0, 2, 12, 7), TIES=(12, 2, 4, 8), HAIR=(16, 2, 8, 8), HAIR2=(24, 2, 8, 8), WRAP_S=(32, 2, 16, 8),
           WRAP_T=(48, 2, 8, 8), NECK=(56, 2, 8, 8), VF=(0, 12, 16, 22), VB=(16, 12, 16, 22), VS=(32, 12, 8, 22), COLLAR=(40, 12, 16, 4),
           GUARD=(40, 16, 8, 6), VBAND=(40, 22, 16, 2), STRAP=(48, 16, 2, 6), SPOUCH=(50, 16, 4, 5), MASK=(54, 16, 10, 6),
@@ -1017,7 +931,6 @@ NR = dict(BAND=(0, 0, 32, 2), PLATE=(0, 2, 12, 7), TIES=(12, 2, 4, 8), HAIR=(16,
 
 
 def shell(g, tex, c, R, bone, y0=13.0, h=11.0, inflate=0.55, front=None, back=None, side=None):
-    """The body of a flak jacket / cloak: one cube round the torso with its own front, back and side paint."""
     tex_fill(tex, R["VF"], front)
     tex_fill(tex, R["VB"], back or front)
     tex_fill(tex, R["VS"], side or (lambda u, v, wd, ht: mul(c["vest"], 0.98 - 0.14 * v / ht)))
@@ -1026,7 +939,6 @@ def shell(g, tex, c, R, bone, y0=13.0, h=11.0, inflate=0.55, front=None, back=No
 
 
 def kiri_vest(g, tex, c, R):
-    """The Mist flak jacket: quilted in vertical ribs, a tall collar, a dark sash knotted at the hip."""
     def front(u, v, wd, ht):
         k = 1.06 - 0.14 * v / ht
         if u % 3 == 2 or u in (7, 8):
@@ -1038,12 +950,11 @@ def kiri_vest(g, tex, c, R):
     tex_fill(tex, R["VBAND"], lambda u, v, wd, ht: mul(c["sash"], 1.0 if (u // 2) % 2 else 0.88))
     tex_fill(tex, R["GUARD"], lambda u, v, wd, ht: mul(c["sash"], 1.1 - 0.06 * v))
     g.cube(vest, (-4.0, 23.0, -2.3), (8.0, 2.9, 4.6), ring(R["COLLAR"]), inflate=0.48)
-    g.cube(vest, (-4, 12.3, -2), (8, 1.6, 4), ring(R["VBAND"]), inflate=0.7)                              # the sash
-    g.cube(vest, (3.4, 9.6, -2.9), (1.4, 3.6, 0.6), uv(rest=R["GUARD"]), rotation=(0, 0, 8), pivot=(4.1, 13, -2.6))   # its knot's tail
+    g.cube(vest, (-4, 12.3, -2), (8, 1.6, 4), ring(R["VBAND"]), inflate=0.7)
+    g.cube(vest, (3.4, 9.6, -2.9), (1.4, 3.6, 0.6), uv(rest=R["GUARD"]), rotation=(0, 0, 8), pivot=(4.1, 13, -2.6))
 
 
 def kumo_vest(g, tex, c, R):
-    """The Cloud flak jacket: one-shouldered, a broad strap over the left shoulder, a guard on that shoulder only."""
     def front(u, v, wd, ht):
         k = 1.05 - 0.12 * v / ht
         if v % 6 == 5:
@@ -1054,7 +965,7 @@ def kumo_vest(g, tex, c, R):
     tex_fill(tex, R["STRAP"], lambda u, v, wd, ht: c["vest_h"] if u else c["vest_d"])
     tex_fill(tex, R["GUARD"], lambda u, v, wd, ht: mul(c["vest_h"], 1.06 - 0.05 * v) if v < ht - 1 else c["vest_dd"])
     tex_fill(tex, R["VBAND"], lambda u, v, wd, ht: mul(c.get("belt_c", c["vest_dd"]), 1.0 if (u // 2) % 2 else 0.9))
-    for z in (-2.85, 2.55):                                                                               # the strap over the left shoulder
+    for z in (-2.85, 2.55):
         g.cube(vest, (1.2, 13.0, z), (2.4, 11.6, 0.3), uv(rest=R["STRAP"]))
     g.cube(vest, (1.2, 23.9, -2.85), (2.4, 0.7, 5.7), uv(rest=R["STRAP"]))
     g.cube(vest, (-4, 12.4, -2), (8, 1.2, 4), ring(R["VBAND"]), inflate=0.66)
@@ -1063,7 +974,6 @@ def kumo_vest(g, tex, c, R):
 
 
 def iwa_vest(g, tex, c, R):
-    """The Stone flak jacket: a tall flared collar, a guard on the right shoulder, a wide sash with a hanging end."""
     def front(u, v, wd, ht):
         k = 1.05 - 0.14 * v / ht
         if u in (7, 8) or v in (7, 14):
@@ -1076,15 +986,14 @@ def iwa_vest(g, tex, c, R):
     tex_fill(tex, R["VBAND"], lambda u, v, wd, ht: mul(c["sash"], 1.0 if (u // 2) % 2 else 0.88))
     tex_fill(tex, R["SPOUCH"], lambda u, v, wd, ht: mul(c["sash"], 1.0 - 0.06 * v))
     g.cube(vest, (-4.0, 23.0, -2.3), (8.0, 2.2, 4.6), ring(R["COLLAR"]), inflate=0.5)
-    g.cube(vest, (-4.6, 24.6, -2.9), (9.2, 1.4, 5.8), ring(R["COLLAR"]), inflate=0.25)                 # the flare
+    g.cube(vest, (-4.6, 24.6, -2.9), (9.2, 1.4, 5.8), ring(R["COLLAR"]), inflate=0.25)
     g.cube(vest, (-4, 12.2, -2), (8, 1.8, 4), ring(R["VBAND"]), inflate=0.7)
-    g.cube(vest, (-3.6, 8.2, -2.95), (2.0, 4.4, 0.4), uv(rest=R["SPOUCH"]))                               # the sash's end
+    g.cube(vest, (-3.6, 8.2, -2.95), (2.0, 4.4, 0.4), uv(rest=R["SPOUCH"]))
     gd = g.bone("g_guard_r", "rightArm", G.BONE_PIVOT["rightArm"])
     g.cube(gd, (-8.5, 21.4, -2.45), (4.9, 3.2, 4.9), uv(rest=R["GUARD"]), inflate=0.08)
 
 
 def ame_cloak(g, tex, c, R):
-    """The Rain cloak: a long poncho over the shoulders to the hips, its front closed down the middle, a high collar."""
     def front(u, v, wd, ht):
         k = 1.04 - 0.14 * v / ht
         if u in (7, 8):
@@ -1097,13 +1006,12 @@ def ame_cloak(g, tex, c, R):
     tex_fill(tex, R["COLLAR"], lambda u, v, wd, ht: mul(c["vest_h"], 1.04 - 0.08 * v))
     tex_fill(tex, R["GUARD"], lambda u, v, wd, ht: mul(c["vest"], 1.04 - 0.08 * v) if v < ht - 1 else c["vest_dd"])
     g.cube(vest, (-4.0, 23.2, -2.3), (8.0, 2.7, 4.6), ring(R["COLLAR"]), inflate=0.52)
-    for arm, x in (("rightArm", -8.55), ("leftArm", 3.55)):                                              # the cape over the shoulders
+    for arm, x in (("rightArm", -8.55), ("leftArm", 3.55)):
         cp = g.bone(f"g_cape_{arm[0]}", arm, G.BONE_PIVOT[arm])
         g.cube(cp, (x, 18.6, -2.55), (5.0, 5.8, 5.1), uv(rest=R["GUARD"]), inflate=0.05)
 
 
 def head_band(g, tex, c, R, mark, style="band"):
-    """The village headband: on the forehead ('band'), tied over the hair as a bandana ('bandana'), slanted ('tilt')."""
     if style == "bandana":
         tex_fill(tex, R["WRAP_S"], lambda u, v, wd, ht: mul(c["band"], 1.04 if v < 2 else 0.94))
         tex_fill(tex, R["WRAP_T"], lambda u, v, wd, ht: mul(c["band"], 1.02 if (u + v) % 3 else 0.92))
@@ -1123,14 +1031,13 @@ def long_hair(g, tex, c, R, length=9.0, bangs=False, one_eye=False):
     g.cube(lh, (-4.4, 31.5 - length - 1.5, 3.7), (8.8, length + 1.5, 1.0), uv(rest=R["HAIR2"]))
     for x in (-4.75, 3.85):
         g.cube(lh, (x, 31.5 - length * 0.55, -3.6), (0.9, length * 0.55 - 0.5, 7.4), uv(rest=R["HAIR2"]))
-    if one_eye:                                                                                     # a lock falling over the right eye
+    if one_eye:
         g.cube(lh, (-3.9, 26.4, -4.75), (3.0, 4.6, 0.7), uv(rest=R["HAIR2"]))
     if bangs:
         g.cube(lh, (-4.2, 30.0, -4.7), (8.4, 1.6, 0.7), uv(rest=R["HAIR2"]))
 
 
 def respirator(g, tex, c, R):
-    """A rebreather over the mouth with a filter on each cheek."""
     m = c.get("metal", (128, 132, 140))
     tex_fill(tex, R["MASK"], lambda u, v, wd, ht: mul(m, 0.7) if v in (0, ht - 1) else ((30, 30, 36) if (u % 2 and 2 <= v <= 3) else mul(m, 1.05 - 0.05 * v)))
     rb = g.bone("g_mask", "head", (0, 26, 0))
@@ -1141,7 +1048,6 @@ def respirator(g, tex, c, R):
 
 
 def lower_wrap(g, tex, c, R, col, height=3.6):
-    """Cloth wrapped round the lower face (and neck)."""
     tex_fill(tex, R["MASK"], lambda u, v, wd, ht: col if (u + v * 2) % 4 < 2 else mul(col, 0.86))
     lw = g.bone("g_facewrap", "head", (0, 26, 0))
     g.cube(lw, (-4, 23.6, -4), (8, height, 8), ring(R["MASK"]), inflate=0.3)
@@ -1158,7 +1064,6 @@ def hood(g, tex, c, R, col):
 
 
 def back_blade(g, tex, c, R, length=16, width=3.4, angle=-34, hole=True, name="g_sword"):
-    """A big blade strapped across the back (hilt over the right shoulder)."""
     steel, steel_d = c.get("steel", (178, 184, 194)), c.get("steel_d", (120, 126, 138))
     br = R["X2"]
 
@@ -1204,7 +1109,6 @@ SHORT_SPIKY = [((-3.6, 31.2, -1.4), (2.2, 2.0, 2.2), (-20, 0, 30)), ((-1.1, 31.5
 
 
 def genin_skin(c, seed, girl=False, mark_band=True):
-    """A genin of any village (the Sand genin's look, re-coloured)."""
     s = Skin(seed)
     paint_head(s, c, FACE_F if girl else dict(FACE_M, front1=["H.hH.h.H", ".H..H..h"], back1=None))
     T, t, X, x = c["top"], c["top_d"], c["sash"], c["sash_d"]
@@ -1261,32 +1165,25 @@ def genin_gear(c, ident, mark, girl=False):
     return g, tex
 
 
-
-# ===========================================================================
-# Accessories for the villages' NPCs (each takes its own texture region r)
-# ===========================================================================
 def plate_on(g, tex, c, r, bone, y=30.4, z=-5.2):
-    """The village plate on a hood or helmet front (no band)."""
     tex_fill(tex, r, lambda u, v, wd, ht: c["plate_d"] if (u in (0, wd - 1) or v in (0, ht - 1)) else mul(c["plate"], 1.08 - 0.16 * v / ht))
     symbol(c["_mark"], c["mark"])(ImageDraw.Draw(tex), r)
     g.cube(bone, (-2.5, y - 1.15, z), (5.0, 2.3, 0.55), uv(north=r, rest=(r[0], r[1], 2, 2)))
 
 
 def sword_fan(g, tex, c, r):
-    """Several sword hilts fanned out behind the shoulders."""
     tex_fill(tex, (r[0], r[1], 2, 8), lambda u, v, wd, ht: (36, 32, 30) if (u + v) % 2 else c.get("grip", (150, 40, 40)))
     tex_fill(tex, (r[0] + 2, r[1], 4, 2), lambda u, v, wd, ht: (200, 170, 70) if v == 0 else (150, 120, 40))
     tex_fill(tex, (r[0] + 6, r[1], 2, 8), lambda u, v, wd, ht: (190, 196, 206) if u == 0 else (140, 146, 158))
     fan = g.bone("g_swords", "body", (0, 19.5, 3.2))
     for i, ang in enumerate((-48, -20, 8, 36)):
         piv = (0, 19.5, 3.0 + i * 0.05)
-        g.cube(fan, (-0.45, 19.5, 2.75 + i * 0.05), (0.9, 7.2, 0.6), uv(rest=(r[0] + 6, r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)  # blade
-        g.cube(fan, (-1.1, 26.7, 2.65 + i * 0.05), (2.2, 0.5, 0.8), uv(rest=(r[0] + 2, r[1], 4, 2)), rotation=(0, 0, ang), pivot=piv)  # guard
-        g.cube(fan, (-0.5, 27.2, 2.7 + i * 0.05), (1.0, 3.4, 0.7), uv(rest=(r[0], r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)    # grip
+        g.cube(fan, (-0.45, 19.5, 2.75 + i * 0.05), (0.9, 7.2, 0.6), uv(rest=(r[0] + 6, r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)
+        g.cube(fan, (-1.1, 26.7, 2.65 + i * 0.05), (2.2, 0.5, 0.8), uv(rest=(r[0] + 2, r[1], 4, 2)), rotation=(0, 0, ang), pivot=piv)
+        g.cube(fan, (-0.5, 27.2, 2.7 + i * 0.05), (1.0, 3.4, 0.7), uv(rest=(r[0], r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)
 
 
 def hammer(g, tex, c, r):
-    """A great stone-headed hammer slung on the back."""
     tex_fill(tex, (r[0], r[1], 2, 12), lambda u, v, wd, ht: (110, 80, 52) if u else (84, 60, 38))
     tex_fill(tex, (r[0] + 2, r[1], 8, 6), lambda u, v, wd, ht: mul((128, 124, 118), 1.08 - 0.08 * v + (0.06 if (u * 3 + v) % 5 == 0 else 0)))
     tex_fill(tex, (r[0] + 2, r[1] + 6, 8, 2), lambda u, v, wd, ht: (92, 96, 104))
@@ -1298,21 +1195,19 @@ def hammer(g, tex, c, r):
 
 
 def umbrella(g, tex, c, r):
-    """A closed oiled-paper umbrella strapped diagonally on the back."""
     col = c.get("umbrella", (150, 54, 70))
     tex_fill(tex, (r[0], r[1], 6, 12), lambda u, v, wd, ht: mul(col, 1.1 if u % 3 == 0 else (0.82 if u % 3 == 2 else 1.0)) if v % 5 else mul(col, 0.7))
     tex_fill(tex, (r[0] + 6, r[1], 2, 12), lambda u, v, wd, ht: (70, 52, 38) if u else (50, 36, 26))
     um = g.bone("g_umbrella", "body", (0, 18, 3.4), (0, 0, -28))
-    g.cube(um, (-0.35, 6.4, 3.1), (0.7, 25.0, 0.7), uv(rest=(r[0] + 6, r[1], 2, 12)))                 # the shaft
-    for i, (w_, y0, h_) in enumerate(((3.0, 13.0, 6.0), (2.3, 19.0, 6.0), (1.5, 25.0, 4.2))):        # the folded canopy, tapering
+    g.cube(um, (-0.35, 6.4, 3.1), (0.7, 25.0, 0.7), uv(rest=(r[0] + 6, r[1], 2, 12)))
+    for i, (w_, y0, h_) in enumerate(((3.0, 13.0, 6.0), (2.3, 19.0, 6.0), (1.5, 25.0, 4.2))):
         for turn in (0, 45):
             g.cube(um, (-w_ / 2, y0, 3.45 - w_ / 2), (w_, h_, w_), uv(rest=(r[0], r[1], 6, 12)), rotation=(0, turn, 0) if turn else None,
                    pivot=(0, y0, 3.45))
-    g.cube(um, (-0.6, 5.2, 2.85), (1.2, 1.4, 1.2), uv(rest=(r[0] + 6, r[1], 2, 2)))                  # the handle
+    g.cube(um, (-0.6, 5.2, 2.85), (1.2, 1.4, 1.2), uv(rest=(r[0] + 6, r[1], 2, 2)))
 
 
 def apron(g, tex, c, r):
-    """A heavy leather smith's apron."""
     lc = c.get("leather", (112, 76, 48))
     tex_fill(tex, r, lambda u, v, wd, ht: mul(lc, 0.75) if u in (0, wd - 1) else mul(lc, 1.05 - 0.12 * v / ht + (0.05 if (u + v * 3) % 7 == 0 else 0)))
     ap = g.bone("g_apron", "body", (0, 22, -2.6))
@@ -1322,7 +1217,6 @@ def apron(g, tex, c, r):
 
 
 def goggles(g, tex, c, r):
-    """Work goggles pushed up on the forehead."""
     tex_fill(tex, (r[0], r[1], 8, 2), lambda u, v, wd, ht: (60, 44, 32) if v else (80, 60, 44))
     tex_fill(tex, (r[0], r[1] + 2, 4, 4), lambda u, v, wd, ht: (180, 140, 60) if (u in (0, 3) or v in (0, 3)) else (120, 170, 190))
     gg = g.bone("g_goggles", "head", (0, 30, 0))
@@ -1340,7 +1234,6 @@ def sunglasses(g, tex, c, r):
 
 
 def bracelets(g, tex, c, r):
-    """Heavy gold bracelets on both forearms."""
     gold = (226, 186, 64)
     tex_fill(tex, r, lambda u, v, wd, ht: mul(gold, 1.15) if v == 0 else (mul(gold, 0.75) if v == ht - 1 else gold))
     for arm, x in (("rightArm", -8), ("leftArm", 4)):
@@ -1371,9 +1264,6 @@ def shoulder_plates(g, tex, c, r):
         g.cube(b, (x + 0.4, 24.4, -2.2), (4.6, 0.8, 4.4), uv(rest=r))
 
 
-# ===========================================================================
-# The Hidden Mist · the Hidden Cloud · the Hidden Stone · the Hidden Rain
-# ===========================================================================
 PLATE_C = dict(plate=(186, 190, 200), plate_d=(128, 132, 144), mark=(70, 74, 86))
 MI = dict(PLATE_C, skin=(234, 210, 192), skin_d=(204, 178, 158), iris=(56, 70, 90), hair=(40, 46, 62), vest=(112, 130, 142), vest_d=(86, 102, 114),
           vest_h=(140, 158, 170), vest_dd=(66, 78, 90), sash=(34, 40, 54), torso=(112, 130, 142), shirt=(44, 54, 72), sleeve=(44, 54, 72),
@@ -1390,7 +1280,6 @@ RA = dict(PLATE_C, skin=(224, 206, 194), skin_d=(194, 174, 162), iris=(70, 70, 9
           cloth=(176, 180, 190), cloth_d=(140, 144, 154), sandal=(44, 46, 54), band=(62, 66, 78), metal=(130, 134, 142), mask=(70, 74, 84),
           rope=(112, 98, 128), _mark=RAIN)
 
-# --- shinobi and jōnin --------------------------------------------------------------------------------------------------
 MIST_SHINOBI = dict(MI)
 MIST_JONIN = dict(MI, hair=(64, 92, 132), mask=(30, 34, 44), vest=(96, 112, 124), vest_d=(72, 86, 98), torso=(96, 112, 124))
 CLOUD_SHINOBI = dict(CL, hair=(196, 56, 48), iris=(190, 140, 40), lip=(140, 70, 64), cheek=(160, 102, 76))
@@ -1459,7 +1348,6 @@ def umbrella_master_gear():
                       extras=(respirator, lambda g, t, c_, R: umbrella(g, t, c_, R["X2"])))
 
 
-# --- the leaders -------------------------------------------------------------------------------------------------------
 MZ = dict(skin=(240, 212, 194), skin_d=(210, 180, 160), hair=(150, 64, 40), hair_h=(186, 90, 60), eye=(246, 240, 232), iris=(70, 140, 90),
           lip=(204, 96, 100), mouth=(204, 96, 100), cheek=(240, 186, 172), brow=(120, 50, 32), robe=(242, 240, 234), robe_d=(208, 206, 200),
           trim=(40, 100, 210), trim_d=(28, 72, 160), under=(55, 45, 110), under_d=(35, 28, 70), sandal=(60, 50, 90))
@@ -1488,10 +1376,10 @@ def mizukage_gear():
         r = (48, 0, 8, 16)
         tex_fill(tex, r, lambda u, v, wd, ht: mul(MZ["hair"], 1.16 - 0.3 * v / ht - (0.06 if u % 3 == 0 else 0)))
         lh = g.bone("g_longhair", "head", (0, 29, 3.8))
-        g.cube(lh, (-4.4, 15.6, 3.7), (8.8, 14.2, 1.0), uv(rest=r))                                   # down to the waist
+        g.cube(lh, (-4.4, 15.6, 3.7), (8.8, 14.2, 1.0), uv(rest=r))
         for x in (-4.75, 3.85):
             g.cube(lh, (x, 23.4, -3.6), (0.9, 6.0, 7.4), uv(rest=r))
-        g.cube(lh, (-4.3, 25.8, -4.75), (3.4, 4.4, 0.7), uv(rest=r))                                 # over the right eye
+        g.cube(lh, (-4.3, 25.8, -4.75), (3.4, 4.4, 0.7), uv(rest=r))
     return kage_gear(MZ, WATER, "geometry.aegis.gear_mizukage", extra)
 
 
@@ -1503,9 +1391,7 @@ def tsuchikage_gear():
     return kage_gear(TK, EARTH, "geometry.aegis.gear_tsuchikage", lambda g, tex: big_nose(g, tex, TK, (48, 0, 4, 4)))
 
 
-# --- Hokage (v1.54) — the Seventh: spiky blond hair poking out under the hat, blue eyes, whisker marks; the white robe
-#     with red trim, red flames licking up the hem, and 火 on the hat
-FIRE = ["...#...",        # 火
+FIRE = ["...#...",
         ".#.#.#.",
         ".#.#.#.",
         "...#...",
@@ -1524,10 +1410,10 @@ HOKAGE_FACE = dict(front=["HhHHhHHh", "HHhHHHhH", "HSHSSHSH", "SKKSSKKS", "SEISS
 
 def hokage_gear():
     def extra(g, tex):
-        spikes(g, tex, (48, 0, 8, 8), HK["hair"], "head", [                                      # under the hat brim
+        spikes(g, tex, (48, 0, 8, 8), HK["hair"], "head", [
             ((-5.0, 27.6, -1.6), (1.9, 2.6, 1.9), (0, 0, 42)), ((-5.0, 26.6, 0.8), (1.9, 2.4, 1.9), (0, 0, 54)),
             ((3.1, 27.6, -1.6), (1.9, 2.6, 1.9), (0, 0, -42)), ((3.1, 26.6, 0.8), (1.9, 2.4, 1.9), (0, 0, -54))])
-        for x0, y0, wd, ht in ((0, 28, 10, 14), (10, 28, 5, 14)):                               # flames on the hem
+        for x0, y0, wd, ht in ((0, 28, 10, 14), (10, 28, 5, 14)):
             for u in range(wd):
                 fh = 3 + round(2.6 * (1 + math.sin((x0 + u) * 1.9)))
                 for v in range(ht - fh, ht):
@@ -1561,7 +1447,6 @@ def rain_jonin_gear():
     return ninja_gear(c, "geometry.aegis.gear_rain_jonin", RAIN, vest=ame_cloak, band=None, extras=(hooded, respirator))
 
 
-# --- genin ---------------------------------------------------------------------------------------------------------------
 GENIN_BASE = dict(PLATE_C, eye=(244, 238, 228), brow=(70, 50, 36), mouth=(160, 100, 86), cloth=(212, 196, 160), cloth_d=(176, 160, 124),
                   sandal=(80, 66, 52), bag=(120, 86, 56), lip=(196, 112, 112), cheek=(232, 170, 150))
 VG = {
@@ -1588,10 +1473,6 @@ VG = {
                          scarf=(80, 84, 100), scarf_d=(60, 64, 78), _mark=RAIN),
 }
 
-# ===========================================================================
-# v1.51: the villages' legends (skins 64-68) — the bosses of the Sand, Mist, Cloud, Stone and Rain
-# ===========================================================================
-# --- Gaara of the Desert: the Fifth Kazekage in his battle coat, the great sand gourd on his back ----------------------
 GAARA_PAL = dict(KZ, robe=(122, 34, 40), robe_d=(92, 24, 30), trim=(156, 146, 124), trim_d=(118, 108, 90), under=(46, 40, 44), under_d=(30, 26, 30),
           sandal=(70, 56, 44), vest=(156, 146, 124), vest_d=(126, 116, 96), vest_h=(178, 168, 146), gourd=(222, 196, 150), gourd_d=(176, 148, 104),
           strap=(112, 82, 54), cork=(150, 60, 50))
@@ -1602,7 +1483,6 @@ def gaara_skin():
 
 
 def gourd(g, tex, c):
-    """The great sand gourd strapped to his back, its strap across the chest."""
     G1, G2, CORK, STRAP = (0, 42, 16, 12), (16, 42, 8, 12), (24, 42, 4, 4), (28, 42, 2, 12)
     tex_fill(tex, G1, lambda u, v, wd, ht: mul(c["gourd"], (1.1 - 0.25 * v / ht) * (0.9 if u in (0, wd - 1) else 1.0) * (0.94 if (u * 7 + v * 3) % 11 == 0 else 1)))
     tex_fill(tex, G2, lambda u, v, wd, ht: mul(c["gourd_d"], 1.05 - 0.1 * v / ht))
@@ -1612,12 +1492,12 @@ def gourd(g, tex, c):
     gd = g.bone("g_gourd", "body", (0, 18, z + 3.6), (0, 0, -8))
     for turn in (0, 45):
         rt = (0, turn, 0) if turn else None
-        g.cube(gd, (-3.6, 10.2, z), (7.2, 8.0, 7.2), uv(rest=G1, up=G2, down=G2), rotation=rt, pivot=(0, 14, z + 3.6))        # the big bulb
-        g.cube(gd, (-2.6, 9.4, z + 1.0), (5.2, 0.9, 5.2), uv(rest=G2), rotation=rt, pivot=(0, 9.8, z + 3.6))                   # rounded below
-        g.cube(gd, (-2.6, 18.1, z + 1.0), (5.2, 0.9, 5.2), uv(rest=G2), rotation=rt, pivot=(0, 18.5, z + 3.6))                 # … and above
-        g.cube(gd, (-2.3, 19.0, z + 1.3), (4.6, 4.6, 4.6), uv(rest=G1, up=G2, down=G2), rotation=rt, pivot=(0, 21.3, z + 3.6))  # the small bulb
-    g.cube(gd, (-1.1, 23.6, z + 2.5), (2.2, 1.6, 2.2), uv(rest=G2))                                                            # the neck
-    g.cube(gd, (-0.9, 25.2, z + 2.7), (1.8, 1.2, 1.8), uv(rest=CORK))                                                          # the cork
+        g.cube(gd, (-3.6, 10.2, z), (7.2, 8.0, 7.2), uv(rest=G1, up=G2, down=G2), rotation=rt, pivot=(0, 14, z + 3.6))
+        g.cube(gd, (-2.6, 9.4, z + 1.0), (5.2, 0.9, 5.2), uv(rest=G2), rotation=rt, pivot=(0, 9.8, z + 3.6))
+        g.cube(gd, (-2.6, 18.1, z + 1.0), (5.2, 0.9, 5.2), uv(rest=G2), rotation=rt, pivot=(0, 18.5, z + 3.6))
+        g.cube(gd, (-2.3, 19.0, z + 1.3), (4.6, 4.6, 4.6), uv(rest=G1, up=G2, down=G2), rotation=rt, pivot=(0, 21.3, z + 3.6))
+    g.cube(gd, (-1.1, 23.6, z + 2.5), (2.2, 1.6, 2.2), uv(rest=G2))
+    g.cube(gd, (-0.9, 25.2, z + 2.7), (1.8, 1.2, 1.8), uv(rest=CORK))
     st = g.bone("g_gourdstrap", "body", (0, 18, 0), (0, 0, -38))
     g.cube(st, (-0.8, 9.6, -2.8), (1.6, 17.0, 0.35), uv(north=STRAP, south=STRAP, rest=(STRAP[0], STRAP[1], 1, 1)))
 
@@ -1634,11 +1514,11 @@ def gaara_gear():
         if u in (7, 8):
             return mul(c["vest_d"], k)
         return mul(c["vest"], k * (0.95 if (u * 3 + v) % 7 == 0 else 1))
-    vest = g.bone("g_vest", "body", (0, 24, 0))                                                    # the vest over the coat
+    vest = g.bone("g_vest", "body", (0, 24, 0))
     shell(g, tex, c, R, vest, y0=12.6, h=10.8, inflate=0.5, front=front)
     tex_fill(tex, R["COLLAR"], lambda u, v, wd, ht: mul(c["robe"], 1.04 - 0.08 * v))
-    g.cube(vest, (-4.0, 22.8, -2.3), (8.0, 2.4, 4.6), ring(R["COLLAR"]), inflate=0.48)            # the coat's high collar
-    SK, SKS = (32, 42, 10, 12), (42, 42, 5, 12)                                                    # the coat's long skirts
+    g.cube(vest, (-4.0, 22.8, -2.3), (8.0, 2.4, 4.6), ring(R["COLLAR"]), inflate=0.48)
+    SK, SKS = (32, 42, 10, 12), (42, 42, 5, 12)
     tex_fill(tex, SK, lambda u, v, wd, ht: mul(c["robe"], 1.0 - 0.14 * v / ht - (0.05 if u == wd // 2 else 0)))
     tex_fill(tex, SKS, lambda u, v, wd, ht: mul(c["robe_d"], 1.02 - 0.1 * v / ht))
     for leg, x in (("rightLeg", -3.9), ("leftLeg", -0.1)):
@@ -1648,21 +1528,19 @@ def gaara_gear():
     return g, tex
 
 
-# --- Zabuza Momochi, the Demon of the Hidden Mist: bare-chested, bandaged face, camouflage warmers, headband askew ---------
 ZB = dict(MI, skin=(226, 198, 176), skin_d=(194, 164, 140), hair=(28, 28, 34), iris=(40, 36, 40), band=(42, 50, 66),
           bandage=(226, 222, 210), pants=(72, 84, 100), camo=(178, 182, 188), camo_d=(94, 98, 108), sandal=(40, 44, 54), strap=(98, 72, 50))
 ZABUZA = masked(dict(FACE_M, front=["HhHHhHHh", "HSHhSHHS", "BBBBBBBB", "SSSSSSSS", "SEISSIES", "SSSssSSS", "SSsQQsSS", "sSSSSSSs"]), (5, 6, 7), "X")
 
 
 def camo(c, u, v):
-    """The mottled grey of Zabuza's arm and leg warmers."""
     return c["camo_d"] if ((u * 5 + v * 3) % 7 in (0, 3) and (u + v) % 3 != 1) else c["camo"]
 
 
 def zabuza_skin():
     c = ZB
     s = Skin(65)
-    paint_head(s, dict(c, cloth=c["bandage"]), ZABUZA)                                             # no eyebrows; bandages from the nose down
+    paint_head(s, dict(c, cloth=c["bandage"]), ZABUZA)
     S, s_ = c["skin"], c["skin_d"]
 
     def torso(f, u, v, wd, ht):
@@ -1695,7 +1573,6 @@ def zabuza_skin():
 
 
 def chest_strap(g, tex, c, R):
-    """A leather strap across the bare chest."""
     r = R["STRAP"]
     tex_fill(tex, r, lambda u, v, wd, ht: c["strap"] if u else mul(c["strap"], 0.72))
     st = g.bone("g_strap", "body", (0, 18, 0), (0, 0, 36))
@@ -1709,7 +1586,6 @@ def zabuza_gear():
                       extras=(lambda g, t, c_, R: lower_wrap(g, t, c_, R, ZB["bandage"], height=2.9), chest_strap))
 
 
-# --- Killer B, the Eight-Tails' host: Cloud flak jacket, shades, a horned tattoo, a goatee — and seven swords -----------
 KB = dict(CL, skin=(112, 74, 52), skin_d=(88, 56, 38), hair=(234, 222, 176), hair_h=(250, 242, 210), iris=(40, 30, 24), brow=(214, 200, 150),
           beard=(214, 200, 150), ring=(46, 30, 24), mouth=(78, 44, 36), shirt=(40, 40, 46), sleeve=(40, 40, 46), sleeve_to=4, forearm="wrap",
           cloth=(236, 232, 222), cloth_d=(196, 192, 182), pants=(46, 46, 52), sandal=(36, 36, 42), grip=(172, 40, 40), rope=(232, 226, 210))
@@ -1718,7 +1594,6 @@ BEE = dict(FACE_M, front=["HhHHhHHh", "HSHhSHHS", "BBBBBBBB", "SKKSSKKS", "SOOSS
 
 
 def seven_swords(g, tex, c, r):
-    """Seven swords fanned out across the back, hilts over the shoulders."""
     tex_fill(tex, (r[0], r[1], 2, 8), lambda u, v, wd, ht: (36, 32, 30) if (u + v) % 2 else c.get("grip", (172, 40, 40)))
     tex_fill(tex, (r[0] + 2, r[1], 4, 2), lambda u, v, wd, ht: (210, 180, 80) if v == 0 else (160, 128, 46))
     tex_fill(tex, (r[0] + 6, r[1], 2, 10), lambda u, v, wd, ht: (196, 202, 212) if u == 0 else (140, 146, 158))
@@ -1726,9 +1601,9 @@ def seven_swords(g, tex, c, r):
     for i, ang in enumerate((-60, -40, -20, 0, 20, 40, 60)):
         piv = (0, 18.5, 3.0 + i * 0.05)
         z = 2.75 + i * 0.05
-        g.cube(fan, (-0.45, 18.5, z), (0.9, 8.6, 0.6), uv(rest=(r[0] + 6, r[1], 2, 10)), rotation=(0, 0, ang), pivot=piv)        # blade
-        g.cube(fan, (-1.1, 27.1, z - 0.1), (2.2, 0.5, 0.8), uv(rest=(r[0] + 2, r[1], 4, 2)), rotation=(0, 0, ang), pivot=piv)    # guard
-        g.cube(fan, (-0.5, 27.6, z - 0.05), (1.0, 3.2, 0.7), uv(rest=(r[0], r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)       # grip
+        g.cube(fan, (-0.45, 18.5, z), (0.9, 8.6, 0.6), uv(rest=(r[0] + 6, r[1], 2, 10)), rotation=(0, 0, ang), pivot=piv)
+        g.cube(fan, (-1.1, 27.1, z - 0.1), (2.2, 0.5, 0.8), uv(rest=(r[0] + 2, r[1], 4, 2)), rotation=(0, 0, ang), pivot=piv)
+        g.cube(fan, (-0.5, 27.6, z - 0.05), (1.0, 3.2, 0.7), uv(rest=(r[0], r[1], 2, 8)), rotation=(0, 0, ang), pivot=piv)
 
 
 def killer_bee_gear():
@@ -1737,7 +1612,6 @@ def killer_bee_gear():
                               lambda g, t, c_, R: rope_belt(g, t, c_, R["X3"])))
 
 
-# --- Ōnoki, the Third Tsuchikage, dressed for battle: no hat — a white topknot, the big red nose, the beard -------------
 OK = dict(TK, robe=(96, 112, 64), robe_d=(72, 86, 46), trim=(206, 168, 72), trim_d=(160, 126, 48), under=(150, 50, 44), under_d=(112, 36, 32),
           sandal=(80, 62, 44), sash=(118, 84, 52))
 
@@ -1748,12 +1622,11 @@ def onoki_gear():
         r = (52, 0, 8, 6)
         tex_fill(tex, r, lambda u, v, wd, ht: mul(TK["hair"], 1.06 - 0.14 * v / 4 - (0.05 if u % 3 == 0 else 0)) if v < 4 else (118, 84, 52))
         tk = g.bone("g_topknot", "head", (0, 32, 1.5))
-        g.cube(tk, (-1.3, 32.0, 0.3), (2.6, 2.4, 2.6), uv(rest=(r[0], r[1], 8, 4)))                # the bun
-        g.cube(tk, (-1.5, 31.8, 0.1), (3.0, 0.7, 3.0), uv(rest=(r[0], r[1] + 4, 8, 2)))             # its tie
+        g.cube(tk, (-1.3, 32.0, 0.3), (2.6, 2.4, 2.6), uv(rest=(r[0], r[1], 8, 4)))
+        g.cube(tk, (-1.5, 31.8, 0.1), (3.0, 0.7, 3.0), uv(rest=(r[0], r[1] + 4, 8, 2)))
     return kage_gear(OK, EARTH, "geometry.aegis.gear_onoki", extra, with_hat=False)
 
 
-# --- Hanzō of the Salamander: long wild hair, the venom-sac respirator, chain mail under a dark cloak, a chain-sickle -----
 HZ = dict(RA, hair=(38, 38, 46), iris=(70, 50, 90), vest=(54, 52, 60), vest_d=(40, 38, 46), vest_h=(74, 72, 82), vest_dd=(30, 28, 34),
           torso=(54, 52, 60), shirt=(32, 32, 38), sleeve=(32, 32, 38), pants=(38, 38, 44), armor=(122, 112, 100), rope=(118, 64, 150),
           metal=(126, 110, 140), cloth=(150, 146, 156), cloth_d=(116, 112, 122), mask=(60, 56, 70), sandal=(34, 34, 40), forearm="glove",
@@ -1763,7 +1636,6 @@ HANZO = masked(dict(FACE_M, front=["HhHHhHHh", "HHHhHHHH", "HSSSSSSH", "SKKSSKKS
 
 
 def hanzo_cloak(g, tex, c, R):
-    """A dark cloak hanging open over chain mail, with a high collar."""
     def front(u, v, wd, ht):
         k = 1.04 - 0.14 * v / ht
         if 4 <= u <= 11:
@@ -1776,16 +1648,15 @@ def hanzo_cloak(g, tex, c, R):
 
 
 def kusarigama(g, tex, c, r):
-    """A chain-sickle hanging at the left hip, its chain looped round to the back."""
     tex_fill(tex, (r[0], r[1], 2, 6), lambda u, v, wd, ht: (96, 70, 46) if u else (70, 50, 32))
     tex_fill(tex, (r[0] + 2, r[1], 6, 2), lambda u, v, wd, ht: (200, 204, 212) if v == 0 else (140, 144, 154))
     tex_fill(tex, (r[0], r[1] + 6, 4, 2), lambda u, v, wd, ht: (150, 150, 160) if (u + v) % 2 else (100, 100, 110))
     ks = g.bone("g_sickle", "body", (4.8, 12, -1), (0, 0, 12))
-    g.cube(ks, (4.4, 7.0, -1.4), (0.9, 5.6, 0.9), uv(rest=(r[0], r[1], 2, 6)))                     # the handle
-    g.cube(ks, (4.35, 12.4, -1.5), (1.0, 0.9, 1.1), uv(rest=(r[0] + 2, r[1], 6, 2)))               # its collar
-    g.cube(ks, (4.5, 12.9, -4.1), (0.7, 0.8, 3.2), uv(rest=(r[0] + 2, r[1], 6, 2)))                 # the blade, pointing forward
-    g.cube(ks, (4.5, 12.1, -4.6), (0.7, 0.9, 0.7), uv(rest=(r[0] + 2, r[1], 6, 2)), rotation=(30, 0, 0))   # its hooked tip
-    for x, y, z in ((4.3, 6.6, 0.2), (3.6, 6.2, 1.6), (2.3, 6.0, 2.6)):                           # the chain
+    g.cube(ks, (4.4, 7.0, -1.4), (0.9, 5.6, 0.9), uv(rest=(r[0], r[1], 2, 6)))
+    g.cube(ks, (4.35, 12.4, -1.5), (1.0, 0.9, 1.1), uv(rest=(r[0] + 2, r[1], 6, 2)))
+    g.cube(ks, (4.5, 12.9, -4.1), (0.7, 0.8, 3.2), uv(rest=(r[0] + 2, r[1], 6, 2)))
+    g.cube(ks, (4.5, 12.1, -4.6), (0.7, 0.9, 0.7), uv(rest=(r[0] + 2, r[1], 6, 2)), rotation=(30, 0, 0))
+    for x, y, z in ((4.3, 6.6, 0.2), (3.6, 6.2, 1.6), (2.3, 6.0, 2.6)):
         g.cube(ks, (x, y, z), (0.6, 0.6, 0.6), uv(rest=(r[0], r[1] + 6, 4, 2)))
 
 
@@ -1796,12 +1667,6 @@ def hanzo_gear():
                               lambda g, t, c_, R: kusarigama(g, t, c_, R["X4"])))
 
 
-# ===========================================================================
-# v1.52: the Travel Master (skin 69) — the Fast Travel NPC
-# ===========================================================================
-# A courier of the five nations: a teal travel coat with a cream collar, a map satchel on a strap across the chest
-# with rolled maps poking out, a straw hat slung on his back, a low ponytail — and his messenger hawk perched on his
-# left shoulder, turning its head to watch the road.
 TM = dict(skin=(230, 196, 166), skin_d=(198, 162, 132), hair=(92, 62, 40), hair_h=(124, 86, 58), iris=(54, 92, 70), brow=(70, 46, 30),
           mouth=(160, 96, 84), coat=(38, 98, 106), coat_d=(26, 70, 78), coat_h=(56, 124, 132), collar=(226, 214, 186), collar_d=(186, 174, 146),
           belt=(104, 72, 44), buckle=(206, 172, 82), pants=(62, 60, 70), cloth=(214, 204, 180), cloth_d=(178, 168, 144), sandal=(76, 56, 40),
@@ -1824,7 +1689,7 @@ def travel_master_skin():
         if v == 9:
             return c["buckle"] if (f == "front" and u in (3, 4)) else c["belt"]
         if f == "front" and v < 9 and u in (3, 4):
-            return L if v < 4 else mul(C, 0.86)                       # the collar's V, then the coat closing
+            return L if v < 4 else mul(C, 0.86)
         return s.cloth(C, f, u, v, wd, ht, 0.04)
     s.paint("body", SIDES, body)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: C)
@@ -1851,7 +1716,6 @@ def travel_master_gear():
     HAT, HAT_E, PONY, COLLAR = (0, 0, 16, 16), (16, 0, 16, 2), (16, 2, 6, 10), (32, 16, 16, 3)
     HB, HW, HH, BEAK, TAIL, CHEST, TALON = (32, 0, 8, 8), (40, 0, 8, 8), (48, 0, 4, 4), (52, 0, 2, 2), (54, 0, 4, 6), (32, 8, 6, 6), (38, 8, 2, 2)
     SAT, FLAP, STRAP, MAPS = (0, 16, 8, 8), (8, 16, 8, 4), (16, 16, 2, 12), (18, 16, 6, 8)
-    # --- textures
     tex_fill(tex, HAT, lambda u, v, wd, ht: mul(c["straw"], (1.06 if (u + v) % 2 else 0.95) * (0.9 if int(math.hypot(u - 7.5, v - 7.5)) % 3 == 0 else 1)))
     tex_fill(tex, HAT_E, lambda u, v, wd, ht: c["straw_d"] if v else mul(c["straw"], 0.92))
     tex_fill(tex, PONY, lambda u, v, wd, ht: mul(c["hair"], 1.2 - 0.38 * v / ht - (0.05 if u % 2 else 0)) if v else c["leather_d"])
@@ -1867,21 +1731,17 @@ def travel_master_gear():
     tex_fill(tex, FLAP, lambda u, v, wd, ht: c["buckle"] if (u in (3, 4) and v == ht - 1) else mul(c["leather"], 1.12 - 0.05 * v))
     tex_fill(tex, STRAP, lambda u, v, wd, ht: c["leather"] if u else c["leather_d"])
     tex_fill(tex, MAPS, lambda u, v, wd, ht: (176, 60, 52) if v == 1 else mul(c["paper"], 1.0 - 0.06 * (u % 2)))
-    # --- the coat's standing collar
     co = g.bone("g_collar", "body", (0, 24, 0))
     g.cube(co, (-4.1, 22.8, -2.3), (8.2, 1.5, 4.6), ring(COLLAR), inflate=0.42)
-    # --- a low ponytail
     pt = g.bone("g_ponytail", "head", (0, 27.6, 4.0), (14, 0, 0))
-    g.cube(pt, (-0.9, 26.9, 3.9), (1.8, 1.2, 1.2), uv(rest=(PONY[0], PONY[1], 6, 1)))                 # the tie
+    g.cube(pt, (-0.9, 26.9, 3.9), (1.8, 1.2, 1.2), uv(rest=(PONY[0], PONY[1], 6, 1)))
     g.cube(pt, (-1.1, 21.6, 4.2), (2.2, 5.4, 1.6), uv(rest=PONY))
     g.cube(pt, (-0.7, 19.6, 4.5), (1.4, 2.2, 1.1), uv(rest=PONY))
-    # --- the straw travel hat, slung on his back
     hat = g.bone("g_backhat", "body", (0, 17.5, 3.0), (0, 0, 8))
     for i, wd in enumerate((12.6, 10.4, 7.8, 5.0, 2.4)):
         for turn in (0, 45):
             g.cube(hat, (-wd / 2, 17.5 - wd / 2, 2.6 + i * 0.55), (wd, wd, 0.6), uv(north=HAT, south=HAT, rest=HAT_E),
                    rotation=(0, 0, turn) if turn else None, pivot=(0, 17.5, 2.9 + i * 0.55))
-    # --- the map satchel on the right hip, its strap over the left shoulder, rolled maps poking out
     st = g.bone("g_satchelstrap", "body", (0, 18, 0), (0, 0, -40))
     g.cube(st, (-0.7, 9.6, -2.75), (1.4, 17.0, 0.3), uv(north=STRAP, south=STRAP, rest=(STRAP[0], STRAP[1], 1, 1)))
     sb = g.bone("g_satchel", "body", (-5, 12, 0))
@@ -1889,39 +1749,29 @@ def travel_master_gear():
     g.cube(sb, (-6.35, 11.6, -2.0), (2.5, 1.7, 4.0), uv(rest=FLAP))
     for z, h in ((-1.2, 3.2), (0.2, 2.6)):
         g.cube(sb, (-5.6, 12.8, z), (1.0, h, 1.0), uv(rest=MAPS))
-    # --- the messenger hawk on his left shoulder (on the body, so it rides steady when the arm swings)
     hk = g.bone("g_hawk", "body", (6.6, 24.0, 0.4))
     for x in (5.8, 7.0):
-        g.cube(hk, (x, 24.0, -0.2), (0.6, 0.7, 0.6), uv(rest=TALON))                                    # talons
-    g.cube(hk, (5.0, 24.6, -1.6), (3.2, 3.5, 4.2), uv(north=CHEST, rest=HB))                            # body
+        g.cube(hk, (x, 24.0, -0.2), (0.6, 0.7, 0.6), uv(rest=TALON))
+    g.cube(hk, (5.0, 24.6, -1.6), (3.2, 3.5, 4.2), uv(north=CHEST, rest=HB))
     for x in (4.6, 7.8):
-        g.cube(hk, (x, 24.9, -1.2), (0.6, 3.0, 4.6), uv(rest=HW))                                       # folded wings
-    g.cube(hk, (5.7, 24.5, 2.4), (1.8, 0.5, 3.4), uv(rest=TAIL), rotation=(-30, 0, 0), pivot=(6.6, 24.8, 2.4))   # tail
+        g.cube(hk, (x, 24.9, -1.2), (0.6, 3.0, 4.6), uv(rest=HW))
+    g.cube(hk, (5.7, 24.5, 2.4), (1.8, 0.5, 3.4), uv(rest=TAIL), rotation=(-30, 0, 0), pivot=(6.6, 24.8, 2.4))
     hh = g.bone("g_hawk_head", "g_hawk", (6.6, 28.0, -1.0))
     g.cube(hh, (5.4, 27.9, -2.6), (2.4, 2.3, 2.5), uv(rest=HH))
-    g.cube(hh, (6.15, 28.1, -3.5), (0.9, 1.0, 1.0), uv(rest=BEAK))                                     # hooked beak
+    g.cube(hh, (6.15, 28.1, -3.5), (0.9, 1.0, 1.0), uv(rest=BEAK))
     g.cube(hh, (6.25, 27.6, -3.6), (0.7, 0.6, 0.5), uv(rest=BEAK))
     G.wraps(g, tex, "g_shin_r", "rightLeg", (-3.9, 1.3, -2), (4, 3.4, 4), (32, 20, 16, 4), c["cloth"], c["cloth_d"], 0.15)
     G.wraps(g, tex, "g_shin_l", "leftLeg", (-0.1, 1.3, -2), (4, 3.4, 4), (32, 20, 16, 4), c["cloth"], c["cloth_d"], 0.15)
     return g, tex
 
 
-# ===========================================================================
-# Registry
-# ===========================================================================
-
-# ===========================================================================
-# v1.55: eight new legends (skins 70-75; Hashirama and Tobirama keep their hand-made skins 30 and 31)
-# ===========================================================================
 def leaf_vest_nr(g, tex, c, R):
-    """The Leaf flak jacket on the standard ninja gear texture layout."""
     leaf_vest(g, tex, c, R["VF"], R["VB"], R["VS"], R["COLLAR"], (40, 16, 6, 6), (46, 16, 8, 6), R["VBAND"])
 
 
 LEAF_JACKET = dict(vest=(84, 110, 66), vest_d=(64, 86, 50), vest_h=(100, 128, 80), vest_dd=(54, 72, 42), pouch=(92, 120, 72), red=(170, 44, 40),
                    plate=(190, 194, 204), plate_d=(130, 134, 146), mark=(60, 64, 76))
 
-# --- Kakashi Hatake, the Copy Ninja: silver hair swept to one side, the headband slanted over his Sharingan eye, the mask
 KK = dict(LEAF_JACKET, skin=(232, 200, 170), skin_d=(200, 166, 136), hair=(206, 210, 216), hair_h=(238, 242, 246), iris=(50, 50, 56),
           brow=(170, 176, 184), mask=(40, 46, 70), band=(40, 46, 70), torso=(84, 110, 66), shirt=(40, 46, 70), sleeve=(40, 46, 70),
           sleeve_to=11, forearm="glove", glove=(46, 52, 78), pants=(40, 46, 70), cloth=(226, 222, 210), cloth_d=(190, 186, 174),
@@ -1940,7 +1790,6 @@ def kakashi_gear():
                       extras=(lambda g, t, c_, R: lower_wrap(g, t, c_, R, KK["mask"], height=3.4),))
 
 
-# --- Might Guy: the bowl cut and the eyebrows, a green jumpsuit, orange leg warmers, his headband worn as a belt -------
 MG = dict(LEAF_JACKET, skin=(232, 200, 170), skin_d=(200, 166, 136), hair=(24, 24, 30), hair_h=(84, 90, 110), iris=(20, 20, 24),
           brow=(20, 20, 24), mouth=(150, 70, 60), cloth=(240, 130, 40), cloth_d=(200, 100, 26), torso=(64, 140, 62), shirt=(64, 140, 62),
           sleeve=(64, 140, 62), sleeve_to=11, forearm="glove", glove=(64, 140, 62), pants=(64, 140, 62), sandal=(40, 46, 70),
@@ -1952,7 +1801,6 @@ GUY = dict(front=["HhHHHHhH", "HHHHHHHH", "hHHHHHHh", "KKKSSKKK", "SEISSIES", "S
 
 
 def bowl_cut(g, tex, c, R):
-    """A glossy black bowl cut: a cap over the head with a straight fringe."""
     tex_fill(tex, R["HAIR"], lambda u, v, wd, ht: mul(c["hair"], 1.0) if (u + v) % 5 else mul(c["hair_h"], 1.0))
     bc = g.bone("g_bowl", "head", (0, 28, 0))
     g.cube(bc, (-4, 28.4, -4), (8, 3.6, 8), uv(rest=R["HAIR"]), inflate=0.45)
@@ -1960,7 +1808,6 @@ def bowl_cut(g, tex, c, R):
 
 
 def waist_headband(g, tex, c, R, mark=LEAF):
-    """Might Guy's forehead protector, tied round his waist."""
     tex_fill(tex, R["BAND"], lambda u, v, wd, ht: mul(c["band"], 1.08 if v == 0 else 0.92))
     tex_fill(tex, R["PLATE"], lambda u, v, wd, ht: c["plate_d"] if (u in (0, wd - 1) or v in (0, ht - 1)) else mul(c["plate"], 1.06 - 0.12 * v / ht))
     symbol(mark, c["mark"])(ImageDraw.Draw(tex), R["PLATE"])
@@ -1974,8 +1821,7 @@ def guy_gear():
                       extras=(bowl_cut, waist_headband))
 
 
-# --- Jiraiya, the Toad Sage: a mane of white hair, the horned "oil" headband, red lines under his eyes, a red haori ----
-OIL = ["#.#.###",      # 油 (oil), simplified
+OIL = ["#.#.###",
        "..#.#.#",
        "#.#####",
        "..#.#.#",
@@ -1993,7 +1839,6 @@ JIRAIYA = dict(front=["HhHHhHHh", "HHSHHSHH", "BBBBBBBB", "SKKSSKKS", "SEISSIES"
 
 
 def haori(g, tex, c, R):
-    """Jiraiya's red haori: open at the front over the green kimono, two yellow circles on the back."""
     def front(u, v, wd, ht):
         return mul(c["vest"], 1.04 - 0.14 * v / ht) if (u < 4 or u > 11) else None
 
@@ -2007,7 +1852,6 @@ def haori(g, tex, c, R):
 
 
 def horned_band(g, tex, c, R):
-    """The Toad Sage's headband: the "oil" plate between two little horns."""
     hb = band_plate(g, tex, R["BAND"], R["PLATE"], c["band"], c["plate"], c["plate_d"], symbol(OIL, c["mark"]))
     tex_fill(tex, R["NECK"], lambda u, v, wd, ht: mul((200, 40, 40), 1.1 - 0.06 * v))
     for x, rz in ((-3.6, 20), (2.4, -20)):
@@ -2015,7 +1859,6 @@ def horned_band(g, tex, c, R):
 
 
 def big_scroll(g, tex, c, r):
-    """A huge scroll carried across the lower back."""
     tex_fill(tex, r, lambda u, v, wd, ht: (200, 60, 40) if u in (0, 1, wd - 2, wd - 1) else ((236, 224, 196) if v % 4 else (210, 196, 166)))
     sc = g.bone("g_scroll", "body", (0, 13, 3.6))
     g.cube(sc, (-6.5, 11.2, 2.4), (13.0, 3.2, 3.2), uv(rest=r))
@@ -2027,7 +1870,6 @@ def jiraiya_gear():
                               lambda g, t, c_, R: big_scroll(g, t, c_, R["X2"])))
 
 
-# --- Orochimaru: deathly pale, long black hair, yellow snake eyes in purple shadow, the robe and the purple rope ------
 OR = dict(skin=(238, 234, 230), skin_d=(206, 200, 198), hair=(24, 24, 30), hair_h=(60, 60, 74), iris=(232, 200, 60), brow=(40, 40, 46),
           ring=(140, 80, 170), mouth=(150, 110, 150), torso=(208, 202, 188), shirt=(38, 34, 44), sleeve=(208, 202, 188), sleeve_to=11,
           forearm="skin", pants=(62, 56, 74), cloth=(220, 216, 206), cloth_d=(186, 182, 172), sandal=(40, 36, 46), rope=(118, 64, 160))
@@ -2041,8 +1883,6 @@ def orochimaru_gear():
                       extras=(lambda g, t, c_, R: long_hair(g, t, c_, R, length=13.0, bangs=True), lambda g, t, c_, R: rope_belt(g, t, c_, R["X3"])))
 
 
-# --- Obito Uchiha, the Ten-Tails' Jinchūriki: white hair, a scarred face, Sharingan and Rinnegan, a white robe with the
-#     nine magatama round its collar, and the Six Paths staff on his back -------------------------------------------------
 OB = dict(skin=(232, 206, 180), skin_d=(196, 176, 160), hair=(234, 234, 230), hair_h=(255, 255, 255), iris=(210, 30, 30), ring=(150, 110, 210),
           brow=(214, 214, 210), mouth=(150, 96, 88), torso=(236, 232, 222), shirt=(36, 34, 40), sleeve=(236, 232, 222), sleeve_to=11,
           forearm="skin", pants=(36, 34, 40), cloth=(52, 50, 58), cloth_d=(36, 34, 40), sandal=(30, 30, 36))
@@ -2053,14 +1893,12 @@ OBITO = dict(front=["HhHHhHHh", "HSHhSHHS", "sSSSSSSS", "sKKSSKKS", "sEISSRES", 
 
 
 def magatama_collar(g, tex, c, R):
-    """A high white collar with the nine black magatama (the Six Paths' tomoe) around it."""
     tex_fill(tex, R["COLLAR"], lambda u, v, wd, ht: (24, 22, 28) if (v in (1, 2) and u % 2 == 0 and u < 18) else mul(c["torso"], 1.02 - 0.05 * v))
     co = g.bone("g_collar", "body", (0, 24, 0))
     g.cube(co, (-4.1, 22.4, -2.3), (8.2, 2.8, 4.6), ring(R["COLLAR"]), inflate=0.48)
 
 
 def six_paths_staff(g, tex, c, r):
-    """The shakujō: a tall black staff with a ring at its top, carried on the back."""
     tex_fill(tex, r, lambda u, v, wd, ht: (30, 28, 34) if v > 2 else (220, 210, 170))
     st = g.bone("g_staff", "body", (0, 18, 3.2), (0, 0, 24))
     g.cube(st, (-0.5, 4.0, 3.0), (1.0, 26.0, 1.0), uv(rest=(r[0], r[1] + 3, 2, 8)))
@@ -2075,8 +1913,6 @@ def obito_gear():
                       extras=(magatama_collar, lambda g, t, c_, R: six_paths_staff(g, t, c_, R["X1"])))
 
 
-# --- Kaguya Ōtsutsuki, the Rabbit Goddess: floor-length white hair, two horns, the Byakugan and a red third eye, a white
-#     kimono with lilac trim -----------------------------------------------------------------------------------------------
 KG = dict(skin=(246, 242, 242), skin_d=(220, 214, 218), hair=(240, 236, 246), hair_h=(255, 255, 255), eye=(246, 244, 252), iris=(214, 208, 232),
           ring=(210, 40, 50), brow=(232, 228, 240), lip=(196, 150, 190), mouth=(196, 150, 190), robe=(246, 242, 248), robe_d=(214, 210, 222),
           trim=(160, 130, 206), trim_d=(122, 96, 170), under=(226, 222, 238), under_d=(196, 192, 210), sandal=(214, 210, 222), ink=(246, 242, 248),
@@ -2092,7 +1928,7 @@ def kaguya_gear():
         r = (48, 0, 8, 16)
         tex_fill(tex, r, lambda u, v, wd, ht: mul(KG["hair"], 1.04 - 0.12 * v / ht - (0.04 if u % 3 == 0 else 0)))
         lh = g.bone("g_longhair", "head", (0, 29, 3.8))
-        g.cube(lh, (-4.6, 3.0, 3.7), (9.2, 28.5, 1.2), uv(rest=r))                                  # down to her heels
+        g.cube(lh, (-4.6, 3.0, 3.7), (9.2, 28.5, 1.2), uv(rest=r))
         for x in (-4.9, 3.9):
             g.cube(lh, (x, 18.0, -3.8), (1.0, 13.0, 7.6), uv(rest=r))
         hr = (56, 0, 4, 4)
@@ -2103,12 +1939,6 @@ def kaguya_gear():
     return kage_gear(KG, BLANK, "geometry.aegis.gear_kaguya", extra, with_hat=False)
 
 
-
-# ===========================================================================
-# v1.56: the Akatsuki, Edo Madara and the Senju brothers in 3D. Their hand-painted skins stay as they are; the gear adds
-# the depth — the Akatsuki's high collars, everyone's hair, Samehada, Hidan's scythe, Kakuzu's hood, Zetsu's flytrap,
-# Tobi's mask, the Edo shinobi's armour, Madara's war fan.
-# ===========================================================================
 def hand_skin(name):
     return lambda: Image.open(G.HAND / f"{name}.png").convert("RGBA")
 
@@ -2125,7 +1955,6 @@ CLOAK, CLOAK_RED, CLOUD_W = (26, 24, 30), (190, 32, 40), (236, 236, 236)
 
 
 def ak_collar(g, tex, high=2.8):
-    """The Akatsuki cloak's high collar, red lining at its rim and red clouds round it."""
     r = NR["SCARF"]
 
     def paint(u, v, wd, ht):
@@ -2165,8 +1994,8 @@ def spiky(col, items=None):
 
 def samehada_back(g, tex):
     r = NR["X2"]
-    tex_fill(tex, (r[0], r[1], 8, 12), lambda u, v, wd, ht: (214, 218, 226) if (u + v) % 4 < 2 else (120, 146, 190))   # bandages
-    tex_fill(tex, (r[0] + 8, r[1], 4, 6), lambda u, v, wd, ht: (40, 44, 60) if (u + v) % 2 else (90, 70, 50))           # the hilt
+    tex_fill(tex, (r[0], r[1], 8, 12), lambda u, v, wd, ht: (214, 218, 226) if (u + v) % 4 < 2 else (120, 146, 190))
+    tex_fill(tex, (r[0] + 8, r[1], 4, 6), lambda u, v, wd, ht: (40, 44, 60) if (u + v) % 2 else (90, 70, 50))
     sw = g.bone("g_samehada", "body", (0, 18.5, 3.4), (0, 0, -28))
     g.cube(sw, (-2.4, 4.0, 2.7), (4.8, 20.5, 2.2), uv(rest=(r[0], r[1], 8, 12)))
     g.cube(sw, (-0.7, 24.5, 3.1), (1.4, 5.0, 1.4), uv(rest=(r[0] + 8, r[1], 4, 6)))
@@ -2176,20 +2005,20 @@ def deidara_hair(g, tex):
     col = (206, 186, 60)
     r = NR["HAIR2"]
     hair_fill(tex, r, col)
-    pt = g.bone("g_ponytail", "head", (0, 31.6, 2.6), (24, 0, 0))           # the top-knot ponytail
+    pt = g.bone("g_ponytail", "head", (0, 31.6, 2.6), (24, 0, 0))
     g.cube(pt, (-1.0, 31.0, 2.2), (2.0, 1.4, 1.4), uv(rest=r))
     g.cube(pt, (-1.3, 24.0, 2.8), (2.6, 7.2, 1.6), uv(rest=r))
     bang = g.bone("g_bang", "head", (0, 30, -4))
-    g.cube(bang, (0.6, 25.2, -4.7), (3.6, 6.2, 0.6), uv(rest=r))         # the long bang over his left eye
+    g.cube(bang, (0.6, 25.2, -4.7), (3.6, 6.2, 0.6), uv(rest=r))
 
 
 def piercings(g, tex):
     r = (NR["X4"][0], NR["X4"][1], 2, 2)
     tex_fill(tex, r, lambda u, v, wd, ht: (180, 184, 196) if (u + v) % 2 else (120, 124, 136))
     pc = g.bone("g_piercings", "head", (0, 28, -4))
-    for x, y in ((-0.3, 27.6), (-0.3, 26.8), (-1.7, 24.5), (1.1, 24.5)):  # the nose bridge, below the lip
+    for x, y in ((-0.3, 27.6), (-0.3, 26.8), (-1.7, 24.5), (1.1, 24.5)):
         g.cube(pc, (x, y, -4.35), (0.6, 0.5, 0.4), uv(rest=r))
-    for x in (-4.35, 3.95):                                                # his ears
+    for x in (-4.35, 3.95):
         for y in (27.6, 26.6):
             g.cube(pc, (x, y, 0.4), (0.4, 0.5, 0.6), uv(rest=r))
 
@@ -2201,7 +2030,7 @@ def konan_hair(g, tex):
     g.cube(bun, (-1.6, 30.6, 0.4), (3.2, 2.8, 3.2), uv(rest=r))
     fr = (NR["X4"][0], NR["X4"][1] + 2, 4, 4)
     tex_fill(tex, fr, lambda u, v, wd, ht: (250, 246, 236) if (u + v) % 3 else (232, 200, 206))
-    fl = g.bone("g_flower", "head", (-4, 29, 0))                            # the paper flower
+    fl = g.bone("g_flower", "head", (-4, 29, 0))
     g.cube(fl, (-4.9, 28.0, -1.6), (1.2, 2.6, 2.6), uv(rest=fr))
     g.cube(fl, (-5.3, 28.6, -1.0), (0.6, 1.4, 1.4), uv(rest=fr))
 
@@ -2218,8 +2047,8 @@ def slicked_hair(col):
 
 def scythe_back(g, tex):
     r = NR["X2"]
-    tex_fill(tex, (r[0], r[1], 2, 12), lambda u, v, wd, ht: (70, 58, 56) if u else (44, 36, 36))                     # the pole
-    tex_fill(tex, (r[0] + 2, r[1], 6, 4), lambda u, v, wd, ht: (214, 40, 40) if v < 3 else (140, 20, 24))             # the blades
+    tex_fill(tex, (r[0], r[1], 2, 12), lambda u, v, wd, ht: (70, 58, 56) if u else (44, 36, 36))
+    tex_fill(tex, (r[0] + 2, r[1], 6, 4), lambda u, v, wd, ht: (214, 40, 40) if v < 3 else (140, 20, 24))
     sc = g.bone("g_scythe", "body", (0, 18, 3.2), (0, 0, 32))
     g.cube(sc, (-0.5, 3.0, 2.9), (1.0, 26.0, 1.0), uv(rest=(r[0], r[1], 2, 12)))
     for k, (y, ln) in enumerate(((28.0, 7.0), (25.6, 6.0), (23.2, 5.0))):
@@ -2240,13 +2069,13 @@ def flytrap(g, tex):
     for side, x, rz in (("l", 4.2, -14), ("r", -5.4, 14)):
         b = g.bone(f"g_trap_{side}", "head", (x + 0.6, 24, 0), (0, 0, rz))
         g.cube(b, (x, 22.0, -4.8), (1.2, 14.0, 9.6), uv(rest=r))
-        for z in (-4.0, -1.6, 0.8, 3.2):                                    # the teeth along its edge
+        for z in (-4.0, -1.6, 0.8, 3.2):
             g.cube(b, (x + (-0.4 if side == "l" else 0.6), 35.6, z), (1.0, 1.6, 0.8), uv(rest=tr))
 
 
 def tobi_mask_3d(g, tex):
     r = (NR["X1"][0], NR["X1"][1], 16, 12)
-    ex, ey = 4.5, 5.0                                                       # the single eye hole (his right eye)
+    ex, ey = 4.5, 5.0
 
     def paint(u, v, wd, ht):
         dx, dy = u - ex, (v - ey) * 1.2
@@ -2269,19 +2098,19 @@ def samurai_armor(armor, armor_d, trim):
 
         def front(u, v, wd, ht):
             if v % 4 == 3:
-                return mul(armor_d, 0.9)                                    # the edge of each plate
+                return mul(armor_d, 0.9)
             return mul(armor, 1.06 - 0.12 * v / ht - (0.05 if u in (0, wd - 1) else 0))
         vest = g.bone("g_armor", "body", (0, 24, 0))
         shell(g, tex, c, R, vest, y0=13.0, h=10.6, inflate=0.6, front=front)
         pr = R["GUARD"]
         tex_fill(tex, pr, lambda u, v, wd, ht: trim if v == ht - 1 else mul(armor, 1.08 - 0.06 * v))
-        for arm, x in (("rightArm", -9.0), ("leftArm", 3.6)):               # three layered plates on each shoulder
+        for arm, x in (("rightArm", -9.0), ("leftArm", 3.6)):
             b = g.bone(f"g_pauldron_{arm[0]}", arm, G.BONE_PIVOT[arm])
             for k in range(3):
                 g.cube(b, (x, 22.6 - k * 1.7, -2.8), (5.4, 1.6, 5.6), uv(rest=pr), inflate=0.05)
         sk = R["X3"]
         tex_fill(tex, sk, lambda u, v, wd, ht: mul(armor_d, 0.9) if v % 4 == 3 else mul(armor, 1.04 - 0.1 * v / ht))
-        for leg, x in (("rightLeg", -4.1), ("leftLeg", -0.1)):            # the tassets over the thighs
+        for leg, x in (("rightLeg", -4.1), ("leftLeg", -0.1)):
             b = g.bone(f"g_tasset_{leg[0]}", leg, G.BONE_PIVOT[leg])
             g.cube(b, (x, 6.5, -2.3), (4.2, 6.0, 4.6), uv(north=sk, south=sk, east=sk, west=sk), inflate=0.15)
     return part
@@ -2312,20 +2141,7 @@ def fur_collar(g, tex):
     g.cube(fc, (-4.8, 21.6, -2.8), (9.6, 2.8, 5.6), ring(r), inflate=0.3)
 
 
-# ===========================================================================
-# v1.57: the Leaf Weaponsmith (skin 2) and the Leaf Genin (skins 6, 7, 8) — they were the last NPCs still in the old
-# flat style.
-#   Leaf Weaponsmith — a forge-tanned smith with a trimmed goatee and a burn scar, the Leaf headband tied as a navy
-#     bandana, a towel twisted round his neck, an indigo sashiko work jacket with rolled sleeves, a heavy leather apron
-#     branded with the Leaf swirl, a tool belt with a hammer tucked in front and tongs at the hip, leather bracers, and on
-#     his back a sheathed katana and a great weapon-summoning scroll.
-#   Leaf Genin — three Academy graduates: a blond boy in an orange track jacket (navy shoulders, white collar, big spiky
-#     hair, a plaster on his cheek); a dark-haired boy in a high-collared navy shirt, white shorts and arm warmers, his
-#     hair swept back, a tantō at the small of his back; a pink-haired girl in a red top with a short skirt over dark
-#     shorts, a bob with bangs and a red-cloth Leaf hairband over the crown.
-# ===========================================================================
 def leaf_swirl(u, v, ox=0, oy=0):
-    """True on the Leaf swirl (the 7×5 LEAF mark) at offset (ox, oy)."""
     j, i = v - oy, u - ox
     return 0 <= j < len(LEAF) and 0 <= i < len(LEAF[j]) and LEAF[j][i] == "#"
 
@@ -2351,23 +2167,23 @@ def leaf_smith_skin():
 
     def sashiko(f, u, v, wd, ht, base=IN):
         px = s.cloth(base, f, u, v, wd, ht, 0.04)
-        return mix(px, ST, 0.3) if (u + v) % 4 == 0 and v % 2 == 0 else px    # the white running stitches
+        return mix(px, ST, 0.3) if (u + v) % 4 == 0 and v % 2 == 0 else px
 
     def body(f, u, v, wd, ht):
         if v == 10:
-            return c["leather_d"]                                                 # the obi under the tool belt
+            return c["leather_d"]
         if v == 11:
             return s.cloth(c["pants"], f, u, v, wd, ht)
         if f == "front":
             d = abs(u - 3.5)
             if d < 2 - v:
-                return s.cloth(S, f, u, v, wd, ht, 0.02)                           # the chest in the crossed collar
+                return s.cloth(S, f, u, v, wd, ht, 0.02)
             if 2 - v <= d < 3 - v:
-                return IH                                                          # the collar's edge
+                return IH
             if u == 7 - v // 2 and v >= 2:
-                return ID                                                          # the overlap, down to the left
+                return ID
         if f == "back" and leaf_swirl(u, v, 0, 2):
-            return mix(IN, ST, 0.5)                                                # the Leaf mon on the back
+            return mix(IN, ST, 0.5)
         return sashiko(f, u, v, wd, ht)
     s.paint("body", SIDES, body)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: IN)
@@ -2377,11 +2193,11 @@ def leaf_smith_skin():
             if v < 4:
                 return sashiko(f, u, v, wd, ht)
             if v == 4:
-                return s.cloth(IH, f, u, v, wd, ht, 0.03)                         # the rolled sleeve
+                return s.cloth(IH, f, u, v, wd, ht, 0.03)
             if v >= 11:
                 return mul(S, 0.96)
             px = s.cloth(S, f, u, v, wd, ht, 0.03)
-            return mul(px, 0.93) if (u * 3 + v * 5) % 11 == 0 else px              # freckled by sparks
+            return mul(px, 0.93) if (u * 3 + v * 5) % 11 == 0 else px
         s.paint(arm, SIDES, paint)
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: IN)
         s.paint(arm, ("bottom",), lambda f, u, v, wd, ht: s_)
@@ -2392,7 +2208,7 @@ def leaf_smith_skin():
         s.paint(leg, ("top",), lambda f, u, v, wd, ht: c["pants"])
         s.paint(leg, ("bottom",), lambda f, u, v, wd, ht: c["sandal"])
         s.put(leg, "front", 1, 11, S)
-        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(c["pants_d"], f, u, v, wd, ht, 0.03) if v < 6 else None, layer=1)  # baggy
+        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(c["pants_d"], f, u, v, wd, ht, 0.03) if v < 6 else None, layer=1)
     return s.img
 
 
@@ -2411,7 +2227,6 @@ def leaf_smith_gear():
     L, Ld, Lh = c["leather"], c["leather_d"], c["leather_h"]
     head_band(g, tex, c, R, LEAF, "bandana")
 
-    # the towel twisted round the neck, its ends hanging over the apron
     tex_fill(tex, R["TOWEL"], lambda u, v, wd, ht: c["towel_s"] if (u // 3) % 4 == 1 and v == 1 else
              mul(c["towel"], 1.04 - 0.07 * v - (0.06 if (u + 2 * v) % 4 == 0 else 0)))
     tex_fill(tex, R["TOWEL_E"], lambda u, v, wd, ht: c["towel_s"] if v in (6, 7) else mul(c["towel"], 1.03 - 0.025 * v))
@@ -2421,25 +2236,23 @@ def leaf_smith_gear():
     g.cube(tw, (-3.3, 17.2, -3.45), (1.7, 5.4, 0.42), end)
     g.cube(tw, (1.5, 18.6, -3.45), (1.7, 4.0, 0.42), end)
 
-    # the leather apron, branded with the Leaf swirl, a pocket across the front
     def apron_px(u, v, wd, ht):
         if u in (0, wd - 1) or v == ht - 1:
             return Ld
         if leaf_swirl(u, v, 0, 3):
             return mul(Ld, 0.82)
         if v == 10:
-            return Lh                                                             # the pocket's top edge
+            return Lh
         if v > 10 and u in (2, 5):
-            return mul(Ld, 0.95)                                                  # its seams
+            return mul(Ld, 0.95)
         return mul(L, (1.06 - 0.14 * v / ht) * (0.93 if (u + v * 3) % 7 == 0 else 1))
     tex_fill(tex, R["APRON"], apron_px)
     tex_fill(tex, R["APRON_E"], lambda u, v, wd, ht: Ld if u else mul(Ld, 0.85))
     ap = g.bone("g_apron", "body", (0, 22, -2.6))
     g.cube(ap, (-3.5, 7.6, -2.95), (7.0, 15.4, 0.4), uv(north=R["APRON"], south=R["APRON"], rest=(R["APRON_E"][0], R["APRON_E"][1], 1, 1)))
-    for x in (-3.4, 2.8):                                                         # the straps over the shoulders
+    for x in (-3.4, 2.8):
         g.cube(ap, (x, 22.8, -2.9), (0.6, 1.5, 5.2), uv(rest=R["APRON_E"]))
 
-    # the tool belt over the apron: buckle, a hammer tucked in front, tongs at the left hip
     tex_fill(tex, R["BELT"], lambda u, v, wd, ht: mul(Ld, 1.12 if v == 0 else 0.94) if (u % 6) else mul(Ld, 0.75))
     tex_fill(tex, R["BUCKLE"], lambda u, v, wd, ht: (176, 168, 150) if (u in (0, wd - 1) or v in (0, ht - 1)) else (84, 78, 72))
     bt = g.bone("g_toolbelt", "body", (0, 13, 0))
@@ -2457,7 +2270,6 @@ def leaf_smith_gear():
         g.cube(tg, (4.05, 6.8, z), (0.45, 6.6, 0.45), uv(rest=R["TONGS"]))
     g.cube(tg, (4.0, 12.4, -0.7), (0.55, 1.0, 1.4), uv(rest=R["TONGS"]))
 
-    # on the back: a sheathed katana (hilt over the right shoulder) and the great weapon scroll across the small of the back
     tex_fill(tex, R["SHEATH"], lambda u, v, wd, ht: c["cord"] if v in (3, 4) else mul(c["lacquer_h"] if u == 1 else c["lacquer"], 1.0))
     tex_fill(tex, R["GRIP"], lambda u, v, wd, ht: (228, 222, 210) if (u + v) % 2 else (36, 32, 40))
     tex_fill(tex, R["GUARD"], lambda u, v, wd, ht: (190, 160, 70) if v == 0 else (140, 112, 44))
@@ -2466,7 +2278,7 @@ def leaf_smith_gear():
     g.cube(kt, (-0.75, 8.6, 2.75), (1.5, 15.4, 0.75), uv(north=R["SHEATH"], south=R["SHEATH"], rest=(R["SHEATH"][0] + 1, R["SHEATH"][1], 1, 16)))
     g.cube(kt, (-1.4, 24.0, 2.6), (2.8, 0.5, 1.05), uv(rest=R["GUARD"]))
     g.cube(kt, (-0.6, 24.5, 2.8), (1.2, 4.6, 0.7), uv(rest=R["GRIP"]))
-    st = g.bone("g_kstrap", "body", (0, 18, 2.4), (0, 0, 40))                     # its strap, from the right hip to the left shoulder
+    st = g.bone("g_kstrap", "body", (0, 18, 2.4), (0, 0, 40))
     g.cube(st, (-0.55, 11.2, 2.15), (1.1, 13.4, 0.3), uv(north=R["STRAP"], south=R["STRAP"], rest=(R["STRAP"][0], R["STRAP"][1], 1, 1)))
     g.cube(st, (-0.55, 11.2, -2.45), (1.1, 13.4, 0.3), uv(north=R["STRAP"], south=R["STRAP"], rest=(R["STRAP"][0], R["STRAP"][1], 1, 1)))
 
@@ -2474,7 +2286,7 @@ def leaf_smith_gear():
         if v in (0, ht - 1):
             return mul(c["paper"], 0.86)
         if (u * 7 + v * 3) % 5 == 0 and 1 < v < ht - 2:
-            return (52, 46, 52)                                                    # the sealing script
+            return (52, 46, 52)
         return mul(c["paper"], 1.02 - 0.03 * (u % 3))
     tex_fill(tex, R["SCROLL"], paper)
     tex_fill(tex, R["SCAP"], lambda u, v, wd, ht: mul(c["cord"], 1.15) if (u in (1, 2) and v in (1, 2)) else mul(c["cord"], 0.82))
@@ -2485,17 +2297,15 @@ def leaf_smith_gear():
         g.cube(sc, (x, 13.9, 2.3), (0.45, 2.8, 2.8), uv(rest=R["SCAP"]))
     g.cube(sc, (-0.9, 13.9, 2.3), (1.8, 2.8, 2.8), uv(rest=R["SBAND"]))
 
-    # leather bracers, wrapped shins
     G.wraps(g, tex, "g_bracer_r", "rightArm", (-8, 12.9, -2), (4, 3.6, 4), R["BRACER"], L, Ld, 0.22)
     G.wraps(g, tex, "g_bracer_l", "leftArm", (4, 12.9, -2), (4, 3.6, 4), R["BRACER"], L, Ld, 0.22)
-    tex_fill(tex, R["BRACER"], lambda u, v, wd, ht: Ld if v in (0, ht - 1) else            # stitched edges, laced up the side
+    tex_fill(tex, R["BRACER"], lambda u, v, wd, ht: Ld if v in (0, ht - 1) else
              ((216, 200, 170) if u % 4 == 1 and v in (1, 2) else mul(L, 1.04 - 0.05 * v - (0.05 if (u * 3 + v) % 5 == 0 else 0))))
     G.wraps(g, tex, "g_shin_r", "rightLeg", (-3.9, 1.3, -2), (4, 3.4, 4), R["SHIN"], c["cloth"], c["cloth_d"], 0.15)
     G.wraps(g, tex, "g_shin_l", "leftLeg", (-0.1, 1.3, -2), (4, 3.4, 4), R["SHIN"], c["cloth"], c["cloth_d"], 0.15)
     return g, tex
 
 
-# --- the Leaf Genin -------------------------------------------------------------------------------------------------------
 GLR = dict(BAND=(0, 0, 32, 2), PLATE=(0, 2, 12, 7), TIES=(12, 2, 4, 8), HAIR=(16, 2, 8, 8), HAIR2=(24, 2, 8, 8),
            COLLAR=(32, 2, 16, 3), COLLAR2=(48, 2, 16, 4), SKIRT=(0, 12, 16, 8), SKIRT_E=(16, 12, 4, 8), POUCH=(20, 12, 6, 4),
            STRAP=(26, 12, 16, 2), HBOX=(42, 12, 6, 6), WRAPS=(0, 22, 16, 4), SHIN=(16, 22, 16, 4), TANTO=(32, 22, 12, 3),
@@ -2533,17 +2343,17 @@ def genin_orange_skin():
 
     def body(f, u, v, wd, ht):
         if v == 11:
-            return s.cloth(J, f, u, v, wd, ht)                                    # the trousers' waist
+            return s.cloth(J, f, u, v, wd, ht)
         if v == 10:
-            return Jd                                                              # the jacket's hem
+            return Jd
         if v <= 2 and f in ("front", "back", "right", "left"):
-            return s.cloth(N, f, u, v, wd, ht, 0.03)                               # the navy shoulders
+            return s.cloth(N, f, u, v, wd, ht, 0.03)
         if f == "front" and u == 4:
             return c["zip"]
         if f == "front" and u == 3:
             return Jd
         if f == "back" and leaf_swirl(u, v, 0, 4):
-            return N                                                               # the Leaf mark on the back
+            return N
         return s.cloth(J, f, u, v, wd, ht, 0.04)
     s.paint("body", SIDES, body)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: N)
@@ -2555,11 +2365,11 @@ def genin_orange_skin():
             if v >= 11:
                 return S
             if v in (9, 10):
-                return s.cloth(N, f, u, v, wd, ht, 0.03)                           # the cuffs
+                return s.cloth(N, f, u, v, wd, ht, 0.03)
             if v <= 2:
                 return s.cloth(N, f, u, v, wd, ht, 0.03)
             if f == outer and u == 1:
-                return c["white"]                                                  # the track stripe
+                return c["white"]
             return s.cloth(J, f, u, v, wd, ht, 0.04)
         s.paint(arm, SIDES, paint)
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: N)
@@ -2571,7 +2381,7 @@ def genin_orange_skin():
         s.paint(leg, ("bottom",), lambda f, u, v, wd, ht: c["sandal"])
         s.put(leg, "front", 1, 11, S)
         s.put(leg, "front", 2, 11, s_)
-        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(Jd, f, u, v, wd, ht, 0.03) if v == 7 else None, layer=1)  # rolled up
+        s.paint(leg, SIDES, lambda f, u, v, wd, ht: s.cloth(Jd, f, u, v, wd, ht, 0.03) if v == 7 else None, layer=1)
     return s.img
 
 
@@ -2588,9 +2398,9 @@ def genin_blue_skin():
         if v == 11:
             return s.cloth(c["shorts"], f, u, v, wd, ht)
         if f == "front" and v <= 1 and 3 <= u <= 4:
-            return S                                                               # the open neck
+            return S
         if f == "back" and u in (3, 4):
-            return mul(SH, 0.92)                                                   # the back seam
+            return mul(SH, 0.92)
         return s.cloth(SH, f, u, v, wd, ht, 0.04)
     s.paint("body", SIDES, body)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: SH)
@@ -2619,11 +2429,11 @@ def genin_pink_skin():
 
     def body(f, u, v, wd, ht):
         if f == "front" and v <= 3 and u == 4 + v:
-            return TR                                                              # the qipao opening, collar to armpit
+            return TR
         if f == "front" and v == 0 and u in (3, 4):
             return TR
         if v == 9:
-            return Td                                                              # the waist
+            return Td
         return s.cloth(T, f, u, v, wd, ht, 0.04)
     s.paint("body", SIDES, body)
     s.paint("body", ("top",), lambda f, u, v, wd, ht: T)
@@ -2664,7 +2474,6 @@ def genin_orange_gear():
     tex = Image.new("RGBA", (GW, GW), (0, 0, 0, 0))
     genin_band(g, tex, c, R, 3.8)
     spikes(g, tex, R["HAIR"], c["hair"], "head", GO_SPIKES)
-    # the track jacket's white collar with its zip pull
     tex_fill(tex, R["COLLAR"], lambda u, v, wd, ht: mul(c["white"], 1.04 - 0.06 * v) if v < 2 else c["navy"])
     co = g.bone("g_collar", "body", (0, 24, 0))
     g.cube(co, (-4, 22.9, -2), (8, 1.6, 4), ring(R["COLLAR"]), inflate=0.5)
@@ -2687,22 +2496,19 @@ def genin_blue_gear():
     tex = Image.new("RGBA", (GW, GW), (0, 0, 0, 0))
     genin_band(g, tex, c, R, 3.0)
     spikes(g, tex, R["HAIR"], c["hair"], "head", GB_SPIKES)
-    # long side locks framing the face
     tex_fill(tex, R["HAIR2"], lambda u, v, wd, ht: mul(c["hair"], 1.2 - 0.35 * v / ht))
     lk = g.bone("g_locks", "head", (0, 28, 0))
     for x in (-4.65, 3.85):
         g.cube(lk, (x, 24.6, -4.45), (0.8, 4.8, 2.0), uv(rest=R["HAIR2"]))
-    # the tall collar, open at the front
     tex_fill(tex, R["COLLAR2"], lambda u, v, wd, ht: mul(c["shirt_d"], 1.1 - 0.08 * v) if v else c["shirt_h"])
     co = g.bone("g_collar", "body", (0, 24, 0))
     col = uv(rest=R["COLLAR2"])
     g.cube(co, (-4.45, 22.6, 1.9), (8.9, 3.4, 0.6), col)
     for x, rz in ((-4.45, 10), (3.85, -10)):
         g.cube(co, (x, 22.6, -2.4), (0.6, 3.4, 4.3), col, rotation=(0, 0, rz), pivot=(x + 0.3, 22.6, 0))
-    # arm warmers, wrapped shins, a tantō at the small of the back, a pouch
     G.wraps(g, tex, "g_wrap_r", "rightArm", (-8, 12.8, -2), (4, 4.2, 4), R["WRAPS"], c["warmer"], c["warmer_d"], 0.2)
     G.wraps(g, tex, "g_wrap_l", "leftArm", (4, 12.8, -2), (4, 4.2, 4), R["WRAPS"], c["warmer"], c["warmer_d"], 0.2)
-    tex_fill(tex, R["WRAPS"], lambda u, v, wd, ht: c["warmer_d"] if v == ht - 1 else mul(c["warmer"], 1.0 if u % 2 else 0.93))  # knitted ribs
+    tex_fill(tex, R["WRAPS"], lambda u, v, wd, ht: c["warmer_d"] if v == ht - 1 else mul(c["warmer"], 1.0 if u % 2 else 0.93))
     shin_tape(g, tex, c, R)
     tex_fill(tex, R["TANTO"], lambda u, v, wd, ht: c["cord"] if u in (3, 4) else (mul(c["sheath"], 2.2) if v == 0 else c["sheath"]))
     tex_fill(tex, R["TGRIP"], lambda u, v, wd, ht: (226, 222, 212) if (u + v) % 2 else (40, 36, 44))
@@ -2719,29 +2525,26 @@ def genin_pink_gear():
     g = G.Gear("geometry.aegis.gear_genin_pink")
     tex = Image.new("RGBA", (GW, GW), (0, 0, 0, 0))
     H, Hh = c["hair"], c["hair_h"]
-    # the bob: a volume of hair over the head, bangs cut straight over the brows, down to the chin at the sides
     tex_fill(tex, R["BOB"], lambda u, v, wd, ht: mul(H, 1.14 - 0.3 * v / ht - (0.06 if u % 3 == 0 else 0)))
     tex_fill(tex, R["BOBF"], lambda u, v, wd, ht: (None if v == ht - 1 and u % 4 == 1 else
                                                     mul(H, 1.18 - 0.26 * v / ht - (0.07 if u % 4 == 0 else 0))) if v < 4 else None)
     tex_fill(tex, R["BOBT"], lambda u, v, wd, ht: mul(Hh if (u * 3 + v) % 5 == 0 else H, 1.06))
     bob = g.bone("g_bob", "head", (0, 28, 0))
     g.cube(bob, (-4.55, 29.4, -4.55), (9.1, 3.1, 9.1), uv(north=R["BOBF"], up=R["BOBT"], rest=R["BOB"]))
-    for x in (-4.55, 3.7):                                                        # the sides, down to the chin
+    for x in (-4.55, 3.7):
         g.cube(bob, (x, 24.2, -3.8), (0.85, 5.3, 7.6), uv(rest=R["BOB"]))
-    g.cube(bob, (-4.55, 26.4, 3.7), (9.1, 3.1, 0.85), uv(rest=R["BOB"]))       # the back, in two steps to the nape
+    g.cube(bob, (-4.55, 26.4, 3.7), (9.1, 3.1, 0.85), uv(rest=R["BOB"]))
     g.cube(bob, (-4.3, 23.8, 3.5), (8.6, 2.7, 0.85), uv(rest=R["BOB"]))
-    # the red-cloth headband worn as a hairband over the crown, the plate on top
     tex_fill(tex, R["BAND"], lambda u, v, wd, ht: mul(c["band"], 1.08 if v == 0 else 0.92))
     tex_fill(tex, R["PLATE"], lambda u, v, wd, ht: c["plate_d"] if (u in (0, wd - 1) or v in (0, ht - 1)) else mul(c["plate"], 1.08 - 0.16 * v / ht))
     symbol(LEAF, c["mark"])(ImageDraw.Draw(tex), R["PLATE"])
     hb = g.bone("g_hairband", "head", (0, 31, 0))
     band = uv(rest=(R["BAND"][0], R["BAND"][1], 32, 2))
-    g.cube(hb, (-4.85, 32.45, -3.1), (9.7, 0.7, 2.0), band)                       # over the crown, ear to ear
+    g.cube(hb, (-4.85, 32.45, -3.1), (9.7, 0.7, 2.0), band)
     for x in (-4.95, 4.25):
         g.cube(hb, (x, 28.2, -3.1), (0.7, 4.95, 2.0), band)
     g.cube(hb, (-2.5, 31.2, -5.05), (5.0, 2.3, 0.55), uv(north=R["PLATE"], rest=(R["PLATE"][0], R["PLATE"][1], 2, 2)),
-           rotation=(-22, 0, 0), pivot=(0, 31.2, -4.8))                            # the plate, at the front of the crown
-    # the mandarin collar, the skirt over her shorts (open at the sides), a holster and a medic pouch
+           rotation=(-22, 0, 0), pivot=(0, 31.2, -4.8))
     tex_fill(tex, R["COLLAR"], lambda u, v, wd, ht: c["trim"] if v == 0 else mul(c["top"], 1.0 - 0.08 * v))
     co = g.bone("g_collar", "body", (0, 24, 0))
     g.cube(co, (-4, 23.0, -2), (8, 1.6, 4), ring(R["COLLAR"]), inflate=0.45)
@@ -2749,7 +2552,6 @@ def genin_pink_gear():
     tex_fill(tex, R["SKIRT_E"], lambda u, v, wd, ht: mul(c["top_d"], 0.9))
     sk = g.bone("g_skirt", "body", (0, 12, 0))
     side = (R["SKIRT_E"][0], R["SKIRT_E"][1], 1, 8)
-    # (flared like an A-line skirt, so the legs don't poke through it as she walks)
     g.cube(sk, (-4.1, 8.3, -2.75), (8.2, 4.3, 0.4), uv(north=R["SKIRT"], south=R["SKIRT"], rest=side), rotation=(-13, 0, 0), pivot=(0, 12.6, -2.55))
     g.cube(sk, (-4.1, 8.3, 2.35), (8.2, 4.3, 0.4), uv(north=R["SKIRT"], south=R["SKIRT"], rest=side), rotation=(13, 0, 0), pivot=(0, 12.6, 2.55))
     G.holster(g, tex, R["STRAP"], R["HBOX"], c["tape"], c["leather"])
@@ -2785,7 +2587,6 @@ MODELS = {
     "puppeteer": (puppeteer_skin, puppeteer_gear),
     "sand_genin_a": (sand_genin_skin, sand_genin_gear),
     "sand_genin_b": (lambda: sand_genin_skin(True), lambda: sand_genin_gear(True)),
-    # v1.50: the other villages (skin numbers 40-63, in this order — tools/gen_npcs.py SKINS)
     "mizukage": (lambda: kage_skin(MZ, MEI, 40), mizukage_gear),
     "raikage": (lambda: kage_skin(RK, RAI, 41, sleeveless=True), raikage_gear),
     "tsuchikage": (lambda: kage_skin(TK, ONOKI, 42), tsuchikage_gear),
@@ -2814,29 +2615,23 @@ MODELS = {
     **{n: ((lambda n=n, i=i: genin_skin(VG[n], 56 + i, girl=n.endswith("_b"))),
            (lambda n=n: genin_gear(VG[n], f"geometry.aegis.gear_{n}", VG[n]["_mark"], girl=n.endswith("_b"))))
        for i, n in enumerate(VG)},
-    # v1.51: the villages' legends (skin numbers 64-68)
     "gaara": (gaara_skin, gaara_gear),
     "zabuza": (zabuza_skin, zabuza_gear),
     "killer_bee": (lambda: ninja_skin(KB, BEE, 66), killer_bee_gear),
     "onoki": (lambda: kage_skin(OK, ONOKI, 67), onoki_gear),
     "hanzo": (lambda: ninja_skin(HZ, HANZO, 68), hanzo_gear),
-    # v1.52: the Travel Master (skin 69) — Fast Travel
     "travel_master": (travel_master_skin, travel_master_gear),
-    # v1.54: the Hokage (skin 4) in the robe of office, like the other four Kage
     "hokage": (lambda: kage_skin(HK, HOKAGE_FACE, 4), hokage_gear),
-    # v1.55: the new legends (skins 70-75)
     "kakashi": (lambda: ninja_skin(KK, KAKASHI, 70), kakashi_gear),
     "guy": (lambda: ninja_skin(MG, GUY, 71), guy_gear),
     "jiraiya": (lambda: ninja_skin(JR, JIRAIYA, 72), jiraiya_gear),
     "orochimaru": (lambda: ninja_skin(OR, OROCHIMARU, 73), orochimaru_gear),
     "obito": (lambda: ninja_skin(OB, OBITO, 74), obito_gear),
     "kaguya": (lambda: kage_skin(KG, KAGUYA, 75), kaguya_gear),
-    # v1.57: the Leaf Weaponsmith (skin 2) and the Leaf Genin (skins 6-8)
     "weaponsmith": (leaf_smith_skin, leaf_smith_gear),
     "genin_orange": (genin_orange_skin, genin_orange_gear),
     "genin_blue": (genin_blue_skin, genin_blue_gear),
     "genin_pink": (genin_pink_skin, genin_pink_gear),
-    # v1.56: the hand-painted bosses get 3D gear (their skins are kept)
     **{n: (hand_skin(n), (lambda n=n: gear_only(f"geometry.aegis.gear_{n}", *HAND_MODELS[n]))) for n in HAND_MODELS},
 }
 

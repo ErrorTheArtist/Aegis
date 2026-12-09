@@ -1,15 +1,3 @@
-// The Ten-Tails (v1.54) — the strongest beast in the world. It's creative-only: it comes from its spawn egg and nothing
-// else. No summoning scroll rolls it, no quest calls it, the Four Symbols Seal can't hold it, and survival players
-// can't keep its egg (bans.js takes it off them). 5,000 HP, and it takes the one-rampage slot like any Tailed Beast.
-//
-// Its moves (every one scales with the target's level, like every boss):
-//   • Giant Tailed Beast Bomb — a long charge at its mouth, then a huge bomb (9-block blast)
-//   • Tail Slam               — rears up and slams, a shockwave through everything within 9 blocks
-//   • Wood Spikes             — roots burst up under each target a moment after the ground cracks (step away!)
-//   • Roar                    — slows and weakens everyone within 14 blocks
-//   • Leap                    — jumps at a target who runs and lands with a crash
-//   • Phase 2 at half health  — "The Ten-Tails awakens": tougher, faster, and a three-bomb barrage
-
 import { world, system } from "@minecraft/server";
 import { mayFight } from "./grace.js";
 import { showTitle } from "./hud.js";
@@ -21,21 +9,18 @@ const NAME = "§4The Ten-Tails§r";
 const COLOR = [0.8, 0.12, 0.18];
 const WOOD = [0.45, 0.32, 0.18];
 const DIMENSIONS = ["overworld", "nether", "the_end"];
-const POWER = 3.6; // its hits next to a nine-tails' (Kurama hits ×3.17) — v1.61: ×1.5
+const POWER = 3.6;
 const pw = (base) => Math.round(base * POWER);
 
 let api;
-const state = new Map(); // entity id -> { next, nextSlam, nextLeap, enraged }
+const state = new Map();
 
 function eff(entity, id, ticks, amp = 0, particles = true) {
   try {
     entity.addEffect(id, ticks, { amplifier: amp, showParticles: particles });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Players it can fight: not creative / spectator — and a player with grace only once they've struck it.
 export function juubiTargets(dim, loc, radius, enemy) {
   let list = [];
   try {
@@ -46,7 +31,7 @@ export function juubiTargets(dim, loc, radius, enemy) {
   return list.filter((p) => {
     try {
       const gm = String(p.getGameMode()).toLowerCase();
-      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy); // (a player with grace: only once they've struck this enemy — grace.js)
+      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy);
     } catch {
       return false;
     }
@@ -81,7 +66,6 @@ function ring(dim, center, radius, id, color, points = 20) {
   }
 }
 
-// Hurts everything around `center` that it may hit (not other Tailed Beasts).
 function blast(boss, center, radius, damage, knock, lift = 0.4, extra) {
   let hit = 0;
   for (const e of boss.dimension.getEntities({ location: center, maxDistance: radius })) {
@@ -99,9 +83,6 @@ function blast(boss, center, radius, damage, knock, lift = 0.4, extra) {
 
 const roarAnim = (boss) => api.anim(boss, "animation.aegis.bijuu_roar", "aegis_roar");
 
-// ---------------------------------------------------------------------------
-// Moves
-// ---------------------------------------------------------------------------
 export function giantBomb(boss, target, charge = 40) {
   const dim = boss.dimension;
   roarAnim(boss);
@@ -128,7 +109,7 @@ export function tailSlam(boss) {
   const dim = boss.dimension;
   roarAnim(boss);
   api.sound(dim, "mob.ravager.roar", boss.location, 3, 0.5);
-  ring(dim, boss.location, 4, "aegis:beast_aura", COLOR, 16); // the warning: it's about to slam
+  ring(dim, boss.location, 4, "aegis:beast_aura", COLOR, 16);
   system.runTimeout(() => {
     if (!api.isValid(boss)) return;
     const at = { ...boss.location };
@@ -142,14 +123,11 @@ export function tailSlam(boss) {
     api.sound(dim, "random.explode", at, 3, 0.5);
     try {
       dim.runCommand(`camerashake add @a[x=${Math.floor(at.x)},y=${Math.floor(at.y)},z=${Math.floor(at.z)},r=20] 0.5 0.6 positional`);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     blast(boss, at, 9, pw(7), 2.8, 0.6);
   }, 14);
 }
 
-// Roots burst up under every target in range, after a short warning — a target who keeps moving dodges them.
 export function woodSpikes(boss, radius = 24) {
   const dim = boss.dimension;
   const marks = juubiTargets(dim, boss.location, radius, boss).slice(0, 6).map((p) => ({ ...p.location }));
@@ -201,7 +179,6 @@ function leap(boss, t) {
   }, 22);
 }
 
-// Phase 2: three bombs, one after another, at up to three targets.
 function barrage(boss) {
   const targets = juubiTargets(boss.dimension, boss.location, 40, boss).slice(0, 3);
   if (!targets.length) return;
@@ -212,9 +189,6 @@ function barrage(boss) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Brain (every 10 ticks)
-// ---------------------------------------------------------------------------
 function update(boss, now) {
   let st = state.get(boss.id);
   if (!st) {
@@ -239,11 +213,9 @@ function update(boss, now) {
         showTitle(p, NAME, { subtitle: "§cawakens!", fadeInDuration: 2, stayDuration: 50, fadeOutDuration: 10 });
       }
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 
-  if (npcSealed(boss)) return; // Five Elements Seal: its chakra is sealed for a moment
+  if (npcSealed(boss)) return;
   const target = nearest(boss);
   if (!target) return;
   const d = api.sub(target.location, boss.location);
@@ -282,9 +254,7 @@ export function initJuubi(helpers) {
       for (const boss of list) {
         try {
           update(boss, now);
-        } catch {
-          /* ignore one bad tick */
-        }
+        } catch {}
       }
     }
   }, 10);
@@ -292,12 +262,10 @@ export function initJuubi(helpers) {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (entity.typeId !== JUUBI) return;
     system.runTimeout(() => {
-      if (!api.isValid(entity)) return; // turned away by the one-rampage rule
+      if (!api.isValid(entity)) return;
       try {
         entity.nameTag = NAME;
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       roar(entity);
       beastAwakenFx(entity, COLOR);
       world.sendMessage(`${NAME}§c has appeared! §7(${Math.round(entity.location.x)}, ${Math.round(entity.location.z)})`);
@@ -310,9 +278,7 @@ export function initJuubi(helpers) {
     try {
       api.particle(deadEntity.dimension, "aegis:beast_burst", api.add(deadEntity.location, { x: 0, y: 3, z: 0 }), COLOR);
       api.sound(deadEntity.dimension, "mob.enderdragon.death", deadEntity.location, 1, 0.8);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     world.sendMessage(`${NAME}§7 has fallen.`);
   });
   world.afterEvents.entityRemove?.subscribe?.(({ removedEntityId }) => state.delete(removedEntityId));

@@ -1,8 +1,3 @@
-// Fast Travel (v1.52) — the Travel Master's messenger hawks carry you to any of the six villages, or to any other Travel
-// Master in the world. Place Travel Masters with the NPC Spawner (NPC type: Fast Travel); every one is a stop on the
-// network, listed under its spawner's "Place name" (or, without one, by the nearest village). The fee grows with the
-// distance (and with the spawner's price %); you can't travel in the middle of a fight.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -11,20 +6,17 @@ import { getRyo, spendRyo, addRyo, fmtRyo, price } from "./currency.js";
 
 let api;
 let listPosts = () => [];
-const COOLDOWN = 200; // ticks between trips (10 s)
-const HERE = 24; // a stop this close is where you already are
+const COOLDOWN = 200;
+const HERE = 24;
 const DIMS = { "minecraft:overworld": "Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End" };
 const OVERWORLD = "minecraft:overworld";
 
-// Ryō for a trip: 150 + a quarter per block, another dimension a flat 1,500 — then scaled like every price (the
-// economy setting; ×2.4 by default since v1.58, so most trips cost 700–1,700 Ryō). A spawner's price % scales it too.
 export function travelFee(from, to, cfg) {
   const scale = (cfg?.price ?? 100) / 100;
   const base = from.dim !== to.dim ? 1500 : Math.min(3000, 150 + Math.hypot(to.x - from.x, to.z - from.z) * 0.25);
   return Math.max(1, Math.round(price(base) * scale));
 }
 
-// How a Travel Master's stop is listed.
 export function postName(cfg) {
   if (cfg.place) return cfg.place;
   let best;
@@ -77,14 +69,13 @@ export async function travelMenu(player, npc, cfg, greeting) {
   go(player, d);
 }
 
-// The first spot with two free blocks, at or above `at` (a stop's spawner block may be covered).
 function freeAbove(dim, at) {
   const free = (b) => !b || b.isAir || (!b.isLiquid && typeof b.isSolid === "boolean" && !b.isSolid);
   for (let dy = 0; dy <= 24; dy++) {
     try {
       const a = dim.getBlock({ x: Math.floor(at.x), y: Math.floor(at.y) + dy, z: Math.floor(at.z) });
       const b = dim.getBlock({ x: Math.floor(at.x), y: Math.floor(at.y) + dy + 1, z: Math.floor(at.z) });
-      if (!a) return undefined; // not loaded yet
+      if (!a) return undefined;
       if (free(a) && free(b)) return { x: at.x, y: Math.floor(at.y) + dy, z: at.z };
     } catch {
       return undefined;
@@ -100,9 +91,7 @@ function go(player, d) {
   api.sound(from, "mob.parrot.fly", player.location, 1, 0.7);
   try {
     player.runCommand("camera @s fade time 0.2 0.5 0.4 color 10 12 16");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   api.startCooldown(player, "aegis:fast_travel", COOLDOWN);
   system.runTimeout(() => {
     if (!api.isValid(player)) return;
@@ -114,7 +103,6 @@ function go(player, d) {
     }
     showTitle(player, d.label, { subtitle: "§7Fast travel", fadeInDuration: 4, stayDuration: 30, fadeOutDuration: 10 });
     api.particle(player.dimension, "aegis:smoke_puff", player.location);
-    // a stop's block may be under a floor: once the chunk has loaded, step up to the first free space
     if (d.kind === "post") {
       for (const wait of [10, 30]) {
         system.runTimeout(() => {
@@ -123,9 +111,7 @@ function go(player, d) {
           if (spot && Math.floor(spot.y) !== Math.floor(player.location.y)) {
             try {
               player.teleport(spot);
-            } catch {
-              /* ignore */
-            }
+            } catch {}
           }
         }, wait);
       }

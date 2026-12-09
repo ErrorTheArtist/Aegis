@@ -1,4 +1,3 @@
-// Mahoraga (the Ten Shadows' ritual, adaptation and the wheel, taming, its attacks) and Binding Vows.
 import { H, mkPlayer, spawn, tick, fire, use, melee, check, done, world, answers } from "./harness.mjs";
 await import("./main.mjs");
 const T = await import("./techniques.mjs");
@@ -21,10 +20,9 @@ await tick(61);
 T.setTechnique(p, "ten_shadows");
 Gr.setXp(p, 40000);
 p._max = 4000;
-p._hp = 4000; // (Mahoraga hits hard: keep the summoner standing through the test)
+p._hp = 4000;
 E.setCE(p, 9999);
 
-// --- the ritual -------------------------------------------------------------------------------------------------------
 check("the ritual is the Ten Shadows' Special Grade move", T.MOVES.summon_mahoraga?.tech === "ten_shadows" && T.MOVES.summon_mahoraga.grade === 5);
 T.syncItems(p);
 check("…and appears in a Special Grade Ten Shadows sorcerer's inventory", p._inv._slots.some((s) => s?.typeId === "jjk:summon_mahoraga"));
@@ -44,12 +42,11 @@ check("Jujutsu High keeps out of a ritual", (() => {
   return t?.id !== m.id;
 })());
 
-// --- adaptation -------------------------------------------------------------------------------------------------------
 const hit = async (n) => {
   C.hurt(p, m, n);
   await tick(11);
 };
-await hit(25); // 50 a hit (Special Grade x2)
+await hit(25);
 await hit(25);
 check("the wheel turns once one kind of attack has hurt it enough", m._props["P:jjk:turn"] === 1 && Mh.adaptation(m, "ten_shadows") === 1,
   JSON.stringify([m._props["P:jjk:turn"], Mh.stateOf(m).kinds]));
@@ -73,7 +70,6 @@ await hit(25);
 check("fully adapted: 5%", Mh.adaptation(m, "ten_shadows") === 4 && Math.abs(before - m._hp - 50 * 0.05) < 0.01, before - m._hp);
 check("…the wheel has turned four times for it", m._props["P:jjk:turn"] >= 4);
 
-// --- someone else joins: the ritual is void --------------------------------------------------------------------------------
 const q = mkPlayer("Sukuna", { x: 2, y: 64, z: 2 });
 C.hurt(q, m, 5);
 await tick(1);
@@ -83,7 +79,6 @@ m._hp = 5;
 await hit(25);
 check("beaten after that: exorcised, not tamed (XP and a Cursed Womb)", !m._valid && !p._props["jjk:mahoraga"] && Gr.xpOf(p) > xp0 && H.drops.includes("jjk:cursed_womb"));
 
-// --- a clean ritual tames it ----------------------------------------------------------------------------------------------------
 q._valid = false;
 H.players.splice(H.players.indexOf(q), 1);
 T.resetCooldowns(p);
@@ -112,7 +107,6 @@ curse._valid = false;
 stranger._valid = false;
 H.players.splice(H.players.indexOf(stranger), 1);
 
-// --- the summoner falls: the ritual ends ----------------------------------------------------------------------------------------
 delete p._props["jjk:mahoraga"];
 T.resetCooldowns(p);
 await use(p, "jjk:summon_mahoraga");
@@ -122,7 +116,6 @@ await tick(11);
 check("if the summoner dies, Mahoraga sinks back into the shadows", m && !m._valid);
 p._hp = 4000;
 
-// --- a wild one: its sword, its leap, its measure ------------------------------------------------------------------------------
 await fire("s.scriptEventReceive", { id: "jjk:mahoraga", message: "", sourceEntity: p });
 m = mahoragas()[0];
 check("jjk:mahoraga: a wild one, with no ritual", m && !m._props["jjk:summoner"] && !m._props["jjk:owner"]);
@@ -158,7 +151,6 @@ runner._valid = false;
 H.players.splice(H.players.indexOf(runner), 1);
 m._valid = false;
 
-// --- Binding Vows ---------------------------------------------------------------------------------------------------------------
 const v = mkPlayer("Vowmaker", { x: 100, y: 64, z: 100 });
 await fire("w.playerSpawn", { player: v, initialSpawn: true });
 await tick(61);
@@ -169,7 +161,7 @@ v._hp = 400;
 const dummy = spawn("minecraft:zombie", { x: 100, y: 64, z: 103 });
 dummy._max = 100000;
 dummy._hp = 100000;
-const away = () => { v._props["jjk:vow_at"] = (v._props["jjk:vow_at"] ?? 0) - 600001; }; // (ten minutes pass)
+const away = () => { v._props["jjk:vow_at"] = (v._props["jjk:vow_at"] ?? 0) - 600001; };
 C.hurt(v, dummy, 10);
 const plain = last(dummy);
 await tick(11);
@@ -217,8 +209,8 @@ Vw.setVow(v, "spark");
 check("Chase the Spark: double Black Flash chance", Math.abs(C.bfChance(v) / bf0 - 2) < 1e-9);
 away();
 const real = Math.random;
-Math.random = () => 0.99; // (no Black Flash)
-const pad = spawn("minecraft:zombie", { x: 96, y: 64, z: 100 }); // (out of the way of the last Red)
+Math.random = () => 0.99;
+const pad = spawn("minecraft:zombie", { x: 96, y: 64, z: 100 });
 pad._max = 100000;
 pad._hp = 100000;
 Vw.setVow(v, undefined);
@@ -236,7 +228,6 @@ Vw.setVow(v, "reserves");
 check("Deep Reserves: +50% cursed energy regeneration", Math.abs(Gr.regenCE(v) / regen0 - 1.5) < 1e-9);
 away();
 check("breaking a vow", Vw.setVow(v, undefined) === "ok" && !Vw.vowOf(v));
-// through the Record
 away();
 globalThis.formLog = [];
 answers.push({ selection: 3 }, { selection: Object.keys(Vw.VOWS).indexOf("frugal") });

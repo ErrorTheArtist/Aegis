@@ -1,11 +1,3 @@
-// Puppet Manipulation & Cursed Corpses (Mechamaru's and Principal Yaga's arts) — of no clan.
-//   Cursed Corpses                 two cursed corpses (stitched, stuffed fighters) fight beside you for 30 s.
-//   Ultra Cannon                   a beam of cursed energy from your puppet's arm: 18 damage, 24 blocks.
-//   Gorilla Core: Drumming Beat    (Grade 2) a two-handed blow whose shock goes straight through any guard: 22 damage
-//                                  that ignores Infinity, and the target staggers.
-//   Absolute Mode                  (Grade 1) Ultimate Mechamaru for 12 s: you hover, take less damage, and every
-//                                  1.5 s a volley of cannon fire hits the four nearest enemies (9 each).
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, ground, rayEnd, aimed, foes, knock, effect, alive, shake, bar } from "./core.js";
 import { hurt, stun } from "./combat.js";
 import { alongLine } from "./projectile.js";
@@ -63,7 +55,6 @@ function drumming(p) {
   stun(t, 12);
   const d = V.flat(V.sub(t.location, p.location));
   knock(t, d.x, d.z, 1.2, 0.25);
-  // the beat: two rings of shock, one through the body, one behind it
   fx(dim, "jjk:ring", mid(t), COLOR.white, 1.2);
   fx(dim, "jjk:burst", V.add(mid(t), V.mul(d, 1.2)), COLOR.white, 1.1);
   fx(dim, "jjk:streak", mid(t), COLOR.white, 1, { dx: -d.x, dy: 0, dz: -d.z });

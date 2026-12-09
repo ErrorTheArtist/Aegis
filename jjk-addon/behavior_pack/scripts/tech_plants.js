@@ -1,12 +1,3 @@
-// Disaster Plants (Hanami's technique) — Cursed Spirits only. The rage of the earth's forests.
-//   Cursed Buds                       three seeds; whoever they hit takes 4, then the bud takes root and drains them:
-//                                     2 a second for 5 s (and 4 CE a second from a player) — you heal from it.
-//   Wooden Roots                      roots burst out of the ground along a 12-block line: 9 damage, held for 2 s.
-//   Flower Field                      (Grade 2) 8 s: flowers bloom around you (radius 7). Enemies in them lose the will
-//                                     to fight (weakness, slowness); you heal 1 a second while you stand in them.
-//   Maximum: Ceremonial Sea of Light  (Grade 1) the flowers' life gathered into a 24-block beam of light: 26 damage to
-//                                     everything in it, and you heal 15% of what it does.
-
 import {
   V, eye, look, fx, fxMust, sound, task, foes, mid, anim, COLOR, effect, health, alive, ground, rayEnd, isPlayer, shake, knock, now,
 } from "./core.js";
@@ -24,11 +15,11 @@ function heal(p, n) {
   if (h && h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + n));
 }
 
-const rooted = new Map(); // target id -> tick its bud withers
+const rooted = new Map();
 function drain(p, x) {
   const growing = (rooted.get(x.id) ?? 0) > now();
   rooted.set(x.id, now() + 100);
-  if (growing) return; // (already draining: it just lasts longer)
+  if (growing) return;
   task((age) => {
     if (now() > (rooted.get(x.id) ?? 0) || !alive(x) || !alive(p)) {
       rooted.delete(x.id);
@@ -71,7 +62,7 @@ function roots(p) {
   const hit = new Set();
   sound(dim, "dig.wood", start, 1, 0.6);
   task((age) => {
-    const dist = 1.5 + age * 1.5; // (the roots spread 1.5 blocks a tick)
+    const dist = 1.5 + age * 1.5;
     if (dist > 13.5) return false;
     const at = ground(dim, V.add(start, { x: dir.x * dist, y: 2, z: dir.z * dist }), 6);
     fx(dim, "jjk:debris", at, WOOD, 0.9);

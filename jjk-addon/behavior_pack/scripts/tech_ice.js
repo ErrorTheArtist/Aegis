@@ -1,11 +1,3 @@
-// Ice Formation (Uraume's technique) — the Fujiwara clan's. Cold that served the King of Curses a thousand years ago.
-//   Frost Calm             a freezing breath (9 blocks): 6 damage, and they're slowed to a crawl for 3 s.
-//   Ice Fall               spikes of ice burst from the ground in a line (14 blocks): 9 damage, thrown up.
-//   Icefall Spears         (Grade 2) five spears of ice at whoever you aim at: 7 each; the fifth freezes them solid
-//                          (1.5 s).
-//   Maximum: Absolute Zero (Grade 1) everything within 10 blocks freezes solid for 3 s (20 damage), then the ice
-//                          shatters (10 more).
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, foes, inCone, knock, effect, alive, valid, aimed, ground, shake } from "./core.js";
 import { hurt, stun } from "./combat.js";
 import { projectile } from "./projectile.js";
@@ -16,9 +8,7 @@ export function freeze(e, ticks) {
   stun(e, ticks);
   try {
     e.extinguishFire?.();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   fx(e.dimension, "jjk:frost", mid(e), ICE, 0.9);
   fx(e.dimension, "jjk:shard", e.location, ICE, 0.8);
 }

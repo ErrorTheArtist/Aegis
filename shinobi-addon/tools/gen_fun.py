@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Fun & games (v1.63): the Mystery Scroll, Contest Ramen, the Thousand Years of Death scroll (items + icons) and the
-Treasure Toad (the summoned toad's model, gilded and shrunk, with its own behaviour: it runs from players).
-Logic lives in behavior_pack/scripts/fun.js.  Run from the shinobi-addon folder:  python3 tools/gen_fun.py
-"""
 import json
 import math
 import sys
@@ -35,16 +31,13 @@ def text_layer(txt, size, col, xy):
     return lay
 
 
-# ---------------------------------------------------------------------------
-# Icons
-# ---------------------------------------------------------------------------
-def mystery():                                  # a purple scroll with a glowing golden "?"
+def mystery():
     img = G.scroll("purple", paper=((236, 220, 250), (180, 150, 215)))
     G.glow(img, text_layer("?", 70, (255, 214, 90), (64, 66)), (255, 200, 80), 6, 1.8)
     return img
 
 
-def thousand_years():                           # the prank: two fingers, a pink burst and "!!"
+def thousand_years():
     img = G.scroll("red")
 
     def burst(l, d):
@@ -61,9 +54,6 @@ def thousand_years():                           # the prank: two fingers, a pink
     return img
 
 
-# ---------------------------------------------------------------------------
-# Items
-# ---------------------------------------------------------------------------
 atlas_p = RP / "textures" / "item_texture.json"
 atlas = json.loads(atlas_p.read_text())
 
@@ -83,7 +73,6 @@ w(BP / "items" / "thousand_years_scroll.json", {"format_version": "1.21.60", "mi
                    "minecraft:display_name": {"value": "Jutsu Scroll: A Thousand Years of Death§r\n§7Get behind them… and poke"},
                    "minecraft:max_stack_size": 1, "minecraft:glint": True}}})
 
-# Contest Ramen: the Ichiraku bowl's icon; quick to eat, always edible, no buffs, no bowls left over
 w(BP / "items" / "contest_ramen.json", {"format_version": "1.21.60", "minecraft:item": {
     "description": {"identifier": "aegis:contest_ramen", "menu_category": {"category": "none"}},
     "components": {"minecraft:icon": {"textures": {"default": "aegis_ramen"}},
@@ -94,9 +83,6 @@ w(BP / "items" / "contest_ramen.json", {"format_version": "1.21.60", "minecraft:
                    "minecraft:use_modifiers": {"use_duration": 0.9, "movement_modifier": 0.6}}}})
 w(atlas_p, atlas)
 
-# ---------------------------------------------------------------------------
-# The Treasure Toad
-# ---------------------------------------------------------------------------
 src = Image.open(RP / "textures" / "entity" / "aegis" / "summon_toad.png").convert("RGBA")
 gold = Image.new("RGBA", src.size)
 lo, hi = (120, 78, 14), (255, 236, 130)
@@ -106,7 +92,7 @@ for x in range(src.width):
         if not a:
             continue
         lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255
-        if lum < 0.17:                              # the dark parts (mouth, pupils) stay dark
+        if lum < 0.17:
             gold.putpixel((x, y), (64, 40, 10, a))
             continue
         t = min(1.0, 0.15 + lum * 1.1)
@@ -145,7 +131,6 @@ w(BP / "entities" / "treasure_toad.json", {"format_version": "1.21.0", "minecraf
         "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 8}},
     "events": {"aegis:escape": {"add": {"component_groups": ["aegis:escape"]}}}}})
 
-# names (the spawn egg too)
 lang_p = RP / "texts" / "en_US.lang"
 lang = lang_p.read_text()
 add = ["entity.aegis:treasure_toad.name=Treasure Toad", "item.spawn_egg.entity.aegis:treasure_toad.name=Spawn Treasure Toad"]

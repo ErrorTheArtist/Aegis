@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Cinematic effect assets: particles + textures (ground vortex, lightning streaks, anime flames,
-debris, shockwave rings), coloured sky fogs, and synthesized sound effects (.ogg).
-Run from the shinobi-addon folder:  python3 tools/gen_cinematic.py   (needs numpy, scipy, ffmpeg)
-"""
 import json
 import math
 import subprocess
@@ -26,9 +22,6 @@ def w(path, obj):
         f.write("\n")
 
 
-# ---------------------------------------------------------------------------
-# Textures (white/grey so the script can tint them per jutsu)
-# ---------------------------------------------------------------------------
 def swirl():
     S = 128
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -40,7 +33,7 @@ def swirl():
             if r > 1:
                 continue
             a = math.atan2(dy, dx)
-            arm = (math.sin(a * 3 + r * 9) + 1) / 2  # three spiral arms
+            arm = (math.sin(a * 3 + r * 9) + 1) / 2
             v = arm ** 3 * (1 - r) ** 0.6 * min(1, r * 4)
             core = max(0, 1 - r * 3) * 0.8
             alpha = min(1, v * 1.4 + core)
@@ -61,7 +54,7 @@ def bolt():
     ImageDraw.Draw(glow).line(pts, fill=(255, 255, 255, 160), width=7)
     glow = glow.filter(ImageFilter.GaussianBlur(2))
     d.line(pts, fill=(255, 255, 255, 255), width=3)
-    for i in range(2, len(pts) - 2, 4):  # small forks
+    for i in range(2, len(pts) - 2, 4):
         fx, fy = pts[i]
         d.line([fx, fy, fx + rng.integers(-9, 10), fy + 10], fill=(255, 255, 255, 255), width=2)
     glow.alpha_composite(img)
@@ -69,7 +62,6 @@ def bolt():
 
 
 def flame():
-    """Anime-style flame puff: hard-edged blob with a lighter core (tinted by the particle)."""
     S = 64
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -81,7 +73,7 @@ def flame():
     d.polygon(pts, fill=(200, 200, 200, 255))
     core = [(32 + (x - 32) * 0.55, 38 + (y - 34) * 0.55) for x, y in pts]
     d.polygon(core, fill=(255, 255, 255, 255))
-    d.ellipse([26, 18, 34, 24], fill=(150, 150, 150, 0))  # anime "cut" in the puff
+    d.ellipse([26, 18, 34, 24], fill=(150, 150, 150, 0))
     return img
 
 
@@ -103,9 +95,6 @@ bolt().save(TEX / "bolt.png")
 flame().save(TEX / "flame.png")
 ring().save(TEX / "ring.png")
 
-# ---------------------------------------------------------------------------
-# Particles
-# ---------------------------------------------------------------------------
 LIFE = "v.particle_age / v.particle_lifetime"
 TINT = lambda a: {"color": ["v.color.r", "v.color.g", "v.color.b", a]}
 
@@ -121,7 +110,6 @@ def part(pid, tex, tw, th, mat, comps, size, tint, facing="rotate_xyz"):
         "components": base}})
 
 
-# spinning vortex flat on the ground
 part("cine_swirl", "swirl", 128, 128, "particles_add", {
     "minecraft:emitter_rate_instant": {"num_particles": 1},
     "minecraft:emitter_shape_point": {"offset": [0, 0.08, 0]},
@@ -129,7 +117,6 @@ part("cine_swirl", "swirl", 128, 128, "particles_add", {
     "minecraft:particle_initial_speed": 0,
     "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": 420}},
     ["3.2 + 1.2 * " + LIFE, "3.2 + 1.2 * " + LIFE], TINT(f"0.9 * math.sin({LIFE} * 180)"), "emitter_transform_xz")
-# lightning streaks flying around
 part("cine_bolt", "bolt", 32, 128, "particles_add", {
     "minecraft:emitter_rate_instant": {"num_particles": 3},
     "minecraft:emitter_shape_sphere": {"radius": 2.5, "direction": "outwards"},
@@ -137,14 +124,12 @@ part("cine_bolt", "bolt", 32, 128, "particles_add", {
     "minecraft:particle_initial_speed": "math.random(2, 6)",
     "minecraft:particle_initial_spin": {"rotation": "math.random(-50, 50)", "rotation_rate": 0}},
     ["0.35 + v.particle_random_1 * 0.3", "1.6 + v.particle_random_2 * 1.4"], TINT("1"), "lookat_y")
-# tall lightning pillar
 part("cine_pillar", "bolt", 32, 128, "particles_add", {
     "minecraft:emitter_rate_instant": {"num_particles": 1},
     "minecraft:emitter_shape_point": {"offset": [0, 3, 0]},
     "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.15, 0.3)"},
     "minecraft:particle_initial_speed": 0},
     ["0.9", "7"], TINT("1"), "lookat_y")
-# anime fire / chakra puffs
 part("cine_flame", "flame", 64, 64, "particles_alpha", {
     "minecraft:emitter_rate_instant": {"num_particles": 14},
     "minecraft:emitter_shape_sphere": {"radius": 1.2, "direction": "outwards"},
@@ -153,7 +138,6 @@ part("cine_flame", "flame", 64, 64, "particles_alpha", {
     "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 2, 0], "linear_drag_coefficient": 3.5},
     "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-120, 120)"}},
     [f"(0.8 + v.particle_random_1 * 0.7) * (1 - {LIFE} * 0.8)"] * 2, TINT("1"))
-# shattered debris thrown up (vanilla blackstone texture)
 w(RP / "particles" / "cine_debris.json", {"format_version": "1.10.0", "particle_effect": {
     "description": {"identifier": "aegis:cine_debris", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/blocks/blackstone"}},
     "components": {
@@ -168,7 +152,6 @@ w(RP / "particles" / "cine_debris.json", {"format_version": "1.10.0", "particle_
         "minecraft:particle_appearance_billboard": {"size": ["0.18 + v.particle_random_1 * 0.22", "0.18 + v.particle_random_1 * 0.22"],
             "facing_camera_mode": "rotate_xyz", "uv": {"texture_width": 16, "texture_height": 16, "uv": [0, 0], "uv_size": [8, 8]}},
         "minecraft:particle_appearance_lighting": {}}}})
-# expanding shockwave ring on the ground
 part("cine_ring", "ring", 128, 128, "particles_add", {
     "minecraft:emitter_rate_instant": {"num_particles": 1},
     "minecraft:emitter_shape_point": {"offset": [0, 0.15, 0]},
@@ -176,9 +159,6 @@ part("cine_ring", "ring", 128, 128, "particles_add", {
     "minecraft:particle_initial_speed": 0},
     [f"1 + 11 * {LIFE}", f"1 + 11 * {LIFE}"], TINT(f"1 - {LIFE}"), "emitter_transform_xz")
 
-# ---------------------------------------------------------------------------
-# Sky tints (pushed with /fog during cinematics and transformations)
-# ---------------------------------------------------------------------------
 FOGS = {"red": "#B3122A", "orange": "#D9661A", "purple": "#6E2AA8", "green": "#3E9A40", "blue": "#2A62C9", "dark": "#1A0D18"}
 for name, col in FOGS.items():
     w(RP / "fogs" / f"aegis_{name}.json", {"format_version": "1.16.100", "minecraft:fog_settings": {
@@ -187,9 +167,6 @@ for name, col in FOGS.items():
             "air": {"fog_start": 6.0, "fog_end": 52.0, "fog_color": col, "render_distance_type": "fixed"},
             "weather": {"fog_start": 6.0, "fog_end": 52.0, "fog_color": col, "render_distance_type": "fixed"}}}})
 
-# ---------------------------------------------------------------------------
-# Sound effects (synthesized)
-# ---------------------------------------------------------------------------
 SR = 44100
 rng = np.random.default_rng(7)
 
@@ -215,7 +192,6 @@ def hp(x, f, order=2):
 
 
 def sweep_filter(x, f0, f1, kind="low"):
-    """Time-varying one-pole-ish filter by blocks (cheap and good enough for sweeps)."""
     out = np.zeros_like(x)
     blocks = 64
     n = len(x) // blocks + 1
@@ -268,7 +244,7 @@ def mix(*parts):
 
 
 def master(x, gain=0.9):
-    x = np.tanh(x * 1.6)  # glue + saturation
+    x = np.tanh(x * 1.6)
     x = x / (np.max(np.abs(x)) + 1e-9) * gain
     fade = int(0.01 * SR)
     x[-fade:] *= np.linspace(1, 0, fade)
@@ -332,7 +308,6 @@ sd_path = RP / "sounds" / "sound_definitions.json"
 w(sd_path, {"format_version": "1.14.0", "sound_definitions": defs})
 print("Cinematic assets:", len(SOUNDS), "sounds,", len(FOGS), "fogs.")
 
-# Particles are owned by tools/gen_particles.py — regenerate them so they win over anything written above.
 import subprocess as _sp  # noqa: E402
 import sys as _sys  # noqa: E402
 _sp.run([_sys.executable, str(Path(__file__).resolve().parent / "gen_particles.py")], check=True)

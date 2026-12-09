@@ -1,13 +1,9 @@
-// Attacks only the cast uses (the rest of their arsenal is the players' own techniques — see sorcerers.js).
-// Each is run(npc, target) and returns false if it couldn't be used.
-
 import { V, fx, sound, foes, mid, knock, anim, COLOR, tp, alive, eye, later } from "./core.js";
 import { hurt, blackFlashFx, BF_MULT, stun } from "./combat.js";
 import { projectile } from "./projectile.js";
 
 const near = (e, t, r) => alive(t) && V.dist(e.location, t.location) <= r;
 
-// Yuji: a punch, and the cursed energy lands a beat later
 function divergentFist(e, t) {
   if (!near(e, t, 4.5)) return false;
   anim(e, "black_flash");
@@ -22,7 +18,6 @@ function divergentFist(e, t) {
   return true;
 }
 
-// Yuji, Yuta: a Black Flash, on purpose
 function blackFlashStrike(e, t) {
   if (!near(e, t, 4.5)) return false;
   anim(e, "black_flash");
@@ -31,7 +26,6 @@ function blackFlashStrike(e, t) {
   return true;
 }
 
-// Panda: Gorilla Core — one huge two-handed blow
 function gorillaCore(e, t) {
   if (!near(e, t, 4)) return false;
   anim(e, "black_flash");
@@ -45,7 +39,6 @@ function gorillaCore(e, t) {
   return true;
 }
 
-// Mei Mei: Bird Strike — a crow dives into the target and bursts
 function birdStrike(e, t) {
   if (!near(e, t, 30)) return false;
   const from = V.add(eye(e), { x: 0, y: 1, z: 0 });
@@ -64,7 +57,6 @@ function birdStrike(e, t) {
   return true;
 }
 
-// Mei Mei: her battle-axe in a wide arc
 function axeCleave(e, t) {
   if (!near(e, t, 4.5)) return false;
   anim(e, "tool_spin");
@@ -74,7 +66,6 @@ function axeCleave(e, t) {
   return true;
 }
 
-// Yuta: Rika manifests for a moment and tears into everything near
 function rika(e, t) {
   if (!near(e, t, 8)) return false;
   anim(e, "summon");
@@ -90,7 +81,6 @@ function rika(e, t) {
   return true;
 }
 
-// Toji: speed — he closes any gap in an instant
 function burst(e, t) {
   if (!alive(t) || V.dist(e.location, t.location) < 4) return false;
   const d = V.flat(V.sub(t.location, e.location));

@@ -1,9 +1,3 @@
-// Starter quests — a short automatic chain every new shinobi follows after choosing their village, plus a village
-// quest line (different for every village, with its own signature reward) that runs alongside it.
-// No NPC needed: progress shows on the action bar, rewards are paid automatically, the next quest starts right away.
-//   /scriptevent aegis:starter        — show your current starter quest
-//   /scriptevent aegis:starter reset  — restart the chain (testing)
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { addRyo, fmtRyo, questRyo } from "./currency.js";
@@ -22,7 +16,6 @@ const CHAIN = [
   { title: "Akatsuki Sighting", text: "Defeat any Akatsuki member", kind: "kill", match: "akatsuki", need: 1, ryo: 10000, xp: 5000, items: [["aegis:sphere_scroll", 1]] },
 ];
 
-// Village quest lines: patrol → master your village's release → its enemies → its signature reward.
 const vline = (scroll, nature, natureName, foe, foeText, finalTitle, finalItem, finalName, titles) => [
   { title: titles[0], text: "Defeat 8 hostile mobs around the village", kind: "kill", match: "monster", need: 8, ryo: 1000, xp: 200, items: [[scroll, 1]] },
   { title: titles[1], text: `Cast 5 ${natureName} jutsu`, kind: "nature", nature, need: 5, ryo: 2000, xp: 600, items: [["aegis:chakra_pill", 2]] },
@@ -45,9 +38,7 @@ const VCHAINS = {
 };
 
 let api;
-const DEATHS = "aegis:quest_deaths"; // (v1.65) deaths while a chain was still running — Itachi's title asks for none
-
-// Two chains: "starter" (everyone) and "village" (depends on the player's village).
+const DEATHS = "aegis:quest_deaths";
 const CHAINS = {
   starter: { prop: PROP, label: "Starter quest", quests: () => CHAIN },
   village: { prop: VPROP, label: "Village quest", quests: (p, s) => VCHAINS[s?.v ?? getVillage(p)] ?? [] },
@@ -71,7 +62,6 @@ export function startStarterQuests(player) {
   startVillageQuests(player);
 }
 
-// Starts (or restarts, after changing village) the village line.
 export function startVillageQuests(player) {
   const v = getVillage(player);
   const s = get(player, "village");
@@ -93,7 +83,6 @@ function announce(player, step, key = "starter") {
   }, 40);
 }
 
-// A quest's item rewards (some depend on who earns them, e.g. the Chūnin flak jacket of your own village).
 const itemsOf = (q, player) => (typeof q.items === "function" ? q.items(player) : q.items ?? []);
 
 function rewardText(q, player) {
@@ -111,12 +100,11 @@ function advance(player, amount = 1, absolute, key = "starter") {
   const q = list[s.step];
   s.progress = absolute ?? s.progress + amount;
   if (s.progress < q.need) {
-    if (absolute !== undefined) return; // polled goals: nothing to save until done
+    if (absolute !== undefined) return;
     set(player, s, key);
     player.onScreenDisplay?.setActionBar(`${label(player, key)}: §f${q.title} §7${s.progress}/${q.need}`);
     return;
   }
-  // complete: pay out and move on
   if (questRyo(q.ryo)) addRyo(player, questRyo(q.ryo), true);
   if (q.xp) gainXp(player, q.xp);
   const inv = player.getComponent("minecraft:inventory")?.container;
@@ -149,7 +137,6 @@ const current = (player, key) => {
   return s && CHAINS[key].quests(player, s)[s.step];
 };
 
-// Called by main.js / clans.js whenever the player casts a jutsu or clan ability.
 export function noteCast(player, itemId) {
   each((key) => {
     const q = current(player, key);
@@ -167,7 +154,6 @@ function line(player, key) {
   const prog = q.kind === "level" ? getLevel(player) : q.kind === "rank" ? getRank(player) : s.progress;
   return `§7${name} ${s.step + 1}/${list.length}: §e${q.title} §7(${q.text}) §f${Math.min(prog, q.need)}/${q.need}`;
 }
-// (v1.65) Both chains finished — the starter quests and the player's village quest line?
 export function questChainsDone(p) {
   const s = get(p, "starter");
   const v = get(p, "village");
@@ -193,29 +179,22 @@ function killKind(dead) {
     try {
       const role = dead.getDynamicProperty("aegis:role");
       if (role === "sound" || role === "rogue" || role === "anbu") return role;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     return "ninja";
   }
   try {
     if (dead.matches?.({ families: ["monster"] })) return "monster";
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return "other";
 }
 
 export function initStarter(helpers) {
   api = helpers;
-  // a death while a chain is still running counts against Itachi's "without dying" (v1.65)
   world.afterEvents.entityDie.subscribe(({ deadEntity: p }) => {
     if (p?.typeId !== "minecraft:player") return;
     try {
       if (chainRunning(p)) p.setDynamicProperty(DEATHS, questChainDeaths(p) + 1);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     let k = damageSource?.damagingEntity;
@@ -228,7 +207,7 @@ export function initStarter(helpers) {
     }
     if (k?.typeId !== "minecraft:player" || deadEntity.typeId === "minecraft:player") return;
     try {
-      if (deadEntity.getDynamicProperty("aegis:no_xp")) return; // shadow clones etc.
+      if (deadEntity.getDynamicProperty("aegis:no_xp")) return;
     } catch {
       return;
     }
@@ -237,16 +216,13 @@ export function initStarter(helpers) {
     each((key) => {
       const q = current(k, key);
       if (q?.kind !== "kill") return;
-      // any hostile counts for "monster"; every enemy ninja / Akatsuki counts for "ninja"
       const ok = q.match === kind || (q.match === "monster" && kind !== "other") || (q.match === "ninja" && (ninja || kind === "akatsuki"));
       if (ok) advance(k, 1, undefined, key);
     });
   });
-  // players who chose a village before village quests existed
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     system.runTimeout(() => api.isValid(player) && get(player) && startVillageQuests(player), 200);
   });
-  // level / rank goals are checked every couple of seconds
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       each((key) => {

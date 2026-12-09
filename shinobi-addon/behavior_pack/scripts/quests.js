@@ -1,10 +1,3 @@
-// Quest Givers — NPCs you place with the NPC Spawner: their name and outfit (spawner settings), and their quest:
-//   • Quest Board (the default since v1.52) — the NPC offers every premade quest; each player picks one for their level.
-//   • One premade quest — pick it from the list (and tweak it if you like).
-//   • Your own quest — the quest text, which enemies the player has to fight (and whether they spawn when the quest
-//     starts), how many, the rewards (Ryō, XP, any item — even the one in your hand), level requirement, time limit,
-//     repeatable.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -21,7 +14,7 @@ const BEASTS = ["shukaku", "matatabi", "isobu", "son_goku", "kokuo", "saiken", "
 const LEGEND_IDS = ["naruto", "sasuke", "tsunade", "sarutobi", "minato", "madara", "gaara", "zabuza", "killer_bee", "onoki", "hanzo",
   "kakashi", "guy", "jiraiya", "orochimaru", "hashirama", "tobirama", "obito", "kaguya"];
 const RAID_BOSSES = ["madara", "hashirama", "obito", "kaguya"];
-const RANDOM_LEGENDS = LEGEND_IDS.filter((l) => !RAID_BOSSES.includes(l)); // (the raid bosses only come when asked for by name)
+const RANDOM_LEGENDS = LEGEND_IDS.filter((l) => !RAID_BOSSES.includes(l));
 const cap = (s) => s.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 const member = (e) => {
   try {
@@ -53,7 +46,6 @@ function spawnPlain(id) {
   };
 }
 
-// Everything a quest can ask the player to fight.
 export const QUEST_TARGETS = {
   monster: { label: "Any hostile mob", match: (e) => e.matches?.({ families: ["monster"] }) && !e.typeId.startsWith("aegis:"), spawn: spawnPlain("minecraft:zombie") },
   zombie: { label: "Zombies", match: (e) => e.typeId === "minecraft:zombie", spawn: spawnPlain("minecraft:zombie") },
@@ -91,7 +83,6 @@ export const QUEST_TARGETS = {
 const TARGET_IDS = Object.keys(QUEST_TARGETS);
 const BIG = (id) => id === "bijuu" || BEASTS.includes(id) || id.startsWith("legend") || ["akatsuki", "itachi", "kisame", "deidara", "pain", "konan", "hidan", "kakuzu", "sasori", "zetsu", "tobi"].includes(id);
 
-// Reward items offered in the quest editor ("Item in my hand" covers everything else).
 const REWARD_ITEMS = [
   "aegis:chakra_pill", "aegis:ramen", "aegis:blank_scroll", "aegis:reroll_scroll", "aegis:bijuu_scroll",
   "aegis:fireball_scroll", "aegis:sphere_scroll", "aegis:chidori_scroll", "aegis:clone_scroll", "aegis:rasenshuriken_scroll",
@@ -103,11 +94,6 @@ const REWARD_ITEMS = [
 ];
 const itemLabel = (id) => cap(id.split(":")[1].replace(/_scroll$/, " scroll"));
 
-// ---------------------------------------------------------------------------
-// Premade quests (v1.52) — ready to use: give one to a Quest Giver, or let it offer them all (Quest Board).
-// Enemies appear around the player when the quest starts (except the hunts), every quest can be done again, and the XP
-// is generous on purpose — each one is worth several levels at the level it's meant for.
-// ---------------------------------------------------------------------------
 const pm = (id, minLevel, title, text, target, count, xp, ryo, item = "", itemCount = 1, spawn = true) =>
   ({ id: `pm_${id}`, premade: true, title, text, target, count, spawn, ryo, xp, item, itemCount, minLevel, repeatable: true, timeLimit: 0 });
 export const PREMADE = [
@@ -136,8 +122,7 @@ export const PREMADE = [
   pm("madara", 150, "The Reanimated Uchiha", "Madara Uchiha has returned from the dead. Only the strongest can stop him.", "legend_madara", 1, 60000, 50000, "aegis:xp_shard", 10),
 ];
 const PREMADE_BY_ID = Object.fromEntries(PREMADE.map((q) => [q.id, q]));
-const boardOf = (cfg) => !cfg?.quest || cfg.quest.board; // no quest of its own → it offers the premade quests
-// The quest a player is on with this giver: a premade one is looked up by id (a Quest Board holds all of them).
+const boardOf = (cfg) => !cfg?.quest || cfg.quest.board;
 const questFor = (cfg, cur) => (cur?.id && PREMADE_BY_ID[cur.id]) || cfg?.quest;
 
 export function defaultQuest() {
@@ -166,9 +151,6 @@ const getDone = (p) => {
 
 const goalOf = (q) => `Defeat ${q.count} × ${QUEST_TARGETS[q.target]?.label ?? q.target}`;
 
-// ---------------------------------------------------------------------------
-// Quest settings (creative, from the NPC Spawner menu): the Quest Board, one premade quest, or your own
-// ---------------------------------------------------------------------------
 export async function questSetup(player, cfg, save) {
   const cur = cfg.quest;
   const now = boardOf(cfg) ? "§6Quest Board §7(every premade quest)" : `§e${cur.title}${cur.premade ? " §7(premade)" : ""}`;
@@ -187,7 +169,7 @@ export async function questSetup(player, cfg, save) {
     return player.sendMessage("§aThis Quest Giver is now a §6Quest Board§a: players can pick any premade quest for their level.");
   }
   if (r.selection === 1) return pickPremade(player, cfg, save);
-  if (cfg.quest?.board) cfg.quest = undefined; // the editor starts from the example quest
+  if (cfg.quest?.board) cfg.quest = undefined;
   return questEditor(player, cfg, save);
 }
 
@@ -209,9 +191,6 @@ async function pickPremade(player, cfg, save) {
   if (m.selection === 1) return questEditor(player, cfg, save);
 }
 
-// ---------------------------------------------------------------------------
-// Quest editor (creative, from the NPC Spawner menu)
-// ---------------------------------------------------------------------------
 export async function questEditor(player, cfg, save) {
   const q = { ...defaultQuest(), ...(cfg.quest ?? {}) };
   const others = listQuests().filter((o) => o.id !== q.id);
@@ -259,19 +238,16 @@ export async function questEditor(player, cfg, save) {
       out.item = held.typeId;
       out.itemCount = Math.min(held.maxAmount ?? 64, Math.max(1, Number(v[8])));
     } else if (q.item) {
-      out.item = q.item; // keep the old one if your hand is empty
+      out.item = q.item;
     } else {
       player.sendMessage("§7Your hand was empty — no item reward set.");
     }
   } else if (pick >= 2) out.item = REWARD_ITEMS[pick - 2];
-  // the id never changes, so quests that require this one keep working after edits
   cfg.quest = out;
   save(cfg);
   player.sendMessage(`§aQuest saved: §e${out.title}§a — defeat ${out.count} × ${QUEST_TARGETS[out.target].label}. ${rewardText(out)}`);
 }
 
-// What a quest pays in Ryō: the premade quests follow the economy's quest-reward setting; a quest an admin gave a
-// Quest Giver by hand pays exactly what they set.
 const payOf = (q) => (q.premade ? questRyo(q.ryo) : q.ryo);
 
 function rewardText(q) {
@@ -282,16 +258,12 @@ function rewardText(q) {
   return parts.length ? `§7Reward: ${parts.join("§7, ")}` : "§7No reward";
 }
 
-// ---------------------------------------------------------------------------
-// Talking to a Quest Giver
-// ---------------------------------------------------------------------------
 export async function questGiver(player, npc, cfg) {
   const name = npc.nameTag || "Quest Giver";
   const giver = cfg?.key ?? `npc_${npc.id}`;
   const board = boardOf(cfg);
   const cur = getQuest(player);
 
-  // Turning in / checking this giver's quest (a premade quest can be handed in at any Quest Board)
   if (cur && (cur.giver === giver || (board && PREMADE_BY_ID[cur.id]))) {
     const q = questFor(cfg, cur) ?? {};
     const done = cur.progress >= cur.count;
@@ -334,7 +306,6 @@ export async function questGiver(player, npc, cfg) {
   startQuest(player, giver, q);
 }
 
-// Already on another quest: drop it to take this one?
 async function swapQuest(player, name, cur) {
   const r = await new MessageFormData().title(`§l${name}`)
     .body(`§7You're already on a quest: §e${cur.title}§7 (${Math.min(cur.progress, cur.count)}/${cur.count}).\n\nAbandon it to take a new one?`)
@@ -344,7 +315,6 @@ async function swapQuest(player, name, cur) {
   return true;
 }
 
-// The Quest Board: every premade quest, newest players at the top. Pick one, accept, come back to claim.
 async function questBoard(player, npc, cfg, giver, cur) {
   const lvl = getLevel(player);
   const greeting = cfg?.greeting || "Plenty of work posted today. Pick a quest that suits your level.";
@@ -382,7 +352,6 @@ function timeLeft(cur) {
 }
 
 function startQuest(player, giver, q) {
-  // only one Tailed Beast may be loose at a time: a quest can't call another while one is out
   if (q.spawn && (q.target === "bijuu" || BEASTS.includes(q.target))) {
     const loose = rampageHolder();
     if (loose) return void player.sendMessage(`${rampageText(loose)} §7Defeat it, then come back for this quest.`);
@@ -402,11 +371,9 @@ function startQuest(player, giver, q) {
         const at = { x: player.location.x + Math.cos(a) * r, y: player.location.y + 0.5, z: player.location.z + Math.sin(a) * r };
         try {
           const e = t.spawn(dim, at, [tag]);
-          e?.setDynamicProperty("aegis:no_seal", true); // a quest's Tailed Beast never makes a Jinchūriki
+          e?.setDynamicProperty("aegis:no_seal", true);
           api.particle(dim, "aegis:smoke_puff", at);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }, 20 + i * 4);
     }
   }
@@ -419,14 +386,11 @@ function abandon(player, cur, msg) {
   if (cur?.spawn) {
     try {
       for (const e of player.dimension.getEntities({ tags: [cur.tag] })) e.remove();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   player.sendMessage(msg);
 }
 
-// ---------------------------------------------------------------------------
 function killerOf(damageSource) {
   let k = damageSource?.damagingEntity;
   if (k && k.typeId !== "minecraft:player") {
@@ -462,7 +426,6 @@ export function initQuests(helpers) {
     if (cur.progress >= cur.count) api.sound(killer.dimension, "random.levelup", killer.location, 0.6, 1.6);
   });
 
-  // time limits
   system.runInterval(() => {
     const now = Date.now();
     for (const p of world.getAllPlayers()) {
@@ -473,7 +436,6 @@ export function initQuests(helpers) {
     }
   }, 20);
 
-  // /scriptevent aegis:quest [abandon] — show (or drop) your current quest
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
     if (id !== "aegis:quest" || p?.typeId !== "minecraft:player") return;
     const cur = getQuest(p);

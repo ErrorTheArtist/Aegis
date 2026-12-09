@@ -1,11 +1,3 @@
-// Kamui — only ONE player in the world can hold it: whoever first defeats Tobi.
-// Like Tobi, the holder is permanently phased out of this world: nothing can hurt them — except for 1.5 seconds
-// every time they attack (hit something, cast a jutsu, use an item), when they have to turn solid.
-//   right-click: Kamui Warp — twist space around the enemy you look at
-//   sneak + right-click: warp yourself to the spot you look at
-// The Kamui holder's hits also break another Tobi's phase (Kamui can reach Kamui).
-//   /scriptevent aegis:kamui info | free (admin: take Kamui back from its holder's record)
-
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import { titleKamuiCdMultiplier } from "./titles.js";
 import { showTitle } from "./hud.js";
@@ -16,10 +8,10 @@ const PROP = "aegis:kamui_holder";
 const PURPLE = [0.6, 0.3, 0.9];
 const WARP = { cost: 45, cd: 300 };
 const SELF = { cost: 20, cd: 60 };
-const SOLID_TICKS = 30; // 1.5 s
+const SOLID_TICKS = 30;
 let api;
 let breakPhase = () => {};
-const solidUntil = new Map(); // holder id -> tick their solid window ends
+const solidUntil = new Map();
 
 export function kamuiHolder() {
   try {
@@ -46,12 +38,9 @@ function giveItem(p) {
     s.lockMode = ItemLockMode.inventory;
     s.keepOnDeath = true;
     container(p)?.addItem(s);
-  } catch {
-    /* inventory full — next spawn */
-  }
+  } catch {}
 }
 
-// Called when Tobi dies. The first player to defeat him takes Kamui.
 export function onTobiDefeated(killer) {
   if (!killer || killer.typeId !== "minecraft:player") return;
   const h = kamuiHolder();
@@ -95,17 +84,13 @@ function warp(p) {
       try {
         t.addEffect("nausea", 100, { amplifier: 0 });
         t.addEffect("slowness", 40, { amplifier: 2 });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       if (!big) {
         const a = Math.random() * Math.PI * 2;
         const to = { x: t.location.x + Math.cos(a) * 10, y: t.location.y + 1, z: t.location.z + Math.sin(a) * 10 };
         try {
           if (dim.getBlock(to)?.isAir && dim.getBlock({ ...to, y: to.y + 1 })?.isAir) t.teleport(to);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       impactFx(dim, t.location, PURPLE, 1.5);
       api.particle(dim, "aegis:cine_swirl", t.location, PURPLE);
@@ -141,27 +126,21 @@ function warpSelf(p) {
 
 export const isKamuiPhased = (p) => holds(p) && !solidUntil.has(p.id);
 
-// The holder turns solid for 1.5 s whenever they attack.
 function goSolid(p) {
   const fresh = !solidUntil.has(p.id);
   solidUntil.set(p.id, system.currentTick + SOLID_TICKS);
   try {
     if (p.getEffect("resistance")?.amplifier >= 4) p.removeEffect("resistance");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (fresh) p.onScreenDisplay?.setActionBar("§6You turned solid to attack — §cyou can be hit (1.5s)");
 }
 
 function phaseIn(p) {
   try {
-    p.addEffect("resistance", 30, { amplifier: 4, showParticles: false }); // full immunity while phased
-  } catch {
-    /* ignore */
-  }
+    p.addEffect("resistance", 30, { amplifier: 4, showParticles: false });
+  } catch {}
 }
 
-// Returns true if the item was Kamui (handled).
 export function handleKamuiUse(player, itemStack) {
   if (itemStack?.typeId !== KAMUI_ITEM) return false;
   if (!holds(player)) {
@@ -183,7 +162,7 @@ export function handleKamuiUse(player, itemStack) {
   api.anim(player, "animation.aegis.eye_activate");
   if ((sneaking ? warpSelf(player) : warp(player)) === false) return true;
   api.setChakra(player, api.getChakra(player) - move.cost);
-  api.startCooldown(player, key, Math.round(move.cd * titleKamuiCdMultiplier(player))); // Tobi's title: −30%
+  api.startCooldown(player, key, Math.round(move.cd * titleKamuiCdMultiplier(player)));
   return true;
 }
 
@@ -191,7 +170,6 @@ export function initKamui(helpers, onBreakPhase) {
   api = helpers;
   if (onBreakPhase) breakPhase = onBreakPhase;
 
-  // the holder always keeps the eye; anyone else who somehow has it loses it
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
     if (holds(player)) giveItem(player);
     else if (hasItem(player)) {
@@ -200,7 +178,6 @@ export function initKamui(helpers, onBreakPhase) {
     }
   });
 
-  // permanent phase: refresh full immunity unless the holder is in a solid window
   system.runInterval(() => {
     const h = kamuiHolder();
     if (!h) return;
@@ -221,21 +198,18 @@ export function initKamui(helpers, onBreakPhase) {
     }
   }, 5);
 
-  // attacking makes the holder solid: melee hits, jutsu / item use (but not the Kamui eye itself)
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity }) => {
     if (holds(damagingEntity)) goSolid(damagingEntity);
   });
   world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (itemStack?.typeId !== KAMUI_ITEM && holds(source)) goSolid(source);
   });
-  // hitting the holder while they're phased: it passes through
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (!holds(hitEntity) || solidUntil.has(hitEntity.id)) return;
     api.particle(hitEntity.dimension, "aegis:cine_swirl", hitEntity.location, PURPLE);
     if (damagingEntity?.typeId === "minecraft:player") damagingEntity.onScreenDisplay?.setActionBar("§7Your attack passes right through them… §8(strike when they attack)");
   });
 
-  // Kamui reaches Kamui: the holder's hits pull another Tobi out of his phase
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (hitEntity?.typeId !== "aegis:akatsuki" || !holds(damagingEntity)) return;
     breakPhase(hitEntity, damagingEntity);

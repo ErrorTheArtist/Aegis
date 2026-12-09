@@ -1,12 +1,3 @@
-// Auspicious Beasts Summon (Takuma Ino's technique) — the Abe clan's. Four sacred beasts, called through a mask.
-//   Kaichi             the horned beast charges along your gaze (14 blocks): 10 damage and a push.
-//   Reiki              the black tortoise guards you: 8 extra health for 15 s, 6 health back, and the water around
-//                      you slows enemies (6 blocks).
-//   Kirin              (Grade 2) the kirin floods you with painkilling brain chemicals: 15 s of Strength, Speed II
-//                      and Regeneration, and slowness can't hold you.
-//   Maximum: Ryu       (Grade 1) the dragon falls from the sky along your gaze: 30 damage to everyone in a 30-block
-//                      line, and a wave of water.
-
 import { world, system } from "@minecraft/server";
 import { V, look, fx, fxMust, sound, mid, anim, COLOR, foes, knock, effect, alive, health, rayEnd, shake, bar, clearEffect, later } from "./core.js";
 import { hurt } from "./combat.js";
@@ -86,7 +77,6 @@ function ryu(p) {
       if (age % 2 === 0) fx(dim, "jjk:wave", pos, COLOR.water, 0.9, { radius: 2 });
     },
   });
-  // the line it sweeps, as it lands
   later(() => {
     if (!alive(p)) return;
     for (const e of alongLine(p, V.add(base, { x: 0, y: 1, z: 0 }), V.add(end, { x: 0, y: 1, z: 0 }), 2.6)) {
@@ -110,7 +100,6 @@ export const AUSPICIOUS = {
   beast_ryu: { name: "Maximum: Ryu", cost: 110, cd: 70, grade: 4, run: ryu, info: "The dragon falls along your gaze: 30 damage in a 30-block line." },
 };
 
-// Kirin: slowness can't hold you
 export function initBeasts() {
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) if (marked(p, "kirin")) clearEffect(p, "slowness");

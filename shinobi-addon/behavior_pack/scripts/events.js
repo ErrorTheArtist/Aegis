@@ -1,27 +1,3 @@
-// World events (v1.55) — started by an admin (or, if switched on, now and then by themselves).
-//   Village Raid    — three waves of enemy ninja attack a village (an Akatsuki member leads the last). Defend it and
-//                     everyone who took part gets 5,000 Ryō, 2 XP Shards and 200 village honor. 10 minutes.
-//   Wanted          — a legendary shinobi appears out in the world, already fighting, and its position is announced.
-//                     Whoever brings it down gets 20,000 Ryō and 3 XP Shards on top of its drops (everyone who hit it,
-//                     5,000). 15 minutes.
-//   Hidden Scrolls  — eight sealed scrolls are hidden around a village, each marked by a pillar of light. Open one
-//                     (right-click) for Ryō, an XP Shard, a jutsu scroll — or, rarely, a Bloodline Reroll Scroll.
-//   Double XP       — all XP is doubled for a while.
-//   Bell Test       — (v1.63) Kakashi waits near you with two bells. He can't be hurt: land a hit on him and you may
-//                     snatch a bell (one each; from behind, better odds) — each bell pays Ryō, 2 XP Shards and a Mystery
-//                     Scroll. Every hit, he swaps himself for a log and reappears somewhere else, and anyone who stands too
-//                     close gets A Thousand Years of Death. 5 minutes.
-// One event at a time (Double XP can run alongside). The automatic schedule is OFF by default.
-//   /scriptevent aegis:event                         — what's running
-//   /scriptevent aegis:event raid [village]          — leaf | sand | mist | cloud | stone | rain (default: the nearest)
-//   /scriptevent aegis:event wanted [legend]         — e.g. wanted kakashi (default: a random legend), near you
-//   /scriptevent aegis:event scrolls [village]
-//   /scriptevent aegis:event doublexp [minutes]      — default 30
-//   /scriptevent aegis:event bells                   — Kakashi's Bell Test, near you
-//   /scriptevent aegis:event war                     — the Great Shinobi War (war.js): everyone to the Hidden Leaf
-//   /scriptevent aegis:event stop                    — end the current event
-//   /scriptevent aegis:event auto on | off           — a random event every hour while 2+ players are online
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { addRyo, fmtRyo, questRyo } from "./currency.js";
@@ -52,11 +28,11 @@ const SCROLL_PRIZES = ["aegis:fireball_scroll", "aegis:water_dragon_scroll", "ae
   "aegis:toad_oil_scroll", "aegis:tree_binding_scroll", "aegis:morning_peacock_scroll", "aegis:great_waterfall_scroll"];
 
 let api;
-let current; // { kind, label, dim, center, until, participants: Set, ... }
+let current;
 
 export const eventXpMultiplier = () => ((world.getDynamicProperty(XP_PROP) ?? 0) > Date.now() ? 2 : 1);
 export const currentEvent = () => current;
-export const doubleXpLeft = () => Math.max(0, (world.getDynamicProperty(XP_PROP) ?? 0) - Date.now()); // ms
+export const doubleXpLeft = () => Math.max(0, (world.getDynamicProperty(XP_PROP) ?? 0) - Date.now());
 export const autoEvents = () => !!world.getDynamicProperty(AUTO_PROP);
 export const wantedPool = () => RAID_LEGENDS();
 export function setAutoEvents(on) {
@@ -94,7 +70,6 @@ const playersNear = (dim, pos, r) => {
   }
 };
 
-// A spot on the ground about `r` blocks from `c` (tries a few angles), or undefined.
 function groundSpot(dim, c, r) {
   for (let k = 0; k < 8; k++) {
     const a = Math.random() * Math.PI * 2;
@@ -111,20 +86,17 @@ function reward(p, ryo, shards, honor) {
   if (shards) giveShards(p, shards);
   if (honor) addHonor(p, honor);
   bumpAch(p, "events");
-  factionProgress(p, "raid"); // (an Anbu contract)
+  factionProgress(p, "raid");
 }
 
 function cleanup() {
   for (const name of ["overworld", "nether", "the_end"]) {
     try {
       for (const e of world.getDimension(name).getEntities({ tags: [TAG] })) e.remove();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// Events run by other modules (the Great Shinobi War — war.js) plug in here with their own tick() and stop().
 export function claimEvent(ev) {
   if (current) return false;
   current = ev;
@@ -138,7 +110,7 @@ export function stopEvent(quiet = false) {
   if (!current) return false;
   if (current.stop) {
     const ev = current;
-    ev.stop(ev, quiet); // (it tidies up and releases itself)
+    ev.stop(ev, quiet);
     if (current === ev) current = undefined;
     return true;
   }
@@ -148,9 +120,6 @@ export function stopEvent(quiet = false) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Village Raid
-// ---------------------------------------------------------------------------
 function spawnWave(ev) {
   const wave = RAID_WAVES[ev.wave];
   const extra = Math.min(4, Math.max(0, playersNear(ev.dim, ev.center, 96).length - 1));
@@ -164,9 +133,7 @@ function spawnWave(ev) {
         e?.addTag(TAG);
         api.particle(ev.dim, "aegis:smoke_puff", at);
         n++;
-      } catch {
-        /* unloaded */
-      }
+      } catch {}
     }
   }
   ev.spawned += n;
@@ -224,9 +191,6 @@ function finishRaid(ev, won) {
   say(`§a§lThe ${V.name} held!§r§7 Thanks to ${heroes.length ? heroes.map((p) => `§f${p.name}`).join("§7, ") : "its shinobi"}§7.`);
 }
 
-// ---------------------------------------------------------------------------
-// Wanted: a roaming legend
-// ---------------------------------------------------------------------------
 export function startWanted(near, id) {
   if (current) return `§7An event is already running: ${current.label}.`;
   const pool = RAID_LEGENDS();
@@ -255,9 +219,6 @@ function wantedTick(ev) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Kakashi's Bell Test (v1.63)
-// ---------------------------------------------------------------------------
 const BELL_MINUTES = 5;
 const BELL_QUIPS = ["Too slow.", "Your guard is wide open.", "Hm? Did you say something?", "Look underneath the underneath.",
   "Substitution. Again.", "…I'm still reading over here.", "Come at me with the intent to kill."];
@@ -278,10 +239,8 @@ export function startBells(near) {
   if (!k) return "§7Kakashi couldn't appear there.";
   system.runTimeout(() => {
     try {
-      if (api.isValid(k)) makeCalm(k); // he can't be hurt by players and doesn't fight them
-    } catch {
-      /* ignore */
-    }
+      if (api.isValid(k)) makeCalm(k);
+    } catch {}
   }, 2);
   current = { kind: "bells", label: "Bell Test", dim, center: at, boss: k.id, bells: 2, takers: [], until: Date.now() + BELL_MINUTES * 60000,
     participants: new Set(), touched: new Map(), nextPrank: 0 };
@@ -292,18 +251,13 @@ function giveScroll(p) {
   let left = new ItemStack(MYSTERY, 1);
   try {
     left = p.getComponent("minecraft:inventory")?.container?.addItem(left);
-  } catch {
-    /* drop it */
-  }
+  } catch {}
   if (left) {
     try {
       p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
-// Kakashi swaps himself for a log and reappears a few blocks away.
 function substitute(k, ev) {
   const from = { ...k.location };
   api.particle(k.dimension, "aegis:smoke_puff", from);
@@ -313,9 +267,7 @@ function substitute(k, ev) {
   if (to) {
     try {
       k.teleport(to);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(k.dimension, "aegis:smoke_puff", to);
   }
   if (Math.random() < 0.4) {
@@ -327,7 +279,7 @@ export function touchKakashi(p, k) {
   const ev = current;
   if (ev?.kind !== "bells" || k?.id !== ev.boss) return false;
   const now = system.currentTick;
-  if (now - (ev.touched.get(p.id) ?? -100) < 10) return false; // one try every half second
+  if (now - (ev.touched.get(p.id) ?? -100) < 10) return false;
   ev.touched.set(p.id, now);
   ev.participants.add(p.id);
   let behind = false;
@@ -379,7 +331,6 @@ function bellsTick(ev) {
   }
   const near = k.dimension.getPlayers({ location: k.location, maxDistance: 16 });
   if (near.length && Math.random() < 0.1) for (const p of near) p.onScreenDisplay?.setActionBar("§7Kakashi turns a page of Icha Icha Paradise…");
-  // too close for too long: A Thousand Years of Death
   const now = system.currentTick;
   if (now < ev.nextPrank) return;
   const close = near.filter((p) => Math.hypot(p.location.x - k.location.x, p.location.z - k.location.z) < 3.5);
@@ -389,9 +340,7 @@ function bellsTick(ev) {
   const d = api.norm({ x: v.location.x - k.location.x, y: 0, z: v.location.z - k.location.z });
   try {
     k.teleport({ x: v.location.x - d.x * 1.2, y: v.location.y, z: v.location.z - d.z * 1.2 }, { facingLocation: v.location });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   api.knockback(v, d.x, d.z, 0.4, 1.6);
   api.particle(v.dimension, "aegis:smoke_puff", v.location);
   api.sound(v.dimension, "random.pop", v.location, 1.5, 0.5);
@@ -399,9 +348,6 @@ function bellsTick(ev) {
   for (const p of near) p.sendMessage(`§bKakashi§f: Hidden Leaf Secret Technique… §dA Thousand Years of Death!§r §8(${v.name})`);
 }
 
-// ---------------------------------------------------------------------------
-// Hidden Scrolls
-// ---------------------------------------------------------------------------
 export function startScrolls(village) {
   if (current) return `§7An event is already running: ${current.label}.`;
   const V = VILLAGES[village];
@@ -416,9 +362,7 @@ export function startScrolls(village) {
       const it = dim.spawnItem(new ItemStack(HIDDEN_SCROLL, 1), { x: at.x, y: at.y + 0.2, z: at.z });
       it?.addTag(TAG);
       spots.push({ ...at, id: it?.id });
-    } catch {
-      /* unloaded */
-    }
+    } catch {}
   }
   if (!spots.length) return "§7Couldn't hide any scrolls there.";
   current = { kind: "scrolls", label: `hunt for the hidden scrolls of the ${V.name}`, village, dim, center: { ...V.pos }, spots, found: 0,
@@ -447,7 +391,6 @@ function scrollsTick(ev) {
   }
 }
 
-// Opening one (right-click).
 export function openHiddenScroll(p) {
   let msg;
   const r = Math.random();
@@ -477,9 +420,6 @@ export function openHiddenScroll(p) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Double XP
-// ---------------------------------------------------------------------------
 export function startDoubleXp(minutes) {
   const m = Math.max(1, Math.min(240, Math.floor(minutes) || 30));
   world.setDynamicProperty(XP_PROP, Date.now() + m * 60000);
@@ -487,9 +427,6 @@ export function startDoubleXp(minutes) {
   for (const p of world.getAllPlayers()) showTitle(p, "§bDouble XP!", { subtitle: `§7for ${m} minutes`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 15 });
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 function autoEvent() {
   const players = world.getAllPlayers();
   if (current || players.length < 2) return;
@@ -505,7 +442,7 @@ function autoEvent() {
 
 export function initEvents(helpers) {
   api = helpers;
-  system.runTimeout(cleanup, 60); // leftovers from before a restart
+  system.runTimeout(cleanup, 60);
   system.runInterval(() => {
     if (!current) return;
     try {
@@ -514,11 +451,8 @@ export function initEvents(helpers) {
       else if (current.kind === "scrolls") scrollsTick(current);
       else if (current.kind === "bells") bellsTick(current);
       else current.tick?.(current);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 20);
-  // the hourly automatic event (off unless an admin switches it on)
   system.runInterval(() => {
     if (world.getDynamicProperty(AUTO_PROP)) autoEvent();
   }, 72000);
@@ -558,14 +492,11 @@ export function initEvents(helpers) {
     }
     say(`§a${LEGENDS[ev.legend].name}§a has been defeated${killer?.typeId === "minecraft:player" ? ` by §f${killer.name}` : ""}§a!`);
   });
-  // the Bell Test: a hit that lands on Kakashi (he takes no damage — the hit is what counts)
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity }) => {
     if (current?.kind !== "bells" || p?.typeId !== "minecraft:player" || hitEntity?.id !== current.boss) return;
     try {
       touchKakashi(p, hitEntity);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
     if (itemStack?.typeId !== HIDDEN_SCROLL || p?.typeId !== "minecraft:player") return;
@@ -578,9 +509,7 @@ export function initEvents(helpers) {
           inv.setItem(p.selectedSlotIndex, it);
         } else inv.setItem(p.selectedSlotIndex, undefined);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     openHiddenScroll(p);
   });
 

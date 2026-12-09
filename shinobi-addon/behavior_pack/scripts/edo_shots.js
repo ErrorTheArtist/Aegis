@@ -1,28 +1,17 @@
-// Edo Tensei cinematic — the shot list. Pure data (no imports) so tools/cine_preview.py can render the storyboard
-// offline from exactly what the game plays.
-//
-// Positions are (f, r, h): blocks in FRONT of the caster, to the caster's RIGHT, and ABOVE the caster's feet.
-// Times are game ticks (20 per second) from the moment the jutsu starts. A shot with ease = 0 is a cut; with
-// ease > 0 the camera glides there over that many seconds.
-//
-// Timeline: hand seals (Tiger 13 · Serpent 21 · Dog 29 · Dragon 37) → clap 52 → palms hit the ground 58 →
-// the formula spreads → the coffin heaves out of the earth 65–108 → stillness → the lid creaks 132, falls 142,
-// crashes 150 → the reanimated face → pull back, the caster stands 196.
-
-export const SPOT = 4.2; // the coffin rises this many blocks in front of the caster
+export const SPOT = 4.2;
 
 export const T = {
   seals: [13, 21, 29, 37],
   clap: 52,
-  seal: 58, // palms slam: the ground formula appears
-  coffin: 62, // the coffin entity spawns (rises 0.15–2.3 s later)
+  seal: 58,
+  coffin: 62,
   risen: 108,
-  creak: 132, // coffin + 3.5 s
-  body: 140, // the reanimated body appears behind the lid, just before it falls
-  fall: 142, // coffin + 4.0 s
-  thud: 150, // coffin + 4.4 s
+  creak: 132,
+  body: 140,
+  fall: 142,
+  thud: 150,
   reveal: 156,
-  release: 208, // camera and movement return
+  release: 208,
   end: 212,
 };
 
@@ -49,7 +38,6 @@ export const SHOTS = [
   { t: 185, pos: [-3.0, 1.9, 2.7], look: [3.2, 0, 1.2], ease: 1.2 },
 ];
 
-// On-screen text beats (the script fills in the name of the reanimated shinobi).
 export const TEXT = [
   { t: 13, title: "§l§fTiger", subtitle: "§8寅", stay: 7 },
   { t: 21, title: "§l§fSerpent", subtitle: "§8巳", stay: 7 },
@@ -60,5 +48,4 @@ export const TEXT = [
   { t: 156, title: "§l§8EDO TENSEI", subtitle: "§f{name} §7returns from the dead", stay: 28 },
 ];
 
-// Frames the offline storyboard renders (tools/cine_preview.py).
 export const STORYBOARD = [2, 10, 14, 22, 30, 42, 50, 54, 59, 64, 72, 82, 92, 106, 112, 128, 136, 145, 149, 153, 164, 180, 188, 206];

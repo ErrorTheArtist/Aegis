@@ -1,17 +1,4 @@
-// Server upkeep: the jobs an admin would otherwise do by hand. On by default; each can be switched off (Admin Panel ->
-// Server automation, or /scriptevent jjk:auto <clears|board|events> off).
-//   clears   every 10 minutes, dropped items and arrows that have lain on the ground for 2 minutes are cleared (chat
-//            warns 30 s and 10 s before), so the server stays light.
-//   board    the sidebar ranks everyone who has played here by XP: the Top Sorcerers.
-//   events   a server event every 30 minutes (announced a minute before), in turn:
-//     Curse Outbreak       for 3 minutes curses pour out around every sorcerer and exorcisms give 1.5x XP; the top
-//                          exorcist wins a Cursed Womb.
-//     Special Grade Hunt   a Finger Bearer appears near a Grade 2+ sorcerer, announced with where it is; whoever
-//                          exorcises it takes one of Sukuna's Fingers.
-//     Villain Raid         a villain comes for a Grade 1+ sorcerer.
-//   Nobody in the sanctuary is ever picked. An event with nobody to happen to becomes an outbreak, or waits 5 minutes.
-
-import * as MC from "@minecraft/server"; // (a namespace import: a name missing from the game's API can't stop the pack loading)
+import * as MC from "@minecraft/server";
 const { world, system } = MC;
 import { now, worldProp, setWorldProp, getProp, isSafe, alive, title, give } from "./core.js";
 import { xpOf, gradeOf, G } from "./grades.js";
@@ -24,17 +11,12 @@ const DIMS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 const say = (text) => {
   try {
     world.sendMessage(`§8[§5Server§8] §7${text}`);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 };
 
-// ---------------------------------------------------------------------------
-// Dropped-item clears
-// ---------------------------------------------------------------------------
-export const CLEAR_EVERY = 12000; // 10 min
-export const CLEAR_AGE = 2400; // lying there 2 min
-const born = new Map(); // item / arrow id -> tick it appeared
+export const CLEAR_EVERY = 12000;
+export const CLEAR_AGE = 2400;
+const born = new Map();
 const clearState = { next: -1, warned: 0 };
 export function clearItems(all = false) {
   let n = 0;
@@ -51,9 +33,7 @@ export function clearItems(all = false) {
       try {
         e.remove();
         n++;
-      } catch {
-        /* gone */
-      }
+      } catch {}
       born.delete(e.id);
     }
   }
@@ -80,9 +60,6 @@ function clearTick() {
   clearState.warned = 0;
 }
 
-// ---------------------------------------------------------------------------
-// Top Sorcerers
-// ---------------------------------------------------------------------------
 const OBJ = "jjk_top";
 const SIDEBAR = MC.DisplaySlotId?.Sidebar ?? "Sidebar";
 const DESCENDING = MC.ObjectiveSortOrder?.Descending ?? 1;
@@ -106,11 +83,8 @@ function boardTick() {
     }
     for (const p of world.getAllPlayers()) if (getProp(p, "technique")) o.setScore(p.name, Math.min(2e9, xpOf(p)));
     if (!shown) sb.setObjectiveAtDisplaySlot(SIDEBAR, { objective: o, sortOrder: DESCENDING });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
-// [[name, xp]] best first (everyone who has played here, online or not)
 export function topSorcerers(n = 5) {
   try {
     return objective().getScores().map((s) => [s.participant.displayName, s.score]).sort((a, b) => b[1] - a[1]).slice(0, n);
@@ -119,15 +93,11 @@ export function topSorcerers(n = 5) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Server events
-// ---------------------------------------------------------------------------
 export const EVENTS = { outbreak: "Curse Outbreak", hunt: "Special Grade Hunt", raid: "Villain Raid" };
 const ORDER = ["outbreak", "hunt", "raid"];
-export const OUTBREAK_TICKS = 3600; // 3 min
+export const OUTBREAK_TICKS = 3600;
 const evState = { next: -1, warned: false, turn: 0, kind: null, until: 0, wave: 0, kills: new Map() };
 const every = () => Math.max(10, Math.min(240, Number(worldProp("events_every", 30)) || 30)) * 1200;
-// whoever an event may happen to: awakened, alive, in the overworld, not in the sanctuary
 export function eligible(minGrade = 0) {
   return world.getAllPlayers().filter((p) => alive(p) && getProp(p, "technique") && p.dimension?.id === "minecraft:overworld" && !isSafe(p)
     && gradeOf(p) >= minGrade);
@@ -138,9 +108,7 @@ function startOutbreak() {
   Object.assign(evState, { kind: "outbreak", until: now() + OUTBREAK_TICKS, wave: -1e9, kills: new Map() });
   try {
     world.sendMessage("§4✦ CURSE OUTBREAK! §fFor 3 minutes curses pour out around every sorcerer. Exorcisms give §a1.5x XP§f, and the top exorcist wins a §dCursed Womb§f.");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   for (const p of world.getAllPlayers()) title(p, "§4§lCURSE OUTBREAK", "§f3 minutes · 1.5x XP", 40);
   return true;
 }
@@ -165,32 +133,25 @@ function endOutbreak() {
   }
   try {
     world.sendMessage(text);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 function startHunt() {
   const pool = eligible(G.TWO);
   if (!pool.length) return false;
   try {
-    if (world.getDimension("minecraft:overworld").getEntities({ type: "jjk:finger_bearer" }).length) return false; // one at a time
-  } catch {
-    /* ignore */
-  }
+    if (world.getDimension("minecraft:overworld").getEntities({ type: "jjk:finger_bearer" }).length) return false;
+  } catch {}
   const p = pool[Math.floor(Math.random() * pool.length)];
   const b = spawnFingerBearer(p);
   if (!b) return false;
   try {
     world.sendMessage(`§4✦ SPECIAL GRADE HUNT! §fA Finger Bearer is loose near §e${Math.round(b.location.x)}, ${Math.round(b.location.z)}§f — whoever exorcises it takes one of §4Sukuna's Fingers§f.`);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return true;
 }
 function startRaid() {
   return eligible(G.ONE).length > 0 && !!villainNight(true);
 }
-// Starts an event now (falling back to an outbreak when this one has nobody to happen to). Returns what started.
 export function startEvent(kind) {
   if (evState.kind) return null;
   const tries = kind === "outbreak" ? ["outbreak"] : [kind, "outbreak"];
@@ -217,9 +178,8 @@ function eventTick() {
   if (startEvent(kind)) {
     evState.turn++;
     evState.next = now() + every();
-  } else evState.next = now() + 6000; // nobody to happen to: try again in 5 minutes
+  } else evState.next = now() + 6000;
 }
-// For the Record: what's on, or what's next and when.
 export function eventInfo() {
   if (!on("events")) return "";
   if (evState.kind === "outbreak") {
@@ -234,24 +194,18 @@ export function initUpkeep() {
   system.runInterval(() => {
     try {
       clearTick();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 20);
   system.runInterval(() => {
     try {
       eventTick();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 20);
   system.runInterval(boardTick, 400);
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     try {
       if (entity?.typeId === "minecraft:item" || entity?.typeId === "minecraft:arrow") born.set(entity.id, now());
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   world.afterEvents.entityRemove?.subscribe?.(({ removedEntityId }) => born.delete(removedEntityId));
   deathHooks.push((dead, p) => {

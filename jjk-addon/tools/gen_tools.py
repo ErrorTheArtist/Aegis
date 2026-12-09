@@ -1,27 +1,4 @@
 #!/usr/bin/env python3
-"""Jujutsu Legacy: the cursed tools in 3D — Heavenly Restriction's six weapons, each a model of its own, held in the
-hand like a sword (the vanilla trident's grip) and carried when you stand still: the Inverted Spear of Heaven, the
-Split Soul Katana, Dragon-Bone and Playful Cloud rest on your shoulder (like Toji's spear), the Chain of a Thousand
-Miles hangs and swings from your fist, Slaughter Demon turns into a reverse grip.
-
-DESIGN space (every tool's cubes): pixels (16 = a block) from the grip, the business end pointing -Z, the width along
-+Y (up when it's held: a blade's edge is -Y), the thickness along X. held() turns that into the trident's pole space
-(the far end up +Y, gripped at y 13.5), where the hold numbers put the grip in the fist.
-
-MATERIALS: a 32x32 tile each, painted in code (steel, edge, lacquer, wrap, bone, chain, glow...), four to a row on a
-128x128 texture per tool. Every face samples a window of its tile the size of the face (1 texel a pixel) at a seeded
-offset, so nothing is stretched or repeated.
-
-Writes (run from jjk-addon/):  python3 tools/gen_tools.py
-  resource_pack/models/entity/tool_<id>.geo.json            geometry.jjk.tool_<id>
-  resource_pack/textures/models/jjk/tools/<id>.png           its texture
-  resource_pack/attachables/tool_<id>.json                    the held model (3rd and 1st person)
-  resource_pack/animations/tools.animation.json               its grip, first person, and the player's carrying pose
-                                                              at rest (animation.jjk.carry.<id>, played by tools.js)
-  behavior_pack/items/<id>.json, resource_pack/textures/items/jjk/<id>.png   the item and its icon (from the model)
-The strikes and arts are player animations in gen_anims.py; gen_items.py adds the icons to the item atlas.
-Preview:  python3 tools/gen_tools.py --preview out.png   (tool_preview.py: carried, held, mid-strike)
-"""
 import json
 import math
 import random
@@ -32,8 +9,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "behavior_pack", ROOT / "resource_pack"
 TILE, ATLAS = 32, 128
-GRIP_Y = 13.5   # where the trident is gripped along its pole
-HOLD_ROT, HOLD_POS = 65.0, [0.71, 2.98, -9.6]   # the trident's third-person hold (blade forward, a little up)
+GRIP_Y = 13.5
+HOLD_ROT, HOLD_POS = 65.0, [0.71, 2.98, -9.6]
 FIRST_POS, FIRST_ROT = [-7.0, -3.0, -2.0], [152.0, -9.0, 25.0]
 PIVOT_TO_GRIP = 24 - GRIP_Y
 
@@ -43,9 +20,6 @@ def w(path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
-# ---------------------------------------------------------------------------
-# Materials: 32x32 tiles painted in code
-# ---------------------------------------------------------------------------
 def clamp(c):
     return tuple(max(0, min(255, int(round(v)))) for v in c)
 
@@ -63,55 +37,50 @@ def tile(kind, base, seed, accent=None):
     for y in range(TILE):
         for x in range(TILE):
             n = rnd.uniform(-1, 1)
-            if kind == "metal":      # steel: fine grain, brushed streaks
+            if kind == "metal":
                 c = mix(base, light if streak[y] > 0 else dark, abs(streak[y]) * 0.16)
                 c = tuple(v + n * 7 for v in c)
-            elif kind == "edge":     # a polished edge: bright, a lighter line along it
+            elif kind == "edge":
                 c = mix(base, (255, 255, 255), 0.25 + 0.2 * math.sin(x * 0.55 + y * 0.12) ** 2)
                 c = tuple(v + n * 5 for v in c)
-            elif kind == "lacquer":  # glossy lacquer: a highlight band, deep shadow at the sides
+            elif kind == "lacquer":
                 band = math.cos((y % 16) / 16 * math.pi * 2)
                 c = mix(base, light if band > 0 else dark, abs(band) * 0.32)
                 c = tuple(v + n * 4 for v in c)
-            elif kind == "wrap":     # a hilt wrap: diamonds of the under-layer showing through the cord
+            elif kind == "wrap":
                 u, v = (x + y) % 8, (x - y) % 8
                 cord = min(u, 8 - u) <= 1 or min(v, 8 - v) <= 1
                 c = mix(base, (0, 0, 0), 0.25) if cord else (accent or light)
                 c = tuple(cc + n * 6 for cc in c)
-            elif kind == "bone":     # ivory: growth lines and pits
+            elif kind == "bone":
                 c = mix(base, dark, 0.25 * (math.sin(y * 0.9 + streak[x] * 2) > 0.85) + (0.3 if rnd.random() < 0.02 else 0))
                 c = tuple(v + n * 6 for v in c)
-            elif kind == "chain":    # links: bright rims, dark gaps
+            elif kind == "chain":
                 u = (y % 6)
                 c = dark if u == 0 else (light if u in (1, 5) else base)
                 c = tuple(v + n * 8 for v in c)
-            elif kind == "glow":     # cursed light: a white core
+            elif kind == "glow":
                 c = mix(base, (255, 255, 255), 0.35 + 0.35 * math.sin(x * 0.4 + y * 0.3) ** 2)
-            elif kind == "cursed":   # a cursed stain: dark with veins of colour
+            elif kind == "cursed":
                 vein = math.sin(x * 0.7 + math.sin(y * 0.5) * 2.5)
                 c = mix(dark, accent or light, max(0, vein) ** 3)
                 c = tuple(v + n * 5 for v in c)
-            else:                    # plain
+            else:
                 c = tuple(v + n * 6 for v in base)
             px[x, y] = clamp(c) + (255,)
     return img
 
 
-# ---------------------------------------------------------------------------
-# The six tools (design space)
-# ---------------------------------------------------------------------------
 def box(o, s, m):
     return {"o": [float(v) for v in o], "s": [float(v) for v in s], "m": m}
 
 
 def ring_yz(z0, r, t, th, m):
-    """A square ring in the Y-Z plane (a pommel ring), centred on y=0, starting at z0 and going +Z."""
     return [box((-th / 2, r - t, z0), (th, t, 2 * r), m), box((-th / 2, -r, z0), (th, t, 2 * r), m),
             box((-th / 2, -r, z0 + 2 * r - t), (th, 2 * r, t), m)]
 
 
 def playful_cloud():
-    """Three crimson staff sections with brass caps and iron bands, joined by short chains (held by the first)."""
     out = []
     z = 4.0
     for i in range(3):
@@ -120,22 +89,21 @@ def playful_cloud():
                 box((-1.05, -1.05, z0 - 0.3), (2.1, 2.1, 0.9), "gold"), box((-1.05, -1.05, z - 0.6), (2.1, 2.1, 0.9), "gold"),
                 box((-0.95, -0.95, z0 + 5.4), (1.9, 1.9, 1.2), "dark")]
         if i == 0:
-            out.append(box((-0.95, -0.95, -1.6), (1.9, 1.9, 4.2), "wrap"))   # the grip
-        if i < 2:   # the chain to the next section
+            out.append(box((-0.95, -0.95, -1.6), (1.9, 1.9, 4.2), "wrap"))
+        if i < 2:
             out += [box((-0.25, -0.55, z0 - 1.5), (0.5, 1.1, 1.4), "chain"), box((-0.55, -0.25, z0 - 2.5), (1.1, 0.5, 1.4), "chain")]
         z = z0 - 2.8
     return out
 
 
 def dragon_bone():
-    """Maki's sword: a broad blade with a spine of vertebrae, a knuckle-bone guard, a leather grip."""
     out = [box((-0.8, -0.8, -1.5), (1.6, 1.6, 9), "wrap"), box((-1.1, -1.1, 7.3), (2.2, 2.2, 1.3), "bone"),
            box((-1.2, -2.7, -3.0), (2.4, 5.8, 1.5), "bone"), box((-1.0, 3.0, -2.8), (2.0, 0.9, 1.1), "bone"),
            box((-1.0, -3.5, -2.8), (2.0, 0.9, 1.1), "bone"),
            box((-0.45, -1.0, -27), (0.9, 2.6, 24), "steel"), box((-0.3, -2.3, -26), (0.6, 1.3, 23), "edge"),
-           box((-0.5, 0.2, -24), (1.0, 0.5, 19), "dark"),   # the fuller
+           box((-0.5, 0.2, -24), (1.0, 0.5, 19), "dark"),
            box((-0.4, -2.0, -29), (0.8, 2.8, 2.0), "edge"), box((-0.3, -1.5, -30.4), (0.6, 1.6, 1.4), "edge")]
-    for i in range(6):   # the vertebrae down the back of the blade
+    for i in range(6):
         z0 = -5.0 - i * 3.7
         out.append(box((-0.6, 1.5, z0 - 2.5), (1.2, 1.1, 2.5), "bone"))
         out.append(box((-0.35, 2.6, z0 - 1.8), (0.7, 0.8 if i % 2 else 1.2, 1.1), "bone"))
@@ -143,39 +111,35 @@ def dragon_bone():
 
 
 def inverted_spear():
-    """The Inverted Spear of Heaven: a straight double-edged blade, a guard with one long hooked prong, a wrapped
-    shaft and a ring at its end (where the Chain of a Thousand Miles was fastened)."""
     out = [box((-0.75, -0.75, -1.6), (1.5, 1.5, 9.5), "wrap"), box((-0.85, -0.85, 7.6), (1.7, 1.7, 0.8), "steel")]
     out += ring_yz(8.4, 1.3, 0.45, 0.7, "steel")
     out += [box((-0.9, -0.9, -2.3), (1.8, 1.8, 0.8), "dark"),
-            box((-0.5, -1.4, -3.1), (1.0, 5.0, 0.9), "steel"),                               # the guard bar
+            box((-0.5, -1.4, -3.1), (1.0, 5.0, 0.9), "steel"),
             box((-0.45, 2.9, -5.3), (0.9, 0.7, 2.3), "steel"), box((-0.4, 2.2, -6.7), (0.8, 0.8, 1.5), "steel"),
-            box((-0.35, 1.6, -7.5), (0.7, 0.7, 0.9), "edge"),                                # the hooked prong
-            box((-0.45, -2.2, -4.3), (0.9, 0.9, 1.4), "steel"),                              # the short prong
-            box((-0.35, -0.5, -19.2), (0.7, 1.0, 16.1), "steel"),                            # the ridge
-            box((-0.2, -1.15, -18.2), (0.4, 2.3, 15.1), "edge"),                             # the two edges
+            box((-0.35, 1.6, -7.5), (0.7, 0.7, 0.9), "edge"),
+            box((-0.45, -2.2, -4.3), (0.9, 0.9, 1.4), "steel"),
+            box((-0.35, -0.5, -19.2), (0.7, 1.0, 16.1), "steel"),
+            box((-0.2, -1.15, -18.2), (0.4, 2.3, 15.1), "edge"),
             box((-0.25, -0.7, -20.3), (0.5, 1.4, 1.2), "edge"), box((-0.18, -0.3, -21.3), (0.36, 0.6, 1.0), "edge"),
-            box((-0.38, -0.25, -11), (0.76, 0.5, 5), "cursed")]                             # its inscription
+            box((-0.38, -0.25, -11), (0.76, 0.5, 5), "cursed")]
     return out
 
 
 def split_soul_katana():
-    """Toji's katana: a long pale blade with a soul-blue groove, a dark square tsuba, a wrapped hilt."""
     return [box((-0.8, -0.9, -1.5), (1.6, 1.8, 8.5), "wrap"), box((-0.9, -1.0, 7.0), (1.8, 2.0, 0.8), "dark"),
             box((-0.9, -1.0, -1.9), (1.8, 2.0, 0.5), "gold"), box((-1.6, -2.1, -2.5), (3.2, 4.2, 0.6), "dark"),
             box((-0.45, -0.9, -3.3), (0.9, 1.8, 0.9), "gold"),
             box((-0.3, 0.0, -30), (0.6, 0.95, 26.8), "steel"), box((-0.22, -0.95, -30), (0.44, 0.95, 26.8), "edge"),
-            box((-0.34, 0.25, -28), (0.68, 0.3, 22), "glow"),                                # the soul groove
+            box((-0.34, 0.25, -28), (0.68, 0.3, 22), "glow"),
             box((-0.28, -0.6, -31.5), (0.56, 1.4, 1.5), "edge"), box((-0.22, -0.1, -32.6), (0.44, 0.8, 1.1), "edge")]
 
 
 def chain_of_a_thousand_miles():
-    """A coil in the fist and the chain hanging from it (design -Y is down in the hand), ending in a steel weight."""
-    out = [box((-0.7, -0.7, -2.0), (1.4, 1.4, 4.0), "wrap"),                                # the grip end
+    out = [box((-0.7, -0.7, -2.0), (1.4, 1.4, 4.0), "wrap"),
            box((-1.2, 0.6, -1.6), (2.4, 0.5, 3.2), "chain"), box((-1.2, -1.1, -1.6), (2.4, 0.5, 3.2), "chain"),
-           box((-1.3, -1.1, 1.4), (2.6, 2.2, 0.5), "chain")]                              # the coil around the fist
+           box((-1.3, -1.1, 1.4), (2.6, 2.2, 0.5), "chain")]
     y = -0.9
-    for i in range(6):   # links, every other one turned
+    for i in range(6):
         out.append(box((-0.25, y - 1.7, -0.55), (0.5, 1.7, 1.1), "chain") if i % 2 == 0 else
                    box((-0.55, y - 1.7, -0.25), (1.1, 1.7, 0.5), "chain"))
         y -= 1.35
@@ -185,19 +149,17 @@ def chain_of_a_thousand_miles():
 
 
 def slaughter_demon():
-    """Yuji's cursed knife: a short drop-point blade with a notched spine, a round guard, a red-wrapped grip."""
     out = [box((-0.65, -0.7, -1.2), (1.3, 1.4, 6.0), "wrap"), box((-0.75, -0.8, 4.6), (1.5, 1.6, 0.7), "dark")]
     out += ring_yz(5.3, 1.1, 0.4, 0.6, "steel")
     out += [box((-1.3, -1.3, -2.0), (2.6, 2.6, 0.7), "dark"),
             box((-0.25, -0.8, -12.0), (0.5, 1.9, 10.0), "steel"), box((-0.18, -1.35, -11.4), (0.36, 0.6, 9.4), "edge"),
             box((-0.22, -1.0, -13.3), (0.44, 1.5, 1.3), "edge"), box((-0.16, -0.9, -14.4), (0.32, 0.9, 1.1), "edge"),
             box((-0.3, -0.1, -8.0), (0.6, 0.5, 3.0), "cursed")]
-    for z in (-4.2, -6.2, -8.2):   # the notched spine
+    for z in (-4.2, -6.2, -8.2):
         out.append(box((-0.2, 1.1, z), (0.4, 0.45, 0.8), "steel"))
     return out
 
 
-# id: name, melee damage, lore, carry style, materials {name: (painter, colour[, accent])}, cubes
 TOOLS = {
     "playful_cloud": dict(name="Playful Cloud", damage=9, lore="A three-section staff: pure physical force", carry="shoulder", rest=26,
                           mats={"lacquer": ("lacquer", (168, 30, 36)), "gold": ("metal", (214, 170, 74)), "dark": ("metal", (54, 44, 44)),
@@ -226,16 +188,10 @@ TOOLS = {
                                   "wrap": ("wrap", (110, 22, 30), (36, 20, 24)), "cursed": ("cursed", (60, 20, 50), (220, 60, 120))},
                             cubes=slaughter_demon),
 }
-# The player's arm for each carry style (gen_anims.py: animation.jjk.carry_<style>)
 CARRY_ANIM = {"shoulder": "carry_shoulder", "chain": "carry_chain", "low": "carry_low"}
 
 
-# ---------------------------------------------------------------------------
-# Design space -> the model
-# ---------------------------------------------------------------------------
 def held(c):
-    """Design space (end along -z from the grip, width +y) -> trident pole space (end along +y from the grip at y 13.5,
-    width along +z, thickness along x)."""
     ox, oy, oz = c["o"]
     sx, sy, sz = c["s"]
     return [round(ox, 3), round(GRIP_Y - oz - sz, 3), round(oy, 3)], [round(sx, 3), round(sz, 3), round(sy, 3)]
@@ -279,12 +235,7 @@ def geometry(tid, cubes):
                    "cubes": [{k: c[k] for k in ("origin", "size", "uv")} for c in cubes]}]}]}
 
 
-# ---------------------------------------------------------------------------
-# How it's held
-# ---------------------------------------------------------------------------
 def hold_pose(rot_x):
-    """The bone pose that keeps the grip in the fist with the tool turned to rot_x (65 = the trident's hold, 90 = level,
-    smaller = tipped back toward you)."""
     c0, s0 = math.cos(math.radians(HOLD_ROT)), math.sin(math.radians(HOLD_ROT))
     grip = [HOLD_POS[0], 24 - PIVOT_TO_GRIP * c0 + HOLD_POS[1], PIVOT_TO_GRIP * s0 + HOLD_POS[2]]
     c, s = math.cos(math.radians(rot_x)), math.sin(math.radians(rot_x))
@@ -293,7 +244,6 @@ def hold_pose(rot_x):
 
 
 def sway_pose(rot_x, amp, speed):
-    """hold_pose() as Molang: swinging about the grip (the chain)."""
     c0, s0 = math.cos(math.radians(HOLD_ROT)), math.sin(math.radians(HOLD_ROT))
     grip = [HOLD_POS[0], 24 - PIVOT_TO_GRIP * c0 + HOLD_POS[1], PIVOT_TO_GRIP * s0 + HOLD_POS[2]]
     a = f"({rot_x} + {amp} * math.sin(q.anim_time * {speed}))"
@@ -303,31 +253,20 @@ def sway_pose(rot_x, amp, speed):
 
 
 def hold_of(tid):
-    # the chain is held level, so it hangs straight down from the fist; everything else as a sword
     return hold_pose(90.0) if TOOLS[tid]["carry"] == "chain" else hold_pose(HOLD_ROT)
 
 
 def rot_x(deg, p):
-    """A point turned about +x the way the game turns a bone by [deg, 0, 0]."""
     c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     return (p[0], p[1] * c + p[2] * s_, -p[1] * s_ + p[2] * c)
 
 
-# Where the grip sits relative to the hand's item locator (rightItem), the same for every hold_pose() (a bone's
-# position x is mirrored in the game)
 GRIP_AT = (-HOLD_POS[0], -PIVOT_TO_GRIP * math.cos(math.radians(HOLD_ROT)) + HOLD_POS[1],
            PIVOT_TO_GRIP * math.sin(math.radians(HOLD_ROT)) + HOLD_POS[2])
 
 
-# ---------------------------------------------------------------------------
-# Carried at rest: a player animation (tools.js plays it once you've stood still a moment, and its stop expression
-# ends it the instant you move, sneak or change items). It raises the arm and tips the hand's item locator, so the
-# tool turns in the fist: the spear comes to rest on the shoulder, the chain swings, the knife turns into a reverse
-# grip. It fades out during a swing (like the Way of The Shinobi's Samehada pose), and each strike or art clears it.
-# ---------------------------------------------------------------------------
 SWING_FADE = "v.is_first_person ? 0.0 : 1.0 - math.clamp(v.attack_time * 6.0, 0.0, 1.0)"
-BREATH = "math.sin(q.anim_time * 120.0)"   # one slow breath every 3 s
-# style: the body's pose ({bone: [x, y, z]}, breathing added to the arms) and the item locator's turn
+BREATH = "math.sin(q.anim_time * 120.0)"
 CARRY = {
     "shoulder": {"rightArm": [-70, -8, 0], "leftArm": [3, 0, -5], "head": [2, -8, 0], "body": [0, -6, 0]},
     "chain": {"rightArm": [-16, 0, 7], "leftArm": [4, 0, -5], "head": [4, 4, 0]},
@@ -346,11 +285,11 @@ def carry_anim(tid):
     for bone, (x, y, z) in CARRY[t["carry"]].items():
         b = 1.5 if bone in ("rightArm", "leftArm") else 0.6
         bones[bone] = {"rotation": [f"{x} + {b} * {BREATH}", y, z]}
-    if t["carry"] == "chain":   # the chain swings from the fist
+    if t["carry"] == "chain":
         bones["rightItem"] = {"rotation": ["9.0 * math.sin(q.anim_time * 160.0)", 0.0, "3.6 * math.cos(q.anim_time * 128.0)"]}
     else:
         tilt = tilt_of(tid)
-        moved = rot_x(tilt, GRIP_AT)   # keep the grip in the fist: the locator turns about its own pivot, not the grip
+        moved = rot_x(tilt, GRIP_AT)
         d = [GRIP_AT[i] - moved[i] for i in range(3)]
         bones["rightItem"] = {"rotation": [round(tilt, 2), 0.0, 0.0], "position": [round(-d[0], 3), round(d[1], 3), round(d[2], 3)]}
     return {"loop": True, "blend_weight": SWING_FADE, "bones": bones}
@@ -358,7 +297,6 @@ def carry_anim(tid):
 
 def animations():
     A = {"animation.jjk.tool.first_person": {"loop": True, "bones": {"tool": {"position": FIRST_POS, "rotation": FIRST_ROT}}},
-         # the player's side: the carrying pose for each tool, and a short pose that ends one at once
          "animation.jjk.carry.clear": {"animation_length": 0.05, "bones": {"rightArm": {"rotation": [0, 0, 0]}}}}
     for tid in TOOLS:
         A[f"animation.jjk.tool.{tid}.hold"] = {"loop": True, "bones": {"tool": hold_of(tid)}}
@@ -373,24 +311,19 @@ def attachable(tid):
         "textures": {"default": f"textures/models/jjk/tools/{tid}", "enchanted": "textures/misc/enchanted_item_glint"},
         "geometry": {"default": f"geometry.jjk.tool_{tid}"},
         "animations": {"hold": f"animation.jjk.tool.{tid}.hold", "first": "animation.jjk.tool.first_person"},
-        # c.item_slot / c.is_first_person are read here (like the vanilla shield does), never in a render controller
         "scripts": {"animate": [{"hold": "!c.is_first_person && c.item_slot == 'main_hand'"},
                                 {"first": "c.is_first_person && c.item_slot == 'main_hand'"}]},
         "render_controllers": ["controller.render.item_default"]}}}
 
 
-# ---------------------------------------------------------------------------
-# The icon: the flat of the tool, turned 45 degrees (handle bottom-left, tip top-right), from its own texture
-# ---------------------------------------------------------------------------
 def icon(tid, tex, cubes, size=32, ss=4):
     S = size * ss
     px = tex.load()
-    # design (y, z) of a pole-space cube: pole y = GRIP_Y - z, pole z = y
     rects = []
     for c in cubes:
         (ox, oy, oz), (sx, sy, sz) = c["origin"], c["size"]
-        dz0, dz1 = GRIP_Y - (oy + sy), GRIP_Y - oy          # design z range
-        dy0, dy1 = oz, oz + sz                               # design y range
+        dz0, dz1 = GRIP_Y - (oy + sy), GRIP_Y - oy
+        dy0, dy1 = oz, oz + sz
         rects.append((ox + sx, sx, dy0, dy1, dz0, dz1, c["uv"]["east"]))
     proj = lambda y, z: ((-z - y) / math.sqrt(2), (z - y) / math.sqrt(2))
     pts = [proj(y, z) for (_, _, y0, y1, z0, z1, _) in rects for y in (y0, y1) for z in (z0, z1)]
@@ -400,7 +333,6 @@ def icon(tid, tex, cubes, size=32, ss=4):
     cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     out = img.load()
-    # nearer faces (larger x) painted last; among equals the thinner (the detail) last
     for (xmax, sx, y0, y1, z0, z1, uv) in sorted(rects, key=lambda r: (r[0], -r[1])):
         corners = [proj(y, z) for y in (y0, y1) for z in (z0, z1)]
         bx0 = int((min(p[0] for p in corners) - cx) * k + S / 2) - 1
@@ -416,11 +348,10 @@ def icon(tid, tex, cubes, size=32, ss=4):
                 z = (b - a) / math.sqrt(2)
                 if not (y0 <= y <= y1 and z0 <= z <= z1):
                     continue
-                # (the east face: u runs along the width, v down the length)
                 tu = u + min(uw - 1e-3, (y - y0) / max(1e-6, y1 - y0) * uw) if uw > 0 else u
                 tv = v + min(vh - 1e-3, (z - z0) / max(1e-6, z1 - z0) * vh) if vh > 0 else v
                 r, g, bb, _ = px[min(ATLAS - 1, int(tu)), min(ATLAS - 1, int(tv))]
-                shade = 1.08 if sx < 0.7 else 1.0   # thin edges catch the light
+                shade = 1.08 if sx < 0.7 else 1.0
                 out[X, Y] = clamp((r * shade, g * shade, bb * shade)) + (255,)
     small = img.resize((size, size), Image.BOX)
     sp = small.load()
@@ -465,7 +396,7 @@ def main():
         w(BP / "items" / f"{tid}.json", item_json(tid))
         icon(tid, tex, cubes).save(RP / "textures" / "items" / "jjk" / f"{tid}.png")
     w(RP / "animations" / "tools.animation.json", animations())
-    (RP / "animation_controllers" / "tools.animation_controllers.json").unlink(missing_ok=True)   # (an older design)
+    (RP / "animation_controllers" / "tools.animation_controllers.json").unlink(missing_ok=True)
     print(f"Cursed tools: {len(TOOLS)} models, attachables, items and icons.")
     return built
 

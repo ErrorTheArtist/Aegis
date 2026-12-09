@@ -1,23 +1,3 @@
-// Tailed Beasts: nine boss mobs with special attacks, a summoning scroll, and the
-// Jinchūriki system — land the killing blow and the beast is sealed inside you.
-//
-// Commands (cheats on):
-//   /scriptevent aegis:bijuu summon kurama   — summon a beast in front of you
-//   /scriptevent aegis:bijuu seal kurama     — become that beast's Jinchūriki directly
-//   /scriptevent aegis:bijuu release         — release your sealed beast
-//   /scriptevent aegis:bijuu info            — show your sealed beast
-//   /scriptevent aegis:bijuu master          — master your sealed beast instantly (testing)
-//
-// Uzumaki with 100 Chakra + 100 Vitality can seal a weakened beast alive (into themselves or another
-// player) and, once they carry a beast, open the seal and master it through an inner trial.
-//
-// Jinchūriki get a wearable Tailed Beast Cloak (chest slot). Wearing it = Tailed Beast Mode: a transformation
-// cinematic (jinchuriki.js + jin_shots.js), a chakra shroud with the beast's ears and tails (tools/gen_jinchuriki.py),
-// strong buffs, beast-chakra punches, and two techniques:
-//   hold sneak (~1.7 s)   — charge and fire a Tailed Beast Bomb (the orb grows as it charges)
-//   double-tap sneak      — the beast's own Beast Art (Sand Coffin, Blue Fire, … Chakra Arms)
-// Mastering the beast turns the cloak into its golden Tailed Beast Chakra Mode form.
-
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import { beastXp } from "./dmgutil.js";
 import { mayFight } from "./grace.js";
@@ -31,12 +11,11 @@ import { getStat, gainXp } from "./levels.js";
 
 const BIJUU_PROP = "aegis:bijuu";
 const OLD_CLOAK_ITEM = "aegis:bijuu_cloak";
-const cloakItemOf = (id, mastered = false) => `aegis:cloak_${id}${mastered ? "_m" : ""}`; // _m: Tailed Beast Chakra Mode
+const cloakItemOf = (id, mastered = false) => `aegis:cloak_${id}${mastered ? "_m" : ""}`;
 const isCloakItem = (typeId) => typeof typeId === "string" && (typeId.startsWith("aegis:cloak_") || typeId === OLD_CLOAK_ITEM);
 const SCROLL_ITEM = "aegis:bijuu_scroll";
 const DIMENSIONS = ["overworld", "nether", "the_end"];
 
-// color = [r, g, b] 0..1 for particles. weight = summon chance (more tails = rarer).
 export const BEASTS = {
   shukaku: { name: "Shukaku", title: "the One-Tailed Raccoon", tails: 1, text: "§e", color: [0.85, 0.7, 0.4], element: sandCoffin },
   matatabi: { name: "Matatabi", title: "the Two-Tailed Cat", tails: 2, text: "§9", color: [0.2, 0.5, 1.0], element: blueFireBreath },
@@ -49,35 +28,29 @@ export const BEASTS = {
   kurama: { name: "Kurama", title: "the Nine-Tailed Fox", tails: 9, text: "§6", color: [1.0, 0.45, 0.05], element: kuramaRoar },
 };
 
-// Extra effects while in Tailed Beast Mode, on top of the shared ones (the stronger amplifier wins).
 const CLOAK_PERKS = {
-  shukaku: [["resistance", 3]],                               // a skin of sand
-  matatabi: [["fire_resistance", 0], ["speed", 2]],           // cat-quick, born of fire
-  isobu: [["water_breathing", 0], ["resistance", 2]],         // the shell
-  son_goku: [["fire_resistance", 0], ["strength", 3]],        // lava and an ape's strength
-  kokuo: [["speed", 3]],                                      // a horse's speed
-  saiken: [["water_breathing", 0], ["regeneration", 1]],      // the slug heals
-  chomei: [["jump_boost", 3], ["slow_falling", 0]],           // wings
-  gyuki: [["strength", 3], ["water_breathing", 0]],           // eight tentacles of muscle
-  kurama: [["regeneration", 1], ["strength", 3]],             // the strongest of the nine
+  shukaku: [["resistance", 3]],
+  matatabi: [["fire_resistance", 0], ["speed", 2]],
+  isobu: [["water_breathing", 0], ["resistance", 2]],
+  son_goku: [["fire_resistance", 0], ["strength", 3]],
+  kokuo: [["speed", 3]],
+  saiken: [["water_breathing", 0], ["regeneration", 1]],
+  chomei: [["jump_boost", 3], ["slow_falling", 0]],
+  gyuki: [["strength", 3], ["water_breathing", 0]],
+  kurama: [["regeneration", 1], ["strength", 3]],
 };
-// Bonus hearts (Health Boost levels, added to the clan/Vitality ones by clans.js) while transformed.
 const SHROUD_HEARTS = { normal: 2, mastered: 4 };
 
-// Boss damage scales with tail count.
-const pw = (b, base) => Math.round(base * (1.3 + b.tails * 0.09) * 1.5); // (v1.61: ×1.5 — the beasts hit much harder)
+const pw = (b, base) => Math.round(base * (1.3 + b.tails * 0.09) * 1.5);
 
 let api;
-const bossState = new Map(); // entity id -> { next, enraged }
-const cloakActive = new Set(); // player ids currently transformed
-const bombCharge = new Map(); // player id -> { ticks, orb, done }
+const bossState = new Map();
+const cloakActive = new Set();
+const bombCharge = new Map();
 
 const beastIdOf = (entity) => entity?.typeId?.startsWith("aegis:") && BEASTS[entity.typeId.slice(6)] ? entity.typeId.slice(6) : undefined;
 const fullName = (b) => `${b.text}${b.name}, ${b.title}§r`;
 
-// ---------------------------------------------------------------------------
-// Jinchūriki data (used by main.js for chakra)
-// ---------------------------------------------------------------------------
 function sealedBeastId(player) {
   try {
     const id = player.getDynamicProperty(BIJUU_PROP);
@@ -87,9 +60,6 @@ function sealedBeastId(player) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// One Jinchūriki per Tailed Beast (world-wide registry, survives restarts and offline holders)
-// ---------------------------------------------------------------------------
 const holderKey = (id) => `aegis:jin_${id}`;
 export function holderOf(id) {
   try {
@@ -101,12 +71,10 @@ export function holderOf(id) {
 function setHolder(id, player) {
   world.setDynamicProperty(holderKey(id), player ? JSON.stringify({ id: player.id, name: player.name }) : undefined);
 }
-// May this player become the Jinchūriki of `id`?
 function heldByOther(id, player) {
   const h = holderOf(id);
   return h && h.id !== player?.id ? h : null;
 }
-// Beasts that were spawned for a quest (or by other scripted fights) can be defeated but never sealed.
 const unsealable = (e) => {
   try {
     return e.getDynamicProperty("aegis:no_seal") === true || e.getTags().some((t) => t.startsWith("aegis_q_"));
@@ -120,7 +88,6 @@ export function bijuuChakraBonus(player) {
   return b ? 50 + b.tails * 10 : 0;
 }
 
-// No natural chakra regen while in Tailed Beast Mode (and sneaking charges a bomb, not focus).
 const MASTERED_PROP = "aegis:bijuu_mastered";
 const DEATHS_PROP = "aegis:bijuu_deaths";
 const MAX_DEATHS = 3;
@@ -136,13 +103,11 @@ export function isTransformed(player) {
   return cloakActive.has(player.id);
 }
 
-// Effect levels clans.js merges into the player's long-lasting effects while they are transformed.
 export function jinchurikiEffectLevels(player) {
   if (!cloakActive.has(player?.id)) return {};
   return { health_boost: isBijuuMastered(player) ? SHROUD_HEARTS.mastered : SHROUD_HEARTS.normal, night_vision: 1 };
 }
 
-// Extra damage on a melee hit while transformed (the M1 combo adds it to the punch) — 0 otherwise.
 export function bijuuMeleeBonus(player, target) {
   if (!cloakActive.has(player?.id)) return 0;
   const b = BEASTS[sealedBeastId(player)];
@@ -153,15 +118,10 @@ export function bijuuRegenMultiplier(player) {
   return sealedBeastId(player) ? 1.3 : 1;
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 function eff(entity, id, ticks, amp = 0, particles = true) {
   try {
     entity.addEffect(id, ticks, { amplifier: amp, showParticles: particles });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function playersNear(dim, loc, radius, enemy) {
@@ -174,7 +134,7 @@ function playersNear(dim, loc, radius, enemy) {
   return list.filter((p) => {
     try {
       const gm = String(p.getGameMode()).toLowerCase();
-      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy); // (a player with grace: only once they've struck this enemy — grace.js)
+      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy);
     } catch {
       return true;
     }
@@ -195,7 +155,6 @@ function nearestTarget(boss) {
   return best;
 }
 
-// Point in front of the beast's face.
 function mouthPos(boss) {
   const head = boss.getHeadLocation();
   const d = boss.getViewDirection();
@@ -231,9 +190,6 @@ function roarAnim(boss) {
   api.anim(boss, "animation.aegis.bijuu_roar", "aegis_roar");
 }
 
-// ---------------------------------------------------------------------------
-// Boss attacks
-// ---------------------------------------------------------------------------
 function tailedBeastBomb(boss, b, target) {
   const dim = boss.dimension;
   roarAnim(boss);
@@ -268,7 +224,6 @@ function roar(boss, b) {
   blast(boss, boss.location, 8, pw(b, 5), 2.4);
 }
 
-// 1 — Shukaku: Sand Coffin. Locks the target in sand, then crushes them.
 function sandCoffin(boss, b, t) {
   const dim = boss.dimension;
   const spot = t.location;
@@ -282,7 +237,6 @@ function sandCoffin(boss, b, t) {
   }, 40);
 }
 
-// 2 — Matatabi: blue fire breath in a cone.
 function blueFireBreath(boss, b) {
   const dim = boss.dimension;
   roarAnim(boss);
@@ -294,13 +248,10 @@ function blueFireBreath(boss, b) {
     api.hurt(e, pw(b, 10), boss, "fire");
     try {
       e.setOnFire(6, true);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// 3 — Isobu: coral shockwave rings.
 function coralShockwave(boss, b) {
   const dim = boss.dimension;
   for (let k = 0; k < 4; k++) {
@@ -313,7 +264,6 @@ function coralShockwave(boss, b) {
   blast(boss, boss.location, 13, pw(b, 9), 2.2, (e) => eff(e, "slowness", 80, 2));
 }
 
-// 4 — Son Goku: lava rain around the target.
 function lavaRain(boss, b, t) {
   const dim = boss.dimension;
   const center = t.location;
@@ -327,16 +277,13 @@ function lavaRain(boss, b, t) {
         blast(boss, spot, 3, pw(b, 7), 0.5, (e) => {
           try {
             e.setOnFire(5, true);
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         });
       }
     }, i * 6);
   }
 }
 
-// 5 — Kokuo: steam-powered charge.
 function steamCharge(boss, b, t) {
   const dim = boss.dimension;
   const to = api.norm({ x: t.location.x - boss.location.x, y: 0, z: t.location.z - boss.location.z });
@@ -358,7 +305,6 @@ function steamCharge(boss, b, t) {
   }
 }
 
-// 6 — Saiken: acid mist around itself.
 function acidMist(boss, b) {
   const dim = boss.dimension;
   for (let k = 0; k < 4; k++) {
@@ -376,7 +322,6 @@ function acidMist(boss, b) {
   api.sound(dim, "mob.slime.big", boss.location, 3, 0.5);
 }
 
-// 7 — Chomei: lifts into the air and showers blinding scale powder.
 function scalePowder(boss, b) {
   const dim = boss.dimension;
   eff(boss, "levitation", 30, 3, false);
@@ -395,7 +340,6 @@ function scalePowder(boss, b) {
   }, 30);
 }
 
-// 8 — Gyuki: ink spray cone.
 function inkSpray(boss, b) {
   const dim = boss.dimension;
   roarAnim(boss);
@@ -410,7 +354,6 @@ function inkSpray(boss, b) {
   }
 }
 
-// 9 — Kurama: a chakra-charged roar that blasts everything away and sets it ablaze.
 function kuramaRoar(boss, b) {
   const dim = boss.dimension;
   roarAnim(boss);
@@ -423,13 +366,10 @@ function kuramaRoar(boss, b) {
     eff(e, "weakness", 160, 1);
     try {
       e.setOnFire(4, true);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 }
 
-// Close range: a spinning tail sweep around the beast.
 function tailSwipe(boss, b) {
   const dim = boss.dimension;
   api.sound(dim, "mob.ravager.attack", boss.location, 2, 0.6);
@@ -438,7 +378,6 @@ function tailSwipe(boss, b) {
   blast(boss, boss.location, 6.5, pw(b, 7), 2.4);
 }
 
-// Long range: leaps at a fleeing target and slams down.
 function leapSlam(boss, b, t) {
   const dim = boss.dimension;
   const d = api.sub(t.location, boss.location);
@@ -457,9 +396,6 @@ function leapSlam(boss, b, t) {
   }, 22);
 }
 
-// ---------------------------------------------------------------------------
-// Boss brain (runs every 10 ticks)
-// ---------------------------------------------------------------------------
 function updateBoss(boss, now) {
   const id = beastIdOf(boss);
   const b = BEASTS[id];
@@ -468,12 +404,10 @@ function updateBoss(boss, now) {
     st = { next: now + 40, nextSwipe: now, nextLeap: now + 60, enraged: false };
     bossState.set(boss.id, st);
   }
-  // Chakra aura + natural toughness
   api.particle(boss.dimension, "aegis:beast_aura", boss.location, b.color);
-  if (beingSealed.has(boss.id) || npcSealed(boss)) return; // bound by sealing chains / the Five Elements Seal
+  if (beingSealed.has(boss.id) || npcSealed(boss)) return;
   if (!boss.getEffect?.("resistance")) eff(boss, "resistance", 999999, st.enraged ? 1 : 0, false);
 
-  // Phase 2 at half health
   try {
     const h = boss.getComponent("minecraft:health");
     if (!st.enraged && h.currentValue <= h.effectiveMax * 0.5) {
@@ -484,21 +418,18 @@ function updateBoss(boss, now) {
       eff(boss, "regeneration", 200, 2, false);
       roar(boss, b);
       beastAwakenFx(boss, b.color);
-      st.next = now; // attacks right away
+      st.next = now;
       for (const p of playersNear(boss.dimension, boss.location, 48, boss)) {
         showTitle(p, `${b.text}${b.name}`, { subtitle: "§cis enraged!", fadeInDuration: 2, stayDuration: 40, fadeOutDuration: 10 });
       }
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 
   const target = nearestTarget(boss);
   if (!target) return;
   const d = api.sub(target.location, boss.location);
   const dist = Math.sqrt(d.x * d.x + d.z * d.z);
 
-  // Reactive moves on their own cooldowns
   if (dist < 6 && now >= st.nextSwipe) {
     tailSwipe(boss, b);
     st.nextSwipe = now + (st.enraged ? 30 : 50);
@@ -517,11 +448,7 @@ function updateBoss(boss, now) {
   st.next = now + Math.floor(base * (st.enraged ? 0.6 : 1) * (0.8 + Math.random() * 0.4));
 }
 
-// ---------------------------------------------------------------------------
-// Summoning
-// ---------------------------------------------------------------------------
 function rollBeastId() {
-  // a beast sealed inside a Jinchūriki can't be summoned (unless every beast is taken)
   let entries = Object.entries(BEASTS).filter(([id]) => !holderOf(id)).map(([id, b]) => [id, 10 - b.tails]);
   if (!entries.length) entries = Object.entries(BEASTS).map(([id, b]) => [id, 10 - b.tails]);
   const total = entries.reduce((s, [, wt]) => s + wt, 0);
@@ -555,22 +482,18 @@ function summonBeast(player, id) {
       roar(boss, b);
       beastAwakenFx(boss, b.color);
       api.particle(dim, "aegis:beast_burst", api.add(spot, { x: 0, y: 2, z: 0 }), b.color);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     world.sendMessage(`§c${fullName(b)}§c has been released!`);
     try {
       for (const p of dim.getPlayers({ location: spot, maxDistance: 64 })) {
         showTitle(p, `${b.text}${b.name}`, { subtitle: `§7${b.title}`, fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 15 });
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 60);
 }
 
 function useSummonScroll(player) {
-  const loose = rampageHolder(); // only one Tailed Beast in the world at a time
+  const loose = rampageHolder();
   if (loose) {
     player.sendMessage(rampageText(loose));
     player.onScreenDisplay.setActionBar("§cAnother Tailed Beast is already loose.");
@@ -588,9 +511,6 @@ function useSummonScroll(player) {
   summonBeast(player, rollBeastId());
 }
 
-// ---------------------------------------------------------------------------
-// Jinchūriki
-// ---------------------------------------------------------------------------
 function hasItem(player, typeId) {
   const inv = player.getComponent("minecraft:inventory")?.container;
   if (!inv) return true;
@@ -612,7 +532,6 @@ function freshCloak(typeId) {
   return stack;
 }
 
-// Turns this player's cloak of the other form (V1 ↔ mastered) into `want`, in the inventory and on the chest.
 function swapCloak(player, id, want) {
   const forms = [cloakItemOf(id, false), cloakItemOf(id, true)];
   try {
@@ -625,9 +544,7 @@ function swapCloak(player, id, want) {
     }
     const worn = chestItem(player)?.typeId;
     if (worn !== want && forms.includes(worn)) player.getComponent("minecraft:equippable").setEquipment("Chest", freshCloak(want));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function giveCloak(player) {
@@ -638,9 +555,7 @@ function giveCloak(player) {
   if (hasItem(player, want)) return;
   try {
     player.getComponent("minecraft:inventory").container.addItem(freshCloak(want));
-  } catch {
-    /* inventory full — retried on next spawn */
-  }
+  } catch {}
 }
 
 function removeCloak(player) {
@@ -649,13 +564,10 @@ function removeCloak(player) {
   if (isCloakItem(chestItem(player)?.typeId)) {
     try {
       player.getComponent("minecraft:equippable").setEquipment("Chest", undefined);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// Takes the cloak off and puts it back in the inventory (or drops it if full).
 function unequipCloak(player) {
   const item = chestItem(player);
   if (!item) return;
@@ -663,9 +575,7 @@ function unequipCloak(player) {
     player.getComponent("minecraft:equippable").setEquipment("Chest", undefined);
     const left = player.getComponent("minecraft:inventory").container.addItem(item);
     if (left) player.dimension.spawnItem(left, player.location);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 export function sealInto(player, id, sealer) {
@@ -709,7 +619,7 @@ function release(player) {
 function startTransformation(player, b) {
   cloakActive.add(player.id);
   sneak.delete(player.id);
-  api.refreshEffects?.(player); // the shroud's extra hearts and beast eyes (merged by clans.js)
+  api.refreshEffects?.(player);
   jinTransform(player, b, isBijuuMastered(player), () => cloakActive.has(player.id));
 }
 
@@ -723,19 +633,14 @@ function endTransformation(player) {
   try {
     player.removeEffect("health_boost");
     player.removeEffect("night_vision");
-  } catch {
-    /* ignore */
-  }
-  api.refreshEffects?.(player); // back to the clan / Vitality levels
+  } catch {}
+  api.refreshEffects?.(player);
 }
 
-// ---------------------------------------------------------------------------
-// Sneak input while transformed (checked every tick): a double tap is the Beast Art, a hold charges the bomb.
-// ---------------------------------------------------------------------------
-const sneak = new Map(); // player id -> { down, since, taps: [ticks], art }
-const joinedAt = new Map(); // player id -> tick they (re)spawned
-const TAP_WINDOW = 9;    // two presses within this many ticks
-const HOLD_BOMB = 8;     // the bomb starts charging after holding this long
+const sneak = new Map();
+const joinedAt = new Map();
+const TAP_WINDOW = 9;
+const HOLD_BOMB = 8;
 
 function updateSneak(player, b) {
   const now = system.currentTick;
@@ -748,7 +653,7 @@ function updateSneak(player, b) {
     s.taps.push(now);
     if (s.taps.length >= 2 && !inCinematic(player)) {
       s.taps = [];
-      s.art = true; // this press was the art, not a bomb
+      s.art = true;
       beastArt(player, sealedBeastId(player), b, isBijuuMastered(player));
     }
   } else if (!player.isSneaking && s.down) {
@@ -757,13 +662,11 @@ function updateSneak(player, b) {
   }
 }
 
-// Held long enough for the bomb (and not the second press of a double tap)?
 function holdingForBomb(player) {
   const s = sneak.get(player.id);
   return !!s && s.down && !s.art && system.currentTick - s.since >= HOLD_BOMB && !inCinematic(player);
 }
 
-// Hold sneak while transformed: the orb forms and grows for 1.25 s (three stages), then fires.
 const BOMB_CHARGE = 25;
 const BOMB = { normal: { cost: 60, cd: 280, dmg: 40, radius: 7 }, mastered: { cost: 30, cd: 160, dmg: 60, radius: 9 } };
 const BOMB_STAGES = [[0, "aegis:bomb_grow_1", 0.55], [10, "aegis:bomb_grow_2", 1.0], [20, "aegis:bomb_grow_3", 1.6]];
@@ -792,13 +695,11 @@ function updateBombCharge(player, b) {
     bombCharge.set(player.id, ch);
   }
   ch.ticks += 5;
-  const stage = BOMB_STAGES.find(([t]) => t > 0 && t === ch.ticks); // the orb grows
+  const stage = BOMB_STAGES.find(([t]) => t > 0 && t === ch.ticks);
   if (stage) {
     try {
       ch.orb?.triggerEvent(stage[1]);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     ch.scale = stage[2];
     api.sound(player.dimension, "aegis.charge", player.location, 0.8, 0.8 + stage[2] * 0.3);
   }
@@ -813,7 +714,6 @@ function updateBombCharge(player, b) {
   api.startCooldown(player, "bijuudama", stats.cd);
   api.anim(player, "animation.aegis.both_palms");
   const big = mastered ? 2.1 : 1.6;
-  // fly from the orb toward whatever the crosshair is on (the orb hangs above the eyes)
   const start = front();
   let aim = api.add(player.getHeadLocation(), api.scale(player.getViewDirection(), 30));
   try {
@@ -823,9 +723,7 @@ function updateBombCharge(player, b) {
       const blk = player.getBlockFromViewDirection({ maxDistance: 40 });
       if (blk) aim = api.add(blk.block.location, { x: 0.5, y: 0.5, z: 0.5 });
     }
-  } catch {
-    /* keep the straight line */
-  }
+  } catch {}
   api.launchProjectile(player, start, api.sub(aim, start), {
     speed: 1.5, maxAge: 50, damage: stats.dmg, radius: stats.radius, knock: 3, fire: 0,
     orbEvent: mastered ? "aegis:as_bijuudama_big" : "aegis:bomb_grow_3", orbOffset: 0.25 * big,
@@ -836,7 +734,6 @@ function updateBombCharge(player, b) {
   player.onScreenDisplay.setActionBar("§5Tailed Beast Bomb!");
 }
 
-// Every 5 ticks: wearing your own cloak = Tailed Beast Mode.
 function updateCloak(player) {
   const worn = chestItem(player)?.typeId;
   const id = sealedBeastId(player);
@@ -854,12 +751,12 @@ function updateCloak(player) {
   }
   const mastered = isBijuuMastered(player);
   if (worn !== cloakItemOf(id, mastered)) {
-    swapCloak(player, id, cloakItemOf(id, mastered)); // mastered since (or mastery reset): the other form
+    swapCloak(player, id, cloakItemOf(id, mastered));
     return;
   }
   const b = BEASTS[id];
   if (!cloakActive.has(player.id)) {
-    if (system.currentTick - (joinedAt.get(player.id) ?? -1e9) < 40) return; // let the join reset run first
+    if (system.currentTick - (joinedAt.get(player.id) ?? -1e9) < 40) return;
     if (api.getChakra(player) < 20) {
       unequipCloak(player);
       player.onScreenDisplay.setActionBar("§cNot enough chakra to transform!");
@@ -867,13 +764,11 @@ function updateCloak(player) {
     }
     startTransformation(player, b);
   }
-  let drain = mastered ? 0 : 2; // per second — a mastered beast lends its chakra freely
+  let drain = mastered ? 0 : 2;
   try {
-    if (!mastered && player.getDynamicProperty("aegis:clan") === "uzumaki") drain = 1; // Uzumaki chakra
-  } catch {
-    /* ignore */
-  }
-  if (inCinematic(player)) drain = 0; // not while the shroud is still forming
+    if (!mastered && player.getDynamicProperty("aegis:clan") === "uzumaki") drain = 1;
+  } catch {}
+  if (inCinematic(player)) drain = 0;
   const c = api.getChakra(player) - drain * 0.25;
   api.setChakra(player, c);
   if (c <= 0) {
@@ -882,7 +777,6 @@ function updateCloak(player) {
     player.onScreenDisplay.setActionBar("§7Out of chakra — the transformation fades.");
     return;
   }
-  // short effects, refreshed while transformed so they end on their own (hearts and night vision: clans.js)
   eff(player, "strength", 30, mastered ? 3 : 2, false);
   eff(player, "speed", 30, mastered ? 2 : 1, false);
   eff(player, "resistance", 30, mastered ? 2 : 1, false);
@@ -890,8 +784,6 @@ function updateCloak(player) {
   eff(player, "regeneration", 30, mastered ? 1 : 0, false);
   if (mastered) eff(player, "fire_resistance", 30, 0, false);
   for (const [effect, amp] of CLOAK_PERKS[id] ?? []) eff(player, effect, 30, amp, false);
-  // the aura (v1.54): standing still, it rises from a ring round your feet so your own first-person view stays clear
-  // (it used to well up inside your head); on the move it streams out behind you as before
   const col = mastered ? [1, 0.85, 0.3] : b.color;
   api.particle(player.dimension, "aegis:beast_aura", auraSpot(player), b.color);
   if (system.currentTick % 10 < 5) api.particle(player.dimension, "aegis:jin_bubble", auraSpot(player), col);
@@ -903,15 +795,11 @@ function updateCloak(player) {
   updateBombCharge(player, b);
 }
 
-// Where a Jinchūriki's aura particles start: on the move, where they stand; standing still, a point on a ring round
-// their feet (lowered, so the rising chakra stays below and around the eyes instead of filling the camera).
 function auraSpot(player) {
   let v = { x: 0, z: 0 };
   try {
     v = player.getVelocity();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const l = player.location;
   if (Math.hypot(v.x, v.z) > 0.06) return l;
   const a = Math.random() * Math.PI * 2;
@@ -923,17 +811,13 @@ export function handleBijuuItemUse(player, itemStack) {
     useSummonScroll(player);
     return true;
   }
-  return false; // cloaks are worn (chest slot), not used
+  return false;
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function initBijuu(helpers) {
   api = helpers;
   initJinchuriki(helpers);
 
-  // Boss AI every 10 ticks
   system.runInterval(() => {
     const now = system.currentTick;
     for (const name of DIMENSIONS) {
@@ -947,9 +831,7 @@ export function initBijuu(helpers) {
         if (beastIdOf(boss)) {
           try {
             updateBoss(boss, now);
-          } catch {
-            /* ignore one bad tick */
-          }
+          } catch {}
         }
       }
     }
@@ -957,7 +839,6 @@ export function initBijuu(helpers) {
 
   system.runInterval(tickTrials, 20);
 
-  // A Jinchūriki who dies 3 times loses their Tailed Beast: it breaks free where they fell.
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     if (deadEntity.typeId !== "minecraft:player") return;
     const player = deadEntity;
@@ -981,27 +862,20 @@ export function initBijuu(helpers) {
         const boss = dim.spawnEntity(`aegis:${id}`, at);
         roar(boss, b);
         beastAwakenFx(boss, b.color);
-      } catch {
-        /* unloaded — the beast is simply gone */
-      }
+      } catch {}
     }, 20);
   });
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     if (deadEntity.typeId === "minecraft:player" && trials.has(deadEntity.id)) endTrial(deadEntity.id, "§cYou fell. The seal closes again…");
   });
 
-  // Tailed Beast Mode upkeep every 5 ticks
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       try {
         updateCloak(player);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 5);
-  // Every tick: the transformation starts the moment the cloak goes on (in step with the cloak's form animation),
-  // and the sneak taps / holds of transformed players are read.
   system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
       try {
@@ -1011,13 +885,10 @@ export function initBijuu(helpers) {
         } else if (isCloakItem(chestItem(player)?.typeId) && sealedBeastId(player)) {
           updateCloak(player);
         }
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 1);
 
-  // Killing blow seals the beast.
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     const id = beastIdOf(deadEntity);
     if (!id) return;
@@ -1033,9 +904,7 @@ export function initBijuu(helpers) {
     try {
       api.particle(deadEntity.dimension, "aegis:beast_burst", api.add(deadEntity.location, { x: 0, y: 2, z: 0 }), b.color);
       api.sound(deadEntity.dimension, "mob.enderdragon.death", deadEntity.location, 1, 1.2);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     let killer = damageSource?.damagingEntity;
     if (killer?.typeId === "aegis:chakra_clone") {
       try {
@@ -1058,13 +927,12 @@ export function initBijuu(helpers) {
     if (mine && !holderOf(mine)) setHolder(mine, player);
     joinedAt.set(player.id, system.currentTick);
     if (initialSpawn) {
-      endTransformation(player); // back on the server: wearing the cloak transforms again, with its cinematic
+      endTransformation(player);
       jinCleanup(player);
     }
   });
 
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
-    // swap the old single cloak item for the beast-specific wearable one
     const inv = player.getComponent("minecraft:inventory")?.container;
     if (inv) for (let i = 0; i < inv.size; i++) if (inv.getItem(i)?.typeId === OLD_CLOAK_ITEM) inv.setItem(i, undefined);
     giveCloak(player);
@@ -1088,7 +956,6 @@ export function initBijuu(helpers) {
       const lines = Object.entries(BEASTS).map(([bid, b]) => `${fullName(b)}§7: ${holderOf(bid)?.name ? `§f${holderOf(bid).name}` : "§8free"}`);
       player.sendMessage(`§6Jinchūriki\n${lines.join("\n")}`);
     } else if (cmd === "free" && BEASTS[arg]) {
-      // admin: free a beast whose Jinchūriki left the server for good
       setHolder(arg, null);
       player.sendMessage(`§7${fullName(BEASTS[arg])}§7 has no Jinchūriki now.`);
     } else if (cmd === "info") {
@@ -1100,16 +967,12 @@ export function initBijuu(helpers) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Uzumaki Sealing Jutsu (Four Symbols Seal) — seal a weakened beast alive
-// ---------------------------------------------------------------------------
 const SEAL_COST = 150;
 const SEAL_TICKS = 60;
-const SEAL_STAT = 50; // Chakra and Vitality needed to seal a Tailed Beast (v1.54: was 100 each)
-const SEAL_AWAY_HP = 0.2; // an enemy this weak (ninja, Akatsuki, a legend) can be sealed away outright
+const SEAL_STAT = 50;
+const SEAL_AWAY_HP = 0.2;
 const SEAL_AWAY_COST = 60;
 
-// An enemy (not a Tailed Beast) the Uzumaki is looking at that's down to its last 20% of health.
 function beatenFoeInSight(player) {
   let hits = [];
   try {
@@ -1128,7 +991,6 @@ function beatenFoeInSight(player) {
   });
 }
 
-// Sealing Jutsu: golden chains drag a beaten enemy into the seal — defeated on the spot (loot, XP and all).
 function sealAway(player, foe) {
   const left = api.cooldownLeft(player, "uzumaki_seal_away");
   if (left > 0) return player.sendMessage(`§7The sealing jutsu is ready in ${(left / 20).toFixed(0)}s.`);
@@ -1154,13 +1016,11 @@ function sealAway(player, foe) {
     try {
       const h = foe.getComponent("minecraft:health");
       api.hurt(foe, h.currentValue + 100, player, "magic");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(dim, "aegis:jin_seal", foe.location);
   }, 22);
 }
-const beingSealed = new Set(); // beast entity ids
+const beingSealed = new Set();
 const GOLD = [1, 0.85, 0.3];
 
 const isUzumaki = (p) => {
@@ -1175,13 +1035,10 @@ function beastInSight(player) {
   try {
     const hit = player.getEntitiesFromViewDirection({ maxDistance: 32 }).map((h) => h.entity).find((e) => beastIdOf(e));
     if (hit) return hit;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return player.dimension.getEntities({ location: player.location, maxDistance: 16, families: ["tailed_beast"] }).find((e) => beastIdOf(e));
 }
 
-// Entry point (Uzumaki: sneak + use the Sealing Chains).
 export async function uzumakiSealMenu(player) {
   if (!isUzumaki(player)) return player.sendMessage("§cOnly the Uzumaki know this sealing jutsu.");
   const beast = beastInSight(player);
@@ -1203,9 +1060,7 @@ export async function uzumakiSealMenu(player) {
   try {
     const h = beast.getComponent("minecraft:health");
     hp = h.currentValue / h.effectiveMax;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const b = BEASTS[beastIdOf(beast)];
   if (hp > 0.5) return player.sendMessage(`§c${b.name} is too strong to seal — weaken it below half health first §7(${Math.round(hp * 100)}%)`);
   const left = api.cooldownLeft(player, "uzumaki_seal");
@@ -1248,7 +1103,6 @@ function sealRitual(sealer, beast, target) {
       if (!api.isValid(sealer) || !api.isValid(target)) return fail("the sealer or vessel left.");
       const d = api.sub(beast.location, sealer.location);
       if (d.x * d.x + d.y * d.y + d.z * d.z > 40 * 40) return fail("you moved too far away.");
-      // golden chains from the sealer and the vessel into the beast
       const mid = api.add(beast.location, { x: 0, y: 2, z: 0 });
       for (const from of [sealer, target]) {
         const a = api.add(from.location, { x: 0, y: 1, z: 0 });
@@ -1262,19 +1116,14 @@ function sealRitual(sealer, beast, target) {
       try {
         beast.addEffect("slowness", 20, { amplifier: 255, showParticles: false });
         beast.addEffect("weakness", 20, { amplifier: 10, showParticles: false });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       if (t < SEAL_TICKS) return;
-      // sealed!
       beingSealed.delete(beast.id);
       bossState.delete(beast.id);
       let maxHp = 1000;
       try {
         maxHp = beast.getComponent("minecraft:health").effectiveMax;
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.particle(dim, "aegis:beast_burst", mid, b.color);
       api.particle(dim, "aegis:beast_burst", mid, GOLD);
       api.sound(dim, "mob.enderdragon.growl", mid, 2, 0.6);
@@ -1283,16 +1132,12 @@ function sealRitual(sealer, beast, target) {
       beast.remove();
       api.particle(target.dimension, "aegis:beast_burst", api.add(target.location, { x: 0, y: 1, z: 0 }), GOLD);
       sealInto(target, id, sealer);
-      gainXp(sealer, beastXp(maxHp)); // (v1.61: twice the old XP, not four times)
+      gainXp(sealer, beastXp(maxHp));
     }, t);
   }
 }
 
-// ---------------------------------------------------------------------------
-// Opening the seal: an Uzumaki Jinchūriki faces the dark half of their beast.
-// Win and the beast is mastered (Tailed Beast Mode with no drain, regen, stronger buffs and bombs).
-// ---------------------------------------------------------------------------
-const trials = new Map(); // player id -> { entityId, deadline, dim }
+const trials = new Map();
 const TRIAL_SECONDS = 240;
 
 async function openSealMenu(player) {
@@ -1323,10 +1168,8 @@ function startTrial(player, id) {
     e.setDynamicProperty("aegis:trial_of", player.id);
     try {
       const hc = e.getComponent("minecraft:health");
-      hc.setCurrentValue(Math.round(hc.effectiveMax * 0.15)); // (60% of its pre-v1.61 health: the trial stays as hard as it was)
-    } catch {
-      /* ignore */
-    }
+      hc.setCurrentValue(Math.round(hc.effectiveMax * 0.15));
+    } catch {}
     api.particle(dim, "aegis:beast_burst", api.add(at, { x: 0, y: 2, z: 0 }), [0.15, 0.05, 0.2]);
     trials.set(player.id, { entityId: e.id, deadline: system.currentTick + TRIAL_SECONDS * 20, dim: dim.id });
     showTitle(player, "§8The Seal Opens", { subtitle: `§7Defeat the dark half of ${b.name}!`, fadeInDuration: 5, stayDuration: 60, fadeOutDuration: 15 });
@@ -1342,9 +1185,7 @@ function endTrial(pid, message) {
   trials.delete(pid);
   try {
     world.getEntity(tr.entityId)?.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const p = world.getAllPlayers().find((x) => x.id === pid);
   if (p) showTitle(p, "§cTrial failed", { subtitle: message, stayDuration: 50 });
 }
@@ -1367,7 +1208,7 @@ function masterBeast(player) {
   if (!id) return;
   const b = BEASTS[id];
   player.setDynamicProperty(MASTERED_PROP, true);
-  swapCloak(player, id, cloakItemOf(id, true)); // the cloak becomes Tailed Beast Chakra Mode
+  swapCloak(player, id, cloakItemOf(id, true));
   transformCinematic(player, { color: [1, 0.8, 0.25], title: `§6${b.name} Mastered`, subtitle: "§7Your Tailed Beast now fights alongside you" });
   api.particle(player.dimension, "aegis:beast_burst", api.add(player.location, { x: 0, y: 1, z: 0 }), GOLD);
   api.particle(player.dimension, "aegis:beast_burst", api.add(player.location, { x: 0, y: 1, z: 0 }), b.color);

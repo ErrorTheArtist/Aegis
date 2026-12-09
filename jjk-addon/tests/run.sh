@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Mock tests for the gameplay scripts (no Minecraft needed): copies behavior_pack/scripts to a temp folder as .mjs,
-# wires in the mock @minecraft/server and @minecraft/server-ui (tests/mock/), and runs every tests/test*.mjs.
-#   ./tests/run.sh            all tests
-#   ./tests/run.sh test2_moves   one test
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"
@@ -12,7 +8,6 @@ for m in server server-ui; do
   cp "$here/mock/$m.mjs" "$tmp/node_modules/@minecraft/$m/index.mjs"
   echo "{\"name\":\"@minecraft/$m\",\"type\":\"module\",\"exports\":\"./index.mjs\"}" > "$tmp/node_modules/@minecraft/$m/package.json"
 done
-# (.mjs copies, so Node really parses them as ES modules: `node --check file.js` can miss syntax errors here)
 for f in "$here/../behavior_pack/scripts/"*.js; do
   b=$(basename "$f" .js)
   sed -E 's#from "\./([a-z_0-9]+)\.js"#from "./\1.mjs"#' "$f" > "$tmp/$b.mjs"

@@ -1,17 +1,11 @@
-// Cursed energy (CE): the fuel for every technique. It regenerates every second — twice as fast while you sneak and
-// stand still (focusing) — and is shown on the action bar together with your health and grade:
-//   ❤ 18/20 | CE ||||||||||||| 120/200 | Grade 2 | ∞ INFINITY
-// The bar steps aside for a moment whenever an ability shows a message there. Players can hide it in the Record.
-// Heavenly Restriction has no cursed energy at all.
-
 import { world, system } from "@minecraft/server";
 import { getProp, setProp, now, barQuietUntil, health, alive } from "./core.js";
 import { maxCE, regenCE, gradeOf, gradeLabel } from "./grades.js";
 import { inCinematic } from "./cinematic.js";
 
-const pool = new Map(); // player id -> cursed energy (saved every few seconds)
-const still = new Map(); // player id -> last location (focusing check)
-export const statusHooks = []; // (player) => short text for the bar, or ""
+const pool = new Map();
+const still = new Map();
+export const statusHooks = [];
 
 export const isHeavenly = (p) => getProp(p, "technique") === "heavenly";
 export function getCE(p) {
@@ -49,9 +43,7 @@ export function hudLine(p) {
     try {
       const s = f(p);
       if (s) parts.push(s);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return parts.join(" §8| ");
 }
@@ -64,25 +56,20 @@ function focusing(p) {
 }
 
 export function initEnergy() {
-  // regeneration (1 s)
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       if (!alive(p) || isHeavenly(p) || !getProp(p, "technique")) continue;
       addCE(p, regenCE(p) * (focusing(p) ? 2 : 1));
     }
   }, 20);
-  // the bar (twice a second)
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       if (!getProp(p, "technique") || getProp(p, "hud_off", false) || now() < barQuietUntil(p) || inCinematic(p)) continue;
       try {
         p.onScreenDisplay.setActionBar(hudLine(p));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 10);
-  // save (5 s)
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) save(p);
   }, 100);

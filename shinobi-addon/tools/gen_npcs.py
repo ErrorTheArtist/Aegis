@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Generates NPCs: humanoid NPC entities + 16 procedural skins, summon animals (models),
-the creative-only NPC Spawner block, ramen + summon scroll items, loot tables and spawn rules.
-Run from the shinobi-addon folder:  python3 tools/gen_npcs.py
-"""
 import json
 import math
 import random
@@ -20,9 +16,6 @@ def w(path, obj):
         f.write("\n")
 
 
-# ---------------------------------------------------------------------------
-# Skins (64x64 standard humanoid layout)
-# ---------------------------------------------------------------------------
 class Skin:
     def __init__(self):
         self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -81,7 +74,7 @@ def humanoid(o):
     for leg in ("rleg", "lleg"):
         s.fill(leg, o["pants"])
         s.fill(leg, o.get("shoes", (40, 40, 50)), faces=("front", "back", "left", "right"), rows=(10, 12))
-    if "vest" in o:  # flak jacket front/back
+    if "vest" in o:
         for face in ("front", "back"):
             x, y, w_, h = s.part("body")[face]
             s.rect(x, y, 2, 10, o["vest"]); s.rect(x + 6, y, 2, 10, o["vest"])
@@ -97,7 +90,7 @@ def humanoid(o):
         for leg in ("rleg", "lleg"):
             x, y, w_, h = s.part(leg)["front"]
             s.rect(x, y, w_, 6, o["apron"])
-    if o.get("cloak"):  # Akatsuki: black cloak with red clouds, down to the knees, high collar
+    if o.get("cloak"):
         blk = (20, 20, 25)
         s.fill("body", blk)
         for arm in ("rarm", "larm"):
@@ -111,8 +104,7 @@ def humanoid(o):
             s.rect(x + cx, y + cy + 0, min(3, w_ - cx), 1, (200, 20, 25))
         for face in ("front", "left", "right", "back"):
             x, y, w_, h = s.part("head")[face]
-            s.rect(x, y + 6, w_, 2, blk)  # collar
-    # head features
+            s.rect(x, y + 6, w_, 2, blk)
     hair = o.get("hair")
     head = s.part("head")
     if hair:
@@ -133,15 +125,15 @@ def humanoid(o):
     white = o.get("sclera", (250, 250, 250))
     s.px(x + 1, y + 4, white); s.px(x + 2, y + 4, eye)
     s.px(x + 5, y + 4, eye); s.px(x + 6, y + 4, white)
-    if o.get("edo"):  # Edo Tensei: cracked, ashen face
+    if o.get("edo"):
         crack = (95, 88, 82)
         for px_, py_ in ((0, 3), (1, 3), (1, 5), (0, 6), (6, 3), (7, 3), (6, 5), (7, 6), (2, 6), (5, 6), (4, 7)):
             s.px(x + px_, y + py_, crack)
-    if o.get("marks"):  # Tobirama's red face markings
+    if o.get("marks"):
         red = (190, 35, 40)
         for px_, py_ in ((1, 5), (1, 6), (6, 5), (6, 6), (3, 7), (4, 7)):
             s.px(x + px_, y + py_, red)
-    if o.get("lock"):  # a lock of hair over one eye (Madara)
+    if o.get("lock"):
         s.rect(x + 5, y + 2, 3, 3, hair)
     if not o.get("cloak") and not o.get("mask"):
         s.rect(x + 3, y + 6, 2, 1, (150, 90, 80))
@@ -174,12 +166,12 @@ def humanoid(o):
         for face in ("front", "left", "right", "back"):
             fx, fy, fw, fh = head[face]
             s.rect(fx, fy, fw, 2, o["bandana"])
-    if o.get("whiskers"):  # Naruto's whisker marks
+    if o.get("whiskers"):
         for dy in (5, 6):
             s.px(x + 0, y + dy, (90, 60, 50)); s.px(x + 7, y + dy, (90, 60, 50))
-    if o.get("diamond"):  # Tsunade's forehead seal
+    if o.get("diamond"):
         s.px(x + 3, y + 3, (150, 60, 170)); s.px(x + 4, y + 3, (150, 60, 170))
-    if o.get("haori"):  # long coat over the outfit (Minato / Tsunade / Hokage)
+    if o.get("haori"):
         col, hem = o["haori"]
         for face in ("left", "right", "back"):
             bx, by, bw, bh = s.part("body")[face]
@@ -195,7 +187,7 @@ def humanoid(o):
                     lx_, ly_, lw_, lh_ = s.part(leg)[face]
                     for i in range(lw_):
                         s.px(lx_ + i, ly_ + 5 - (i % 2), hem)
-    if o.get("armor"):  # Warring States samurai armour: chest plate, shoulder guards, skirt plates
+    if o.get("armor"):
         col, trim = o["armor"]
         for face in ("front", "back", "left", "right"):
             bx, by, bw, bh = s.part("body")[face]
@@ -212,13 +204,13 @@ def humanoid(o):
             for face in ("front", "back", "left", "right"):
                 lx, ly, lw, lh = s.part(leg)[face]
                 s.rect(lx, ly + 2, lw, 1, trim)
-    if o.get("fur"):  # Tobirama's white fur collar
+    if o.get("fur"):
         for face in ("front", "back", "left", "right"):
             bx, by, bw, bh = s.part("body")[face]
             s.rect(bx, by, bw, 2, o["fur"])
         for arm in ("rarm", "larm"):
             s.fill(arm, o["fur"], rows=(0, 1))
-    if o.get("rope"):  # Sound ninja purple rope belt
+    if o.get("rope"):
         for face in ("front", "back", "left", "right"):
             bx, by, bw, bh = s.part("body")[face]
             s.rect(bx, by + 9, bw, 2, (120, 60, 160))
@@ -243,7 +235,6 @@ SKINS = [
     ("kisame", dict(skin=(110, 140, 170), hair=(40, 60, 120), cloak=True, top=(20, 20, 25), pants=(30, 30, 50), eyes=(240, 240, 240), band=((30, 30, 40), STEEL), slashed=True)),
     ("deidara", dict(hair=(240, 210, 90), cloak=True, top=(20, 20, 25), pants=(30, 30, 50), eyes=(60, 120, 200), long_hair=True, band=((30, 30, 40), STEEL), slashed=True)),
     ("chunin", dict(hair=(80, 55, 35), top=(40, 50, 90), pants=(40, 50, 90), vest=(80, 110, 60), band=((40, 60, 140), STEEL))),
-    # --- legendary bosses (NPC Spawner only) ---
     ("naruto", dict(hair=(250, 205, 50), top=(240, 120, 30), sleeve=(30, 30, 35), sleeve_len=4, pants=(240, 120, 30), eyes=(60, 120, 230),
                     band=((30, 30, 40), STEEL), whiskers=True, hair_side=4, bangs=3)),
     ("sasuke", dict(hair=(20, 20, 30), top=(235, 235, 235), sleeve_len=11, pants=(40, 40, 60), rope=True, eyes=(210, 20, 20), hair_back=8, hair_side=5, bangs=3)),
@@ -253,7 +244,6 @@ SKINS = [
                       belt=(200, 30, 30), skin=(210, 170, 135))),
     ("minato", dict(hair=(250, 215, 70), top=(40, 50, 90), pants=(40, 50, 90), vest=(80, 110, 60), band=((40, 60, 140), STEEL),
                     haori=((245, 245, 245), (210, 40, 30)), eyes=(60, 120, 230), hair_side=5, bangs=3)),
-    # the rest of the Akatsuki (hand-made skins in tools/skins/)
     ("pain", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
     ("konan", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
     ("hidan", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
@@ -262,7 +252,6 @@ SKINS = [
     ("sasori", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
     ("zetsu", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
     ("tobi", dict(hair=(30, 30, 30), cloak=True, top=(20, 20, 25), pants=(30, 30, 50))),
-    # Edo Tensei: the founders (reanimated — ashen, cracked skin, black sclera)
     ("madara", dict(sleeve_len=11, skin=(196, 186, 176), edo=True, sclera=(25, 22, 24), eyes=(210, 25, 30), hair=(22, 20, 26), long_hair=True, hair_back=8,
                     hair_side=7, bangs=3, lock=True, top=(40, 40, 70), pants=(40, 40, 70), armor=((150, 30, 30), (95, 15, 20)), shoes=(35, 30, 30))),
     ("hashirama", dict(sleeve_len=11, skin=(198, 186, 172), edo=True, sclera=(25, 22, 24), eyes=(90, 60, 40), hair=(55, 38, 28), long_hair=True, hair_back=8,
@@ -270,10 +259,7 @@ SKINS = [
     ("tobirama", dict(sleeve_len=11, skin=(200, 192, 182), edo=True, sclera=(25, 22, 24), eyes=(190, 30, 40), hair=(225, 228, 232), hair_side=4, bangs=3,
                       top=(30, 30, 45), pants=(30, 30, 45), armor=((45, 75, 150), (25, 40, 90)), fur=(240, 240, 240), marks=True,
                       band=((40, 60, 140), STEEL))),
-    # v1.46: the Travelling Merchant (hand-painted by tools/gen_npc_gear.py; this is only the fallback). Append new skins
-    # at the end — the index is stored on every NPC (aegis:skin).
     ("merchant", dict(hair=(120, 112, 106), top=(176, 120, 52), sleeve_len=6, pants=(86, 72, 62), belt=(46, 58, 98), shoes=(198, 170, 106))),
-    # v1.49 (hand-painted by tools/gen_npc_models.py; these are only fallbacks): the Leaf kunoichi, and the Hidden Sand
     ("chunin_f", dict(hair=(132, 56, 40), top=(40, 50, 92), pants=(40, 50, 92), vest=(80, 110, 60), band=((40, 60, 140), STEEL), long_hair=True)),
     ("kazekage", dict(hair=(178, 54, 44), top=(240, 240, 240), sleeve_len=11, pants=(190, 160, 110), hat=((240, 240, 240), (40, 150, 120)), belt=(40, 150, 120))),
     ("sand_shinobi", dict(hair=(228, 214, 180), top=(192, 158, 102), pants=(112, 94, 74), band=((84, 64, 48), STEEL))),
@@ -281,7 +267,6 @@ SKINS = [
     ("puppeteer", dict(hair=(38, 36, 46), top=(38, 36, 46), sleeve_len=11, pants=(38, 36, 46), belt=(92, 70, 52))),
     ("sand_genin_a", dict(hair=(92, 64, 44), top=(226, 206, 166), pants=(126, 104, 78), belt=(58, 112, 138), band=((84, 64, 48), STEEL))),
     ("sand_genin_b", dict(hair=(42, 36, 42), top=(178, 194, 204), pants=(84, 92, 104), band=((84, 64, 48), STEEL))),
-    # v1.50: the Mist, Cloud, Stone and Rain villages (gen_npc_models.py) — leaders, shinobi, jōnin, weaponsmiths, genin
     ("mizukage", dict(hair=(150, 64, 40), top=(240, 240, 240), sleeve_len=11, pants=(55, 45, 110), hat=((240, 240, 240), (40, 100, 210)), belt=(40, 100, 210), long_hair=True)),
     ("raikage", dict(skin=(128, 84, 58), hair=(242, 242, 238), top=(240, 240, 240), sleeve_len=2, pants=(35, 35, 40), hat=((240, 240, 240), (240, 200, 40)), belt=(240, 200, 40))),
     ("tsuchikage", dict(hair=(236, 236, 232), top=(240, 240, 240), sleeve_len=11, pants=(80, 100, 55), hat=((240, 240, 240), (125, 90, 50)), belt=(125, 90, 50))),
@@ -306,15 +291,12 @@ SKINS = [
     ("stone_genin_b", dict(hair=(36, 32, 36), top=(130, 94, 64), pants=(80, 62, 50), band=((118, 42, 38), STEEL))),
     ("rain_genin_a", dict(hair=(50, 48, 60), top=(110, 118, 134), pants=(54, 58, 68), band=((62, 66, 78), STEEL))),
     ("rain_genin_b", dict(hair=(92, 62, 112), top=(150, 132, 172), pants=(64, 62, 78), band=((62, 66, 78), STEEL))),
-    # v1.51: the villages' legends (gen_npc_models.py) — Gaara, Zabuza, Killer B, Ōnoki, Hanzō of the Salamander
     ("gaara", dict(hair=(178, 54, 44), top=(122, 34, 40), sleeve_len=11, pants=(46, 40, 44), vest=(156, 146, 124))),
     ("zabuza", dict(hair=(28, 28, 34), top=(226, 198, 176), pants=(72, 84, 100), band=((42, 50, 66), STEEL), mask="lower")),
     ("killer_bee", dict(skin=(112, 74, 52), hair=(234, 222, 176), top=(40, 40, 46), pants=(46, 46, 52), vest=(234, 228, 210), band=((44, 44, 52), STEEL))),
     ("onoki", dict(hair=(236, 236, 232), top=(96, 112, 64), sleeve_len=11, pants=(150, 50, 44), belt=(118, 84, 52))),
     ("hanzo", dict(hair=(38, 38, 46), top=(54, 52, 60), sleeve_len=11, pants=(38, 38, 44), mask="lower", long_hair=True)),
-    # v1.52: the Travel Master (Fast Travel; gen_npc_models.py)
     ("travel_master", dict(hair=(92, 62, 40), top=(38, 98, 106), sleeve_len=8, pants=(62, 60, 70), belt=(104, 72, 44))),
-    # v1.55: the new legends (skins 70-75; their models are in tools/gen_npc_models.py)
     ("kakashi", dict(hair=(206, 210, 216), top=(84, 110, 66), pants=(40, 46, 70), mask="lower")),
     ("guy", dict(hair=(24, 24, 30), top=(64, 140, 62), pants=(64, 140, 62))),
     ("jiraiya", dict(hair=(238, 238, 232), top=(98, 110, 58), pants=(98, 110, 58))),
@@ -324,12 +306,10 @@ SKINS = [
 ]
 (RP / "textures" / "entity" / "aegis" / "npc").mkdir(parents=True, exist_ok=True)
 for name, o in SKINS:
-    custom = Path(__file__).parent / "skins" / f"{name}.png"  # hand-made skins override the generated ones
+    custom = Path(__file__).parent / "skins" / f"{name}.png"
     (Image.open(custom).convert("RGBA") if custom.exists() else humanoid(o)).save(RP / "textures" / "entity" / "aegis" / "npc" / f"{name}.png")
 
 skin_tex = {f"s{i}": f"textures/entity/aegis/npc/{n}" for i, (n, _) in enumerate(SKINS)}
-# 3D gear worn over some skins (tools/gen_npc_gear.py + tools/gen_npc_models.py)
-# (every skin that has a gear model of its own: resource_pack/models/entity/gear_<name>.geo.json)
 GEAR = {n: i for i, (n, _) in enumerate(SKINS) if (RP / "models" / "entity" / f"gear_{n}.geo.json").exists()}
 w(RP / "render_controllers" / "npc.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
     "controller.render.aegis.npc": {
@@ -351,7 +331,6 @@ def client_humanoid(ident, egg):
         "textures": {**skin_tex, **{f"gear_{n}": f"textures/entity/aegis/npc/gear_{n}" for n in GEAR}},
         "geometry": {"default": "geometry.humanoid.custom", **{f"gear_{n}": f"geometry.aegis.gear_{n}" for n in GEAR}},
         "animations": {**HUMANOID_ANIMS, "gear": "animation.aegis.npc_gear.flutter"},
-        # the vanilla walk cycle reads variable.tcos0 — mobs have to compute it themselves, or the legs never move
         "scripts": {"pre_animation": WALK_PRE, "animate": list(HUMANOID_ANIMS) + ["gear"]},
         "render_controllers": ["controller.render.aegis.npc",
                                *({f"controller.render.aegis.npc_gear_{n}": f"q.property('aegis:skin') == {i}"} for n, i in GEAR.items())],
@@ -391,7 +370,6 @@ def entity(ident, comps, groups=None, events=None, spawnable=True, props=True):
         "components": comps, "events": {**COMMON_EVENTS, **(events or {})}}})
 
 
-# Friendly NPCs (shops, mission desk, proctor, clan elder)
 entity("npc", {**BASE_MOVE, **TALK,
     "minecraft:type_family": {"family": ["npc_ninja", "npc"]},
     "minecraft:health": {"value": 40, "max": 40},
@@ -405,9 +383,6 @@ entity("npc", {**BASE_MOVE, **TALK,
     "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.2}}, spawnable=True)
 client_humanoid("npc", ("#4a6a3a", "#2a3a6a"))
 
-# Hostile ninja: rogue / sound / anbu tiers
-# (v1.54: balanced for a level-1 shinobi with only the starter kit — a rogue takes ~3 Kusanagi hits, and it takes
-# ~6 of its hits to bring down a fresh 20-HP player)
 TIER = {
     "rogue": {"minecraft:health": {"value": 20, "max": 20}, "minecraft:attack": {"damage": 3}},
     "sound": {"minecraft:health": {"value": 24, "max": 24}, "minecraft:attack": {"damage": 3}},
@@ -438,13 +413,11 @@ entity("hostile_ninja", {**BASE_MOVE,
 client_humanoid("hostile_ninja", ("#5a5a5f", "#8a2020"))
 
 def equip(name, item):
-    """Component group that puts a weapon in the NPC's hand (drawn through the item's attachable); it never drops."""
     w(BP / "loot_tables" / "equipment" / f"aegis_{name}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": item, "weight": 1}]}]})
     return {"minecraft:equipment": {"table": f"loot_tables/equipment/aegis_{name}.json",
                                     "slot_drop_chance": [{"slot": "slot.weapon.mainhand", "drop_chance": 0.0}]}}
 
 
-# Akatsuki bosses (like every hostile here, they ignore players with a grace period: the aegis_grace tag)
 entity("akatsuki", {**BASE_MOVE,
     "minecraft:type_family": {"family": ["akatsuki", "ninja", "monster", "mob"]},
     "minecraft:health": {"value": 500, "max": 500},
@@ -461,7 +434,6 @@ entity("akatsuki", {**BASE_MOVE,
     "minecraft:follow_range": {"value": 48},
     "minecraft:behavior.melee_attack": {"priority": 2, "speed_multiplier": 1.05, "track_target": True},
     "minecraft:behavior.hurt_by_target": {"priority": 1},
-    # (v1.56: nor do they hunt a player who has joined the Akatsuki — the aegis_akatsuki tag)
     "minecraft:behavior.nearest_attackable_target": {"priority": 3, "must_see": False, "reselect_targets": True, "within_radius": 40,
         "entity_types": [{"filters": {"any_of": [{"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_tag", "subject": "other", "operator": "!=", "value": "aegis_grace"},
                                                              {"test": "has_tag", "subject": "other", "operator": "!=", "value": "aegis_akatsuki"}]},
@@ -474,17 +446,12 @@ entity("akatsuki", {**BASE_MOVE,
             "aegis:equip_kisame": {"add": {"component_groups": ["aegis:equip_kisame"]}}})
 client_humanoid("akatsuki", ("#141418", "#c81419"))
 
-# Legendary bosses — only ever created by an NPC Spawner (no spawn rules).
 LEGEND_HP = {"naruto": 900, "sasuke": 850, "tsunade": 950, "sarutobi": 800, "minato": 750, "madara": 1800,
              "gaara": 950, "zabuza": 850, "killer_bee": 1000, "onoki": 900, "hanzo": 900,
-             # v1.55
              "kakashi": 1000, "guy": 1100, "jiraiya": 1050, "orochimaru": 1100, "hashirama": 1700, "tobirama": 1300,
              "obito": 2600, "kaguya": 3000}
-LEGEND_EQUIP = {"sasuke": "aegis:kusanagi_drawn", "zabuza": "aegis:kubikiribocho",   # what they hold (it never drops)
+LEGEND_EQUIP = {"sasuke": "aegis:kusanagi_drawn", "zabuza": "aegis:kubikiribocho",
                 "orochimaru": "aegis:kusanagi_drawn", "tobirama": "aegis:raijin_sword", "obito": "aegis:gunbai"}
-# v1.54: a legend from a spawner waits calmly ("aegis:calm") until a player talks to it and accepts its challenge
-# ("aegis:challenge" → fighting). While calm it can't be hurt by players and hunts hostile ninja instead — except
-# Madara ("aegis:calm_madara"), who sides with them. legends.js switches the states.
 PLAYER_FOE = {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_tag", "subject": "other", "operator": "!=", "value": "aegis_grace"}]}
 NOT_PLAYER = {"test": "is_family", "subject": "other", "operator": "!=", "value": "player"}
 CALM_SENSOR = {"minecraft:damage_sensor": {"triggers": [{"cause": "fall", "deals_damage": "no"},
@@ -529,7 +496,6 @@ entity("legend", {**BASE_MOVE,
             "aegis:challenge": {"remove": {"component_groups": ["aegis:calm", "aegis:calm_madara"]}, "add": {"component_groups": ["aegis:fighting"]}}})
 client_humanoid("legend", ("#f0782a", "#1e1e28"))
 
-# Recruitable genin companion
 COMPANION_TAMED = {
     "minecraft:is_tamed": {},
     "minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.0, "start_distance": 8, "stop_distance": 3},
@@ -554,9 +520,6 @@ entity("genin", {**BASE_MOVE, **TALK,
     events={"aegis:tamed": {"add": {"component_groups": ["aegis:tamed"]}}})
 client_humanoid("genin", ("#f0782a", "#283c8c"))
 
-# ---------------------------------------------------------------------------
-# Summon animals: generated voxel models
-# ---------------------------------------------------------------------------
 MAIN, ACCENT, DARK, EYE = [0, 0], [0, 64], [0, 96], [64, 96]
 
 
@@ -631,7 +594,6 @@ def snake():
 
 
 def hound():
-    """A ninja hound (v1.55): a compact dog with a forehead protector on its brow, perked ears and a wagging tail."""
     b = [{"name": "body", "pivot": [0, 9, 0], "cubes": [cube([-4, 6, -7], [8, 7, 14], MAIN), cube([-3.5, 5.6, -6], [7, 2, 12], ACCENT)]},
          {"name": "head", "parent": "body", "pivot": [0, 12, -7], "cubes": [
              cube([-4, 9, -13], [8, 7, 7], MAIN), cube([-2.5, 9, -16], [5, 4, 3], ACCENT), cube([-1, 12, -16.3], [2, 1.2, 0.5], DARK),
@@ -647,7 +609,6 @@ def hound():
 
 
 def hawk():
-    """A summoned hawk (v1.55): brown wings and back, a white head with a yellow beak — it hovers and beats its wings."""
     b = [{"name": "body", "pivot": [0, 14, 0], "cubes": [cube([-3, 11, -5], [6, 6, 11], MAIN), cube([-2.5, 10.6, -4], [5, 2, 9], ACCENT)]},
          {"name": "head", "parent": "body", "pivot": [0, 16, -5], "cubes": [
              cube([-2.5, 15, -9], [5, 5, 5], ACCENT), cube([-1, 15.5, -11], [2, 2, 2], EYE),
@@ -666,13 +627,11 @@ ANIMALS = {
                         hp=90, dmg=4, speed=0.18, box=(1.2, 1.2), egg=("#ebf0f5", "#5a96e6")),
     "summon_snake": dict(name="Summoned Snake", build=snake, tex=((110, 60, 150), (230, 220, 200), (30, 20, 40), (250, 200, 40)), stripes=(80, 40, 110),
                          hp=70, dmg=7, speed=0.4, box=(1.0, 0.8), egg=("#6e3c96", "#e6dcc8")),
-    # v1.55
     "summon_hound": dict(name="Ninja Hound", build=hound, tex=((110, 80, 55), (225, 205, 175), (40, 45, 70), (30, 25, 25)), stripes=None,
                          hp=40, dmg=4, speed=0.42, box=(0.7, 0.85), egg=("#6e5037", "#e1cdaf")),
     "summon_hawk": dict(name="Summoned Hawk", build=hawk, tex=((120, 80, 50), (240, 238, 230), (60, 40, 25), (250, 200, 50)), stripes=None,
                         hp=50, dmg=6, speed=0.45, box=(0.8, 0.9), egg=("#785032", "#f0eee6")),
 }
-# v1.62: the boss summons of the Toad Sage and the Slug Princess (legend_titles.js) — the same animal, grown huge
 GIANT = {"summon_toad": dict(scale=3.2, hp=600, dmg=30), "summon_slug": dict(scale=3.0, hp=500, dmg=10)}
 anim_all = {}
 for aid, a in ANIMALS.items():
@@ -695,7 +654,7 @@ for aid, a in ANIMALS.items():
         ab["body"] = {"scale": [f"1 + math.sin(q.life_time * 120) * 0.03", 1, f"1 + math.sin(q.life_time * 120) * 0.03"]}
     if aid == "summon_hound":
         ab["tail"] = {"rotation": [25, "math.sin(q.life_time * 700) * 28", 0]}
-    if aid == "summon_hawk":   # it hovers a block up and beats its wings
+    if aid == "summon_hawk":
         ab["body"] = {"position": [0, "14 + math.sin(q.life_time * 220) * 1.5", 0]}
         ab["wing_l"] = {"rotation": [0, 0, "-15 + math.sin(q.life_time * 900) * 38"]}
         ab["wing_r"] = {"rotation": [0, 0, "15 - math.sin(q.life_time * 900) * 38"]}
@@ -741,9 +700,6 @@ for aid, a in ANIMALS.items():
         "events": events}})
 w(RP / "animations" / "summons.animation.json", {"format_version": "1.8.0", "animations": anim_all})
 
-# ---------------------------------------------------------------------------
-# Loot tables + natural spawning
-# ---------------------------------------------------------------------------
 def cnt(lo, hi):
     return [{"function": "set_count", "count": {"min": lo, "max": hi}}]
 
@@ -751,7 +707,6 @@ def cnt(lo, hi):
 w(BP / "loot_tables" / "entities" / "aegis_ninja.json", {"pools": [
     {"rolls": 1, "entries": [{"type": "item", "name": "aegis:ryo", "weight": 1, "functions": cnt(1, 3)}]},
     {"rolls": 1, "entries": [{"type": "item", "name": "aegis:kunai", "weight": 1, "functions": cnt(1, 4)}, {"type": "empty", "weight": 1}]},
-    # (blank scrolls dropped here until v1.46 — with crafting gone they had no use; their share went to "nothing")
     {"rolls": 1, "entries": [{"type": "item", "name": "aegis:chakra_pill", "weight": 3},
                              {"type": "item", "name": "aegis:shuriken", "weight": 2, "functions": cnt(2, 6)}, {"type": "empty", "weight": 8}]}]})
 w(BP / "loot_tables" / "entities" / "aegis_legend.json", {"pools": [
@@ -766,7 +721,6 @@ w(BP / "loot_tables" / "entities" / "aegis_akatsuki.json", {"pools": [
                              {"type": "empty", "weight": 4}]},
     {"rolls": 1, "entries": [{"type": "item", "name": "aegis:akatsuki_cloak", "weight": 1}, {"type": "item", "name": "aegis:akatsuki_hat", "weight": 1},
                              {"type": "empty", "weight": 2}]}]})
-# Rogue / Sound / Anbu ninja wander the overworld day and night (faction picked by script).
 w(BP / "spawn_rules" / "hostile_ninja.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {
     "description": {"identifier": "aegis:hostile_ninja", "population_control": "monster"},
     "conditions": [
@@ -778,7 +732,6 @@ w(BP / "spawn_rules" / "hostile_ninja.json", {"format_version": "1.8.0", "minecr
          "minecraft:herd": {"min_size": 1, "max_size": 1},
          "minecraft:density_limit": {"surface": 2},
          "minecraft:biome_filter": {"test": "has_biome_tag", "operator": "==", "value": "overworld"}}]}})
-# Rare Akatsuki (Itachi / Kisame / Deidara, picked by script) roaming the surface.
 w(BP / "spawn_rules" / "akatsuki.json", {"format_version": "1.8.0", "minecraft:spawn_rules": {
     "description": {"identifier": "aegis:akatsuki", "population_control": "monster"},
     "conditions": [{
@@ -790,9 +743,6 @@ w(BP / "spawn_rules" / "akatsuki.json", {"format_version": "1.8.0", "minecraft:s
         "minecraft:density_limit": {"surface": 1},
         "minecraft:biome_filter": {"test": "has_biome_tag", "operator": "==", "value": "overworld"}}]}})
 
-# ---------------------------------------------------------------------------
-# NPC Spawner block (creative only: no recipe, drops nothing)
-# ---------------------------------------------------------------------------
 w(BP / "blocks" / "npc_spawner.json", {"format_version": "1.21.60", "minecraft:block": {
     "description": {"identifier": "aegis:npc_spawner", "menu_category": {"category": "items"}},
     "components": {
@@ -819,9 +769,6 @@ for x, y in [(7, 5), (8, 5), (6, 6), (9, 6), (6, 7), (9, 7), (7, 8), (8, 8), (7,
 (RP / "textures" / "blocks" / "aegis").mkdir(parents=True, exist_ok=True)
 blk.save(RP / "textures" / "blocks" / "aegis" / "npc_spawner.png")
 
-# ---------------------------------------------------------------------------
-# Items: ramen + summoning scrolls
-# ---------------------------------------------------------------------------
 def item(ident, name, comps, category="items"):
     w(BP / "items" / f"{ident}.json", {"format_version": "1.21.60", "minecraft:item": {
         "description": {"identifier": f"aegis:{ident}", "menu_category": {"category": category}},
@@ -888,7 +835,6 @@ lang_path.write_text("\n".join(lines) + "\n")
 print("Generated NPCs:", len(SKINS), "skins,", len(ANIMALS), "summon animals, spawner block.")
 print("SKIN ORDER:", [n for n, _ in SKINS])
 
-# Detailed 32x32 icons (ramen, summon scrolls…) are drawn by gen_icons.py — re-draw them last.
 import subprocess
 import sys
 

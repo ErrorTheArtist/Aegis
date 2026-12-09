@@ -1,17 +1,9 @@
-// Construction (Mai Zen'in's technique) — the Zen'in clan's. You make matter out of nothing, at a price.
-//   Constructed Bullet      a revolver round made on the spot: 15 damage, wherever you aim (40 blocks).
-//   Barrier Plate           a plate of made matter: 8 extra health for 20 s, and a moment of toughness.
-//   Six-Shot Barrage        (Grade 2) six rounds in a second: 8 each, at whoever you aim at.
-//   Last Construction       (Grade 1) everything you have left: it costs a third of your health. You make one perfect
-//                           blade and cut — 40 damage through Infinity — then hold it: Strength II for 20 s.
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, aimed, effect, alive, health, bar, rayEnd, shake } from "./core.js";
 import { hurt } from "./combat.js";
 import { alongLine } from "./projectile.js";
 
 const BRASS = [0.95, 0.75, 0.35];
 
-// The first enemy along your aim (or the wall), as a hit-scan shot.
 function shoot(p, dmg, width = 0.9) {
   const dim = p.dimension;
   const from = V.add(eye(p), V.mul(look(p), 0.6));
@@ -57,9 +49,7 @@ function barrage(p) {
     if (t) {
       try {
         p.teleport(p.location, { facingLocation: mid(t) });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     shoot(p, 8, 1.1);
     return ++n < 6;

@@ -1,12 +1,3 @@
-// Idle Death Gamble (Hakari's technique) — of no clan. A gambler's technique: rough cursed energy, shutter doors, a
-// pachinko barrage — and a domain that hurts no one, but spins for a jackpot.
-//   Rough Energy                  a burst of rough cursed energy at the one you look at (1 in 8: a little jackpot, +20 CE).
-//   Shutter Doors                 two doors slam shut on the one you look at.
-//   Pachinko Rush                 (Grade 2) a spray of pachinko balls.
-//   Domain Expansion: Idle Death Gamble  (Grade 1) every 2 s the reels spin (1 in 4). JACKPOT: for 20 s your cursed
-//                                 energy never runs out, your body heals itself as fast as it's hurt, and you hit 25% harder.
-//                                 A jackpot ends the domain without burnout. No jackpot: you just gambled 70% of your CE.
-
 import { world } from "@minecraft/server";
 import { V, eye, look, fx, sound, task, aimed, mid, anim, COLOR, effect, bar, title, tell, now, alive, isPlayer, nameOf } from "./core.js";
 import { hurt, dmgHooks } from "./combat.js";
@@ -15,7 +6,7 @@ import { addCE, setCE, statusHooks } from "./energy.js";
 import { maxCE } from "./grades.js";
 import { projectile } from "./projectile.js";
 
-const jackpot = new Map(); // caster id -> tick
+const jackpot = new Map();
 export const inJackpot = (p) => (jackpot.get(p?.id) ?? 0) > now();
 dmgHooks.push((caster) => (inJackpot(caster) ? 1.25 : 1));
 statusHooks.push((p) => {
@@ -87,10 +78,7 @@ export function hitJackpot(p) {
   sound(p.dimension, "random.totem", p.location, 0.6, 1.4);
   try {
     world.sendMessage(`§a✦ ${nameOf(p)} hit the JACKPOT!`);
-  } catch {
-    /* ignore */
-  }
-  // for the next 20 s: a full CE pool and Regeneration IV, refreshed every second
+  } catch {}
   task((age) => {
     if (!alive(p) || !inJackpot(p)) return false;
     if (age % 20 === 0) {

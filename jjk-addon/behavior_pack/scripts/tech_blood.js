@@ -1,9 +1,3 @@
-// Blood Manipulation (the Kamo clan's technique / Choso's).
-//   Piercing Blood            a hypersonic beam of compressed blood: everyone along 20 blocks.
-//   Convergence               your blood rushes: 20 s of speed, strength and haste.
-//   Supernova                 (Grade 2) blood orbs burst around you.
-//   Flowing Red Scale: Stack  (Grade 1) 20 s far beyond your limits — then 5 s of weakness.
-
 import { V, eye, look, fx, sound, task, mid, knock, anim, COLOR, rayEnd, effect, foes, alive } from "./core.js";
 import { hurt } from "./combat.js";
 import { alongLine } from "./projectile.js";

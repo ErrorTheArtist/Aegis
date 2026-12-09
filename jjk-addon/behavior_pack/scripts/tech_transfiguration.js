@@ -1,10 +1,3 @@
-// Idle Transfiguration (Mahito's technique) — of no clan. You perceive the soul, and reshape it with a touch.
-//   Soul Touch                       touch the one in front of you and twist their soul.
-//   Body Repel                       spikes burst out of your body; you harden for a moment.
-//   Polymorphic Soul Isomer          (Grade 2) two transfigured humans burst out of you and fight for 20 s.
-//   Self-Embodiment of Perfection    (Grade 1) Domain Expansion: everyone inside is touched, again and again — and
-//                                    whoever is still inside when it ends takes the final touch.
-
 import { V, fx, sound, aimed, inCone, foes, mid, knock, anim, COLOR, effect, bar, ground, isPlayer } from "./core.js";
 import { hurt } from "./combat.js";
 import { expand, registerDomain, insideDomain, shielded } from "./domains.js";
@@ -61,7 +54,7 @@ registerDomain("perfection", { name: "Self-Embodiment of Perfection", tech: "idl
     }
   },
   (d, why) => {
-    if (why) return; // only when it runs its full course
+    if (why) return;
     for (const e of foes(d.caster, d.center, d.def.radius, d.dim)) {
       if (!insideDomain(d, e) || shielded(d, e)) continue;
       hurt(d.caster, e, 12 * (isPlayer(d.caster) ? 1 : 0.5), { sure: true });

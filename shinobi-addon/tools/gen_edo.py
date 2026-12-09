@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Reanimation Jutsu: Edo Tensei scroll (forbidden jutsu). Run from the shinobi-addon folder:  python3 tools/gen_edo.py"""
 import json
 import sys
 from pathlib import Path
@@ -17,7 +16,7 @@ def emblem_coffin(img):
     G.shape(lay, lambda d: d.polygon([(52, 22), (76, 22), (88, 44), (80, 106), (48, 106), (40, 44)], fill=255), (120, 85, 55), (60, 38, 22))
     d = ImageDraw.Draw(lay)
     d.polygon([(52, 22), (76, 22), (88, 44), (80, 106), (48, 106), (40, 44)], outline=(30, 18, 10, 255), width=3)
-    d.rectangle([60, 44, 68, 84], fill=(215, 205, 180, 255))      # the talisman on the lid
+    d.rectangle([60, 44, 68, 84], fill=(215, 205, 180, 255))
     d.line([60, 52, 68, 52], fill=(140, 20, 20, 255), width=2)
     d.line([60, 62, 68, 62], fill=(140, 20, 20, 255), width=2)
     d.line([60, 72, 68, 72], fill=(140, 20, 20, 255), width=2)

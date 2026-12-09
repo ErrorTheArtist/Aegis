@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Generates the nine tailed-beast bosses: BP entities, RP client entities,
-geometry, animations and textures. Run from the shinobi-addon folder:
-    python3 tools/gen_bijuu.py
-"""
 import json
 import math
 import random
@@ -20,12 +16,8 @@ def w(path, obj):
         f.write("\n")
 
 
-# UV regions in each 256x256 beast texture
 MAIN, ACCENT, DARK, EYE = [0, 0], [0, 128], [0, 192], [128, 192]
 
-# ---------------------------------------------------------------------------
-# Beast definitions
-# ---------------------------------------------------------------------------
 BEASTS = {
     "shukaku": dict(name="Shukaku, the One-Tailed Raccoon", tails=1, main=(196, 160, 100), accent=(60, 80, 150),
                     dark=(70, 50, 30), eye=(240, 220, 60), W=30, H=30, L=36, legH=16, legW=10,
@@ -54,7 +46,6 @@ BEASTS = {
     "kurama": dict(name="Kurama, the Nine-Tailed Fox", tails=9, main=(235, 110, 20), accent=(255, 230, 190),
                    dark=(60, 20, 10), eye=(220, 30, 20), W=28, H=26, L=44, legH=26, legW=10,
                    head=(22, 18, 18), snout=(10, 8, 10), ears=(7, 14), tail=(9, 52), egg=("#eb6e14", "#ffe6be")),
-    # v1.54: the Ten-Tails — spawn egg only (creative), never summoned, sealed or called by a quest (juubi.js runs it)
     "juubi": dict(name="The Ten-Tails", tails=10, main=(122, 110, 124), accent=(210, 30, 40),
                   dark=(44, 36, 48), eye=(215, 30, 35), W=36, H=30, L=40, legH=24, legW=12,
                   head=(24, 20, 20), snout=(8, 6, 6), tail=(10, 56), egg=("#6e6478", "#c81e28")),
@@ -68,19 +59,9 @@ def cube(origin, size, uv, inflate=0):
     return c
 
 
-# ---------------------------------------------------------------------------
-# Creature kit (v2 models). Each beast is hand-built from these parts:
-#   * a 256×256 atlas of 64×64 painted swatches (fur, shaded underside, markings, shell plates, ivory …) — every cube
-#     face shows a random window of a swatch, so big surfaces get texture instead of a flat colour
-#   * boxes whose underside automatically uses the shaded swatch
-#   * jointed legs (hip → knee) with paws and claws, a hinged jaw, painted eyes
-#   * tails built from chained segments that taper and curl, so they wave along their length instead of swinging
-#     like planks
-# Front of every beast is −Z. Bones the animations look for: body, head, jaw, leg<i> (+ leg<i>_l), tail<i>_<k>, wing<i>.
-# ---------------------------------------------------------------------------
 TILES = {"main": (0, 0), "under": (64, 0), "accent": (128, 0), "dark": (192, 0), "belly": (0, 64), "pattern": (64, 64),
          "ivory": (128, 64), "extra": (192, 64), "mouth": (0, 192), "glow": (64, 192)}
-EYE_R, EYE_L = (0, 128), (16, 128)   # 16×12 painted eyes
+EYE_R, EYE_L = (0, 128), (16, 128)
 
 
 def _clamp(v):
@@ -95,22 +76,22 @@ def paint_tile(img, name, base, rnd, kind="fur", second=None):
         for y in range(64):
             k = streak * rnd.uniform(0.93, 1.06)
             if kind == "fur" and rnd.random() < 0.12:
-                k *= 0.82                                           # a darker hair
+                k *= 0.82
             if kind == "skin":
                 k = rnd.uniform(0.95, 1.04) * (0.97 + 0.05 * math.sin(x * 0.4) * math.sin(y * 0.35))
             col = base
-            if kind == "plates":                                    # shell / carapace: plates with dark seams
+            if kind == "plates":
                 px_, py_ = x % 16, (y + (8 if (x // 16) % 2 else 0)) % 16
                 edge = min(px_, py_, 15 - px_, 15 - py_)
                 k *= 0.55 if edge == 0 else (1.12 if edge == 1 else 1.0 - 0.02 * edge)
-            if kind == "stripes" and second:                        # curved bands (Shukaku's markings, tail rings)
+            if kind == "stripes" and second:
                 if math.sin((y + 9 * math.sin(x * 0.2)) * 0.42) > 0.45:
                     col = second
-            if kind == "flames" and second:                         # tongues of flame running up the fur (Matatabi)
+            if kind == "flames" and second:
                 h = 22 + 16 * math.sin(x * 0.55) + 9 * math.sin(x * 1.7 + 1)
                 if (y % 32) > 32 - h * 0.6:
                     col = second
-            if kind == "suckers" and second:                        # tentacle undersides (Gyuki)
+            if kind == "suckers" and second:
                 if (x % 16 - 8) ** 2 + (y % 16 - 8) ** 2 < 20:
                     col = second
             img.putpixel((x0 + x, y0 + y), tuple(_clamp(c * k) for c in col) + (255,))
@@ -134,7 +115,7 @@ def paint_eye(img, at, iris, sclera=(245, 245, 235), pupil=(15, 10, 10), shape="
                     col = pupil
                 elif shape == "star" and (abs(dx) * abs(dy) < 0.035 and r < 0.75):
                     col = iris
-                elif shape == "rinne":                   # the Rinne-Sharingan: red, two dark rings, tomoe on each, a dark pupil
+                elif shape == "rinne":
                     q = math.hypot(dx, dy)
                     col = iris
                     if abs(q - 0.42) < 0.09 or abs(q - 0.8) < 0.08:
@@ -147,7 +128,7 @@ def paint_eye(img, at, iris, sclera=(245, 245, 235), pupil=(15, 10, 10), shape="
                     if q < 0.16:
                         col = pupil
                 if y == 0 or (y == 1 and abs(dx) > 0.5):
-                    col = (20, 15, 15)                              # the heavy upper lid
+                    col = (20, 15, 15)
             if len(col) == 3:
                 col = col + (255,)
             img.putpixel((x0 + x, y0 + y), col)
@@ -176,7 +157,6 @@ class Kit:
         return {"uv": [round(u, 1), round(v, 1)], "uv_size": [round(uw, 2), round(vh, 2)]}
 
     def box(self, o, s, sw="main", under="under", top=None, front=None, inflate=0):
-        """A cube: `sw` on the sides, `top` on top (default sw), `under` beneath, `front` on the −Z face."""
         w_, h_, d_ = s
         uv = {"north": self.face(front or sw, w_, h_), "south": self.face(sw, w_, h_), "east": self.face(sw, d_, h_), "west": self.face(sw, d_, h_),
               "up": self.face(top or sw, w_, d_), "down": self.face(under or sw, w_, d_)}
@@ -191,7 +171,6 @@ class Kit:
                       "uv": {"north": {"uv": [at[0] + (16 if not right else 0), at[1]], "uv_size": [(-16 if not right else 16), 12]}}})
 
     def leg(self, parent, x, z, hip_y, upper, lower, paw=None, claws=3, sw="main", claw_sw="ivory", lower_sw=None, knee=0):
-        """Hip bone leg<i> with the upper leg, child leg<i>_l with the lower leg, paw and claws. upper/lower = (width, length)."""
         i = len(self.legs)
         name = f"leg{i}"
         uw, ul = upper
@@ -210,7 +189,6 @@ class Kit:
         return name
 
     def tail(self, parent, base, segs, w0, w1, seg_len, lift, yaw, sw="main", tip="accent", curl=-9, flat=1.0, ring=None):
-        """A chain of `segs` tapering segments starting at `base`, raised by `lift`, turned by `yaw`, curling by `curl` per joint."""
         i = len(self.tails)
         names = []
         prev = parent
@@ -229,13 +207,11 @@ class Kit:
         return names
 
     def fan(self, parent, base, n, spread, lift, **kw):
-        """n tails fanned across `spread` degrees, alternately raised a little higher."""
         for i in range(n):
             yaw = 0 if n == 1 else (i / (n - 1) - 0.5) * spread
             self.tail(parent, base, lift=lift + (9 if i % 2 else 0), yaw=yaw, **kw)
 
     def horn(self, cubes, x, y, z, w0, length, steps=3, lean=(0, 0), sw="ivory"):
-        """A tapering horn built from stacked cubes, drifting by `lean` (x, z) per step."""
         for k in range(steps):
             wd = w0 * (1 - 0.28 * k)
             h_ = length / steps
@@ -243,7 +219,6 @@ class Kit:
 
 
 def jaw(K, head_pivot_z, y, z_front, wd, length, teeth=True, sw="main"):
-    """Lower jaw hinged at the back of the head, with a row of teeth."""
     cubes = K.bone("jaw", "head", [0, y + 2, head_pivot_z])
     cubes.append(K.box([-wd / 2, y, z_front], [wd, 2.5, length], sw, under="under", top="mouth"))
     if teeth:
@@ -259,26 +234,22 @@ def upper_teeth(K, cubes, y, z_front, wd):
         cubes.append(K.box([-wd / 2 + 0.5 + i * (wd - 1.5) / max(1, n - 1), y - 1.6, z_front + 0.3], [1, 1.8, 1], "ivory", under="ivory"))
 
 
-# ---------------------------------------------------------------------------
-# The nine beasts
-# ---------------------------------------------------------------------------
 def m_shukaku(K, b):
-    """A huge, fat tanuki of sand: pot belly, stubby limbs, a grin full of teeth, cursed-seal markings, one massive tail."""
     by = 14
     body = K.bone("body", None, [0, by + 16, 0])
     body.append(K.box([-15, by, -16], [30, 28, 34], "main", under="belly"))
-    body.append(K.box([-17, by - 3, -13], [34, 22, 26], "main", under="belly"))                 # the belly bulges out
-    body.append(K.box([-13, by + 28, -12], [26, 5, 24], "pattern"))                             # markings over the back
+    body.append(K.box([-17, by - 3, -13], [34, 22, 26], "main", under="belly"))
+    body.append(K.box([-13, by + 28, -12], [26, 5, 24], "pattern"))
     for sx in (-1, 1):
         body.append(K.box([sx * 17.2 - 0.3, by + 4, -10], [0.6, 16, 20], "pattern", under="pattern"))
     head = K.bone("head", "body", [0, by + 30, -15])
     head.append(K.box([-12, by + 22, -32], [24, 20, 18], "main", under="belly"))
-    head.append(K.box([-7, by + 23, -38], [14, 9, 7], "main", under="belly"))                   # muzzle
-    head.append(K.box([-2.5, by + 30, -39.5], [5, 3, 2.5], "dark", under="dark"))               # nose
-    head.append(K.box([-12.3, by + 31, -32.3], [24.6, 6, 0.6], "pattern", under="pattern"))     # the mask across the eyes
+    head.append(K.box([-7, by + 23, -38], [14, 9, 7], "main", under="belly"))
+    head.append(K.box([-2.5, by + 30, -39.5], [5, 3, 2.5], "dark", under="dark"))
+    head.append(K.box([-12.3, by + 31, -32.3], [24.6, 6, 0.6], "pattern", under="pattern"))
     K.eye(head, -9.5, by + 31.5, -32.8, True, 6, 4.5)
     K.eye(head, 3.5, by + 31.5, -32.8, False, 6, 4.5)
-    for sx in (-1, 1):                                                                         # round ears
+    for sx in (-1, 1):
         head.append(K.box([sx * 9 - 4, by + 41, -25], [8, 7, 4], "main"))
         head.append(K.box([sx * 9 - 2.5, by + 42, -25.5], [5, 4.5, 1], "dark", under="dark"))
     upper_teeth(K, head, by + 23, -38, 13)
@@ -289,23 +260,22 @@ def m_shukaku(K, b):
 
 
 def m_matatabi(K, b):
-    """A sleek cat wreathed in blue flame: long limbs, a long neck, tall ears, mismatched eyes, two whip-like tails."""
     by = 22
     body = K.bone("body", None, [0, by + 9, 0])
     body.append(K.box([-9, by, -20], [18, 17, 40], "pattern", under="under"))
-    body.append(K.box([-10, by - 1, -21], [20, 20, 15], "pattern", under="under"))              # deep chest
-    body.append(K.box([-8, by + 3, 8], [16, 13, 13], "pattern", under="under"))                 # lean haunches
-    for z in range(-16, 18, 6):                                                                # flame licking off the spine
+    body.append(K.box([-10, by - 1, -21], [20, 20, 15], "pattern", under="under"))
+    body.append(K.box([-8, by + 3, 8], [16, 13, 13], "pattern", under="under"))
+    for z in range(-16, 18, 6):
         h_ = 3 + (z * 7) % 4
         body.append(K.box([-1.5, by + 17, z], [3, h_, 4], "accent", under="accent"))
-    body.append(K.box([-5, by + 12, -27], [10, 12, 10], "pattern", under="under"))              # neck
+    body.append(K.box([-5, by + 12, -27], [10, 12, 10], "pattern", under="under"))
     head = K.bone("head", "body", [0, by + 22, -24])
     head.append(K.box([-8, by + 16, -39], [16, 14, 14], "pattern", under="under"))
-    head.append(K.box([-4.5, by + 16, -44], [9, 6, 5.5], "main", under="under"))                # muzzle
+    head.append(K.box([-4.5, by + 16, -44], [9, 6, 5.5], "main", under="under"))
     head.append(K.box([-1.5, by + 20.5, -45], [3, 2, 1.5], "dark", under="dark"))
     K.eye(head, -7, by + 22.5, -39.4, True, 5, 3.6)
     K.eye(head, 2, by + 22.5, -39.4, False, 5, 3.6)
-    for sx in (-1, 1):                                                                         # tall pointed ears + cheek flames
+    for sx in (-1, 1):
         head.append(K.box([sx * 5.5 - 2.5, by + 30, -33], [5, 5, 3], "pattern"))
         head.append(K.box([sx * 5.5 - 1.5, by + 35, -32.5], [3, 4, 2], "pattern"))
         head.append(K.box([sx * 5.5 - 0.75, by + 39, -32], [1.5, 2.5, 1], "accent", under="accent"))
@@ -319,15 +289,14 @@ def m_matatabi(K, b):
 
 
 def m_isobu(K, b):
-    """A giant armoured turtle: a spiked shell, a crested helm of a head with one eye shut, clawed arms, three paddle tails."""
     by = 10
     body = K.bone("body", None, [0, by + 9, 0])
-    body.append(K.box([-17, by, -20], [34, 14, 40], "accent", under="belly"))                   # red-brown underside
+    body.append(K.box([-17, by, -20], [34, 14, 40], "accent", under="belly"))
     shell = K.bone("shell", "body", [0, by + 14, 0])
-    for i, (wd, ln, h_) in enumerate(((40, 46, 6), (36, 42, 6), (30, 34, 5), (22, 24, 4))):   # domed shell in layers
+    for i, (wd, ln, h_) in enumerate(((40, 46, 6), (36, 42, 6), (30, 34, 5), (22, 24, 4))):
         shell.append(K.box([-wd / 2, by + 10 + sum((6, 6, 5, 4)[:i]), -ln / 2 + 1], [wd, h_, ln], "pattern", under="dark"))
     rnd = random.Random(3)
-    for ring, (rad, n, y_) in enumerate(((17, 12, by + 16), (12, 8, by + 22), (6, 5, by + 27))):   # rows of spikes
+    for ring, (rad, n, y_) in enumerate(((17, 12, by + 16), (12, 8, by + 22), (6, 5, by + 27))):
         for k in range(n):
             a = k / n * math.tau + ring * 0.4
             x, z = math.cos(a) * rad, math.sin(a) * rad * 1.15 + 1
@@ -336,42 +305,41 @@ def m_isobu(K, b):
             shell.append(K.box([x - 0.75, y_ + hh, z - 0.75], [1.5, 2.5, 1.5], "ivory", under="ivory"))
     head = K.bone("head", "body", [0, by + 8, -19])
     head.append(K.box([-8, by + 1, -36], [16, 13, 17], "main", under="belly"))
-    head.append(K.box([-9, by + 10, -37], [18, 5, 14], "pattern", under="dark"))                # helm plate
-    head.append(K.box([-2.5, by + 15, -36], [5, 6, 10], "dark", under="dark"))                  # crest
-    head.append(K.box([-5, by + 2, -40], [10, 7, 5], "main", under="belly"))                    # beak
+    head.append(K.box([-9, by + 10, -37], [18, 5, 14], "pattern", under="dark"))
+    head.append(K.box([-2.5, by + 15, -36], [5, 6, 10], "dark", under="dark"))
+    head.append(K.box([-5, by + 2, -40], [10, 7, 5], "main", under="belly"))
     K.eye(head, -7.5, by + 7, -36.4, True, 5, 3.6)
     K.eye(head, 2.5, by + 7, -36.4, False, 5, 3.6)
     jaw(K, -24, by - 1, -39, 9, 14, teeth=False)
-    for sx in (-1, 1):                                                                         # thick arms with three claws
+    for sx in (-1, 1):
         K.leg("body", sx * 17, -12, by + 6, (9, 5), (10, 11), paw=(11, 10), sw="main")
     for sx in (-1, 1):
         K.leg("body", sx * 15, 14, by + 5, (8, 4), (8, 11), paw=(9, 7), sw="main")
-    for yaw in (-28, 0, 28):                                                                   # flat, shrimp-like tails
+    for yaw in (-28, 0, 28):
         K.tail("body", [0, by + 6, 19], 5, 12, 7, 8, 22, yaw, sw="main", tip="accent", curl=-7, flat=0.35)
 
 
 def m_son_goku(K, b):
-    """A red gorilla: huge shoulders and knuckle-walking arms, a crown of horns, tusks, four tails."""
     by = 22
     body = K.bone("body", None, [0, by + 14, 0])
-    body.append(K.box([-15, by, -4], [30, 22, 22], "main", under="under"))                      # hips
-    body.append(K.box([-18, by + 6, -18], [36, 28, 22], "main", under="belly"))                 # barrel chest, carried high
-    body.append(K.box([-12, by + 9, -19.5], [24, 18, 2], "belly", under="belly"))               # bare chest
-    body.append(K.box([-20, by + 28, -16], [40, 8, 16], "main"))                                # shoulders
+    body.append(K.box([-15, by, -4], [30, 22, 22], "main", under="under"))
+    body.append(K.box([-18, by + 6, -18], [36, 28, 22], "main", under="belly"))
+    body.append(K.box([-12, by + 9, -19.5], [24, 18, 2], "belly", under="belly"))
+    body.append(K.box([-20, by + 28, -16], [40, 8, 16], "main"))
     head = K.bone("head", "body", [0, by + 34, -14])
     head.append(K.box([-10, by + 30, -30], [20, 18, 16], "main", under="belly"))
-    head.append(K.box([-7, by + 30, -32], [14, 13, 3], "belly", under="belly"))                 # face
-    head.append(K.box([-6, by + 30, -36], [12, 8, 5], "belly", under="belly"))                  # muzzle
-    head.append(K.box([-9, by + 42, -31], [18, 3, 4], "dark", under="dark"))                    # heavy brow
+    head.append(K.box([-7, by + 30, -32], [14, 13, 3], "belly", under="belly"))
+    head.append(K.box([-6, by + 30, -36], [12, 8, 5], "belly", under="belly"))
+    head.append(K.box([-9, by + 42, -31], [18, 3, 4], "dark", under="dark"))
     K.eye(head, -7, by + 38.5, -32.4, True, 5, 3.6)
     K.eye(head, 2, by + 38.5, -32.4, False, 5, 3.6)
-    for sx in (-1, 1):                                                                         # crown: two long horns, two short
+    for sx in (-1, 1):
         K.horn(head, sx * 6, by + 48, -22, 4, 15, lean=(sx * 1.2, -0.8), sw="accent")
         K.horn(head, sx * 2.5, by + 48, -26, 2.5, 7, steps=2, sw="accent")
-        head.append(K.box([sx * 5 - 1, by + 30, -37], [2, 5, 2], "ivory", under="ivory"))       # tusks
+        head.append(K.box([sx * 5 - 1, by + 30, -37], [2, 5, 2], "ivory", under="ivory"))
     upper_teeth(K, head, by + 30, -36, 10)
     jaw(K, -22, by + 27, -35, 11, 13, sw="belly")
-    for sx in (-1, 1):                                                                         # arms as long as the body is tall
+    for sx in (-1, 1):
         K.leg("body", sx * 19, -10, by + 28, (11, 22), (12, 28), paw=(13, 11), claws=4, sw="main", lower_sw="main")
     for sx in (-1, 1):
         K.leg("body", sx * 10, 12, by + 6, (10, 12), (9, 16), paw=(10, 9), sw="main")
@@ -379,50 +347,48 @@ def m_son_goku(K, b):
 
 
 def m_kokuo(K, b):
-    """A white horse with a dolphin's head and five horns: long legs with tan hooves, an arched neck, five flowing tails."""
     by = 28
     body = K.bone("body", None, [0, by + 10, 0])
     body.append(K.box([-10, by, -22], [20, 20, 44], "main", under="under"))
-    body.append(K.box([-11, by - 1, -23], [22, 23, 16], "main", under="under"))                 # chest
-    body.append(K.box([-10.5, by + 1, 8], [21, 20, 15], "main", under="under"))                 # croup
-    body.append(K.box([-6, by + 14, -30], [12, 18, 12], "main", under="under"))                 # neck rising forward
+    body.append(K.box([-11, by - 1, -23], [22, 23, 16], "main", under="under"))
+    body.append(K.box([-10.5, by + 1, 8], [21, 20, 15], "main", under="under"))
+    body.append(K.box([-6, by + 14, -30], [12, 18, 12], "main", under="under"))
     body.append(K.box([-5.5, by + 28, -34], [11, 10, 11], "main", under="under"))
     head = K.bone("head", "body", [0, by + 36, -30])
     head.append(K.box([-7, by + 32, -45], [14, 14, 16], "main", under="under"))
-    head.append(K.box([-5, by + 32, -55], [10, 9, 10], "main", under="under"))                  # the long dolphin snout
+    head.append(K.box([-5, by + 32, -55], [10, 9, 10], "main", under="under"))
     head.append(K.box([-3.5, by + 32, -60], [7, 6, 5], "main", under="under"))
     K.eye(head, -7.4, by + 39, -44, True, 0.4, 3.4)
     head[-1] = {"origin": [-7.4, by + 39, -44], "size": [0.4, 3.4, 5], "uv": {"west": {"uv": [EYE_R[0], EYE_R[1]], "uv_size": [16, 12]}}}
     head.append({"origin": [7, by + 39, -44], "size": [0.4, 3.4, 5], "uv": {"east": {"uv": [EYE_L[0] + 16, EYE_L[1]], "uv_size": [-16, 12]}}})
-    for sx in (-1, 1):                                                                         # five horns: two long, two short, one centre
+    for sx in (-1, 1):
         K.horn(head, sx * 5, by + 46, -34, 3.2, 18, steps=4, lean=(sx * 0.6, 1.6), sw="accent")
         K.horn(head, sx * 3, by + 46, -40, 2.6, 9, steps=3, lean=(0, 0.8), sw="accent")
     K.horn(head, 0, by + 46, -44, 2.6, 6, steps=2, sw="accent")
     jaw(K, -40, by + 29.5, -59, 6, 18, teeth=False)
     for sx, sz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         n = K.leg("body", sx * 7, sz * 16, by + 4, (6.5, 12), (5, 20), sw="main")
-        K.bones[-1]["cubes"].append(K.box([sx * 7 - 3.5, 0, sz * 16 - 3.5], [7, 5, 7], "accent", under="dark"))    # hooves
+        K.bones[-1]["cubes"].append(K.box([sx * 7 - 3.5, 0, sz * 16 - 3.5], [7, 5, 7], "accent", under="dark"))
     K.fan("body", [0, by + 16, 22], 5, 80, 44, segs=8, w0=6, w1=2.5, seg_len=7, sw="main", tip="accent", curl=-12)
 
 
 def m_saiken(K, b):
-    """A pale giant slug reared up on its foot: stubby arms, eye stalks, a dripping mouth, six fat tails."""
     body = K.bone("body", None, [0, 10, 0])
-    body.append(K.box([-14, 0, -18], [28, 12, 46], "main", under="accent"))                     # the foot
-    body.append(K.box([-16, 0, -14], [32, 5, 38], "accent", under="accent"))                    # slime skirt
-    body.append(K.box([-12, 10, -22], [24, 16, 24], "main", under="under"))                     # the body rears up at the front
+    body.append(K.box([-14, 0, -18], [28, 12, 46], "main", under="accent"))
+    body.append(K.box([-16, 0, -14], [32, 5, 38], "accent", under="accent"))
+    body.append(K.box([-12, 10, -22], [24, 16, 24], "main", under="under"))
     body.append(K.box([-11, 24, -24], [22, 14, 18], "main", under="under"))
-    for x, z, h_ in ((-9, -24.5, 7), (4, -24.5, 5), (10, -18, 6), (-12.5, -10, 8), (11.5, -2, 5)):   # slime running down
+    for x, z, h_ in ((-9, -24.5, 7), (4, -24.5, 5), (10, -18, 6), (-12.5, -10, 8), (11.5, -2, 5)):
         body.append(K.box([x, 22 - h_, z], [2.5, h_, 1.5], "accent", under="accent"))
     head = K.bone("head", "body", [0, 36, -16])
     head.append(K.box([-10, 34, -27], [20, 14, 18], "main", under="under"))
-    head.append(K.box([-4, 36, -28], [8, 5, 1.5], "mouth", under="mouth"))                      # round mouth
-    for sx in (-1, 1):                                                                         # eye stalks
+    head.append(K.box([-4, 36, -28], [8, 5, 1.5], "mouth", under="mouth"))
+    for sx in (-1, 1):
         head.append(K.box([sx * 6 - 1.5, 48, -22], [3, 9, 3], "main"))
         head.append(K.box([sx * 6 - 2.5, 57, -23], [5, 5, 5], "ivory", under="ivory"))
         head.append(K.box([sx * 6 - 1.2, 58.2, -23.4], [2.4, 2.6, 0.6], "dark", under="dark"))
-        head.append(K.box([sx * 3 - 1, 48, -25], [2, 5, 2], "main"))                            # short feelers
-    for sx in (-1, 1):                                                                         # stubby arms
+        head.append(K.box([sx * 3 - 1, 48, -25], [2, 5, 2], "main"))
+    for sx in (-1, 1):
         i = len(K.legs)
         cu = K.bone(f"leg{i}", "body", [sx * 12, 28, -18])
         cu.append(K.box([sx * 12 - (0 if sx > 0 else 7), 22, -22], [7, 7, 8], "main"))
@@ -433,26 +399,25 @@ def m_saiken(K, b):
 
 
 def m_chomei(K, b):
-    """An armoured rhinoceros beetle: a plated shell, a great curved horn, six jointed legs, six wings and a tail."""
     by = 16
     body = K.bone("body", None, [0, by + 7, 0])
-    body.append(K.box([-9, by, -6], [18, 12, 26], "pattern", under="dark"))                     # abdomen
-    body.append(K.box([-10, by + 2, -18], [20, 13, 14], "main", under="dark"))                  # thorax
-    body.append(K.box([-10.5, by + 12, -5], [21, 3, 24], "main"))                               # wing cases
+    body.append(K.box([-9, by, -6], [18, 12, 26], "pattern", under="dark"))
+    body.append(K.box([-10, by + 2, -18], [20, 13, 14], "main", under="dark"))
+    body.append(K.box([-10.5, by + 12, -5], [21, 3, 24], "main"))
     body.append(K.box([-0.4, by + 15, -5], [0.8, 0.6, 24], "dark", under="dark"))
     for z in (0, 6, 12, 17):
-        body.append(K.box([-9.3, by - 0.4, z], [18.6, 0.8, 1.2], "dark", under="dark"))         # plate seams
+        body.append(K.box([-9.3, by - 0.4, z], [18.6, 0.8, 1.2], "dark", under="dark"))
     head = K.bone("head", "body", [0, by + 8, -17])
     head.append(K.box([-7, by + 1, -28], [14, 11, 11], "main", under="dark"))
-    head.append(K.box([-8, by + 10, -27], [16, 3, 9], "pattern", under="dark"))                 # helm
+    head.append(K.box([-8, by + 10, -27], [16, 3, 9], "pattern", under="dark"))
     K.eye(head, -6.5, by + 5, -28.4, True, 4, 3)
     K.eye(head, 2.5, by + 5, -28.4, False, 4, 3)
-    for k, (y_, z_, ln) in enumerate(((by + 6, -34, 7), (by + 9, -39, 6), (by + 13, -42, 5), (by + 18, -43, 4))):   # the horn sweeps up
+    for k, (y_, z_, ln) in enumerate(((by + 6, -34, 7), (by + 9, -39, 6), (by + 13, -42, 5), (by + 18, -43, 4))):
         wd = 4 - k * 0.6
         head.append(K.box([-wd / 2, y_, z_], [wd, 4 + k, ln], "accent", under="accent"))
     for sx in (-1, 1):
-        head.append(K.box([sx * 2 - 0.75, by + 22, -43.5], [1.5, 4, 1.5], "accent", under="accent"))   # forked tip
-        head.append(K.box([sx * 4 - 1, by + 1, -32], [2, 2, 5], "dark", under="dark"))          # mandibles
+        head.append(K.box([sx * 2 - 0.75, by + 22, -43.5], [1.5, 4, 1.5], "accent", under="accent"))
+        head.append(K.box([sx * 4 - 1, by + 1, -32], [2, 2, 5], "dark", under="dark"))
     for i, sz in enumerate((-14, -4, 8)):
         for sx in (-1, 1):
             n = len(K.legs)
@@ -462,7 +427,7 @@ def m_chomei(K, b):
             cl.append(K.box([sx * 19 - (0 if sx > 0 else 14), by + 3.5, sz - 1], [14, 2, 2], "dark", under="dark"))
             cl.append(K.box([sx * 32 - 1, by + 2.5, sz - 1.5], [2.5, 3, 3], "accent", under="accent"))
             K.legs.append(f"leg{n}")
-    for i in range(6):                                                                         # six wings in three pairs
+    for i in range(6):
         sx = -1 if i % 2 == 0 else 1
         row = i // 2
         name = f"wing{i}"
@@ -471,28 +436,27 @@ def m_chomei(K, b):
         x0 = sx * 6 if sx > 0 else sx * 6 - ln
         cu.append({"origin": [x0, by + 15, -8 + row * 7 - wd / 2], "size": [ln, 0.3, wd],
                    "uv": {"up": K.face("accent", ln, wd), "down": K.face("accent", ln, wd)}})
-        cu.append(K.box([x0 + (0 if sx > 0 else ln - ln), by + 15, -8 + row * 7 - wd / 2], [ln, 0.6, 1.2], "extra", under="extra"))   # the leading vein
+        cu.append(K.box([x0 + (0 if sx > 0 else ln - ln), by + 15, -8 + row * 7 - wd / 2], [ln, 0.6, 1.2], "extra", under="extra"))
         K.wings.append(name)
     K.tail("body", [0, by + 5, 20], 7, 6, 2.5, 6, 30, 0, sw="pattern", tip="accent", curl=-7)
 
 
 def m_gyuki(K, b):
-    """An ox above, an octopus below: a hulking torso on knuckled arms, four horns (one snapped), eight tentacles for legs."""
     by = 20
     body = K.bone("body", None, [0, by + 16, 0])
-    body.append(K.box([-14, by - 6, -6], [28, 22, 22], "main", under="pattern"))                # where the tentacles join
-    body.append(K.box([-17, by + 8, -18], [34, 28, 24], "main", under="belly"))                 # torso
-    body.append(K.box([-20, by + 30, -17], [40, 10, 20], "main"))                               # the hump of the shoulders
+    body.append(K.box([-14, by - 6, -6], [28, 22, 22], "main", under="pattern"))
+    body.append(K.box([-17, by + 8, -18], [34, 28, 24], "main", under="belly"))
+    body.append(K.box([-20, by + 30, -17], [40, 10, 20], "main"))
     body.append(K.box([-11, by + 12, -19.5], [22, 16, 2], "belly", under="belly"))
     head = K.bone("head", "body", [0, by + 34, -15])
     head.append(K.box([-10, by + 28, -32], [20, 18, 17], "main", under="belly"))
-    head.append(K.box([-7.5, by + 27, -39], [15, 10, 8], "belly", under="belly"))               # muzzle
+    head.append(K.box([-7.5, by + 27, -39], [15, 10, 8], "belly", under="belly"))
     for sx in (-1, 1):
-        head.append(K.box([sx * 3.5 - 1, by + 32, -39.6], [2, 2, 1], "dark", under="dark"))     # nostrils
+        head.append(K.box([sx * 3.5 - 1, by + 32, -39.6], [2, 2, 1], "dark", under="dark"))
     head.append(K.box([-9, by + 41, -33], [18, 3, 4], "dark", under="dark"))
     K.eye(head, -8, by + 37.5, -32.4, True, 5, 3.4)
     K.eye(head, 3, by + 37.5, -32.4, False, 5, 3.4)
-    for sx in (-1, 1):                                                                         # great horns sweep out and forward; the left one is broken
+    for sx in (-1, 1):
         head.append(K.box([sx * 10 - (0 if sx > 0 else 8), by + 40, -26], [8, 5, 5], "ivory", under="ivory"))
         if sx > 0:
             head.append(K.box([sx * 16, by + 41, -32], [4.5, 4.5, 10], "ivory", under="ivory"))
@@ -503,36 +467,35 @@ def m_gyuki(K, b):
         K.horn(head, sx * 6, by + 46, -20, 3.2, 9, steps=3, lean=(sx * 0.8, 0.5))
     upper_teeth(K, head, by + 27, -39, 13)
     jaw(K, -23, by + 24, -38, 14, 15, sw="belly")
-    for sx in (-1, 1):                                                                         # arms
+    for sx in (-1, 1):
         K.leg("body", sx * 20, -10, by + 30, (11, 20), (13, 30), paw=(14, 12), claws=4, sw="main")
-    for i in range(8):                                                                         # eight tentacles: every other one braces on the ground
+    for i in range(8):
         yaw = (i / 7 - 0.5) * 230
         K.tail("body", [0, by + 2, 8], 8, 8, 3, 8, -18 if i % 2 == 0 else 34, yaw, sw="main", tip="accent",
                curl=7 if i % 2 == 0 else -12)
-        for nm in K.tails[-1]:                                                                # suckers underneath
+        for nm in K.tails[-1]:
             cu = next(x for x in K.bones if x["name"] == nm)["cubes"][0]
             cu["uv"]["down"] = K.face("pattern", cu["size"][0], cu["size"][2])
 
 
 def m_kurama(K, b):
-    """The Nine-Tails: a lean, deep-chested fox with long ears, black-rimmed eyes that sweep back to them, and nine tails."""
     by = 26
     body = K.bone("body", None, [0, by + 12, 0])
     body.append(K.box([-11, by + 2, -22], [22, 20, 44], "main", under="belly"))
-    body.append(K.box([-14, by, -24], [28, 26, 20], "main", under="belly"))                     # chest and shoulders
-    body.append(K.box([-12, by + 3, 6], [24, 20, 16], "main", under="belly"))                   # haunches
-    body.append(K.box([-7, by + 16, -32], [14, 16, 12], "main", under="belly"))                 # neck
-    for z in range(-28, 12, 7):                                                                # ruff along the spine
+    body.append(K.box([-14, by, -24], [28, 26, 20], "main", under="belly"))
+    body.append(K.box([-12, by + 3, 6], [24, 20, 16], "main", under="belly"))
+    body.append(K.box([-7, by + 16, -32], [14, 16, 12], "main", under="belly"))
+    for z in range(-28, 12, 7):
         body.append(K.box([-2, by + 26 - (2 if z > -20 else -3), z], [4, 4, 5], "main"))
     head = K.bone("head", "body", [0, by + 28, -28])
     head.append(K.box([-10, by + 20, -44], [20, 17, 17], "main", under="belly"))
-    head.append(K.box([-6, by + 20, -52], [12, 9, 9], "main", under="belly"))                   # long muzzle
+    head.append(K.box([-6, by + 20, -52], [12, 9, 9], "main", under="belly"))
     head.append(K.box([-4.5, by + 20, -57], [9, 6.5, 6], "main", under="belly"))
-    head.append(K.box([-2, by + 25.5, -58.5], [4, 2.5, 2.5], "dark", under="dark"))             # nose
+    head.append(K.box([-2, by + 25.5, -58.5], [4, 2.5, 2.5], "dark", under="dark"))
     for sx in (-1, 1):
-        head.append(K.box([sx * 6 - 4, by + 30, -44.4], [8, 5, 0.6], "dark", under="dark"))     # black around the eyes…
-        head.append(K.box([sx * 8.5 - 2, by + 34, -42], [4, 3.5, 9], "dark", under="dark"))     # …sweeping back to the ears
-        head.append(K.box([sx * 11 - 2, by + 20, -40], [4, 7, 8], "main"))                      # cheek ruff
+        head.append(K.box([sx * 6 - 4, by + 30, -44.4], [8, 5, 0.6], "dark", under="dark"))
+        head.append(K.box([sx * 8.5 - 2, by + 34, -42], [4, 3.5, 9], "dark", under="dark"))
+        head.append(K.box([sx * 11 - 2, by + 20, -40], [4, 7, 8], "main"))
         ear = K.bone(f"ear{0 if sx < 0 else 1}", "head", [sx * 7, by + 37, -31], [-12, 0, sx * -10])
         ear.append(K.box([sx * 7 - 3, by + 37, -33], [6, 9, 4], "main"))
         ear.append(K.box([sx * 7 - 2, by + 46, -32.5], [4, 8, 3], "main"))
@@ -542,7 +505,7 @@ def m_kurama(K, b):
     K.eye(head, 3, by + 30.6, -44.8, False, 6, 3.8)
     upper_teeth(K, head, by + 20, -57, 8)
     jaw(K, -38, by + 17, -56, 9, 20)
-    for sx in (-1, 1):                                                                         # forelegs end in clawed hands
+    for sx in (-1, 1):
         K.leg("body", sx * 11, -15, by + 6, (9, 14), (7, 18), paw=(9, 11), claws=4, sw="main")
     for sx in (-1, 1):
         K.leg("body", sx * 10, 14, by + 8, (10, 14), (7, 20), paw=(8, 10), sw="main", knee=14)
@@ -550,24 +513,22 @@ def m_kurama(K, b):
 
 
 def m_juubi(K, b):
-    """The Ten-Tails: a hulking grey beast with long clawed arms, a crown of horns round one huge Rinne-Sharingan eye,
-    a wide fanged maw, spikes down the spine and ten great tails."""
     by = 30
     body = K.bone("body", None, [0, by + 14, 0])
-    body.append(K.box([-15, by + 2, -20], [30, 26, 40], "main", under="belly"))            # the great torso
-    body.append(K.box([-18, by + 8, -27], [36, 24, 18], "main", under="belly"))            # hunched shoulders
-    body.append(K.box([-13, by + 4, 12], [26, 20, 14], "main", under="belly"))             # hips
-    for z in range(-24, 14, 6):                                                             # spikes down the spine
+    body.append(K.box([-15, by + 2, -20], [30, 26, 40], "main", under="belly"))
+    body.append(K.box([-18, by + 8, -27], [36, 24, 18], "main", under="belly"))
+    body.append(K.box([-13, by + 4, 12], [26, 20, 14], "main", under="belly"))
+    for z in range(-24, 14, 6):
         body.append(K.box([-2.5, by + 30 + (2 if z < -10 else 0), z], [5, 6, 4], "dark", under="dark"))
     head = K.bone("head", "body", [0, by + 26, -28])
     head.append(K.box([-12, by + 18, -46], [24, 20, 20], "main", under="belly"))
     head.append(K.box([-10, by + 14, -50], [20, 8, 8], "main", under="belly"))
     for x, length, lean in ((-10, 14, (-0.8, 0.3)), (-5, 18, (-0.3, 0.6)), (0, 21, (0, 0.8)), (5, 18, (0.3, 0.6)), (10, 14, (0.8, 0.3))):
-        K.horn(head, x, by + 37, -38, 4.5, length, steps=4, lean=lean, sw="ivory")       # the crown of horns
-    K.eye(head, -7.5, by + 24.5, -46.4, True, 15, 11.25)                                    # one huge eye
+        K.horn(head, x, by + 37, -38, 4.5, length, steps=4, lean=lean, sw="ivory")
+    K.eye(head, -7.5, by + 24.5, -46.4, True, 15, 11.25)
     upper_teeth(K, head, by + 18, -50, 18)
     jaw(K, -40, by + 14, -50, 18, 22)
-    for sx in (-1, 1):                                                                      # long clawed arms
+    for sx in (-1, 1):
         K.leg("body", sx * 16, -16, by + 10, (12, 18), (9, 22), paw=(12, 12), claws=4, sw="main")
     for sx in (-1, 1):
         K.leg("body", sx * 12, 16, by + 8, (12, 14), (9, 24), paw=(11, 10), claws=3, sw="main", knee=12)
@@ -576,7 +537,6 @@ def m_juubi(K, b):
 
 MODELS = {"shukaku": m_shukaku, "matatabi": m_matatabi, "isobu": m_isobu, "son_goku": m_son_goku, "kokuo": m_kokuo,
           "saiken": m_saiken, "chomei": m_chomei, "gyuki": m_gyuki, "kurama": m_kurama, "juubi": m_juubi}
-# per-beast swatches: (tile kind, colour[, second colour]); anything not listed falls back to the palette
 LOOKS = {
     "shukaku": dict(pattern=("stripes", "main", (48, 62, 132)), belly=("fur", (214, 184, 128)), eye=dict(iris=(235, 205, 60), sclera=(20, 18, 16), shape="star")),
     "matatabi": dict(pattern=("flames", "main", (16, 30, 96)), main=("fur", (70, 130, 235)), eye=dict(iris=(250, 220, 60)), eye_l=dict(iris=(90, 220, 110))),
@@ -613,12 +573,12 @@ def build_animation(bid, legs, tails, wings):
     six = len(legs) == 6
     for i, n in enumerate(legs):
         sign = 1 if (i % 2 == 0) == (i // 2 % 2 == 0) else -1
-        if six:   # beetle legs scuttle sideways
+        if six:
             bones[n] = {"rotation": [0, f"{sign} * {walk} * 0.6", 0]}
         else:
             bones[n] = {"rotation": [f"{sign} * {walk}", 0, 0]}
-            bones[f"{n}_l"] = {"rotation": [f"math.max(0, {-sign} * {walk}) * 0.7", 0, 0]}     # the knee folds on the back swing
-    for i, chain in enumerate(tails):      # a wave that travels down each tail, a little out of step with its neighbours
+            bones[f"{n}_l"] = {"rotation": [f"math.max(0, {-sign} * {walk}) * 0.7", 0, 0]}
+    for i, chain in enumerate(tails):
         for k, n in enumerate(chain):
             amp = 3 + k * 1.6
             bones[n] = {"rotation": [f"math.sin(q.life_time * 80 + {i * 47} - {k * 38}) * {amp:.1f}",
@@ -650,9 +610,6 @@ def texture(bid, b):
     return img
 
 
-# ---------------------------------------------------------------------------
-# Write everything
-# ---------------------------------------------------------------------------
 anims = {}
 roar = {"animation.aegis.bijuu_roar": {"animation_length": 1.6, "bones": {
     "head": {"rotation": {"0.0": [0, 0, 0], "0.25": [-35, 0, 0], "1.2": [-35, 0, 0], "1.6": [0, 0, 0]}},
@@ -664,7 +621,7 @@ for bid, b in BEASTS.items():
     geo, legs, tails, wings = build_geometry(bid, b)
     w(RP / "models" / "entity" / f"{bid}.geo.json", geo)
     _have = {bn["name"] for bn in geo["minecraft:geometry"][0]["bones"]}
-    for _name, _an in build_animation(bid, legs, tails, wings).items():       # only the bones this beast has
+    for _name, _an in build_animation(bid, legs, tails, wings).items():
         _an["bones"] = {k: v for k, v in _an["bones"].items() if k in _have}
         anims[_name] = _an
     texture(bid, b).save(RP / "textures" / "entity" / "aegis" / f"{bid}.png")
@@ -678,7 +635,7 @@ for bid, b in BEASTS.items():
 
     tails = b["tails"] if bid != "chomei" else 7
     juubi = bid == "juubi"
-    hp = 20000 if juubi else (500 + tails * 250) * 4   # v1.61: four times as tough (Shukaku 3,000 … Kurama 11,000)
+    hp = 20000 if juubi else (500 + tails * 250) * 4
     width = round(max(b["W"], 24) / 16 + 0.6, 2)
     height = round((b["legH"] + b["H"]) / 16 + 0.6, 2)
     comps = {
@@ -694,7 +651,7 @@ for bid, b in BEASTS.items():
         "minecraft:physics": {},
         "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
         "minecraft:knockback_resistance": {"value": 1.0},
-        "minecraft:attack": {"damage": 39 if juubi else int((10 + tails * 2) * 1.5)},   # v1.61: ×1.5
+        "minecraft:attack": {"damage": 39 if juubi else int((10 + tails * 2) * 1.5)},
         "minecraft:follow_range": {"value": 64, "max": 64},
         "minecraft:persistent": {},
         "minecraft:nameable": {},
@@ -751,5 +708,3 @@ lang_path = RP / "texts" / "en_US.lang"
 existing = [l for l in lang_path.read_text().splitlines() if "aegis:" not in l or not any(b in l for b in BEASTS)]
 lang_path.write_text("\n".join(existing + lang) + "\n")
 print("Generated", len(BEASTS), "tailed beasts.")
-
-# The Tailed Beast Cloaks (Jinchūriki mode) are generated by tools/gen_jinchuriki.py.

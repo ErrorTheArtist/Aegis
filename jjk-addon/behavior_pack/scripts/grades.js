@@ -1,8 +1,3 @@
-// Sorcerer grades. Exorcising curses (and beating sorcerers) gives XP; enough XP promotes you:
-//   Grade 4 → Grade 3 → Grade 2 → Semi-Grade 1 → Grade 1 → Special Grade.
-// Each grade raises your cursed energy, its regeneration, your technique damage and your health (+2 hearts).
-// Sukuna's Fingers add on top: +10 max cursed energy and +2% damage each, up to 20.
-
 import { world } from "@minecraft/server";
 import { getProp, setProp, tell, title, sound, fx, fxMust, bar, mid, effect, clearEffect, COLOR } from "./core.js";
 import { clanMaxCE, clanRegen, clanXp, isCurse } from "./clans.js";
@@ -28,13 +23,10 @@ export function gradeFromXp(xp) {
 }
 export const gradeOf = (p) => gradeFromXp(xpOf(p));
 export const gradeName = (g) => `${GRADES[g].c}${GRADES[g].name}`;
-// A player's grade as shown to everyone: a curse's says so ("Grade 2 Curse").
 export const gradeLabel = (p, g = gradeOf(p)) => `${GRADES[g].c}${GRADES[g].name}${isCurse(p) ? " Curse" : ""}`;
 export const dmgMult = (p) => 1 + gradeOf(p) * 0.2 + fingersOf(p) * 0.02;
-export const maxCE = (p) => Math.round((100 + gradeOf(p) * 40 + fingersOf(p) * 10) * clanMaxCE(p)); // Gojo clan: +15%
-export const regenCE = (p) => (2 + gradeOf(p) * 0.8) * clanRegen(p) * vowMult(p, "regen"); // a second (Kamo clan: +20%; Deep Reserves: +50%)
-
-// XP still needed for the next grade (0 at Special Grade) and progress through the current one (0..1).
+export const maxCE = (p) => Math.round((100 + gradeOf(p) * 40 + fingersOf(p) * 10) * clanMaxCE(p));
+export const regenCE = (p) => (2 + gradeOf(p) * 0.8) * clanRegen(p) * vowMult(p, "regen");
 export function nextGrade(p) {
   const g = gradeOf(p);
   if (g >= GRADES.length - 1) return { need: 0, frac: 1 };
@@ -47,7 +39,6 @@ export function nextGrade(p) {
 const promoteHooks = [];
 export const onPromote = (f) => promoteHooks.push(f);
 
-// XP earned in play (clanless sorcerers get +15%); admins use setXp or pass raw = true.
 export function addXp(p, n, why, raw = false) {
   n = Math.round(n * (raw ? 1 : clanXp(p)));
   if (!(n > 0)) return;
@@ -58,7 +49,6 @@ export function addXp(p, n, why, raw = false) {
   if (after > before) promote(p, before, after);
 }
 
-// Admin: set XP outright (promotes or demotes).
 export function setXp(p, xp) {
   const before = gradeOf(p);
   setProp(p, "xp", Math.max(0, Math.round(xp)));
@@ -81,21 +71,16 @@ function promote(p, from, to) {
   if (to >= G.ONE) {
     try {
       world.sendMessage(curse ? `§4✦ §f${p.name} §7has grown into a ${gradeLabel(p, to)}§7.` : `§6✦ §f${p.name} §7has been promoted to ${g.c}${g.name}§7.`);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   applyStats(p);
   for (const f of promoteHooks) {
     try {
       f(p, from, to);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// Health: +4 (2 hearts) for every grade above Grade 4, through a hidden, endless Health Boost.
 export function applyStats(p) {
   const g = gradeOf(p);
   const had = getProp(p, "hb", -1);
@@ -112,9 +97,7 @@ export function applyStats(p) {
       effect(p, "health_boost", 20000000, g - 1);
       setProp(p, "hb", g - 1);
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 export function addFinger(p) {

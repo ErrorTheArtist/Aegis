@@ -1,13 +1,3 @@
-// Clan system: on a player's first join they "roll" a clan with weighted rarity.
-// Each clan gives max-chakra / regen bonuses, passive effects and a clan-only ability item.
-//
-// Admin commands (cheats on):
-//   /scriptevent aegis:clan reroll          — reroll your clan (with the animation)
-//   /scriptevent aegis:clan set uchiha      — set your clan directly
-//   /scriptevent aegis:clan info            — show your clan
-//   /scriptevent aegis:clan mangekyo        — instantly awaken the Mangekyō (Uchiha only)
-//   /scriptevent aegis:clan eternal         — instantly awaken the Eternal Mangekyō (Uchiha only)
-
 import { wantedTag } from "./bounty.js";
 import { factionTag } from "./factions.js";
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
@@ -27,7 +17,7 @@ const CLAN_PROP = "aegis:clan";
 const MS_XP_PROP = "aegis:sharingan_xp";
 const MS_PROP = "aegis:mangekyo";
 const EMS_PROP = "aegis:eternal_mangekyo";
-const MANGEKYO_XP = 100; // mob kill = 1, player kill = 10 (with Sharingan active)
+const MANGEKYO_XP = 100;
 const REROLL_ITEM = "aegis:reroll_scroll";
 
 export const RARITY = {
@@ -37,7 +27,6 @@ export const RARITY = {
   legendary: { label: "LEGENDARY", color: "§6" },
 };
 
-// weight = chance out of 100. effects = permanent passives [effect, amplifier].
 export const CLANS = {
   otsutsuki: {
     name: "Otsutsuki", color: "§d", rarity: "legendary", weight: 1,
@@ -123,7 +112,6 @@ export const CLANS = {
     item: "aegis:mind_transfer",
     perks: "Mind Body Disturbance (confuse & stun a target)",
   },
-  // v1.56: Kimimaro's clan and its Shikotsumyaku — bones as hard as steel, grown at will
   kaguya: {
     name: "Kaguya", color: "§f", rarity: "epic", weight: 5,
     maxChakra: 140, regen: 1.2, effects: [["resistance", 0]],
@@ -132,10 +120,9 @@ export const CLANS = {
   },
 };
 
-let api; // helpers from main.js
+let api;
 const BONE = [0.96, 0.94, 0.86];
 
-// Clan discounts on the normal jutsu scrolls (multiplier on chakra cost).
 const JUTSU_DISCOUNTS = {
   uchiha: { "aegis:fireball_scroll": 0.6, "aegis:chidori_scroll": 0.7, "aegis:phoenix_scroll": 0.7, "aegis:chidori_current_scroll": 0.8,
     "aegis:great_fire_scroll": 0.7, "aegis:kirin_scroll": 0.75, "aegis:chidori_spear_scroll": 0.75 },
@@ -160,9 +147,6 @@ function clanItemFor(player) {
   return hasMangekyo(player) ? "aegis:mangekyo" : clan.item;
 }
 
-// ---------------------------------------------------------------------------
-// Clan data
-// ---------------------------------------------------------------------------
 export function getClanId(player) {
   try {
     const id = player.getDynamicProperty(CLAN_PROP);
@@ -174,7 +158,6 @@ export function getClanId(player) {
 
 const getClan = (player) => CLANS[getClanId(player)];
 
-// Clan Mastery (trained at a Jutsu Sensei's Clan Training): +10% clan max chakra and -10% clan ability cooldowns per level.
 const mastery = (player) => {
   try {
     return Number(player.getDynamicProperty("aegis:clan_mastery") ?? 0);
@@ -212,15 +195,12 @@ export function applyNameTag(player) {
   try {
     const rank = getRank(player);
     const kage = getKage(player);
-    // titles chosen by the server owner take priority: Kage > Sannin > exam rank
     const title = kage ? `${KAGE_VILLAGES[kage].title} ` : isSannin(player) ? "§aSannin " : rank ? `§7${RANKS[rank]} ` : "";
     const lv = `${title}§eLv.${getLevel(player)}§r`;
     const vt = isRogue(player) ? rogueTag : villageTag(getVillage(player));
-    const tt = factionTag(player) + titlePrefix(player) + wantedTag(player); // [Akatsuki]/[Anbu] (v1.56), a title (v1.54), [Wanted] (v1.55)
+    const tt = factionTag(player) + titlePrefix(player) + wantedTag(player);
     player.nameTag = clan ? `${vt}${tt}${clan.color}[${clan.name}]§r ${lv} ${player.name}` : `${vt}${tt}${lv} ${player.name}`;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function hasItem(player, typeId) {
@@ -230,9 +210,7 @@ function hasItem(player, typeId) {
   try {
     const eq = player.getComponent("minecraft:equippable");
     if (eq?.getEquipment("Offhand")?.typeId === typeId) return true;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return false;
 }
 
@@ -242,12 +220,10 @@ function giveClanItem(player) {
   if (!clan || hasItem(player, itemId)) return;
   try {
     const stack = new ItemStack(itemId, 1);
-    stack.lockMode = ItemLockMode.inventory; // can't drop it / give it away
+    stack.lockMode = ItemLockMode.inventory;
     stack.keepOnDeath = true;
     player.getComponent("minecraft:inventory").container.addItem(stack);
-  } catch {
-    /* inventory full — will retry on next spawn */
-  }
+  } catch {}
 }
 
 function removeClanItems(player) {
@@ -266,7 +242,6 @@ export function setClan(player, id) {
   removeClanItems(player);
   deactivateDojutsu(player);
   if (getClanId(player) !== id) {
-    // a new bloodline starts from scratch
     player.setDynamicProperty(MS_XP_PROP, 0);
     player.setDynamicProperty(MS_PROP, false);
     player.setDynamicProperty(EMS_PROP, false);
@@ -279,15 +254,11 @@ export function setClan(player, id) {
   refreshEffects(player, true);
 }
 
-// ---------------------------------------------------------------------------
-// The roll — a slot-machine style animation, then the reveal.
-// ---------------------------------------------------------------------------
 function rollClan(player, exclude) {
   const finalId = rollClanId(exclude);
   const names = Object.values(CLANS);
   const steps = 24;
   for (let i = 0; i < steps; i++) {
-    // slows down towards the end
     const delay = Math.floor(2 + i * i * 0.12);
     system.runTimeout(() => {
       if (!api.isValid(player)) return;
@@ -318,15 +289,11 @@ function rollClan(player, exclude) {
   }, revealAt);
 }
 
-// ---------------------------------------------------------------------------
-// Passive effects
-// ---------------------------------------------------------------------------
 export const refreshClanEffects = (player, force) => refreshEffects(player, force);
 
-// Clan passives + active eye effects + stat-point effects, merged into one amplifier per effect.
 function refreshEffects(player, force = false) {
   const clan = getClan(player);
-  const merged = new Map(); // effect id -> amplifier
+  const merged = new Map();
   const put = (id, amp) => merged.set(id, Math.max(merged.get(id) ?? -1, amp));
   for (const [id, amp] of clan?.effects ?? []) put(id, amp);
   const dojutsu = activeDojutsu.get(player.id);
@@ -339,35 +306,27 @@ function refreshEffects(player, force = false) {
   for (const [id, lv] of Object.entries(statEffectLevels(player))) {
     if (lv > 0) merged.set(id, (merged.has(id) ? merged.get(id) + 1 : 0) + lv - 1);
   }
-  // Tailed Beast Mode: the shroud's extra hearts stack on top; beast eyes see in the dark
   for (const [id, lv] of Object.entries(jinchurikiEffectLevels(player))) {
     if (id === "night_vision") put(id, 0);
     else if (lv > 0) merged.set(id, (merged.has(id) ? merged.get(id) + 1 : 0) + lv - 1);
   }
-  for (const [id, amp] of Object.entries(villageEffectLevels(player))) put(id, amp); // the village's spirit (the Mist: water breathing)
-  if (merged.has("health_boost")) merged.set("health_boost", Math.min(255, merged.get("health_boost"))); // Bedrock's limit (1,044 HP)
+  for (const [id, amp] of Object.entries(villageEffectLevels(player))) put(id, amp);
+  if (merged.has("health_boost")) merged.set("health_boost", Math.min(255, merged.get("health_boost")));
   for (const [id, amp] of merged) {
     try {
       const cur = player.getEffect(id);
       if (!force && cur && cur.duration > 260 && cur.amplifier >= amp) continue;
       player.addEffect(id, 600, { amplifier: amp, showParticles: false });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// ---------------------------------------------------------------------------
-// Abilities
-// ---------------------------------------------------------------------------
-const activeDojutsu = new Map(); // playerId -> "sharingan" | "byakugan"
+const activeDojutsu = new Map();
 
 function eff(entity, id, ticks, amp = 0) {
   try {
     entity.addEffect(id, ticks, { amplifier: amp, showParticles: true });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function targetInView(player, range) {
@@ -398,7 +357,6 @@ function line(player, from, to, particleId) {
   for (let i = 0; i <= steps; i++) api.particle(player.dimension, particleId, api.add(from, api.scale(d, i / steps)));
 }
 
-// Turns off any active eye and removes the effects it gave (unless the clan has them passively).
 function deactivateDojutsu(player) {
   const kind = activeDojutsu.get(player.id);
   if (!kind) return;
@@ -408,9 +366,7 @@ function deactivateDojutsu(player) {
     if (passive.has(id)) continue;
     try {
       player.removeEffect(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -438,9 +394,7 @@ function amaterasu(p, pulses, dmg) {
       api.hurt(t, dmg, p, "fire");
       try {
         t.setOnFire(8, true);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, i * 20);
   }
   return true;
@@ -450,7 +404,7 @@ function toggleDojutsu(player, kind, label) {
   if (activeDojutsu.get(player.id) === kind) {
     deactivateDojutsu(player);
     player.onScreenDisplay.setActionBar(`§7${label} deactivated.`);
-    return false; // no chakra cost for turning off
+    return false;
   }
   if (api.getChakra(player) < 10) {
     player.onScreenDisplay.setActionBar("§cNot enough chakra!");
@@ -464,9 +418,7 @@ function toggleDojutsu(player, kind, label) {
   return true;
 }
 
-// Each entry: normal use and (optional) sneak use. cost = chakra, cd = ticks.
 const ABILITIES = {
-  // ---- Uchiha ----
   "aegis:sharingan": {
     clan: "uchiha",
     use: { name: "Sharingan", cost: 0, cd: 10, cast: (p) => toggleDojutsu(p, "sharingan", "Sharingan") },
@@ -482,7 +434,6 @@ const ABILITIES = {
     use: { name: "Mangekyō Sharingan", cost: 0, cd: 10, cast: (p) => toggleDojutsu(p, "mangekyo", "Mangekyō Sharingan") },
     sneak: { name: "Amaterasu", cost: 40, cd: 200, cast: (p) => amaterasu(p, 8, 4) },
   },
-  // ---- Hyuga ----
   "aegis:byakugan": {
     clan: "hyuga",
     use: { name: "Byakugan", cost: 0, cd: 10, cast: (p) => toggleDojutsu(p, "byakugan", "Byakugan") },
@@ -505,7 +456,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Otsutsuki ----
   "aegis:rinnegan": {
     clan: "otsutsuki",
     use: {
@@ -544,7 +494,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Senju ----
   "aegis:wood_style": {
     clan: "senju",
     use: { name: "Wood Style: Wood Wall", cost: 35, cd: 200, cast: woodWall },
@@ -562,7 +511,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Uzumaki ----
   "aegis:sealing_chains": {
     clan: "uzumaki",
     use: {
@@ -576,7 +524,7 @@ const ABILITIES = {
           eff(e, "slowness", 120, 255);
           eff(e, "weakness", 120, 2);
           api.hurt(e, 8, p);
-          sealChakra(e, 120); // a bound shinobi can't mould chakra: no jutsu or clan abilities for 6 s
+          sealChakra(e, 120);
         }
         api.sound(p.dimension, "random.anvil_land", p.location, 0.6, 1.5);
         sfx(p.dimension, "aegis.seal", p.location, 1.2, 1);
@@ -584,16 +532,14 @@ const ABILITIES = {
         return true;
       },
     },
-    // Four Symbols Seal: seal a weakened Tailed Beast alive, or open your own seal (bijuu.js).
     sneak: {
       name: "Four Symbols Seal", cost: 0, cd: 10,
       cast: (p) => {
         system.run(() => uzumakiSealMenu(p).catch(() => {}));
-        return false; // the sealing menu handles its own chakra cost and cooldown
+        return false;
       },
     },
   },
-  // ---- Sarutobi ----
   "aegis:flame_bullet": {
     clan: "sarutobi",
     use: {
@@ -608,7 +554,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Nara ----
   "aegis:shadow_possession": {
     clan: "nara",
     use: {
@@ -627,14 +572,13 @@ const ABILITIES = {
         eff(t, "slowness", 120, 255);
         eff(t, "weakness", 120, 4);
         eff(t, "mining_fatigue", 120, 4);
-        eff(p, "slowness", 120, 1); // you're tied together
+        eff(p, "slowness", 120, 1);
         api.sound(p.dimension, "aegis.shadow", t.location, 1, 0.85);
         p.onScreenDisplay.setActionBar("§8Shadow Possession — success!");
         return true;
       },
     },
   },
-  // ---- Akimichi ----
   "aegis:expansion": {
     clan: "akimichi",
     use: {
@@ -652,13 +596,11 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Kaguya (v1.56) ----
   "aegis:shikotsumyaku": {
     clan: "kaguya",
     use: {
       name: "Dance of the Camellia", cost: 20, cd: 60,
       cast: (p) => {
-        // a sword of bone grows out of the palm, and the lunge drives it in
         api.anim(p, "animation.aegis.sword_thrust");
         api.sound(p.dimension, "mob.skeleton.hurt", p.location, 1, 0.6);
         api.lungeStrike(p, {
@@ -677,7 +619,6 @@ const ABILITIES = {
     sneak: {
       name: "Dance of the Larch", cost: 35, cd: 240,
       cast: (p) => {
-        // bone spikes burst out of the whole body — a shield and a weapon at once
         api.anim(p, "animation.aegis.power_up");
         eff(p, "resistance", 60, 2);
         const hits = nearbyTargets(p, 4.2);
@@ -695,7 +636,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Aburame ----
   "aegis:insect_swarm": {
     clan: "aburame",
     use: {
@@ -711,13 +651,12 @@ const ABILITIES = {
           eff(e, "weakness", 120, 1);
           api.particle(e.dimension, "minecraft:spore_blossom_shower_particle", api.add(e.location, { x: 0, y: 2, z: 0 }));
         }
-        api.setChakra(p, api.getChakra(p) + 8 * hits.length); // insects feed you chakra
+        api.setChakra(p, api.getChakra(p) + 8 * hits.length);
         api.sound(p.dimension, "mob.bee.aggressive", p.location, 1, 1);
         return true;
       },
     },
   },
-  // ---- Inuzuka ----
   "aegis:fang_over_fang": {
     clan: "inuzuka",
     use: {
@@ -759,7 +698,6 @@ const ABILITIES = {
       },
     },
   },
-  // ---- Yamanaka ----
   "aegis:mind_transfer": {
     clan: "yamanaka",
     use: {
@@ -781,7 +719,6 @@ const ABILITIES = {
   },
 };
 
-// Temporary wall of logs in front of the caster, removed after 10s.
 function woodWall(p) {
   const dim = p.dimension;
   api.anim(p, "animation.aegis.earth_slam");
@@ -799,9 +736,7 @@ function woodWall(p) {
           b.setType("minecraft:oak_log");
           placed.push(loc);
         }
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   if (!placed.length) return false;
@@ -811,15 +746,13 @@ function woodWall(p) {
       try {
         const b = dim.getBlock(loc);
         if (b?.typeId === "minecraft:oak_log") b.setType("minecraft:air");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 200);
   return true;
 }
 
-const rerollConfirm = new Map(); // playerId -> tick the confirmation expires
+const rerollConfirm = new Map();
 
 function useRerollScroll(player) {
   const now = system.currentTick;
@@ -841,10 +774,9 @@ function useRerollScroll(player) {
     it.amount -= 1;
     inv.setItem(slot, it);
   } else inv.setItem(slot, undefined);
-  rollClan(player, getClanId(player)); // always a different clan
+  rollClan(player, getClanId(player));
 }
 
-// Extra clan-item abilities from other modules (releases.js).
 export function registerClanAbilities(map) {
   Object.assign(ABILITIES, map);
 }
@@ -853,8 +785,7 @@ export function beginClanRoll(player) {
   if (!getClanId(player)) rollClan(player);
 }
 
-// Sealing Chains (v1.54): a bound player's chakra is sealed — no jutsu or clan abilities until it wears off.
-const sealedUntil = new Map(); // player id -> tick
+const sealedUntil = new Map();
 export function sealChakra(e, ticks) {
   if (e?.typeId !== "minecraft:player") return;
   sealedUntil.set(e.id, system.currentTick + ticks);
@@ -902,16 +833,11 @@ export function handleClanItemUse(player, itemStack) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function initClans(helpers) {
   api = helpers;
 
-  // First join → roll. Every spawn → name tag + make sure they still have their item.
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
     if (!getClanId(player)) {
-      // new players roll after choosing their village (villages.js calls beginClanRoll)
       if (initialSpawn && getVillage(player)) system.runTimeout(() => api.isValid(player) && rollClan(player), 60);
       return;
     }
@@ -920,8 +846,6 @@ export function initClans(helpers) {
     refreshEffects(player, true);
   });
 
-  // Sharingan: 30% (Mangekyō: 40%) chance to read and dodge an attack.
-  // Mangekyō: Susanoo manifests when you drop below 30% health.
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
     if (hurtEntity.typeId !== "minecraft:player") return;
     const kind = activeDojutsu.get(hurtEntity.id);
@@ -932,12 +856,9 @@ export function initClans(helpers) {
       health.setCurrentValue(Math.min(health.effectiveMax, health.currentValue + damage));
       hurtEntity.onScreenDisplay.setActionBar("§cSharingan: §7attack predicted — dodged!");
       api.particle(hurtEntity.dimension, "aegis:smoke_puff", hurtEntity.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
-  // Sharingan growth: kills with the Sharingan active build toward the Mangekyō.
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     const killer = damageSource?.damagingEntity;
     if (killer?.typeId !== "minecraft:player" || killer.id === deadEntity.id) return;
@@ -951,17 +872,15 @@ export function initClans(helpers) {
     }
   });
 
-  // Byakugan: Gentle Fist — melee hits deal bonus internal damage.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity.typeId !== "minecraft:player") return;
     if (activeDojutsu.get(damagingEntity.id) !== "byakugan") return;
     if (!api.canBeHit(hitEntity, damagingEntity)) return;
-    api.hurt(hitEntity, 4, damagingEntity, "magic", "onhit"); // (melee: v1.60)
+    api.hurt(hitEntity, 4, damagingEntity, "magic", "onhit");
     eff(hitEntity, "weakness", 60, 0);
     api.particle(hitEntity.dimension, "aegis:chakra_burst", api.add(hitEntity.location, { x: 0, y: 1, z: 0 }));
   });
 
-  // Dojutsu drain + Byakugan vision + passives.
   let tick = 0;
   system.runInterval(() => {
     tick++;
@@ -969,7 +888,7 @@ export function initClans(helpers) {
       if (!getClanId(player)) continue;
       const kind = activeDojutsu.get(player.id);
       if (kind) {
-        const drain = { sharingan: 2, mangekyo: 3, eternal: 1.5, byakugan: 1.5 }[kind] ?? 2; // per second
+        const drain = { sharingan: 2, mangekyo: 3, eternal: 1.5, byakugan: 1.5 }[kind] ?? 2;
         const c = api.getChakra(player) - drain * 0.25;
         api.setChakra(player, c);
         if (c <= 0) {
@@ -977,7 +896,6 @@ export function initClans(helpers) {
           player.onScreenDisplay.setActionBar("§7Out of chakra — your eyes return to normal.");
         }
         if (kind === "byakugan" && tick % 4 === 0) {
-          // mark every living thing within 40 blocks, even through walls
           for (const e of player.dimension.getEntities({ location: player.location, maxDistance: 40 })) {
             if (e.id === player.id || !e.getComponent("minecraft:health")) continue;
             api.particle(e.dimension, "aegis:byakugan_mark", api.add(e.location, { x: 0, y: 2.2, z: 0 }));
@@ -988,7 +906,6 @@ export function initClans(helpers) {
     }
   }, 5);
 
-  // Admin / testing commands.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
     if (id !== "aegis:clan" || sourceEntity?.typeId !== "minecraft:player") return;
     const player = sourceEntity;
@@ -1033,9 +950,6 @@ export function initClans(helpers) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Mangekyō Sharingan
-// ---------------------------------------------------------------------------
 function awakenMangekyo(player) {
   if (hasMangekyo(player)) return;
   player.setDynamicProperty(MS_PROP, true);
@@ -1053,7 +967,6 @@ function awakenMangekyo(player) {
   world.sendMessage(`§e${player.name} has awakened the §4Mangekyō Sharingan§e!`);
 }
 
-// Eternal Mangekyō: the next stage after the Mangekyō (Jutsu Sensei → Clan Training, for the Uchiha).
 export function awakenEternal(player) {
   if (!hasMangekyo(player) || hasEternalMangekyo(player)) return false;
   player.setDynamicProperty(EMS_PROP, true);
@@ -1077,12 +990,11 @@ function trySusanoo(player, eternal = false) {
   }
   if (api.cooldownLeft(player, "susanoo") > 0 || api.getChakra(player) < 30) return;
   api.setChakra(player, api.getChakra(player) - 30);
-  api.startCooldown(player, "susanoo", eternal ? 600 : 1200); // 30s / 60s
+  api.startCooldown(player, "susanoo", eternal ? 600 : 1200);
   eff(player, "resistance", eternal ? 200 : 120, 3);
   eff(player, "absorption", 300, 4);
   eff(player, "strength", 300, 1);
   eff(player, "regeneration", 100, 1);
-  // The Susanoo ribcage model stays wrapped around you for 6 seconds.
   const model = api.spawnFx(player.dimension, "aegis:susanoo", undefined, player.location);
   api.follow(model, () => (api.isValid(player) ? player.location : undefined), 120, () => ({ x: 0, y: player.getRotation().y }));
   for (let t = 0; t < 12; t++) {

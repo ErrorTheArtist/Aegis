@@ -1,16 +1,3 @@
-// Ninja tools & food (v1.55). Right-click a tool to use it; food is eaten like any food.
-//   Smoke Bomb        — a cloud of smoke at your feet: you vanish (invisible + faster), enemies inside can't see
-//   Flash Bomb        — thrown; bursts into a blinding flash (blindness, nausea, slowness) — no damage
-//   Senbon            — a fan of three needles (sneak: poison-tipped)
-//   Fūma Shuriken     — a giant windmill shuriken: out 14 blocks and back to your hand, cutting everything it passes
-//   Explosive Kunai   — a kunai with a paper bomb: it goes off half a second after it lands
-//   Flying Raijin Kunai — Minato's three-pronged kunai: an enemy it hits is marked, where it lands becomes a seal —
-//                         Flying Thunder God (the scroll) takes you there
-//   Ninja Wire        — snare the enemy you look at, pull them in and hold them for a moment
-//   Food: Dango (heal + speed) · Food Pill (+80 chakra and strength, at a cost) · Blood Pill (regeneration + absorption)
-//         · Ration Pill (fills you up) · Curry of Life (full heal, regeneration and strength — spicy!)
-// Tools are used up one at a time (except the Fūma Shuriken and the Flying Raijin Kunai); creative players keep them.
-
 import { world, system } from "@minecraft/server";
 import { impactFx, sfx } from "./cinematic.js";
 import { markFoe, setRaijinSpot } from "./jutsu4.js";
@@ -26,9 +13,7 @@ const bar = (p, t) => p.onScreenDisplay?.setActionBar(t);
 function eff(e, id, ticks, amp = 0, show = true) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function foes(player, pos, r) {
@@ -55,7 +40,6 @@ const creative = (p) => {
   }
 };
 
-// Uses up one of the item in the player's hand (not in creative).
 function useOne(player, typeId) {
   if (creative(player)) return;
   try {
@@ -66,23 +50,16 @@ function useOne(player, typeId) {
       it.amount -= 1;
       inv.setItem(player.selectedSlotIndex, it);
     } else inv.setItem(player.selectedSlotIndex, undefined);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function heal(p, n) {
   try {
     const h = p.getComponent("minecraft:health");
     h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + n));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// ---------------------------------------------------------------------------
-// Tools
-// ---------------------------------------------------------------------------
 const TOOLS = {
   "aegis:smoke_bomb": {
     cd: 200, consume: true,
@@ -168,7 +145,7 @@ const TOOLS = {
             const home = up(p.location, 1.2);
             const v = api.sub(home, pos);
             const len = Math.hypot(v.x, v.y, v.z);
-            if (len < 1.2) return; // caught
+            if (len < 1.2) return;
             pos = api.add(pos, api.scale(v, Math.min(1, 1.1 / len)));
           }
           api.particle(dim, "aegis:slash", pos, STEEL);
@@ -259,9 +236,6 @@ const TOOLS = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// Food (eaten like any food; the effects come when it's finished)
-// ---------------------------------------------------------------------------
 const FOOD = {
   "aegis:dango": (p) => {
     heal(p, 4);
@@ -284,9 +258,7 @@ const FOOD = {
     try {
       const h = p.getComponent("minecraft:health");
       h.setCurrentValue(h.effectiveMax);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     eff(p, "regeneration", 200, 1, false);
     eff(p, "strength", 1200, 0, false);
     eff(p, "nausea", 60, 0, false);
@@ -321,8 +293,6 @@ export function initTools(helpers) {
     if (!food || p?.typeId !== "minecraft:player") return;
     try {
       food(p);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 }

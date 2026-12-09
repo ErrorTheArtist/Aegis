@@ -1,9 +1,3 @@
-// Shrine (Sukuna's technique) — rarest of all, with Limitless.
-//   Dismantle          a flying slash: cuts everyone along a 16-block line.
-//   Cleave             cuts the one in front of you — the tougher they are, the deeper it cuts.
-//   Fuga               (Grade 2) "Open": a flame arrow that bursts into a sea of fire.
-//   Malevolent Shrine  (Grade 1) Domain Expansion, with no barrier.
-
 import { V, eye, look, fx, sound, task, aimed, mid, knock, anim, COLOR, rayEnd, health, bar, foes, spawnFx } from "./core.js";
 import { hurt } from "./combat.js";
 import { expand } from "./domains.js";
@@ -67,9 +61,7 @@ function fuga(p) {
           hurt(p, e, 25);
           try {
             e.setOnFire(8, true);
-          } catch {
-            /* ignore */
-          }
+          } catch {}
           const d = V.flat(V.sub(e.location, at));
           knock(e, d.x, d.z, 1.4, 0.5);
         }

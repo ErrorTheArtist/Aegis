@@ -1,30 +1,3 @@
-// Domain Expansion (Grade 1): your innate domain made real for a few seconds. Everyone inside who isn't protected is
-// hit by its sure-hit effect — no dodging, and Infinity doesn't help.
-//   Unlimited Void        (Limitless)   barrier, radius 12, 8 s: everyone inside is frozen and takes +50% from you
-//   Malevolent Shrine     (Shrine)      no barrier, radius 14, 10 s: endless slashes, and a Cleave every 1.5 s
-//   Chimera Shadow Garden (Ten Shadows) barrier, radius 12, 10 s: they sink and slow; you get faster and tougher,
-//                                       and two Divine Dogs rise out of the shadows
-//   Time Cell Moon Palace (Projection)  barrier, radius 12, 9 s: whoever moves inside takes 5 damage every second
-//   Coffin of the Iron Mountain (Disaster Flames)  barrier, radius 12, 10 s: 3 damage a second, and everyone burns
-//   Self-Embodiment of Perfection (Idle Transfiguration)  barrier, radius 11, 9 s: 3 a second, slowed and sick —
-//                                       and a final 12 to whoever is still inside at the end
-//   Idle Death Gamble     (Idle Death Gamble)  barrier, radius 12, 10 s: hurts no one; spins for a JACKPOT
-//                                       (1 in 4 every 2 s) — a jackpot closes it with no burnout
-//   Horizon of the Captivating Skandha  (Disaster Tides, Cursed Spirits only)  barrier, radius 12, 9 s: shikigami fish
-//                                       bite everyone inside for 3 a second and slow them
-// Those five live in their technique's own module (registerDomain).
-// It costs 60% of your maximum cursed energy and lasts 30% longer than the times above. Its sure-hit lands 60% harder
-// than a technique's hit (combat.SURE_HIT). Inside your own open domain your technique is at its height: moves cost half
-// as much, recharge twice as fast, and hit everyone inside 25% harder. When it ends your technique burns out for 10 s
-// (Reverse Cursed Technique and Simple Domain still work).
-// Two domains that overlap CLASH: the stronger sorcerer (grade, cursed energy left, fingers, a little luck) keeps
-// theirs, the other one collapses and burns out.
-// Simple Domain (Grade 2): 8 s in which no sure-hit can touch you — at the cost of moving slowly.
-// Heavenly Restriction has no cursed energy for a domain to lock on to: sure-hits never touch them.
-// Every domain opens with its own cinematic (cinematic.js, shot lists in cine_shots.js): the caster watches it all,
-// players caught inside watch the domain revealed around them. From the reveal on, everyone inside sees the world
-// through the domain's own fog (resource_pack/fogs/jjk_<kind>.json) until they leave or it closes.
-
 import { world, system } from "@minecraft/server";
 import {
   now, V, valid, alive, isPlayer, fx, fxMust, sound, title, tell, bar, effect, clearEffect, spawnFx, removeFx, foes, mid, COLOR, look,
@@ -36,28 +9,27 @@ import { gradeOf, fingersOf, maxCE } from "./grades.js";
 import { getCE, isHeavenly, statusHooks } from "./energy.js";
 import { hurt, stun, dmgHooks, infinityBlockers, suppressInfinity, capBoss } from "./combat.js";
 
-export const DOMAIN_COST = 0.6; // of max CE
-export const DOMAIN_TIME = 1.3; // × each domain's own duration
-export const BURNOUT = 200; // ticks
-export const OWN_DOMAIN = { cost: 0.5, cd: 0.5, dmg: 1.25 }; // your moves inside your own open domain
-export const REVEAL = 22; // ticks after it opens: the flash in its cinematic, when its fog rolls in
+export const DOMAIN_COST = 0.6;
+export const DOMAIN_TIME = 1.3;
+export const BURNOUT = 200;
+export const OWN_DOMAIN = { cost: 0.5, cd: 0.5, dmg: 1.25 };
+export const REVEAL = 22;
 export const KINDS = {
   void: { name: "Unlimited Void", tech: "limitless", radius: 12, ticks: 160, color: COLOR.blue, dome: "void" },
   shrine: { name: "Malevolent Shrine", tech: "shrine", radius: 14, ticks: 200, color: COLOR.red, dome: null },
   garden: { name: "Chimera Shadow Garden", tech: "ten_shadows", radius: 12, ticks: 200, color: COLOR.shadow, dome: "garden" },
 };
 
-const CUSTOM = {}; // kind -> { tick(d, victims, every, k, age), end(d, why) } — domains added by technique modules
-// A technique module adds its own domain: def = { name, tech, radius, ticks, color, dome (barrier texture) or null }.
+const CUSTOM = {};
 export function registerDomain(kind, def, tick, end) {
   KINDS[kind] = def;
   CUSTOM[kind] = { tick, end };
 }
 
-const active = []; // { kind, def, caster, center, dim, start, until, fx: [entities] }
-const burnout = new Map(); // player id -> tick
-const simple = new Map(); // player id -> tick
-let summonDogs = () => {}; // set by the Ten Shadows technique (avoids a circular import)
+const active = [];
+const burnout = new Map();
+const simple = new Map();
+let summonDogs = () => {};
 export const setDogSummoner = (f) => (summonDogs = f);
 
 export const burnedOut = (p) => Math.max(0, (burnout.get(p.id) ?? 0) - now());
@@ -68,18 +40,15 @@ export function setBurnout(p, ticks) {
   burnout.set(p.id, now() + ticks);
 }
 export const insideDomain = (d, e) => inside(d, e);
-// Standing in your own open domain (your moves are cheaper, quicker and stronger there).
 export function inOwnDomain(p) {
   const d = domainOf(p);
   return !!d && inside(d, p);
 }
-export const shielded = (d, e) => protectedFrom(d, e); // (sure-hits never touch them)
+export const shielded = (d, e) => protectedFrom(d, e);
 function inside(d, e) {
   return e.dimension?.id === d.dim.id && V.dist(e.location, d.center) <= d.def.radius;
 }
-// Immune to a sure-hit: Heavenly Restriction, a Simple Domain, or standing in your own domain (and sureShields:
-// Séance's Heavenly Descent, New Shadow Style's circle).
-export const sureShields = []; // (entity) => true when no sure-hit can find them
+export const sureShields = [];
 function protectedFrom(d, e) {
   if (isPlayer(e) && (isHeavenly(e) || inSimpleDomain(e))) return true;
   if (sureShields.some((f) => {
@@ -91,14 +60,13 @@ function protectedFrom(d, e) {
   })) return true;
   return active.some((o) => o !== d && o.caster.id === e.id && inside(o, e));
 }
-// Inside your own domain your technique hits everyone in it harder (the sure-hit has its own ×1.6).
 dmgHooks.push((caster, target, opts) => {
   if (opts?.sure) return 1;
   const d = caster && domainOf(caster);
   return d && inside(d, target) ? OWN_DOMAIN.dmg : 1;
 });
 function power(p) {
-  if (!isPlayer(p)) return getProp(p, "grade", 4) + 1 + Math.random() * 1.5; // a character NPC: its grade, at full strength
+  if (!isPlayer(p)) return getProp(p, "grade", 4) + 1 + Math.random() * 1.5;
   return gradeOf(p) + getCE(p) / Math.max(1, maxCE(p)) + fingersOf(p) * 0.05 + Math.random() * 1.5;
 }
 
@@ -108,8 +76,7 @@ function announce(d, text, sub, skip) {
   }
 }
 
-// The domain's atmosphere: its fog for everyone inside, from the reveal until they leave or it closes.
-const fogged = new Map(); // player id -> the domain whose fog they see
+const fogged = new Map();
 function atmosphere(d) {
   if (now() - d.start < REVEAL) return;
   for (const p of world.getAllPlayers()) {
@@ -126,7 +93,6 @@ function clearFog(p) {
   cmd(p, "fog @s remove jjk_domain");
 }
 
-// Called by the technique's domain move after its cost is paid. Returns false if it fails to form.
 export function expand(p, kind) {
   const def = KINDS[kind];
   if (domainOf(p)) {
@@ -136,12 +102,11 @@ export function expand(p, kind) {
   const center = { ...p.location };
   const d = { kind, def, caster: p, center, dim: p.dimension, start: now(), until: now() + Math.round(def.ticks * DOMAIN_TIME), fx: [] };
   anim(p, "domain_sign");
-  if (!CINE[kind]) { // (a domain with no cinematic of its own)
+  if (!CINE[kind]) {
     sound(d.dim, "mob.wither.spawn", center, 0.5, 1.4);
     sound(d.dim, "beacon.activate", center, 1, 0.6);
     fx(d.dim, "jjk:shell", V.add(center, { x: 0, y: 1, z: 0 }), def.color, 1.4, { radius: def.radius });
   }
-  // clash with any domain that overlaps this one
   for (const o of [...active]) {
     if (o.dim.id !== d.dim.id || V.dist(o.center, center) > o.def.radius + def.radius) continue;
     const mine = power(p);
@@ -156,10 +121,9 @@ export function expand(p, kind) {
       tell(p, `§5${nameOf(o.caster)}'s ${o.def.name} overwhelms yours!`);
       setBurnout(p, BURNOUT);
       bar(p, `§cYour domain failed to form. §7Burnout: ${BURNOUT / 20}s`, 60);
-      return true; // the cost is still paid
+      return true;
     }
   }
-  // the barrier (or, for the Shrine, the shrine itself behind you)
   if (def.dome) {
     const dome = spawnFx(d.dim, "jjk:domain_dome", ground(d.dim, center), `jjk:as_${def.dome}`);
     if (dome) d.fx.push(dome);
@@ -170,9 +134,7 @@ export function expand(p, kind) {
     if (shrine) {
       try {
         shrine.teleport(at, { facingLocation: center });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       d.fx.push(shrine);
     }
   }
@@ -185,15 +147,11 @@ export function expand(p, kind) {
       until: () => active.includes(d),
       victims: () => world.getAllPlayers().filter((q) => q.id !== p.id && inside(d, q) && !isSafe(q)),
     });
-  } catch {
-    /* (a domain opens whatever happens to its cinematic) */
-  }
+  } catch {}
   announce(d, "§5§lDOMAIN EXPANSION", `§f${def.name}`, filmed ? p : null);
   try {
     world.sendMessage(`§5✦ §f${nameOf(p)} §7opened their domain: §f${def.name}`);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return true;
 }
 
@@ -203,9 +161,7 @@ export function collapse(d, why) {
   active.splice(i, 1);
   try {
     CUSTOM[d.kind]?.end?.(d, why);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   for (const e of d.fx) removeFx(e);
   for (const [id, o] of [...fogged]) {
     if (o !== d) continue;
@@ -225,7 +181,6 @@ export function collapse(d, why) {
   }
 }
 
-// Inverted Spear of Heaven: a domain's caster stabbed by it loses the domain on the spot.
 export function breakDomain(p) {
   const d = domainOf(p);
   if (!d) return false;
@@ -241,7 +196,7 @@ function tickDomain(d) {
   const victims = foes(p, d.center, d.def.radius, d.dim).filter((e) => !protectedFrom(d, e));
   const every = (n) => age % n === 0;
   if (every(10)) atmosphere(d);
-  const k = isPlayer(p) ? 1 : 0.5; // a character NPC's sure-hit lands at half strength
+  const k = isPlayer(p) ? 1 : 0.5;
   if (d.kind === "void") {
     for (const e of victims) {
       if (every(10)) {
@@ -304,13 +259,11 @@ export function initDomains() {
       }
     }
   }, 1);
-  // Simple Domain: a faint ring under your feet while it lasts
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       if (inSimpleDomain(p)) fx(p.dimension, "jjk:ring", p.location, COLOR.teal, 0.6);
     }
   }, 10);
-  // +50% from the Void's caster to everyone frozen inside it
   dmgHooks.push((caster, target) => {
     const d = domainOf(caster);
     return d && d.kind === "void" && inside(d, target) ? 1.5 : 1;
@@ -327,8 +280,6 @@ export function initDomains() {
     for (const d of [...active]) if (d.caster.id === playerId) collapse(d);
     fogged.delete(playerId);
   });
-  // (a domain's fog never outlives it: not after a respawn, nor in a world reopened while one was open — whoever is
-  // still inside gets it back at the next check)
   world.afterEvents.playerSpawn.subscribe(({ player }) => clearFog(player));
 }
 

@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Offline preview of the player animations: renders the humanoid model (same bones / pivots as Bedrock's
-geometry.humanoid.custom, coloured from a skin) posed by an animation, as a contact sheet or an animated GIF.
-
-  python3 tools/anim_preview.py sheet animation.aegis.fireball_jutsu [more…] -o out.png
-  python3 tools/anim_preview.py gif   animation.aegis.fireball_jutsu -o out.gif
-"""
 import argparse
 import json
 import math
@@ -15,7 +9,6 @@ ROOT = Path(__file__).resolve().parent.parent
 ANIMS = ROOT / "resource_pack" / "animations" / "aegis.animation.json"
 SKIN = ROOT / "resource_pack" / "textures" / "entity" / "aegis" / "npc" / "naruto.png"
 
-# bone: (parent, pivot, cubes[(origin, size, uv)])
 BONES = {
     "root": (None, (0, 0, 0), []),
     "waist": ("root", (0, 12, 0), []),
@@ -37,7 +30,6 @@ def num(v):
 
 
 def sample(chan, t):
-    """Linear sample of a Bedrock channel (dict of time → [x,y,z] or {"pre","post"}, or a constant)."""
     if chan is None:
         return (0.0, 0.0, 0.0)
     if isinstance(chan, list):
@@ -55,8 +47,6 @@ def sample(chan, t):
 
 
 def rot_matrix(rx, ry, rz):
-    # Bedrock (like Java's y-down model space) vs a right-handed y-up frame: X and Z flip, Y doesn't; applied Z·Y·X.
-    # Checked against vanilla: arms x=-90 point forward, crossbow right arm y<0 swings inward, arm-bob right z>0 swings out.
     ax, ay, az = math.radians(-rx), math.radians(ry), math.radians(-rz)
     cx, sx, cy, sy, cz, sz = math.cos(ax), math.sin(ax), math.cos(ay), math.sin(ay), math.cos(az), math.sin(az)
     Rx = ((1, 0, 0), (0, cx, -sx), (0, sx, cx))
@@ -71,7 +61,6 @@ def apply(M, p):
 
 
 def pose(anim, t):
-    """World transform (function point→point) for every bone at time t."""
     bones = anim.get("bones", {})
     xf = {}
     for b in ORDER:
@@ -91,7 +80,6 @@ def pose(anim, t):
 
 
 def face_colors(skin):
-    """Average colour of each cube face from the skin texture."""
     px = skin.convert("RGBA").load()
 
     def avg(x0, y0, w, h):
@@ -115,7 +103,6 @@ def render(anim, t, skin, size=220, yaw=-35, pitch=12, scale=5.2, ground=True):
                 for j, y in enumerate((o[1], o[1] + h)):
                     for k, z in enumerate((o[2], o[2] + d)):
                         corners[(i, j, k)] = xf[b]((x, y, z))
-            # faces: north(front, z min), south, east(+x), west(-x), up, down — with skin UV for the colour
             uvs = {"north": (u + d, v + d, w, h), "south": (u + 2 * d + w, v + d, w, h), "west": (u, v + d, d, h),
                    "east": (u + d + w, v + d, d, h), "up": (u + d, v, w, d), "down": (u + d + w, v, w, d)}
             quads = {"north": [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], "south": [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)],
@@ -180,7 +167,7 @@ def gif(name, out, fps=20, yaw=-35, size=240):
     L = a.get("animation_length", 1.0)
     n = max(2, int(L * fps) + 1)
     frames = [render(a, min(L, i / fps), skin, size=size, yaw=yaw) for i in range(n)]
-    frames += [frames[-1]] * int(fps * 0.4)  # short pause before looping
+    frames += [frames[-1]] * int(fps * 0.4)
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=int(1000 / fps), loop=0)
 
 

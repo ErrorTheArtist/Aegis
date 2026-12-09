@@ -1,11 +1,3 @@
-// The Path of the Shinobi (v1.56) — a story campaign in 12 chapters that walks every shinobi through the add-on, from the
-// Academy to the battle against Kaguya. Each chapter has a few objectives that are tracked by themselves; finish them and
-// the chapter's reward is paid and the next chapter begins. Your mentor depends on your village (Kakashi in the Leaf,
-// Gaara in the Sand…, a masked man for rogue ninja).
-//   Shinobi Record → Story shows the current chapter, your mentor's words and your progress.
-//   /scriptevent aegis:story            — your chapter
-//   /scriptevent aegis:story reset      — start again (testing)
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -16,9 +8,7 @@ import { hasSageTraining } from "./sage.js";
 import { giveShards } from "./xpshards.js";
 import { bumpAch } from "./achievements.js";
 
-const PROP = "aegis:story"; // { ch, prog: [n…], base: {}, done }
-
-// objective: [kind, goal, text]   kinds: kill:<what> · cast · level · rank · sage · visit · summon · jinchuriki
+const PROP = "aegis:story";
 export const CHAPTERS = [
   { title: "The Academy", reward: { ryo: 1000, items: [["aegis:chakra_pill", 2]] },
     intro: "So you want to be a shinobi? Then show me the basics. Mould your chakra — cast a few jutsu — and clear out the monsters near the village.",
@@ -67,16 +57,14 @@ export function storyState(p) {
   try {
     const st = JSON.parse(p.getDynamicProperty(PROP) ?? "null");
     if (st && Array.isArray(st.prog)) return st;
-  } catch {
-    /* fall through */
-  }
+  } catch {}
   return { ch: 0, prog: CHAPTERS[0].goals.map(() => 0), done: false };
 }
 const save = (p, st) => p.setDynamicProperty(PROP, JSON.stringify(st));
 
 function payout(p, reward) {
   const bits = [];
-  const ryo = questRyo(reward.ryo); // (the economy's quest-reward setting)
+  const ryo = questRyo(reward.ryo);
   if (ryo) {
     addRyo(p, ryo, true);
     bits.push(fmtRyo(ryo));
@@ -89,15 +77,12 @@ function payout(p, reward) {
     try {
       const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(id, n));
       if (left) p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     bits.push(`${n > 1 ? `${n}× ` : ""}${id.replace("aegis:", "").replace(/_scroll$/, " scroll").replace(/_/g, " ")}`);
   }
   return bits.join("§7, §f");
 }
 
-// Moves a chapter on once every objective is met.
 function finishIfDone(p, st) {
   const C = CHAPTERS[st.ch];
   if (!C || st.done || !C.goals.every((g, i) => st.prog[i] >= g[1])) return false;
@@ -122,7 +107,6 @@ function finishIfDone(p, st) {
   return true;
 }
 
-// Progress on every objective of this kind in the current chapter (`set`: an absolute value).
 export function storyProgress(p, kind, by = 1, set) {
   if (p?.typeId !== "minecraft:player") return;
   const st = storyState(p);
@@ -144,7 +128,6 @@ export function storyProgress(p, kind, by = 1, set) {
   }
 }
 
-// The objectives that are a state of the player (level, rank, Sage Mode, a visit, a Jinchūriki).
 export function checkState(p) {
   const st = storyState(p);
   if (st.done) return;
@@ -195,7 +178,6 @@ export const storyLine = (p) => {
   return st.done ? "§6Story: complete ✦" : `§7Story: §fChapter ${st.ch + 1} — ${CHAPTERS[st.ch].title}`;
 };
 
-// Called by main.js when a jutsu is cast.
 export const noteStoryCast = (p) => storyProgress(p, "cast");
 
 function killerOf(damageSource) {
@@ -219,10 +201,8 @@ export function initStory(helpers) {
     const k = killerOf(damageSource);
     if (!k || !e || e.typeId === "minecraft:player") return;
     try {
-      if (e.getDynamicProperty("aegis:no_xp")) return; // clones
-    } catch {
-      /* ignore */
-    }
+      if (e.getDynamicProperty("aegis:no_xp")) return;
+    } catch {}
     const t = e.typeId;
     let member;
     try {
@@ -244,19 +224,14 @@ export function initStory(helpers) {
     else {
       try {
         if (e.matches?.({ families: ["monster"] })) storyProgress(k, "kill:monster");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   });
-  // the state objectives, every five seconds — and a new shinobi hears from their mentor
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       try {
         checkState(p);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 100);
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
@@ -267,9 +242,7 @@ export function initStory(helpers) {
           save(player, storyState(player));
           player.sendMessage(`§e✦ The Path of the Shinobi — Chapter 1: §f${CHAPTERS[0].title}§e. ${mentorOf(player)}§f: "${CHAPTERS[0].intro}" §8(Shinobi Record → Story)`);
         }
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 600);
   });
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {

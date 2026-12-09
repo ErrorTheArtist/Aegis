@@ -1,10 +1,3 @@
-// Disaster Tides (Dagon's technique) — Cursed Spirits only. The sea, and everything that lives in it.
-//   Death Swarm      a school of shikigami fish surges at who you aim at (or 10 blocks ahead): three bites of 4.
-//   Tidal Wave       a wave rolls 8 blocks out in front of you: 7 damage, swept away, fires put out.
-//   Undertow         (Grade 2) the tide drags everyone within 10 blocks to you: 6 damage, slowed and heavy for 3 s.
-//   Horizon of the Captivating Skandha   (Grade 1) Domain Expansion: a beach without end, radius 12, 9 s. Shikigami fish
-//                    bite everyone inside, 3 a second, and slow them; you move fast and breathe water.
-
 import { V, eye, look, fx, fxMust, sound, task, aimed, foes, inCone, mid, anim, COLOR, effect, alive, rayEnd, knock } from "./core.js";
 import { hurt } from "./combat.js";
 import { expand, registerDomain } from "./domains.js";
@@ -19,12 +12,12 @@ function swarm(p) {
   const point = t ? mid(t) : rayEnd(dim, eye(p), look(p), 10).at;
   const at = () => (t && alive(t) ? mid(t) : point);
   const d = look(p);
-  fx(dim, "jjk:streak", V.add(eye(p), V.mul(d, 1.2)), SEA, 1, { dx: -d.x, dy: -d.y, dz: -d.z }); // (rushing out ahead)
+  fx(dim, "jjk:streak", V.add(eye(p), V.mul(d, 1.2)), SEA, 1, { dx: -d.x, dy: -d.y, dz: -d.z });
   sound(dim, "bucket.empty_water", p.location, 1, 1.2);
   task((age) => {
     if (!alive(p)) return false;
     if (age % 4 === 0) fx(dim, "jjk:fish", at(), SEA, 1);
-    if (age % 10 === 5) { // three bites, a hurt-cooldown apart
+    if (age % 10 === 5) {
       for (const e of foes(p, at(), 2.6, dim)) {
         hurt(p, e, 4);
         fx(dim, "jjk:blood", mid(e), COLOR.blood, 0.4);
@@ -46,9 +39,7 @@ function wave(p) {
     knock(e, f.x, f.z, 2.2, 0.45);
     try {
       e.extinguishFire?.(true);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   task((age) => {
     const at = V.add(start, { x: f.x * (1.5 + age * 1.1), y: 0.6, z: f.z * (1.5 + age * 1.1) });

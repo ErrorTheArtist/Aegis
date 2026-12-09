@@ -1,25 +1,14 @@
-// Ninja movement (v1.63) — chakra-powered parkour for every shinobi.
-//   Chakra Leap    — jump again in mid-air: chakra bursts from your feet and launches you up and forward (8 chakra,
-//                    once per jump; the Yellow Flash and the Sage of Six Paths get two).
-//   Wall Running   — hold jump with a wall or a tree right in front of you and run straight up it (8 chakra a second);
-//                    at the top you vault over the edge.
-//   Water Walking  — run across water like solid ground (1 chakra a second). Sneak to sink in; diving and swimming
-//                    work as always once your head is under.
-// Each one is on by default. Players switch them off in Shinobi Record → Settings, admins for the whole server in
-// Admin Panel → Server Settings.
-
 import { world, system } from "@minecraft/server";
 
 const SERVER_OFF = "aegis:movement_off";
 const OFF = { leap: "aegis:leap_off", wall: "aegis:wallrun_off", water: "aegis:waterwalk_off" };
 export const LEAP_COST = 8;
-export const WALL_COST = 0.4; // a tick — 8 a second (more than base regen, so long climbs drain you)
-export const WATER_COST = 0.05; // a tick — 1 a second
-// Blocks you can walk through don't count as walls (Block.isSolid isn't in the stable API).
+export const WALL_COST = 0.4;
+export const WATER_COST = 0.05;
 const PASSABLE = /(^|:)(short_grass|tall_grass|grass|fern|large_fern|dead_bush|seagrass|tall_seagrass|kelp|kelp_plant|sugar_cane|vine|.*_vines?|ladder|scaffolding|.*torch|.*_sign|.*_hanging_sign|.*banner|.*button|lever|.*rail|redstone_wire|.*carpet|.*pressure_plate|fire|soul_fire|web|snow_layer|.*sapling|.*flower.*|.*tulip|.*orchid|allium|azure_bluet|oxeye_daisy|poppy|dandelion|cornflower|lily_of_the_valley|wither_rose|.*mushroom|wheat|carrots|potatoes|beetroot|sweet_berry_bush|glow_lichen|hanging_roots|spore_blossom|pink_petals|.*coral_fan|nether_sprouts|.*_roots|tripwire.*|structure_void|light_block.*|frog_spawn|cave_vines.*|weeping_vines.*|twisting_vines.*|small_dripleaf_block|big_dripleaf_stem)$/;
 
 let api;
-const state = new Map(); // player id -> { air, leaps, was, climbing, ticks }
+const state = new Map();
 
 export const movementOn = () => {
   try {
@@ -60,7 +49,6 @@ function flat(p) {
   const l = Math.hypot(d.x, d.z);
   return l > 0.001 ? { x: d.x / l, z: d.z / l } : { x: 0, z: 1 };
 }
-// A wall (or a trunk) right in front of you, at your legs or your chest.
 export function wallAhead(p) {
   const f = flat(p);
   const l = p.location;
@@ -99,7 +87,6 @@ function step(p) {
   const dim = p.dimension;
   const chakra = api.getChakra(p);
 
-  // Wall running: hold jump against a wall and run up it.
   if (wants(p, "wall") && jumping && chakra >= 1 && wallAhead(p)) {
     const f = flat(p);
     p.applyKnockback(f.x, f.z, 0.08, 0.32);
@@ -108,17 +95,15 @@ function step(p) {
       api.particle(dim, "aegis:dust", p.location);
       api.sound(dim, "step.stone", p.location, 0.5, 1.4);
     }
-    if (!s.climbing || s.ticks % 10 === 0) api.anim?.(p, "animation.aegis.wall_run"); // (one stride, replayed while climbing)
+    if (!s.climbing || s.ticks % 10 === 0) api.anim?.(p, "animation.aegis.wall_run");
     s.climbing = true;
   } else {
-    // over the top: vault onto the edge
     if (s.climbing && jumping && !ground) {
       const f = flat(p);
       p.applyKnockback(f.x, f.z, 0.35, 0.42);
       api.particle(dim, "aegis:smoke_puff", p.location);
     }
     s.climbing = false;
-    // Chakra Leap: a fresh press of jump in mid-air.
     if (wants(p, "leap") && jumping && !s.was && !ground && s.air > 3 && s.leaps < maxLeaps(p) && chakra >= LEAP_COST && !p.isInWater) {
       s.leaps++;
       const f = flat(p);
@@ -131,7 +116,6 @@ function step(p) {
     }
   }
 
-  // Water walking: keep your feet on the surface — unless you sneak, or your head's already under.
   if (wants(p, "water") && !p.isSneaking) {
     const l = p.location;
     const head = water(dim, { x: l.x, y: l.y + 1.6, z: l.z });
@@ -142,8 +126,8 @@ function step(p) {
       const h = Math.hypot(v.x, v.z);
       const dx = h > 0.001 ? v.x / h : 0;
       const dz = h > 0.001 ? v.z / h : 0;
-      if (feet) p.applyKnockback(dx, dz, h, 0.34); // up out of the water
-      else if (v.y < -0.02 && !jumping) p.applyKnockback(dx, dz, h, 0); // stand on it
+      if (feet) p.applyKnockback(dx, dz, h, 0.34);
+      else if (v.y < -0.02 && !jumping) p.applyKnockback(dx, dz, h, 0);
       api.setChakra(p, api.getChakra(p) - WATER_COST);
       if (s.ticks % 6 === 0 && h > 0.05) api.particle(dim, "aegis:water_splash", l);
     }
@@ -158,9 +142,7 @@ export function initMovement(helpers) {
     for (const p of world.getAllPlayers()) {
       try {
         step(p);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 1);
   world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => state.delete(playerId));

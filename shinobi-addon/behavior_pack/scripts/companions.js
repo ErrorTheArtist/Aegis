@@ -1,21 +1,18 @@
-// Companions: recruitable Genin (levels up by fighting) and summoned animals (toad, slug, snake).
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { getRyo, spendRyo, fmtRyo, price } from "./currency.js";
 
-const recruitCost = () => price(1500); // Ryō (1,800 in v1.52–1.57; the economy setting scales it)
+const recruitCost = () => price(1500);
 const MAX_COMPANION_LEVEL = 10;
 const SUMMONS = {
   "aegis:summon_toad_scroll": { entity: "aegis:summon_toad", name: "Toad", sound: "mob.slime.big" },
   "aegis:summon_slug_scroll": { entity: "aegis:summon_slug", name: "Slug", sound: "mob.slime.small" },
   "aegis:summon_snake_scroll": { entity: "aegis:summon_snake", name: "Snake", sound: "mob.silverfish.say" },
-  // v1.55: a pack of three ninja hounds (their bites pin), and a hawk (dives at enemies, lifts its summoner's jumps)
   "aegis:summon_hounds_scroll": { entity: "aegis:summon_hound", name: "Ninja Hound", count: 3, sound: "mob.wolf.bark" },
   "aegis:summon_hawk_scroll": { entity: "aegis:summon_hawk", name: "Hawk", sound: "mob.parrot.idle" },
 };
 const SUMMON_COST = 40;
-const SUMMON_CD = 1200; // 60s
+const SUMMON_CD = 1200;
 
 let api;
 
@@ -23,14 +20,10 @@ function tame(e, player) {
   e.setDynamicProperty("aegis:owner", player.id);
   try {
     if (e.getComponent("minecraft:tameable")?.tame(player)) return;
-  } catch {
-    /* fall back to our own follow logic */
-  }
+  } catch {}
   try {
     e.triggerEvent("aegis:tamed");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 const ownerOf = (e) => {
@@ -46,9 +39,6 @@ function companionName(e) {
   return `${base} §7Lv.${e.getDynamicProperty("aegis:clevel") ?? 1}`;
 }
 
-// ---------------------------------------------------------------------------
-// Genin
-// ---------------------------------------------------------------------------
 async function geninMenu(player, e) {
   const owner = ownerOf(e);
   if (!owner) {
@@ -60,7 +50,6 @@ async function geninMenu(player, e) {
       .show(player);
     if (r.canceled || r.selection !== 0) return;
     if (!spendRyo(player, recruitCost())) return player.sendMessage(`§cYou need ${fmtRyo(recruitCost())}.`);
-    // leave the spawner (it will send a new recruit later) and join the player
     for (const tag of e.getTags()) if (tag.startsWith("aegis_sp_")) e.removeTag(tag);
     e.setDynamicProperty("aegis:spawner", undefined);
     e.setDynamicProperty("aegis:base_name", (e.nameTag || "Genin").replace(/§7Lv\.\d+/, "").trim());
@@ -70,9 +59,7 @@ async function geninMenu(player, e) {
     try {
       e.triggerEvent("aegis:wander");
       e.triggerEvent("aegis:vulnerable");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     tame(e, player);
     e.nameTag = companionName(e);
     api.particle(e.dimension, "aegis:chakra_aura", e.location);
@@ -118,9 +105,7 @@ function companionKill(companion, dead) {
   let xp = (companion.getDynamicProperty("aegis:cxp") ?? 0) + 25;
   try {
     xp = (companion.getDynamicProperty("aegis:cxp") ?? 0) + Math.max(10, Math.round(dead.getComponent("minecraft:health").effectiveMax * 2));
-  } catch {
-    /* use default */
-  }
+  } catch {}
   let leveled = false;
   while (lvl < MAX_COMPANION_LEVEL && xp >= lvl * 100) {
     xp -= lvl * 100;
@@ -142,9 +127,7 @@ function applyCompanionStats(e, lvl) {
     if (amp < 0) return;
     try {
       e.addEffect(id, 20000000, { amplifier: amp, showParticles: false });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   };
   add("strength", Math.floor(lvl / 3) - 1);
   add("resistance", Math.floor(lvl / 4) - 1);
@@ -153,14 +136,9 @@ function applyCompanionStats(e, lvl) {
   try {
     const h = e.getComponent("minecraft:health");
     h.setCurrentValue(h.effectiveMax);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// ---------------------------------------------------------------------------
-// Summons
-// ---------------------------------------------------------------------------
 export function handleSummonUse(player, itemStack) {
   const s = SUMMONS[itemStack.typeId];
   if (!s) return false;
@@ -176,7 +154,6 @@ export function handleSummonUse(player, itemStack) {
   api.setChakra(player, api.getChakra(player) - SUMMON_COST);
   api.startCooldown(player, "summon", SUMMON_CD);
   api.gainJutsuXp(player, SUMMON_COST);
-  // one summon at a time
   for (const e of player.dimension.getEntities({ families: ["summon"] })) if (ownerOf(e) === player.id) e.remove();
   api.anim(player, "animation.aegis.summon_slam");
   const d = player.getViewDirection();
@@ -191,9 +168,7 @@ export function handleSummonUse(player, itemStack) {
         tame(e, player);
         e.nameTag = `${player.name}'s ${s.name}`;
         api.particle(player.dimension, "aegis:smoke_puff", spot);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     api.sound(player.dimension, "aegis.summon", at, 1.8, 1);
     api.particle(player.dimension, "minecraft:huge_explosion_emitter", at);
@@ -215,7 +190,6 @@ function summonSpecials() {
       const owner = world.getAllPlayers().find((p) => p.id === ownerOf(e));
       const foes = e.dimension.getEntities({ location: e.location, maxDistance: 6, families: ["monster"] });
       if (e.typeId === "aegis:summon_toad" && foes.length && Math.random() < 0.5) {
-        // belly slam
         api.particle(e.dimension, "minecraft:huge_explosion_emitter", e.location);
         api.particle(e.dimension, "aegis:smoke_puff", e.location);
         api.sound(e.dimension, "random.explode", e.location, 0.8, 0.6);
@@ -225,15 +199,12 @@ function summonSpecials() {
           api.knockback(f, away.x, away.z, 1.6, 0.6);
         }
       } else if (e.typeId === "aegis:summon_slug") {
-        // heals its summoner and spits acid
         if (owner && owner.dimension.id === e.dimension.id) {
           const d = api.sub(owner.location, e.location);
           if (d.x * d.x + d.y * d.y + d.z * d.z < 144) {
             try {
               owner.addEffect("regeneration", 60, { amplifier: 1, showParticles: true });
-            } catch {
-              /* ignore */
-            }
+            } catch {}
             api.setChakra(owner, api.getChakra(owner) + 6);
             api.particle(e.dimension, "aegis:chakra_aura", owner.location);
           }
@@ -242,35 +213,26 @@ function summonSpecials() {
           api.hurt(f, 3, e);
           try {
             f.addEffect("poison", 60, { amplifier: 0 });
-          } catch {
-            /* ignore */
-          }
+          } catch {}
           api.particle(e.dimension, "aegis:beast_mist", f.location, [0.6, 0.95, 0.4]);
         }
       }
       if (e.typeId === "aegis:summon_hawk" && owner && owner.dimension.id === e.dimension.id) {
-        // the hawk carries its summoner: softer landings and higher jumps while it's out
         try {
           owner.addEffect("slow_falling", 60, { amplifier: 0, showParticles: false });
           owner.addEffect("jump_boost", 60, { amplifier: 1, showParticles: false });
-        } catch {
-          /* ignore */
-        }
-        // …and dives at an enemy near them
+        } catch {}
         const prey = owner.dimension.getEntities({ location: owner.location, maxDistance: 12, families: ["monster"] }).find((f) => api.canBeHit(f, owner));
         if (prey && Math.random() < 0.6) {
           try {
             e.teleport(api.add(prey.location, { x: 0, y: 2.5, z: 0 }));
-          } catch {
-            /* ignore */
-          }
+          } catch {}
           api.hurt(prey, 6, e);
           api.knockback(prey, 0, 0, 0, 0.5);
           api.particle(e.dimension, "aegis:wind_gust", prey.location, [0.9, 0.8, 0.6]);
           api.sound(e.dimension, "mob.parrot.fly", prey.location, 1, 0.7);
         }
       }
-      // keep summons with their summoner
       if (owner && owner.dimension.id === e.dimension.id) {
         const d = api.sub(owner.location, e.location);
         if (d.x * d.x + d.z * d.z > 30 * 30) e.teleport(api.add(owner.location, { x: 2, y: 0, z: 2 }));
@@ -283,7 +245,7 @@ export function initCompanions(helpers) {
   api = helpers;
 
   world.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
-    if (target.typeId !== "aegis:genin" || reanimated(target)) return; // Edo Tensei bodies aren't hireable companions
+    if (target.typeId !== "aegis:genin" || reanimated(target)) return;
     system.run(() => geninMenu(player, target).catch(() => {}));
   });
 
@@ -292,30 +254,23 @@ export function initCompanions(helpers) {
     if (k?.typeId === "aegis:genin") companionKill(k, deadEntity);
   });
 
-  // Ninja hounds pin what they bite (Kakashi's Earth Release: Tracking Fang).
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "aegis:summon_hound") return;
     try {
       hitEntity.addEffect("slowness", 40, { amplifier: 2 });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(hitEntity.dimension, "aegis:dust", hitEntity.location);
   });
 
-  // Snake bites poison.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "aegis:summon_snake") return;
     try {
       hitEntity.addEffect("poison", 100, { amplifier: 1 });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
   system.runInterval(summonSpecials, 40);
 
-  // Companions that fall far behind catch up (also covers platforms where taming falls back).
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       for (const e of p.dimension.getEntities({ type: "aegis:genin", location: p.location, maxDistance: 96 })) {

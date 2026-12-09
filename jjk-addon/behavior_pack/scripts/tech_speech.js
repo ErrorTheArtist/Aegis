@@ -1,10 +1,3 @@
-// Cursed Speech (Inumaki's technique): your words are commands. Every word strains your throat — each move also costs
-// health — and commanding someone of a higher grade than you backfires (+2 damage to you, and they shake it off sooner).
-//   "Don't Move"      everyone in front of you is frozen for 2 s.
-//   "Blast Away"      blows everyone in front of you back.
-//   "Crush"           (Grade 2) crushes the one you look at.
-//   Maximum: "Twist"  (Grade 1) wrings out everyone within 10 blocks.
-
 import { V, eye, fx, sound, inCone, aimed, foes, mid, knock, anim, COLOR, effect, bar, health, isPlayer } from "./core.js";
 import { hurt, stun } from "./combat.js";
 import { gradeOf } from "./grades.js";
@@ -16,7 +9,6 @@ function voice(p, color = COLOR.teal) {
   fx(p.dimension, "jjk:ring", V.add(at, { x: 0, y: -0.3, z: 0 }), color, 1.1);
   sound(p.dimension, "mob.elderguardian.curse", at, 0.4, 1.6);
 }
-// commanding a stronger sorcerer hurts you more
 function backlash(p, targets) {
   if (!targets.some((e) => isPlayer(e) && gradeOf(e) > gradeOf(p))) return false;
   const h = health(p);

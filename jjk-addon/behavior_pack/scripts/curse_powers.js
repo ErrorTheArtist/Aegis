@@ -1,11 +1,3 @@
-// Every Cursed Spirit's own powers — in place of Simple Domain and Reverse Cursed Technique, which are a sorcerer's:
-//   Devour           (Grade 4) eat a weakened curse within 4 blocks (a third of its health or less): it's gone, and you
-//                    get what exorcising it would give, a quarter of your health and 20 CE.
-//   Terror           (Grade 3) the fear you're made of, let loose: everyone within 8 blocks takes 5 and is weakened,
-//                    slowed and sickened for 6 s.
-//   Curse Unleashed  (Grade 2) 15 s of Strength II, Speed and Resistance, wrapped in your cursed energy.
-//   Regeneration     (always) a curse's body heals itself: every second, 0.5 health (+0.25 a grade) for 2 CE.
-
 import { world, system } from "@minecraft/server";
 import { V, fx, fxMust, sound, task, foes, mid, anim, COLOR, effect, health, alive, bar, getProp, bump, shake } from "./core.js";
 import { hurt } from "./combat.js";
@@ -15,7 +7,7 @@ import { isCurse } from "./clans.js";
 import { devoured } from "./curses.js";
 
 export const CURSE_RGB = [0.55, 0.08, 0.2];
-const EDIBLE = /^jjk:(fly_head|lanky_curse|mouth_curse|eye_curse)$/; // (never the Finger Bearer, never someone's servant)
+const EDIBLE = /^jjk:(fly_head|lanky_curse|mouth_curse|eye_curse)$/;
 
 function heal(p, n) {
   const h = health(p);
@@ -45,9 +37,7 @@ function devour(p) {
   devoured(best, p);
   try {
     best.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const h = health(p);
   if (h) heal(p, h.effectiveMax * 0.25);
   addCE(p, 20);
@@ -107,7 +97,6 @@ export function initCursePowers() {
       setCE(p, getCE(p) - 2);
     }
   }, 20);
-  // a curse's cursed energy hangs about it
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) if (isCurse(p) && alive(p)) fx(p.dimension, "jjk:aura", p.location, CURSE_RGB, 0.6);
   }, 60);

@@ -1,6 +1,3 @@
-// The two paths and the curse's powers: the first join's choice, awakening as a Cursed Spirit, the curse pool, curse
-// grades, Devour, Terror, Curse Unleashed, regeneration, the new disasters and the Horizon of the Captivating Skandha,
-// who fights whom (curse mobs, Jujutsu High and its night hunters, kin villains), starting over, and the admin tools.
 import { H, mkPlayer, spawn, tick, fire, use, check, done, world, answers, inv } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 import { readFileSync } from "node:fs";
@@ -16,10 +13,9 @@ const D = await import("./domains.mjs");
 const ROOT = process.env.JJK_ROOT;
 const say = (who, id, message) => fire("s.scriptEventReceive", { id, message, sourceEntity: who });
 
-// --- the choice -------------------------------------------------------------------------------------------------------
 globalThis.formLog = [];
 const a = mkPlayer("Aoi", { x: 0, y: 64, z: 0 });
-answers.push({ selection: 1 }); // the Cursed Spirit
+answers.push({ selection: 1 });
 await fire("w.playerSpawn", { player: a, initialSpawn: true });
 await tick(62);
 const choice = formLog.find((f) => f.t === "§5Choose your path");
@@ -47,7 +43,6 @@ await tick(62);
 check("with the choice switched off, everyone awakens a sorcerer", !!T.techniqueOf(d) && !Cl.isCurse(d) && !formLog.some((f) => f.t === "§5Choose your path"));
 world.setDynamicProperty("jjk:curse_path", undefined);
 
-// --- the curse pool -----------------------------------------------------------------------------------------------------
 const counts = {};
 for (let i = 0; i < 4000; i++) {
   const t = Cl.rollTechnique("cursed");
@@ -67,11 +62,10 @@ await use(a, "jjk:cursed_womb");
 check("a Cursed Womb rerolls a curse into another disaster", T.techniqueOf(a) !== was && T.techniqueOf(a) in Cl.CURSE_POOL && Cl.isCurse(a));
 a.selectedSlotIndex = 0;
 
-// --- the curse's powers ---------------------------------------------------------------------------------------------------
 E.setCE(a, 999);
 T.resetCooldowns(a);
 const prey = spawn("jjk:lanky_curse", { x: 2, y: 64, z: 0 });
-prey._hp = 8; // (a third of its 30 or less)
+prey._hp = 8;
 let xp0 = Gr.xpOf(a);
 a._hp = 10;
 await use(a, "jjk:curse_devour");
@@ -103,7 +97,6 @@ await use(b, "jjk:curse_devour");
 await use(a, "jjk:reverse_cursed_technique");
 check("a sorcerer can't use a curse's powers, nor a curse a sorcerer's", b._bars.some((x) => x.includes("Only a Cursed Spirit")) && a._bars.some((x) => x.includes("sorcerer's technique")));
 
-// --- the new disasters -----------------------------------------------------------------------------------------------------
 const plant = mkPlayer("Hanami", { x: 300, y: 64, z: 0 });
 T.setTechnique(plant, "disaster_plants");
 check("being given a curse's own technique makes you a curse", Cl.isCurse(plant) && plant._tags.has("jjk_curse"));
@@ -146,7 +139,6 @@ check("Horizon of the Captivating Skandha: its own barrier, fish biting everyone
   && !!fishFood.getEffect("slowness") && !!dg.getEffect("speed"));
 D.collapse(D.domainOf(dg));
 
-// --- who fights whom ------------------------------------------------------------------------------------------------------------
 const fly = JSON.parse(readFileSync(`${ROOT}/behavior_pack/entities/fly_head.json`, "utf8"));
 check("curses leave Cursed Spirit players alone (their entity files)", JSON.stringify(fly).includes('"value":"jjk_curse"') && JSON.stringify(fly).includes('"operator":"!="'));
 const sorc = JSON.parse(readFileSync(`${ROOT}/behavior_pack/entities/sorcerer.json`, "utf8"))["minecraft:entity"];
@@ -171,7 +163,7 @@ Gr.setXp(a, 0);
 const hunter = S.hunterNight(true);
 check("at night Jujutsu High comes to exorcise a Cursed Spirit", !!hunter && a._msgs.some((m) => m.includes("has come to exorcise you"))
   && ["yuji", "megumi", "nobara", "panda", "maki", "inumaki"].includes(hunter._props["jjk:who"]) && hunter._props["jjk:hunting"] === a.id);
-Gr.setXp(a, 15000); // (Grade 1: a villain would come for a sorcerer this strong)
+Gr.setXp(a, 15000);
 check("…while villains never come for one", S.villainNight(true) === undefined);
 Gr.setXp(a, 0);
 H.time = 1000;
@@ -182,9 +174,8 @@ nobara.applyDamage(99999, { cause: "magic", damagingEntity: a });
 await tick(1);
 check("beating a Jujutsu High sorcerer pays a curse twice their spar XP", Gr.xpOf(a) - xp0 === 240 && (a._props["jjk:sorcerers_beaten"] ?? 0) >= 1, Gr.xpOf(a) - xp0);
 
-// --- starting over, the admin's tools ---------------------------------------------------------------------------------------------
 globalThis.formLog = [];
-answers.push({ selection: 5 }, { formValues: [true, true, true] }, { selection: 0 }); // Settings: the bar, cinematics, start over; then yes
+answers.push({ selection: 5 }, { formValues: [true, true, true] }, { selection: 0 });
 await use(a, "jjk:jujutsu_record");
 await tick(3);
 check("Record -> Settings: a curse can start over as a sorcerer", !Cl.isCurse(a) && !a._tags.has("jjk_curse") && Gr.xpOf(a) === 0 && !!T.techniqueOf(a)

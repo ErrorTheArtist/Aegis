@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Preview the cursed tools in the hand (gen_tools.py --preview out.png, or python3 tools/tool_preview.py out.png):
-for each tool, the carrying pose at rest from three sides, the plain grip, and the strike frame of its first combo hit.
-
-How the game puts an attachable in the hand: its bone's pivot (0, 24, 0) sits on the player's item locator
-(rightItem, pivot (-6, 15, 1), a child of the right arm), its grip pose turns it about that pivot (a position's x is
-mirrored, as everywhere in the game), then the locator's own pose and the arm's carry it. The vanilla "holding"
-animation raises the arm 18 degrees whenever something is in the hand; it's added here too.
-"""
 import json
 import math
 import sys
@@ -25,8 +17,7 @@ import gen_tools as GT  # noqa: E402
 
 RP = ROOT / "resource_pack"
 ITEM_PIVOT = (-6.0, 15.0, 1.0)
-HOLDING = -18.0   # vanilla: the arm comes up this much while it holds something
-# (animation, wind-up time, strike time) shown for each tool: a combo strike and its art
+HOLDING = -18.0
 STRIKES = {"playful_cloud": [("staff_3", 0.16, 0.26), ("tool_slam", 0.2, 0.52)],
            "dragon_bone": [("blade_1", 0.08, 0.16), ("blade_3", 0.12, 0.22)],
            "inverted_spear_of_heaven": [("spear_1", 0.1, 0.17), ("tool_lunge", 0.12, 0.22)],
@@ -44,7 +35,6 @@ def molang(v, t):
 
 
 def numeric(anim, t):
-    """The animation's pose at time t as constant channels (keyframes sampled, Molang evaluated)."""
     out = {}
     for bone, chans in (anim or {}).get("bones", {}).items():
         nb = {}

@@ -1,20 +1,10 @@
-// Jutsu Clash cinematic — choreography and shot list. Pure data (no imports) so tools/cine_preview.py can render
-// the storyboard offline from exactly what the game plays (python3 tools/cine_preview.py clash -o clash.png).
-//
-// The stage: M is the point on the ground midway between the fighters, the "f" axis runs from fighter A to
-// fighter B, "p" points to the camera's side of that line (A's right hand, B's left — B plays every animation
-// mirrored, so both jutsu hands face the camera), "h" is height.
-// Anchors: "M" (stage), "A" / "B" (a fighter's feet; f = toward the opponent), "Ahead" / "Bhead" / "Ahand" / "Bhand"
-// (that fighter's head or jutsu hand in their current pose), "W" / "L" (winner / loser, known after the burst).
-// A position is [anchor, f, p, h, airFactor?] — h gets airFactor × the height the fighters meet at.
-
 export const STAGE = {
-  half: 6, // the fighters spring apart to at least this far from the middle
-  runTo: 4.2, // they sprint to here, then leap
-  strike: 1.45, // where each ends up, fists meeting in the middle
-  air: 2.4, // how high they meet (0 when there's a ceiling)
-  hit: 0.85, // height of the clash point above their feet
-  back: 5.6, // where they're thrown to by the burst
+  half: 6,
+  runTo: 4.2,
+  strike: 1.45,
+  air: 2.4,
+  hit: 0.85,
+  back: 5.6,
 };
 
 export const T = {
@@ -33,7 +23,6 @@ export const T = {
   end: 322,
 };
 
-// Each fighter's path: d = distance from the middle, h = height. "start" / "H" / "air" / "back" are filled in per clash.
 export const PATH = [
   { t: 0, d: "start", h: 0 },
   { t: T.apart, d: "H", h: 0, ease: "out", arc: 0.5 },
@@ -44,8 +33,6 @@ export const PATH = [
   { t: T.land, d: "back", h: 0, ease: "out", arc: 1.3 },
 ];
 
-// Which animation each fighter plays when. "charge" / "hold" / "run" have a version per jutsu family
-// (clash_charge_chidori, clash_charge_orb …); fighter B gets the mirrored "_m" versions.
 export const ANIMS = [
   [0, "both", "ready"],
   [T.chargeA, "A", "charge"],
@@ -62,8 +49,6 @@ export const ANIMS = [
 ];
 export const FAMILY_ANIMS = ["charge", "hold", "run"];
 
-// Where the jutsu hand and the head are in each pose: [toward the opponent, toward the camera side, height].
-// (Measured from the animations with tools/cine_preview.py — re-measure if a pose changes.)
 export const POSES = {
   ready: { hand: [0.32, 0.37, 0.7], head: [0.26, 0.04, 1.55] },
   charge_chidori: { hand: [0.15, 0.5, 0.46], head: [0.44, 0.05, 1.32] },
@@ -113,5 +98,4 @@ export const SHOTS = [
   { t: T.result + 1, pos: ["W", -2.0, 1.1, 1.9], look: ["L", 0, 0, 0.7], ease: 1.4, even: { pos: ["M", 0, 7.5, 1.2], look: ["M", 0, 0, 0.9] } },
 ];
 
-// Frames the offline storyboard renders.
 export const STORYBOARD = [4, 22, 34, 50, 62, 80, 104, 124, 133, 141, 147, 160, 176, 190, 202, 207, 218, 228, 244, 252, 262, 280, 292, 314];

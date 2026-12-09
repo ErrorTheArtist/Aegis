@@ -1,5 +1,3 @@
-// Armor sets: wearing a full set gives a bonus on top of each piece's protection.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { claimBlock } from "./villages.js";
 
@@ -16,7 +14,6 @@ export const KAGE_VILLAGES = {
 };
 const KAGE_PROP = "aegis:kage";
 const SANNIN_PROP = "aegis:sannin";
-// which Sannin's legacy they were given (v1.55: the Bingo Book checks for the Toad Sage)
 export const sanninOf = (player) => {
   try {
     return player.getDynamicProperty("aegis:sannin_of");
@@ -39,7 +36,6 @@ const SETS = {
     effects: [["speed", 0], ["resistance", 0]], regen: 1.25,
     desc: "Speed, Resistance, +25% chakra regen",
   },
-  // ---- The other villages' standard gear (headband + flak jacket/cloak + shinobi pants + ninja sandals) ----
   sand: {
     name: "§6Sand Shinobi",
     pieces: { Head: "aegis:sand_headband", Chest: "aegis:sand_flak_jacket", Legs: "aegis:shinobi_pants", Feet: "aegis:ninja_sandals" },
@@ -88,7 +84,6 @@ const SETS = {
     effects: [["resistance", 1], ["strength", 0]],
     desc: "Resistance II, Strength",
   },
-  // ---- The Five Kage (Kage exam reward, or appointed with /scriptevent aegis:kage <village>) ----
   hokage: {
     name: "§cHokage", kage: true,
     pieces: kagePieces("hokage"),
@@ -119,7 +114,6 @@ const SETS = {
     effects: [["resistance", 2], ["jump_boost", 1]], chakra: 100, regen: 1.3, sneakFloat: true,
     desc: "Flight Jutsu: float while sneaking in the air, Resistance III, Jump Boost II, +100 max chakra",
   },
-  // ---- The Legendary Sannin (given with /scriptevent aegis:sannin <jiraiya|tsunade|orochimaru>) ----
   jiraiya: {
     name: "§cToad Sage", sannin: true,
     pieces: { Head: "aegis:jiraiya_headband", Chest: "aegis:jiraiya_haori", Legs: "aegis:jiraiya_pants", Feet: "aegis:jiraiya_geta" },
@@ -143,16 +137,14 @@ const SETS = {
 export const SANNIN_SETS = { jiraiya: "§cJiraiya", tsunade: "§aTsunade", orochimaru: "§5Orochimaru" };
 
 let api;
-const active = new Map(); // player id -> Set of set ids
+const active = new Map();
 
 function equipment(player) {
   const out = {};
   try {
     const eq = player.getComponent("minecraft:equippable");
     for (const slot of ["Head", "Chest", "Legs", "Feet"]) out[slot] = eq?.getEquipment(slot)?.typeId;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return out;
 }
 
@@ -181,24 +173,17 @@ function tick() {
       for (const [effect, amp] of s.effects) {
         try {
           p.addEffect(effect, 50, { amplifier: amp, showParticles: false });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       if (s.sneakInvisible && p.isSneaking) {
         try {
           p.addEffect("invisibility", 30, { amplifier: 0, showParticles: false });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
   }
 }
 
-// ---------------------------------------------------------------------------
-// Kage titles
-// ---------------------------------------------------------------------------
 export function getKage(player) {
   try {
     const v = player.getDynamicProperty(KAGE_PROP);
@@ -222,8 +207,6 @@ function giveSet(player, setId) {
   }
 }
 
-// Gives the full set for a village and records the title. Returns false if the village is unknown.
-// World record of who holds each Kage title (shown on the village leaderboard).
 function recordKage(player, village) {
   let k;
   try {
@@ -239,7 +222,7 @@ function recordKage(player, village) {
 export function giveKageSet(player, village) {
   if (!KAGE_VILLAGES[village]) return false;
   player.setDynamicProperty(KAGE_PROP, village);
-  player.setDynamicProperty("aegis:was_kage", true); // (v1.62: the Yellow Flash title asks for a Kage, past or present)
+  player.setDynamicProperty("aegis:was_kage", true);
   recordKage(player, village);
   giveSet(player, village);
   return true;
@@ -254,7 +237,6 @@ export function setKage(player, village) {
   api.refreshName?.(player);
 }
 
-// Names a player one of the Legendary Sannin — with one Sannin's full set, or (no `which`) the title only.
 export function nameSannin(player, which) {
   if (which && !SANNIN_SETS[which]) return false;
   player.setDynamicProperty(SANNIN_PROP, true);
@@ -271,7 +253,6 @@ export function clearSannin(player) {
   player.setDynamicProperty("aegis:sannin_of", undefined);
   api.refreshName?.(player);
 }
-// Appoints a Kage (with the full set) — shared by the command and the Admin Panel.
 export function appointKage(player, title) {
   if (!KAGE_VILLAGES[title]) return false;
   giveKageSet(player, title);
@@ -285,18 +266,14 @@ function floatTick() {
     for (const id of has(p, "immune").flat()) {
       try {
         if (p.getEffect(id)) p.removeEffect(id);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     if (!active.get(p.id)?.size || !p.isSneaking || p.isOnGround) continue;
     if (![...active.get(p.id)].some((id) => SETS[id].sneakFloat)) continue;
     try {
       p.addEffect("slow_falling", 10, { amplifier: 0, showParticles: false });
       api.particle(p.dimension, "aegis:dust", p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -305,7 +282,6 @@ export function initArmor(helpers) {
   system.runInterval(tick, 20);
   system.runInterval(floatTick, 4);
 
-  // Kazekage / Sand Shinobi — Sand Shield: sometimes the sand blocks a hit completely.
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
     if (hurtEntity.typeId !== "minecraft:player" || damage <= 0) return;
     const chance = has(hurtEntity, "sandShield")[0];
@@ -318,27 +294,21 @@ export function initArmor(helpers) {
       api.particle(hurtEntity.dimension, "aegis:cine_ring", hurtEntity.location, [0.85, 0.72, 0.45]);
       api.sound(hurtEntity.dimension, "dig.sand", hurtEntity.location, 1, 0.7);
       hurtEntity.onScreenDisplay.setActionBar("§6Sand Shield!");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
-  // Raikage / Cloud Shinobi — Lightning Armor: punches crackle with lightning.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player" || !api.isValid(hitEntity)) return;
     const chance = has(damagingEntity, "lightningFists")[0];
     if (!chance || Math.random() > chance || !api.canBeHit(hitEntity, damagingEntity)) return;
-    api.hurt(hitEntity, 4, damagingEntity, "lightning", "onhit"); // (melee: v1.60)
+    api.hurt(hitEntity, 4, damagingEntity, "lightning", "onhit");
     api.particle(hitEntity.dimension, "aegis:chidori", { x: hitEntity.location.x, y: hitEntity.location.y + 1, z: hitEntity.location.z });
     api.sound(hitEntity.dimension, "ambient.weather.lightning.impact", hitEntity.location, 0.4, 1.8);
     try {
       hitEntity.addEffect("slowness", 30, { amplifier: 2 });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
-  // Tsunade — chakra-enhanced punches; Orochimaru — venomous strikes.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player" || !api.isValid(hitEntity) || !api.canBeHit(hitEntity, damagingEntity)) return;
     const mighty = has(damagingEntity, "mightyFists")[0];
@@ -353,16 +323,11 @@ export function initArmor(helpers) {
     if (fangs && Math.random() < fangs) {
       try {
         hitEntity.addEffect("poison", 80, { amplifier: 1 });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.particle(hitEntity.dimension, "aegis:slash", { x: hitEntity.location.x, y: hitEntity.location.y + 1, z: hitEntity.location.z }, [0.55, 0.25, 0.75]);
     }
   });
 
-  // /scriptevent aegis:sannin                      — Sannin title only
-  // /scriptevent aegis:sannin <jiraiya|tsunade|orochimaru> — title + that Sannin's full set
-  // /scriptevent aegis:sannin clear                — remove the title
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
     if (id !== "aegis:sannin" || sourceEntity?.typeId !== "minecraft:player") return;
     const arg = String(message ?? "").trim().toLowerCase();
@@ -376,10 +341,6 @@ export function initArmor(helpers) {
     nameSannin(sourceEntity, arg);
   });
 
-  // /scriptevent aegis:kage <hokage|kazekage|mizukage|raikage|tsuchikage> — appoint the player who runs it
-  //   (use /execute as <player> run scriptevent ... to appoint someone else)
-  // /scriptevent aegis:kage title <village> — set the title only, no items
-  // /scriptevent aegis:kage clear — remove the title
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
     if (id !== "aegis:kage" || sourceEntity?.typeId !== "minecraft:player") return;
     const [a, b] = String(message ?? "").trim().toLowerCase().split(/\s+/);

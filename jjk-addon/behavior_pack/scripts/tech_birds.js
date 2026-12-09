@@ -1,12 +1,3 @@
-// Black Bird Manipulation (Mei Mei's technique) — of no clan. You command crows and see through their eyes.
-//   Crows                   three crows fly at the nearest enemies (20 blocks) and peck: 6 damage each, twice.
-//   Crow's Eye              for 15 s you see through your crows: enemies within 32 blocks are marked, and your
-//                           techniques and blows hit marked enemies 25% harder. You see in the dark.
-//   Bird Strike             (Grade 2) a binding vow forces a crow to dive with everything it has: 30 damage that
-//                           ignores Infinity, and a burst around it. The crow doesn't come back.
-//   Maximum: Murder of Crows (Grade 1) a flock of crows (16 blocks) for 6 s: every second 4 damage, slowness and
-//                           blindness to everyone in it, then they all dive (12 each).
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, foes, effect, alive, valid, aimed, rayEnd, shake } from "./core.js";
 import { hurt, dmgHooks } from "./combat.js";
 import { fly, mark, marked } from "./summon.js";
@@ -60,7 +51,6 @@ function crowEye(p) {
   }, 305);
   return true;
 }
-// +25% from the crows' master to whoever their eyes are on
 dmgHooks.push((caster, target) => (marked(target, `crow_${caster?.id}`) ? 1.25 : 1));
 
 function birdDive(p) {

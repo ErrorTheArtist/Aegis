@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Draws all item icons at 128x128 with shading/glow, then downsamples to crisp 32x32 icons.
-Run from the shinobi-addon folder:  python3 tools/gen_icons.py
-(Sword and armor icons are rendered from their 3D models by gen_swords.py / gen_armor.py.)
-"""
 import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
@@ -23,7 +19,6 @@ def mask_of(draw_fn):
 
 
 def grad(mask, c1, c2, mode="v", center=(64, 64), radius=64):
-    """Fill `mask` with a gradient from c1 to c2 (vertical, horizontal or radial)."""
     g = Image.new("RGBA", (S, S))
     px = g.load()
     for x in range(S):
@@ -63,7 +58,7 @@ def finish(img, name):
             r, g, b, a = px[x, y]
             if a < 100:
                 px[x, y] = (0, 0, 0, 0)
-            else:  # un-premultiply soft edges
+            else:
                 k = 255 / max(a, 1)
                 px[x, y] = (min(255, int(r * min(k, 1.6))), min(255, int(g * min(k, 1.6))), min(255, int(b * min(k, 1.6))), 255)
     out = small.copy()
@@ -77,22 +72,16 @@ def finish(img, name):
     out.save(OUT / f"{name}.png")
 
 
-# ---------------------------------------------------------------------------
-# Scroll base
-# ---------------------------------------------------------------------------
 RODS = {"red": ((170, 40, 40), (90, 15, 20)), "gold": ((240, 190, 60), (150, 100, 20)),
         "purple": ((130, 70, 190), (60, 25, 100)), "black": ((70, 60, 70), (20, 15, 25)), "blue": ((60, 110, 210), (25, 45, 120))}
 
 
 def scroll(rod="red", paper=((248, 236, 205), (210, 185, 140))):
     img = new()
-    # parchment
     shape(img, lambda d: d.rectangle([22, 26, 106, 102], fill=255), paper[0], paper[1])
-    # faint lines on the paper
     d = ImageDraw.Draw(img)
     for y in (34, 94):
         d.line([28, y, 100, y], fill=(190, 160, 110, 255), width=2)
-    # rolled ends
     c1, c2 = RODS[rod]
     for x0 in (10, 100):
         shape(img, lambda d, x0=x0: d.rounded_rectangle([x0, 18, x0 + 18, 110], radius=8, fill=255), c1, c2, "h")
@@ -103,9 +92,6 @@ def scroll(rod="red", paper=((248, 236, 205), (210, 185, 140))):
     return img
 
 
-# ---------------------------------------------------------------------------
-# Emblems (drawn in the middle of a scroll, centre 64,64)
-# ---------------------------------------------------------------------------
 def em_layer(fn):
     layer = new()
     fn(layer, ImageDraw.Draw(layer))
@@ -357,9 +343,6 @@ def emblem_crest(img, kind):
     glow(img, lay, (255, 255, 255), 3, 0.6)
 
 
-# ---------------------------------------------------------------------------
-# Eyes
-# ---------------------------------------------------------------------------
 def eye(kind):
     img = new()
     almond = lambda d: d.polygon([(4 + i, 64 - math.sin(i / 120 * math.pi) * 40) for i in range(121)] +
@@ -384,7 +367,7 @@ def eye(kind):
                 pts = [(64 + math.cos(a + t * 0.05) * (6 + t * 0.9), 62 + math.sin(a + t * 0.05) * (6 + t * 0.9)) for t in range(28)]
                 d.line(pts, fill=(15, 10, 10, 255), width=7, joint="curve")
             d.ellipse([56, 54, 72, 70], fill=(15, 10, 10, 255))
-        else:  # eternal: six-pointed star
+        else:
             for k in range(6):
                 a = k * math.pi / 3
                 d.polygon([(64, 62), (64 + math.cos(a - 0.25) * 14, 62 + math.sin(a - 0.25) * 14),
@@ -408,7 +391,7 @@ def eye(kind):
     clipped.paste(iris, (0, 0), ImageChops.multiply(iris.split()[3], iris_mask))
     img.alpha_composite(clipped)
     d = ImageDraw.Draw(img)
-    d.ellipse([44, 40, 54, 50], fill=(255, 255, 255, 200))  # shine
+    d.ellipse([44, 40, 54, 50], fill=(255, 255, 255, 200))
     d.line([(4 + i, 64 - math.sin(i / 120 * math.pi) * 40) for i in range(121)], fill=(25, 15, 20, 255), width=6)
     d.line([(4 + i, 64 + math.sin(i / 120 * math.pi) * 34) for i in range(121)], fill=(25, 15, 20, 255), width=4)
     if kind in ("mangekyo", "eternal", "rinnegan"):
@@ -419,9 +402,6 @@ def eye(kind):
     return img
 
 
-# ---------------------------------------------------------------------------
-# Other items
-# ---------------------------------------------------------------------------
 def kunai():
     img = new()
     shape(img, lambda d: d.polygon([(112, 14), (66, 40), (56, 50), (78, 72), (88, 62)], fill=255), (240, 245, 255), (110, 120, 140), "h")
@@ -460,7 +440,6 @@ def headband():
     d = ImageDraw.Draw(img)
     for x, y in ((42, 46), (86, 46), (42, 82), (86, 82)):
         d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(90, 90, 100, 255))
-    # leaf symbol
     d.arc([48, 48, 80, 80], 200, 520, fill=(50, 50, 60, 255), width=4)
     d.line([64, 64, 82, 50], fill=(50, 50, 60, 255), width=4)
     d.polygon([(76, 44), (86, 48), (80, 56)], fill=(50, 50, 60, 255))
@@ -468,7 +447,6 @@ def headband():
 
 
 def scratched_headband(band, band_d, mark):
-    """A rogue ninja's headband: the village's, with a slash cut right through the mark."""
     img = village_headband(band, band_d, mark)
     d = ImageDraw.Draw(img)
     d.line([30, 76, 98, 50], fill=(30, 30, 36, 255), width=6)
@@ -477,7 +455,6 @@ def scratched_headband(band, band_d, mark):
 
 
 def village_headband(band, band_d, mark):
-    """Every village's headband, drawn like the Leaf's: the cloth band, its tail and the plate with the village's mark."""
     img = new()
     tail = tuple(int(c * 0.86) for c in band)
     shape(img, lambda d: d.polygon([(4, 50), (124, 46), (124, 80), (4, 84)], fill=255), band, band_d)
@@ -487,28 +464,28 @@ def village_headband(band, band_d, mark):
     for x, y in ((42, 46), (86, 46), (42, 82), (86, 82)):
         d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(90, 90, 100, 255))
     ink = (50, 50, 60, 255)
-    if mark == "sand":      # hourglass
+    if mark == "sand":
         d.rectangle([48, 49, 80, 53], fill=ink)
         d.rectangle([48, 75, 80, 79], fill=ink)
         d.polygon([(52, 53), (76, 53), (64, 64)], fill=ink)
         d.polygon([(52, 75), (76, 75), (64, 64)], fill=ink)
-    elif mark == "mist":    # slanting strokes
+    elif mark == "mist":
         for x in (46, 58, 70):
             d.line([x, 78, x + 12, 50], fill=ink, width=5)
-    elif mark == "cloud":   # a cloud over a line
+    elif mark == "cloud":
         for box in ((48, 54, 64, 70), (58, 48, 78, 68), (70, 56, 84, 70)):
             d.ellipse(box, fill=ink)
         d.rectangle([48, 62, 84, 70], fill=ink)
         d.rectangle([46, 75, 86, 78], fill=ink)
-    elif mark == "stone":   # mountain
+    elif mark == "stone":
         d.line([(46, 78), (64, 48), (82, 78)], fill=ink, width=5)
         d.line([(56, 78), (64, 64), (72, 78)], fill=ink, width=4)
         d.line([44, 79, 84, 79], fill=ink, width=3)
-    elif mark == "leaf":    # the leaf swirl
+    elif mark == "leaf":
         d.arc([48, 48, 80, 80], 200, 520, fill=ink, width=4)
         d.line([64, 64, 82, 50], fill=ink, width=4)
         d.polygon([(76, 44), (86, 48), (80, 56)], fill=ink)
-    elif mark == "rain":    # falling rain
+    elif mark == "rain":
         for x in (49, 58, 67, 76):
             d.line([x, 50, x, 78], fill=ink, width=4)
     return img
@@ -536,7 +513,7 @@ def ramen(broth=(240, 200, 120), topping=(250, 240, 210)):
         d.arc([20 + k * 16, 62, 44 + k * 16, 80], 180, 360, fill=(255, 235, 160, 255), width=3)
     d.ellipse([28, 60, 48, 74], fill=topping + (255,))
     d.ellipse([70, 58, 94, 76], fill=(250, 250, 250, 255))
-    d.arc([76, 62, 88, 72], 0, 300, fill=(240, 120, 160, 255), width=2)  # narutomaki
+    d.arc([76, 62, 88, 72], 0, 300, fill=(240, 120, 160, 255), width=2)
     d.line([60, 64, 116, 8], fill=(150, 100, 50, 255), width=5)
     d.line([70, 66, 124, 16], fill=(170, 120, 60, 255), width=5)
     return img
@@ -555,7 +532,6 @@ def book():
 
 
 def emblem_great_fire(img):
-    # a wide rolling wall of fire
     for i, (x, sz) in enumerate(((30, 16), (98, 16), (46, 22), (82, 22), (64, 28))):
         emblem_flame(img, x, 70 - sz * 0.3, sz, (255, 80 + i * 10, 20))
     lay = new()
@@ -566,10 +542,8 @@ def emblem_great_fire(img):
 def emblem_kirin(img):
     lay = new()
     d = ImageDraw.Draw(lay)
-    # storm cloud
     for cx, cy, r in ((44, 34, 14), (64, 28, 17), (84, 34, 14), (54, 40, 12), (76, 40, 12)):
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(70, 75, 100, 255))
-    # dragon-shaped bolt: a zig-zag body with a head
     pts = [(64, 46), (52, 60), (70, 66), (50, 82), (66, 86), (56, 104)]
     d.line(pts, fill=(120, 200, 255, 255), width=11, joint="curve")
     d.line(pts, fill=(255, 255, 255, 255), width=4, joint="curve")
@@ -582,7 +556,6 @@ def emblem_water_prison(img):
     lay = new()
     shape(lay, lambda d: d.ellipse([26, 26, 102, 102], fill=255), (150, 210, 255), (30, 90, 200), "radial", center=(54, 50), radius=56)
     d = ImageDraw.Draw(lay)
-    # trapped silhouette
     d.ellipse([56, 40, 72, 56], fill=(20, 40, 90, 230))
     d.rounded_rectangle([54, 56, 74, 86], radius=5, fill=(20, 40, 90, 230))
     d.arc([30, 30, 98, 98], 200, 260, fill=(255, 255, 255, 255), width=4)
@@ -648,7 +621,6 @@ def emblem_eight_gates(img):
     glow(img, aura_lay, (90, 255, 130), 6, 1.6)
     lay = new()
     d = ImageDraw.Draw(lay)
-    # torii-style gate
     d.rectangle([34, 40, 94, 46], fill=(200, 30, 30, 255))
     d.rectangle([40, 52, 88, 56], fill=(200, 30, 30, 255))
     d.rectangle([44, 46, 50, 98], fill=(200, 30, 30, 255))
@@ -674,7 +646,6 @@ def aura(color):
 
 
 def aura_mastered(color):
-    """The mastered cloak: golden flames around a core of the beast's own chakra, with the black seal swirl."""
     img = new()
     gold = (255, 196, 52)
     hi, lo = (255, 236, 150), (196, 116, 12)
@@ -699,7 +670,6 @@ def make_scroll(name, rod, emblem, paper=None):
 
 
 if __name__ == "__main__":
-    # jutsu scrolls
     make_scroll("fireball_scroll", "red", emblem_flame)
     make_scroll("sphere_scroll", "red", lambda i: emblem_spiral(i))
     make_scroll("substitution_scroll", "red", emblem_log)
@@ -722,20 +692,16 @@ if __name__ == "__main__":
     make_scroll("ice_needles_scroll", "blue", emblem_ice_needles)
     make_scroll("eight_gates_scroll", "gold", emblem_eight_gates)
     make_scroll("blank_scroll", "red", None)
-    # summoning
     make_scroll("summon_toad_scroll", "purple", emblem_toad)
     make_scroll("summon_slug_scroll", "purple", emblem_slug)
     make_scroll("summon_snake_scroll", "purple", emblem_snake)
-    # clan scrolls (gold rods + crest)
     for item, crest in (("wood_style", "senju"), ("sealing_chains", "uzumaki"), ("flame_bullet", "sarutobi"),
                         ("shadow_possession", "nara"), ("expansion", "akimichi"), ("insect_swarm", "aburame"),
                         ("fang_over_fang", "inuzuka"), ("mind_transfer", "yamanaka")):
         make_scroll(item, "gold", lambda i, c=crest: emblem_crest(i, c))
-    # special scrolls
     make_scroll("reroll_scroll", "purple", lambda i: emblem_spiral(i, (190, 120, 255), (250, 230, 255), 3, 24))
     make_scroll("bijuu_scroll", "black", lambda i: (ImageDraw.Draw(i).ellipse([30, 30, 98, 98], outline=(200, 20, 20, 255), width=6), emblem_spiral(i, (200, 20, 20), (255, 140, 140), 2, 20)),
                 paper=((60, 45, 55), (30, 20, 28)))
-    # eyes
     for k in ("sharingan", "mangekyo", "eternal", "byakugan", "rinnegan"):
         finish(eye(k), {"eternal": "eternal_mangekyo"}.get(k, k))
     finish(kunai(), "kunai")
@@ -753,5 +719,5 @@ if __name__ == "__main__":
     for beast, col in (("shukaku", (210, 170, 100)), ("matatabi", (60, 120, 240)), ("isobu", (110, 170, 150)), ("son_goku", (200, 60, 40)),
                        ("kokuo", (235, 235, 230)), ("saiken", (150, 220, 120)), ("chomei", (110, 200, 90)), ("gyuki", (160, 90, 170)), ("kurama", (245, 120, 20))):
         finish(aura(col), f"cloak_{beast}")
-        finish(aura_mastered(col), f"cloak_{beast}_m")     # Tailed Beast Chakra Mode: golden, the beast's colour inside
+        finish(aura_mastered(col), f"cloak_{beast}_m")
     print("Icons drawn.")

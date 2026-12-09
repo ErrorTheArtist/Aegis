@@ -1,7 +1,7 @@
 import { H, mkPlayer, spawn, tick, fire, use, melee, inv, check, done, hp, answers, world } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 await import("./main.mjs");
-world.setDynamicProperty("jjk:curse_path", false); // (everyone a sorcerer here: the path choice is test11's)
+world.setDynamicProperty("jjk:curse_path", false);
 const T = await import("./techniques.mjs");
 const E = await import("./energy.mjs");
 const Gr = await import("./grades.mjs");
@@ -13,8 +13,7 @@ p._props["jjk:technique"] = "ten_shadows";
 await tick(101);
 check("starting moves synced", inv(p).includes("jjk:summon_divine_dogs") && !inv(p).includes("jjk:summon_max_elephant"));
 
-const realRandom = Math.random; Math.random = () => 0.99; // no Black Flash on the killing blows (it pays 15 XP)
-// --- exorcism XP and promotion ----------------------------------------------------------------------
+const realRandom = Math.random; Math.random = () => 0.99;
 function kill(type, by) {
   const c = spawn(type, { x: 0, y: 64, z: 3 });
   c._hp = 1;
@@ -35,42 +34,36 @@ check("Grade 2 at 2000 XP", Gr.gradeOf(p) === 2, p._props["jjk:xp"]);
 await tick(1);
 check("Grade 2 unlocks Max Elephant and Simple Domain", inv(p).includes("jjk:summon_max_elephant") && inv(p).includes("jjk:simple_domain"), JSON.stringify(inv(p)));
 check("new move announced", p._msgs.some((m) => m.includes("New move")));
-// kills by your shikigami are yours
 E.setCE(p, 999); T.resetCooldowns(p);
 await use(p, "jjk:summon_divine_dogs"); await tick(1);
 const dog = H.entities.find((e) => /divine_dog/.test(e.typeId) && e._valid);
 const xp0 = p._props["jjk:xp"];
 kill("jjk:lanky_curse", dog); await tick(1);
 check("shikigami kill credits the summoner (25)", p._props["jjk:xp"] === xp0 + 25, p._props["jjk:xp"] - xp0);
-// other monsters and players
 kill("minecraft:zombie", p); await tick(1);
 check("vanilla monster: 3 XP", p._props["jjk:xp"] === xp0 + 28);
 const rival = mkPlayer("Rival", { x: 3, y: 64, z: 0 });
 rival._hp = 1; rival.applyDamage(5, { cause: "entityAttack", damagingEntity: p }); await tick(1);
 check("beating a sorcerer: 100 XP", p._props["jjk:xp"] === xp0 + 128 && p._props["jjk:sorcerers_beaten"] === 1);
 
-// --- the Finger Bearer --------------------------------------------------------------------------------
 H.drops.length = 0;
 kill("jjk:finger_bearer", p); await tick(1);
 check("Finger Bearer: 1000 XP", p._props["jjk:xp"] === xp0 + 1128);
 check("…always drops a finger", H.drops.includes("jjk:sukuna_finger"), JSON.stringify(H.drops));
 check("…and the server hears of it", H.worldMsgs.some((m) => m.includes("Finger Bearer has been exorcised")));
-// its fight: roar, spikes, brood, field
 const boss = spawn("jjk:finger_bearer", { x: 0, y: 64, z: 6 });
-p.location = { x: 0, y: 64, z: 2 }; p._max = 5000; p._hp = 5000; p._lastHurt = -99; // tank the fight
+p.location = { x: 0, y: 64, z: 2 }; p._max = 5000; p._hp = 5000; p._lastHurt = -99;
 await tick(110);
 check("boss: the roar hits players in range", p._dmgLog.some((d) => d.by === boss.id), JSON.stringify(p._dmgLog.slice(-3)));
 await tick(150);
 check("boss: brood of Fly Heads", H.entities.filter((e) => e.typeId === "jjk:fly_head" && e._valid).length >= 2);
 check("boss never hurts other curses", H.entities.filter((e) => e.typeId === "jjk:fly_head").every((f) => !f._dmgLog.some((d) => d.by === boss.id)));
-boss._hp = 600; // below half: enraged
+boss._hp = 600;
 await tick(320);
 check("enraged boss floods the area", p._msgs.some((m) => m.includes("floods the area")));
-// a single hit can't take more than 6%
 boss._hp = 1500; boss._lastHurt = -99;
 C.hurt(p, boss, 1000);
 check("boss hit cap (6% = 90)", Math.abs(boss._dmgLog.at(-1).amount - 90) < 0.01, boss._dmgLog.at(-1).amount);
-// nobody near for a minute: it leaves
 p.location = { x: 500, y: 64, z: 0 };
 await tick(1210);
 check("an abandoned boss leaves after a minute", !boss._valid);
@@ -79,7 +72,6 @@ boss._valid = false;
 check("player survived the boss checks", p._hp > 0);
 p._max = 20; p._hp = 20;
 
-// --- Sukuna's Fingers ---------------------------------------------------------------------------------
 const maxBefore = Gr.maxCE(p);
 p._inv.setItem(0, new ItemStack("jjk:sukuna_finger", 3)); p.selectedSlotIndex = 0;
 await use(p, "jjk:sukuna_finger");
@@ -90,7 +82,6 @@ await use(p, "jjk:sukuna_finger");
 check("no more than 20", Gr.fingersOf(p) === 20 && p._inv.getItem(0).amount === 2);
 
 Math.random = realRandom;
-// --- Cursed Womb ----------------------------------------------------------------------------------------
 p._inv.setItem(0, new ItemStack("jjk:cursed_womb", 1));
 const old = p._props["jjk:technique"];
 await use(p, "jjk:cursed_womb"); await tick(1);
@@ -98,7 +89,6 @@ check("womb rerolls into a different technique", p._props["jjk:technique"] !== o
 check("womb consumed", !p._inv.getItem(0) || p._inv.getItem(0).typeId !== "jjk:cursed_womb");
 check("old moves gone, new ones given", !inv(p).includes("jjk:summon_divine_dogs") && T.itemsFor(p).every((id) => inv(p).includes("jjk:" + id)), JSON.stringify(inv(p)));
 
-// --- night surges ----------------------------------------------------------------------------------------
 for (const e of H.entities) if (e._families.includes("curse")) e._valid = false;
 H.time = 18000;
 K._test.surge();
@@ -114,7 +104,6 @@ K._test.surge();
 check("surges can be switched off", H.entities.length === n0);
 world.setDynamicProperty("jjk:surges", undefined);
 
-// --- the Record ------------------------------------------------------------------------------------------
 globalThis.formLog = [];
 answers.push({ selection: 0 }, { selection: 0 }, { canceled: true });
 await use(p, "jjk:jujutsu_record"); await tick(2);
@@ -122,13 +111,12 @@ check("Record opens with stats", formLog[0]?.b.includes("Innate technique") && f
 check("moves page lists costs and cooldowns", /— (\d+ CE · )?\d+(\.\d+)?s/.test(formLog[1]?.b ?? ""), formLog[1]?.b);
 check("no admin button for players", !formLog[0].btns.some((b) => b.includes("Admin")));
 formLog.length = 0;
-answers.push({ selection: 5 }, { formValues: [false] }); // (Settings: after Technique, Grades, Clans, Binding Vows, How to Fight)
+answers.push({ selection: 5 }, { formValues: [false] });
 await use(p, "jjk:jujutsu_record"); await tick(2);
 check("settings: hide the bar", p._props["jjk:hud_off"] === true);
 p._bars.length = 0; await tick(20);
 check("bar hidden", !p._bars.some((b) => b.includes("CE")), p._bars.at(-1));
 delete p._props["jjk:hud_off"];
-// admin panel: edit another player
 p.addTag("jjk_admin"); formLog.length = 0;
 const r2 = mkPlayer("Nobara", { x: 9, y: 64, z: 0 }); r2._props["jjk:technique"] = "boogie";
 const others = world.getAllPlayers().sort((x, y) => x.name.localeCompare(y.name));
@@ -139,7 +127,6 @@ check("admin edit: technique, grade, fingers", r2._props["jjk:technique"] === "s
   JSON.stringify([r2._props["jjk:technique"], Gr.gradeOf(r2), Gr.fingersOf(r2)]));
 check("…and they get their Grade 1 moves", inv(r2).includes("jjk:malevolent_shrine"), JSON.stringify(inv(r2)));
 
-// --- commands ---------------------------------------------------------------------------------------------
 await fire("s.scriptEventReceive", { id: "jjk:technique", message: "limitless Nobara", sourceEntity: p });
 check("command: set technique by name", r2._props["jjk:technique"] === "limitless");
 await fire("s.scriptEventReceive", { id: "jjk:grade", message: "5", sourceEntity: p });

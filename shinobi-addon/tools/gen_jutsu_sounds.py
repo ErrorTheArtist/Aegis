@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Synthesized jutsu sound effects (numpy + scipy, encoded with ffmpeg).
-
-  Foley, cued from the animations (behavior_pack/scripts/sfx.js): handsign, swish, spin, leap, land, step, inhale, poof
-  Elements and techniques, played by the jutsu themselves: water, water_burst, wind, wind_cut, earth, earth_break,
-  ice, ice_shatter, wood, lava, fire_roar, thunder, heal, push, pull, eye, shadow, gates, summon, dome
-
-Adds aegis.<name> to sound_definitions.json.   Run from the shinobi-addon folder:  python3 tools/gen_jutsu_sounds.py
-"""
 import json
 import subprocess
 import sys
@@ -36,7 +28,6 @@ def filt(x, kind, f, order=2):
 
 
 def sweep(x, f0, f1, q=0.7, chunks=48, mid=None):
-    """Band-pass whose centre glides f0 → (mid →) f1."""
     out = np.zeros_like(x)
     n = len(x)
     size = n // chunks + 1
@@ -55,7 +46,6 @@ def sweep(x, f0, f1, q=0.7, chunks=48, mid=None):
 
 
 def hann(n, attack=0.5):
-    """Smooth rise and fall; attack = where the peak sits (0–1)."""
     t = np.linspace(0, 1, n)
     return np.where(t < attack, np.sin(np.pi / 2 * t / max(attack, 1e-6)) ** 2, np.cos(np.pi / 2 * (t - attack) / max(1 - attack, 1e-6)) ** 2)
 
@@ -71,7 +61,6 @@ def burst(sec, lo, hi, decay):
 
 
 def clicks(sec, count, lo, hi, tail=60, start=0.0):
-    """Random little impacts (stones, crackle, droplets)."""
     n = int(SR * sec)
     x = np.zeros(n)
     idx = rng.integers(int(start * SR), n, count)
@@ -80,7 +69,6 @@ def clicks(sec, count, lo, hi, tail=60, start=0.0):
 
 
 def pings(sec, count, f_lo, f_hi, decay=30, start=0.0, end=None):
-    """Random decaying sine blips (ice, glass, droplets)."""
     x = np.zeros(int(SR * sec))
     for _ in range(count):
         t0 = rng.uniform(start, end if end is not None else sec * 0.7)
@@ -114,12 +102,10 @@ def master(x, peak=0.9, drive=1.3):
 
 
 def turb(sec, rate):
-    """Slow random wobble 0–1 (flames, water, wind)."""
     m = np.abs(filt(noise(sec), "lowpass", rate))
     return m / (np.max(m) + 1e-9)
 
 
-# ---------------------------------------------------------------- foley
 def s_handsign():
     return master(mix(0.2, (0, burst(0.09, 1500, 7000, 55)), (0.005, thump(0.08, 420, 180, 45) * 0.8), (0.02, burst(0.12, 600, 2500, 30) * 0.3)), 0.8)
 
@@ -160,7 +146,6 @@ def s_poof():
     return master(mix(0.6, (0, thump(0.2, 140, 60, 20) * 0.8), (0, soft), (0.01, air)), 0.8)
 
 
-# ---------------------------------------------------------------- elements
 def s_water():
     sec = 1.3
     body = filt(noise(sec), "bandpass", [250, 2800]) * (0.45 + 0.55 * turb(sec, 22))
@@ -330,12 +315,11 @@ def s_dome():
     return master((hum * trem + hiss + crk) * e, 0.9)
 
 
-# ---------------------------------------------------------------- melee and swords
-def s_hit():   # a punch landing: a dull thud with a slap on top
+def s_hit():
     return master(mix(0.22, (0, thump(0.16, 190, 70, 30) * 1.6), (0, burst(0.035, 900, 5000, 90) * 0.9), (0.005, burst(0.1, 200, 1200, 35) * 0.7)), 0.85)
 
 
-def s_hit_heavy():   # the finisher: deeper, with a crack and a short tail
+def s_hit_heavy():
     return master(mix(0.5, (0, thump(0.4, 150, 42, 11) * 2.0), (0, burst(0.05, 1200, 8000, 70) * 1.3), (0, burst(0.2, 150, 1500, 18) * 1.1),
                       (0.04, filt(noise(0.4), "lowpass", 300) * np.exp(-T(0.4) * 9) * 0.9)), 0.95)
 
@@ -345,19 +329,19 @@ def _ring(sec, f0, decay):
     return sum(a * np.sin(2 * np.pi * f0 * k * t + ph) for k, a, ph in ((1, 1, 0), (2.76, 0.5, 1), (5.4, 0.3, 2), (8.9, 0.15, 3))) * np.exp(-t * decay)
 
 
-def s_draw():   # steel sliding out of a scabbard, ending in a ring
+def s_draw():
     n = noise(0.3)
     scrape = sweep(n, 2500, 7500, 0.8) * np.linspace(0.3, 1, len(n)) ** 1.5
     return master(mix(0.75, (0, scrape * 0.8), (0.27, _ring(0.48, 2100, 7) * 0.6), (0.27, burst(0.02, 3000, 9000, 150) * 0.6)), 0.75)
 
 
-def s_sheathe():   # sliding home, then the guard clicks against the scabbard
+def s_sheathe():
     n = noise(0.28)
     scrape = sweep(n, 6500, 2200, 0.8) * np.linspace(1, 0.4, len(n))
     return master(mix(0.45, (0, scrape * 0.7), (0.28, thump(0.08, 500, 220, 55) * 1.1), (0.28, burst(0.03, 1500, 6000, 110) * 0.8)), 0.7)
 
 
-def s_hound():   # Lightning Hound: an electric howl over crackle
+def s_hound():
     sec = 1.3
     t = T(sec)
     f = 320 + 420 * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 1.3
@@ -368,13 +352,13 @@ def s_hound():   # Lightning Hound: an electric howl over crackle
     return master(howl * 0.8 + crk + buzz, 0.85)
 
 
-def s_heartbeat():   # the seal throbs: lub-DUB, deep and close
+def s_heartbeat():
     def beat(amp, sec=0.34):
         return thump(sec, 64, 38, 11) * amp + filt(noise(sec), "lowpass", 190) * np.exp(-T(sec) * 22) * 0.6 * amp
     return master(mix(0.8, (0, beat(0.72)), (0.18, beat(1.0, 0.5))), 0.95, 1.6)
 
 
-def s_jin_erupt():   # Tailed Beast chakra boiling over: a surging hiss, a boil, crackle and a low rumble
+def s_jin_erupt():
     sec = 1.6
     t = T(sec)
     surge = sweep(noise(sec), 180, 2400, q=0.9) * hann(len(t), 0.35) * 1.4
@@ -384,7 +368,7 @@ def s_jin_erupt():   # Tailed Beast chakra boiling over: a surging hiss, a boil,
     return master(surge + boil + crk + rumble, 0.95, 1.5)
 
 
-def s_jin_tail():    # a tail of chakra flaring out: a short fiery whoomp
+def s_jin_tail():
     sec = 0.55
     t = T(sec)
     whoosh = sweep(noise(sec), 1800, 260, q=0.8) * hann(len(t), 0.18) * 1.3
@@ -393,7 +377,7 @@ def s_jin_tail():    # a tail of chakra flaring out: a short fiery whoomp
     return master(whoosh + low + crk, 0.9)
 
 
-def s_jin_gold():    # mastered: a shimmering golden swell
+def s_jin_gold():
     sec = 1.8
     t = T(sec)
     out = np.zeros(len(t))
@@ -415,7 +399,7 @@ if __name__ == "__main__":
     SND.mkdir(parents=True, exist_ok=True)
     report = []
     with tempfile.TemporaryDirectory() as tmp:
-        only = set(sys.argv[1:])      # e.g. `gen_jutsu_sounds.py heartbeat jin_tail` re-makes just those
+        only = set(sys.argv[1:])
         for name, fn in SOUNDS.items():
             if only and name not in only:
                 continue

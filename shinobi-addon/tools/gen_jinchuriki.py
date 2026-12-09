@@ -1,27 +1,4 @@
 #!/usr/bin/env python3
-"""Jinchūriki cloaks v2 — Tailed Beast Mode, remodelled.
-
-Every beast gets its own wearable chakra shroud (the Tailed Beast Cloak, chest slot):
-
-  * a bubbling, translucent chakra shell over the whole body with flame wisps licking off the shoulders, back, head,
-    elbows and heels, chakra claws on the hands, and a beast face (slit eyes, brows, fangs; Kurama's whiskers)
-  * the beast's own ears or horns: fox, tanuki, cat, ape horns, horse horns, slug eye-stalks, beetle horn, ox horns,
-    and Isobu's spiked shell
-  * the right number of tails, each a tapered five-joint chain that ripples like flame (Chomei: six insect wings and
-    one tail)
-  * a glow layer (additive, scrolling) over shell and tails, so the chakra shimmers and flows
-  * a mastered variant (Tailed Beast Chakra Mode): golden shroud with black seal markings — the spiral seal on the
-    belly, bands on the limbs — a flame crest and coat tails, golden tails tipped with the beast's colour
-
-Two animations play on every cloak:
-  form  — the shroud bubbles up around the body (legs → torso → arms → head), the ears pop, then the tails sprout
-          one by one. It starts the moment the cloak is put on and is timed to the transformation cinematic
-          (behavior_pack/scripts/jin_shots.js); it holds on its last frame.
-  sway  — the tails ripple, the wisps flicker, the shroud breathes, wings flutter.
-
-Also patches the jutsu orb with the growing Tailed Beast Bomb stages, and writes the mastered cloak items.
-Preview: python3 tools/jin_preview.py.   Run from the shinobi-addon folder:  python3 tools/gen_jinchuriki.py
-"""
 import json
 import math
 from pathlib import Path
@@ -32,12 +9,12 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "behavior_pack", ROOT / "resource_pack"
 ARMOR = RP / "textures" / "models" / "armor"
-TW = 128  # cloak texture size
-GW = 64   # glow texture size
+TW = 128
+GW = 64
 
 
 FP_HIDE = ["sh_body*", "sh_head*", "sh_lleg*", "sh_rleg*", "w_hd*", "w_bk*", "w_sh*", "w_he*", "ear*", "crest", "cr_*", "flap*", "shell",
-           *[f"t{i}_*" for i in range(9)], "tail*", "wing*"]   # cloak bones hidden from your own first-person camera
+           *[f"t{i}_*" for i in range(9)], "tail*", "wing*"]
 
 
 def w(path, obj):
@@ -49,11 +26,6 @@ def r2(v):
     return round(float(v), 3)
 
 
-# ---------------------------------------------------------------------------
-# The nine beasts
-# ---------------------------------------------------------------------------
-# col: the chakra colour · core: its bright centre · dark: the rim · iris (iris2 = the other eye) and pupil shape
-# tail: (thickness at the base, at the tip, segment lengths, base pitch, curl per joint)
 BEASTS = {
     "shukaku": dict(name="Shukaku", tails=1, col=(214, 166, 88), core=(255, 238, 186), dark=(118, 76, 34), iris=(244, 210, 60),
                     pupil="star", ears="tanuki", tail=(5.0, 2.6, [5, 5, 4.5, 4.5, 4, 3.5], -6, 14), marks="rings"),
@@ -76,29 +48,23 @@ BEASTS = {
 }
 GOLD = dict(col=(255, 194, 48), core=(255, 248, 204), dark=(186, 104, 8), mark=(24, 14, 8))
 
-# Texture regions (x, y, w, h) in every 128x128 cloak texture
-SH = (0, 0, 64, 64)        # the bubbling shroud (shared by every shell face)
-FACE = (64, 0, 32, 32)     # the head's front: eyes, brows, fangs, markings
-BELLY = (96, 0, 32, 48)    # the torso's front (mastered: the spiral seal and the collar)
-TAIL = (64, 32, 32, 32)    # tail bands, one per joint (5 rows each), brighter (mastered: toward the beast colour) to the tip
-FLAME = (0, 64, 64, 32)    # four flame wisps, 16x32 each, pointing up
-TIP = (0, 96, 64, 32)      # four tail-tip bulbs (16x16) above four small flames
-PART = (64, 64, 32, 32)    # ears, horns, stalks, shell plates
-MARK = (64, 96, 32, 32)    # mastered limbs: gold with two black bands
-WING = (96, 48, 32, 72)    # Chomei's wing membrane
-NONE = (96, 120, 32, 8)    # fully transparent (thin edges of wisps and wings)
+SH = (0, 0, 64, 64)
+FACE = (64, 0, 32, 32)
+BELLY = (96, 0, 32, 48)
+TAIL = (64, 32, 32, 32)
+FLAME = (0, 64, 64, 32)
+TIP = (0, 96, 64, 32)
+PART = (64, 64, 32, 32)
+MARK = (64, 96, 32, 32)
+WING = (96, 48, 32, 72)
+NONE = (96, 120, 32, 8)
 
-# Cinematic timing (seconds after the cloak goes on) — keep in sync with jin_shots.js
 FORM = dict(legs=1.18, body=1.26, arms=1.32, head=1.38, wisps=1.5, ears=1.62, tails=2.05, tail_gap=0.13, flaps=1.46, crest=1.66)
 FORM_LEN = 3.6
 SWAY_LEN = 2.0
 
 
-# ---------------------------------------------------------------------------
-# Painting
-# ---------------------------------------------------------------------------
 def tile_noise(size, seed, comps=14, kx=(-4, 4), ky=(-4, 4)):
-    """Seamless smooth noise in 0..1 (a sum of integer-frequency waves)."""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:size, 0:size] / size
     out = np.zeros((size, size))
@@ -112,7 +78,6 @@ def tile_noise(size, seed, comps=14, kx=(-4, 4), ky=(-4, 4)):
 
 
 def tile_bubbles(size, seed, n=22, rmin=3.0, rmax=8.0):
-    """Seamless bubbles: (body 0..1, rim 0..1, specular highlight 0..1)."""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:size, 0:size] + 0.5
     body, rim, spec = (np.zeros((size, size)) for _ in range(3))
@@ -129,7 +94,6 @@ def tile_bubbles(size, seed, n=22, rmin=3.0, rmax=8.0):
 
 
 def ramp(v, stops):
-    """v (array 0..1) through colour stops [(t, (r,g,b)), …] → (h, w, 3) floats."""
     v = np.clip(v, 0, 1)
     out = np.zeros(v.shape + (3,))
     for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
@@ -149,7 +113,6 @@ def to_rgba(rgb, a):
 
 
 def paint_shroud(pal, seed, size=64, alpha=(118, 210)):
-    """Bubbling chakra: boiling noise, rising flame streaks, bubbles with bright rims and highlights."""
     n = tile_noise(size, seed)
     streak = tile_noise(size, seed + 7, comps=10, kx=(-7, 7), ky=(-1, 1))
     body, rim, spec = tile_bubbles(size, seed + 13)
@@ -158,8 +121,7 @@ def paint_shroud(pal, seed, size=64, alpha=(118, 210)):
     return to_rgba(ramp(v, stops_of(pal)), a)
 
 
-def paint_tail_bands(pal, seed, tip=None, size=32, bands=6):  # 6 bands × 5 rows
-    """One 5-row band per joint, each brighter than the last; mastered tails shift toward `tip` colour."""
+def paint_tail_bands(pal, seed, tip=None, size=32, bands=6):
     n = tile_noise(size, seed, comps=10, kx=(-6, 6), ky=(-2, 2))
     body, rim, spec = tile_bubbles(size, seed + 3, n=10, rmin=2, rmax=4.5)
     rgb = np.zeros((size, size, 3))
@@ -178,7 +140,6 @@ def paint_tail_bands(pal, seed, tip=None, size=32, bands=6):  # 6 bands × 5 row
 
 
 def flame_mask(wd, ht, seed, lean=0.0):
-    """A flame silhouette (alpha 0..1) drawn at 4x and smoothed, base at the bottom."""
     S = 4
     big = Image.new("L", (wd * S, ht * S), 0)
     d = ImageDraw.Draw(big)
@@ -186,7 +147,7 @@ def flame_mask(wd, ht, seed, lean=0.0):
     pts_l, pts_r = [], []
     steps = 24
     for i in range(steps + 1):
-        u = i / steps                       # 0 = base, 1 = tip
+        u = i / steps
         half = (0.46 * (1 - u) ** 0.75 + 0.02) * wd * S
         wob = math.sin(u * math.pi * (2.2 + rng.uniform(0, 0.8)) + rng.uniform(0, 6)) * 0.12 * wd * S * u
         cx = wd * S / 2 + lean * u * u * wd * S * 0.3 + wob
@@ -199,7 +160,7 @@ def flame_mask(wd, ht, seed, lean=0.0):
 
 def paint_flame(pal, wd, ht, seed, lean=0.0):
     m = flame_mask(wd, ht, seed, lean)
-    yy = np.mgrid[0:ht, 0:wd][0] / max(1, ht - 1)          # 0 at the top (tip), 1 at the base
+    yy = np.mgrid[0:ht, 0:wd][0] / max(1, ht - 1)
     xx = np.abs(np.mgrid[0:ht, 0:wd][1] - (wd - 1) / 2) / (wd / 2)
     v = np.clip(0.35 + 0.55 * yy - 0.25 * xx + 0.12 * m, 0, 1)
     return to_rgba(ramp(v, stops_of(pal)), 235 * np.clip(m * 1.15, 0, 1))
@@ -213,7 +174,6 @@ def paint_bulb(pal, s=16):
 
 
 def paint_part(pal, seed, size=32):
-    """Ears and horns: denser chakra, bright at the root and darker toward the tips."""
     n = tile_noise(size, seed, comps=8)
     yy = np.mgrid[0:size, 0:size][0] / (size - 1)
     v = 0.3 + 0.4 * yy + 0.25 * n
@@ -235,9 +195,9 @@ def paint_wing(pal, seed, wd=32, ht=72):
     base = ramp(0.5 + 0.35 * n, stops_of(pal))
     img = to_rgba(base, 135 + 55 * n)
     d = ImageDraw.Draw(img)
-    for k in range(3):     # a bright rim around each of the three wing panels
+    for k in range(3):
         d.rectangle([1, 2 + 23 * k, 30, 2 + 23 * k + 19], outline=pal["core"] + (235,), width=1)
-    for _ in range(12):    # veins along the wing
+    for _ in range(12):
         y = rng.uniform(1, ht - 2)
         x0 = 0
         while x0 < wd:
@@ -249,7 +209,6 @@ def paint_wing(pal, seed, wd=32, ht=72):
 
 
 def paint_glow(pal, seed, size=GW):
-    """The additive layer: dark (adds nothing) with bright rising streaks and sparks, seamless so it can scroll."""
     s1 = tile_noise(size, seed, comps=12, kx=(-8, 8), ky=(-1, 1))
     s2 = tile_noise(size, seed + 1, comps=9)
     body, rim, spec = tile_bubbles(size, seed + 2, n=16, rmin=2, rmax=5)
@@ -260,12 +219,11 @@ def paint_glow(pal, seed, size=GW):
 
 
 def eye_points(cx, cy, wd, ht, slant, side):
-    """Almond eye outline (4x canvas): outer corner raised by `slant`."""
     pts = []
     for i in range(17):
         u = i / 16
         x = cx - wd / 2 + wd * u
-        lift = slant * (u if side < 0 else 1 - u)      # the outer corner sits higher
+        lift = slant * (u if side < 0 else 1 - u)
         pts.append((x, cy - ht * math.sin(math.pi * u) ** 0.8 - lift))
     for i in range(16, -1, -1):
         u = i / 16
@@ -276,7 +234,6 @@ def eye_points(cx, cy, wd, ht, slant, side):
 
 
 def paint_face(pal, beast, seed, gold=False):
-    """The head's front: shroud, then the beast's eyes and markings."""
     S = 4
     base = paint_shroud(pal, seed, 32, alpha=(150, 215))
     big = Image.new("RGBA", (32 * S, 32 * S), (0, 0, 0, 0))
@@ -288,7 +245,6 @@ def paint_face(pal, beast, seed, gold=False):
             iris = (255, 150, 30)
         pts = eye_points(cx, cy, 7.4 * S, 2.6 * S, 1.8 * S, side)
         d.polygon(pts, fill=iris + (255,), outline=ink, width=S)
-        # pupil
         pu = beast["pupil"]
         if pu == "slit":
             d.ellipse([cx - 0.55 * S, cy - 2.4 * S, cx + 0.55 * S, cy + 1.6 * S], fill=(10, 4, 4, 255))
@@ -302,8 +258,7 @@ def paint_face(pal, beast, seed, gold=False):
             d.ellipse([cx - 0.9 * S, cy - 1.3 * S, cx + 0.9 * S, cy + 0.5 * S], fill=(10, 6, 4, 255))
         else:
             d.ellipse([cx - 1.1 * S, cy - 1.6 * S, cx + 1.1 * S, cy + 0.6 * S], fill=(10, 6, 4, 255))
-        d.ellipse([cx - 2.2 * S, cy - 2.2 * S, cx - 1.2 * S, cy - 1.2 * S], fill=(255, 255, 255, 210))   # glint
-        # brow: slants down toward the nose
+        d.ellipse([cx - 2.2 * S, cy - 2.2 * S, cx - 1.2 * S, cy - 1.2 * S], fill=(255, 255, 255, 210))
         bx0, bx1 = (cx - 4.2 * S, cx + 2.6 * S) if side < 0 else (cx - 2.6 * S, cx + 4.2 * S)
         by_out, by_in = cy - 5.4 * S, cy - 3.0 * S
         d.line([(bx0, by_out if side < 0 else by_in), (bx1, by_in if side < 0 else by_out)], fill=ink, width=int(1.4 * S))
@@ -317,7 +272,6 @@ def paint_face(pal, beast, seed, gold=False):
                 x0, x1 = (2.0 * S, 9.4 * S) if side < 0 else (22.6 * S, 30.0 * S)
                 tilt = (k - 1) * 0.9 * S
                 d.line([(x0, y - tilt * side), (x1, y + tilt * side * 0.3)], fill=ink, width=int(1.15 * S))
-    # mouth with fangs
     d.arc([10.5 * S, 21.5 * S, 21.5 * S, 27.8 * S], 20, 160, fill=ink, width=int(1.2 * S))
     for fx in (13.2, 18.8):
         d.polygon([(fx * S - 0.9 * S, 26.6 * S), (fx * S + 0.9 * S, 26.6 * S), (fx * S, 28.9 * S)], fill=(255, 250, 240, 255))
@@ -336,13 +290,13 @@ def paint_belly(pal, seed, gold):
     ink = pal["mark"] + (240,)
     cx, cy = 16 * S, 29 * S
     pts = []
-    for i in range(160):      # the spiral seal on the belly
+    for i in range(160):
         a = i / 160 * 2.6 * 2 * math.pi
         rr = (0.6 + 8.6 * i / 160) * S
         pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * 1.05))
     d.line(pts, fill=ink, width=int(1.2 * S))
     d.ellipse([cx - 11 * S, cy - 11.5 * S, cx + 11 * S, cy + 11.5 * S], outline=ink, width=int(1.1 * S))
-    for k in range(6):        # the collar: six magatama
+    for k in range(6):
         x = (4 + k * 4.8) * S
         d.ellipse([x - 1.3 * S, 3.2 * S, x + 1.3 * S, 5.8 * S], fill=ink)
         d.line([(x + 0.6 * S, 5.2 * S), (x + 1.8 * S, 7.2 * S)], fill=ink, width=S)
@@ -372,9 +326,6 @@ def paint_cloak(beast, bid, gold):
     return img
 
 
-# ---------------------------------------------------------------------------
-# Geometry
-# ---------------------------------------------------------------------------
 class Geo:
     def __init__(self, ident, tw=TW, th=TW, seed=1):
         self.ident, self.tw, self.th = ident, tw, th
@@ -393,8 +344,6 @@ class Geo:
         return name
 
     def faces(self, size, region, density=2.0, only=None, full=None):
-        """Per-face UVs: every face shows a window of `region` at `density` texels per pixel; faces not in `only`
-        are transparent; faces in `full` show the whole region."""
         wd, ht, dp = size
         dims = {"north": (wd, ht), "south": (wd, ht), "east": (dp, ht), "west": (dp, ht), "up": (wd, dp), "down": (wd, dp)}
         rx, ry, rw, rh = region
@@ -430,7 +379,6 @@ class Geo:
 
 
 def skeleton(g):
-    """The player's bones (the cloak follows them) plus the containers the animations scale."""
     g.bone("root")
     g.bone("waist", "root", (0, 12, 0))
     g.bone("body", "waist", (0, 24, 0))
@@ -442,11 +390,11 @@ def skeleton(g):
     for sh, par, piv in (("sh_body", "body", (0, 12, 0)), ("sh_head", "head", (0, 24, 0)), ("sh_rarm", "rightArm", (-5, 22, 0)),
                          ("sh_larm", "leftArm", (5, 22, 0)), ("sh_rleg", "rightLeg", (-1.9, 12, 0)), ("sh_lleg", "leftLeg", (1.9, 12, 0))):
         g.bone(sh, par, piv)
-        g.bone(sh + "_core", sh, piv)       # the breathing layer
+        g.bone(sh + "_core", sh, piv)
     g.bone("tails", "body", (0, 13.5, 2.5))
 
 
-SHELLS = {   # bone: (origin, size, inflate)
+SHELLS = {
     "sh_body": ((-4, 12, -2), (8, 12, 4), 1.05),
     "sh_head": ((-4, 24, -4), (8, 8, 8), 1.0),
     "sh_rarm": ((-8, 12, -2), (4, 12, 4), 0.8),
@@ -457,7 +405,6 @@ SHELLS = {   # bone: (origin, size, inflate)
 
 
 def tail_layout(beast):
-    """[(base x, yaw, pitch)] for each tail, fanned behind the body; sprout order from the middle outward."""
     n = beast["tails"]
     t0, t1, lens, pitch, curl = beast["tail"]
     spread = {1: 0, 2: 26, 3: 42, 4: 56, 5: 66, 6: 76, 7: 82, 8: 90, 9: 98}[n]
@@ -482,7 +429,7 @@ def add_tails(g, beast, glow=False):
         parent = f"tail{i}"
         for k, L in enumerate(lens):
             s = t0 + (t1 - t0) * k / (K - 1)
-            out_curl = 0 if abs(yaw) < 1 else math.copysign(min(6, abs(yaw) / 14), yaw)   # outer tails also bend outward
+            out_curl = 0 if abs(yaw) < 1 else math.copysign(min(6, abs(yaw) / 14), yaw)
             rot = (pt, yaw, 0) if k == 0 else (curl, out_curl, 0)
             name = g.bone(f"t{i}_{k}", parent, (bx, by, z), rot)
             if glow:
@@ -494,7 +441,6 @@ def add_tails(g, beast, glow=False):
             parent = name
         if glow:
             continue
-        # the tip: two crossed flame blades continuing the tail (the flame texture points along the tail)
         tip = g.bone(f"t{i}_tip", parent, (bx, by, z), (curl * 0.6, 0, 0))
         v = int(g.rng.integers(0, 4))
         fl = [TIP[0] + 16 * v, TIP[1] + 16]
@@ -509,7 +455,6 @@ def add_tails(g, beast, glow=False):
 
 
 def wisp(g, parent, name, base, size, rot, variant):
-    """A flame wisp: a thin plate showing one of the flame textures on its two broad faces."""
     b = g.bone(name, parent, base, rot)
     fx = FLAME[0] + 16 * (variant % 4)
     uv = {"north": {"uv": [fx, FLAME[1]], "uv_size": [16, 32]}, "south": {"uv": [fx, FLAME[1]], "uv_size": [16, 32]},
@@ -540,7 +485,6 @@ def claws(g):
 
 
 def stack(g, bone, base, layers, region=PART):
-    """Tapering stacked boxes going up from `base` (an ear, a horn)."""
     x, y, z = base
     for wd, ht, dp in layers:
         g.cube(bone, (x - wd / 2, y, z - dp / 2), (wd, ht, dp), g.faces((wd, ht, dp), region, 2), inflate=0.05)
@@ -548,7 +492,6 @@ def stack(g, bone, base, layers, region=PART):
 
 
 def add_ears(g, beast):
-    """The beast's ears / horns / stalks under one 'ears' group that pops in after the shroud."""
     g.bone("ears", "sh_head", (0, 33, 0))
     kind = beast["ears"]
     mirror = (("r", -1), ("l", 1))
@@ -592,7 +535,6 @@ def add_ears(g, beast):
         for k, z in enumerate((-2.2, 0.2, 2.6)):
             b = g.bone(f"ear_{k}", "ears", (0, 32.8, z), (-10, 0, 0))
             stack(g, b, (0, 32.8, z), [(1.4, 1.4, 1.4), (0.8, 1.2, 0.8)])
-        # the shell on the back, with three spikes
         g.bone("shell", "sh_body", (0, 18, 3.2))
         g.cube("shell", (-4.6, 13.2, 2.9), (9.2, 10.4, 1.8), g.faces((9.2, 10.4, 1.8), PART, 2), inflate=0.2)
         for k, y in enumerate((14.6, 18.2, 21.8)):
@@ -618,7 +560,6 @@ def add_wings(g, beast):
 
 
 def add_mastered(g):
-    """Tailed Beast Chakra Mode: a flame crest on the head and two coat tails at the back."""
     g.bone("crest", "sh_head", (0, 33, 0))
     crest = [wisp(g, "crest", "cr_r", (-2.4, 32.6, -0.6), (2.8, 6.0), (-8, 0, -16), 1),
              wisp(g, "crest", "cr_l", (2.4, 32.6, -0.6), (2.8, 6.0), (-8, 0, 16), 2),
@@ -659,8 +600,6 @@ def build_cloak(bid, beast, gold):
 
 
 def build_glow(bid, beast):
-    """The additive glow layer: the mastered cloak's whole skeleton (so both cloaks' animations find every bone),
-    with slightly bigger shells and tails whose faces show windows of the scrolling glow texture."""
     full = build_cloak(bid, beast, True)[0]
     tails = Geo("tmp", tw=GW, th=GW, seed=sum(map(ord, bid)) + 9)
     skeleton(tails)
@@ -675,15 +614,11 @@ def build_glow(bid, beast):
     return g
 
 
-# ---------------------------------------------------------------------------
-# Animations
-# ---------------------------------------------------------------------------
 def kf(t):
     return f"{t:.3f}".rstrip("0").rstrip(".") or "0"
 
 
 def pop(t, peak=1.22, grow=0.16, settle=0.12, start=0.01):
-    """Scale keys: hidden until t, overshoot, settle at 1."""
     s = lambda v: [v, v, v]
     keys = {"0": s(start)}
     if t > 0.02:
@@ -709,7 +644,6 @@ def form_anim(beast, wings, gold):
 
 
 def wave(amp, phase, freq=1, n=16, axis=0, base=(0, 0, 0)):
-    """Keyframes for one sine over the loop (freq whole cycles per loop) on one rotation axis."""
     keys = {}
     for i in range(n + 1):
         t = SWAY_LEN * i / n
@@ -723,7 +657,7 @@ def sway_anim(beast, wisps, wings, crest, flaps):
     rng = np.random.default_rng(len(beast["name"]) * 17 + beast["tails"])
     bones = {}
     lens = beast["tail"][2]
-    tent = 1.7 if beast["ears"] == "ox" else 1.0          # Gyuki's tentacles curl harder
+    tent = 1.7 if beast["ears"] == "ox" else 1.0
     for i in range(beast["tails"]):
         ph, ph2 = rng.uniform(0, 2 * math.pi), rng.uniform(0, 2 * math.pi)
         for k in range(len(lens)):
@@ -754,7 +688,7 @@ def sway_anim(beast, wisps, wings, crest, flaps):
     for wname in wings:
         sx = -1 if "_r" in wname else 1
         keys = {}
-        for j in range(33):   # fast insect flutter: 8 beats per loop
+        for j in range(33):
             t = SWAY_LEN * j / 32
             keys[kf(t)] = [0, round(sx * 16 * math.sin(16 * math.pi * t / SWAY_LEN), 2), round(sx * 6 * math.sin(16 * math.pi * t / SWAY_LEN + 1), 2)]
         bones[wname] = {"rotation": keys}
@@ -763,9 +697,6 @@ def sway_anim(beast, wisps, wings, crest, flaps):
     return {"loop": True, "animation_length": SWAY_LEN, "bones": bones}
 
 
-# ---------------------------------------------------------------------------
-# Icons
-# ---------------------------------------------------------------------------
 FLAME_ICON = ["................", ".......O........", "......OO........", "......OYO.......", ".....OYYO...O...",
               "....OOYYOO.OO...", "...OOYYWYOOO....", "...OYYWWWYYO....", "..OOYWWWWWYOO...", "..OYYWWWWWYYO...",
               "..OYYWWWWWYYO...", "..OOYYWWWYYOO...", "...OOYYYYYOO....", "....OOOOOOO.....", "................", "................"]
@@ -782,9 +713,6 @@ def icon(rgb, core=None):
     return img
 
 
-# ---------------------------------------------------------------------------
-# Write everything
-# ---------------------------------------------------------------------------
 def main():
     ARMOR.mkdir(parents=True, exist_ok=True)
     anims = {}
@@ -822,12 +750,9 @@ def main():
                     "minecraft:max_stack_size": 1, "minecraft:glint": True,
                     "minecraft:wearable": {"slot": "slot.armor.chest", "protection": 10 if gold else 8},
                     "minecraft:enchantable": {"slot": "armor_torso", "value": 15}}}})
-            # the item icons (both forms) are drawn by tools/gen_icons.py
             atlas["texture_data"][f"aegis_cloak_{bid}{sfx}"] = {"textures": f"textures/items/aegis/cloak_{bid}{sfx}"}
     w(atlas_p, atlas)
     w(RP / "animations" / "jinchuriki.animation.json", {"format_version": "1.8.0", "animations": anims})
-    # in first person only the shroud's arms show (v1.54): the head, body, tails and wings sat around the camera and
-    # covered the whole view
     fp_hidden = [{b: "!v.fp"} for b in FP_HIDE]
     w(RP / "render_controllers" / "jinchuriki.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
         "controller.render.aegis.jin_cloak": {
@@ -838,12 +763,10 @@ def main():
             "ignore_lighting": True, "part_visibility": fp_hidden,
             "uv_anim": {"offset": [0.0, "math.mod(q.life_time * 0.35, 1.0)"], "scale": [1.0, 1.0]}}}})
 
-    # the old v1 cloak assets are replaced
     for old in [*(RP / "models" / "entity").glob("cloak_*.geo.json"), RP / "animations" / "cloak.animation.json",
                 *ARMOR.glob("cloak_*.png")]:
         old.unlink(missing_ok=True)
 
-    # Tailed Beast Bomb: the charging orb grows in three stages; the mastered bomb flies bigger
     orb_p = BP / "entities" / "jutsu_orb.json"
     orb = json.loads(orb_p.read_text())
     e = orb["minecraft:entity"]

@@ -1,9 +1,3 @@
-// Admin Panel (v1.56) — every server-admin tool in one menu, no commands to remember.
-//   /scriptevent aegis:admin      — open it (like every /scriptevent, only operators can run it)
-//   /tag <you> add aegis_admin    — also puts an "Admin Panel" button in your Shinobi Record
-// World events · grace periods · players (Ryō, level, XP Shards, heal, teleport, clan, titles, Kage & Sannin, bounty,
-// faction, village, grace) · server settings · clear lag now · a log of the last admin actions (who did what, when).
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData, MessageFormData } from "@minecraft/server-ui";
 import { showForm } from "./ui.js";
@@ -50,9 +44,6 @@ const alive = (e) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// The admin log — the last 30 actions, kept in the world
-// ---------------------------------------------------------------------------
 function readLog() {
   try {
     const l = JSON.parse(world.getDynamicProperty(LOG_PROP) ?? "[]");
@@ -74,9 +65,6 @@ function ago(t) {
   return `${Math.floor(s / 86400)} d ago`;
 }
 
-// ---------------------------------------------------------------------------
-// Main page
-// ---------------------------------------------------------------------------
 function statusText() {
   const ev = currentEvent();
   const xp = doubleXpLeft();
@@ -115,9 +103,6 @@ export async function adminMenu(p) {
   return pages[r.selection]?.[1](p);
 }
 
-// ---------------------------------------------------------------------------
-// World events
-// ---------------------------------------------------------------------------
 const VIL = () => Object.keys(VILLAGES);
 const vilNames = () => VIL().map((v) => strip(VILLAGES[v].name));
 
@@ -130,7 +115,7 @@ async function eventsMenu(p) {
     ["§eHidden Scrolls\n§r§8eight sealed scrolls hidden around a village", scrollsForm],
     [`§bDouble XP\n§r§8${xp ? `on — ${mins(xp)} min left · tap to restart` : "all XP counts twice for a while"}`, doubleXpForm],
     ["§bKakashi's Bell Test\n§r§8grab a bell from Kakashi, near you — 5 minutes", (q) => started(q, startBells(q), "started Kakashi's Bell Test")],
-    ["§4§lThe Great Shinobi War\n§r§8every player to the Hidden Leaf · four battles · a leaderboard", warForm], // v1.64
+    ["§4§lThe Great Shinobi War\n§r§8every player to the Hidden Leaf · four battles · a leaderboard", warForm],
   ];
   if (ev) {
     opts.push([`§7Stop the event\n§r§8${ev.label}`, (q) => {
@@ -159,8 +144,6 @@ async function eventsMenu(p) {
   return opts[r.selection]?.[1](p);
 }
 
-// Runs an event starter: an error message comes back as text; nothing means it started.
-// v1.64: everyone is summoned, so ask first.
 async function warForm(p) {
   const c = await showForm(p, new MessageFormData().title("§4The Great Shinobi War")
     .body(`§7Every player online (§f${online().length}§7) is summoned to the §aHidden Leaf§7 in 15 seconds — and sent back afterwards.\n\n` +
@@ -221,9 +204,6 @@ async function doubleXpForm(p) {
   adminLog(p, `started Double XP for ${m} minutes`);
 }
 
-// ---------------------------------------------------------------------------
-// Grace periods
-// ---------------------------------------------------------------------------
 async function graceMenu(p) {
   const f = new ActionFormData().title("§lGrace Periods")
     .body(`${graceLines().join("\n")}\n\n§7While a player has grace no player can hurt them, and they can't hurt players. Enemies leave them alone — unless attacked: then they fight back, 60% softer. Everything else works as usual.`)
@@ -281,9 +261,6 @@ async function graceForm(p, one) {
   return graceMenu(p);
 }
 
-// ---------------------------------------------------------------------------
-// Players
-// ---------------------------------------------------------------------------
 async function playersMenu(p) {
   const players = online();
   const f = new ActionFormData().title("§lPlayers").body(`§7${players.length} online. Pick a player.`);
@@ -309,9 +286,7 @@ function playerText(t) {
   try {
     const l = t.location;
     where = `${Math.round(l.x)}, ${Math.round(l.y)}, ${Math.round(l.z)} §8(${t.dimension.id.replace("minecraft:", "")})`;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return [
     `§7Level §f${getLevel(t)}§7 · ${RANKS[getRank(t)]} · §6${fmtRyo(getRyo(t))}§7 · honor §e${getHonor(t).toLocaleString("en-US")}`,
     `§7Village: ${village}§7 · clan: ${clan ? `${clan.color}${clan.name}` : "§8none"}`,
@@ -408,20 +383,14 @@ async function shardsForm(p, t, back) {
 function heal(t) {
   try {
     t.getComponent("minecraft:health")?.resetToMaxValue();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
-    api?.setChakra(t, 1e9); // (clamped to their max)
-  } catch {
-    /* ignore */
-  }
+    api?.setChakra(t, 1e9);
+  } catch {}
   for (const id of ["poison", "wither", "slowness", "weakness", "blindness", "nausea", "mining_fatigue", "darkness"]) {
     try {
       t.removeEffect(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -476,7 +445,6 @@ async function clanForm(p, t, back) {
   return back();
 }
 
-// A shinobi holds ONE title of legend at a time (v1.62): pick it, or None.
 async function titlesForm(p, t, back) {
   const label = (id) => {
     const reqs = TITLES[id].reqs;
@@ -485,9 +453,7 @@ async function titlesForm(p, t, back) {
     for (const [, c] of checks) {
       try {
         if (c(t)) met++;
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     const judged = reqs.length - checks.length;
     return `${strip(TITLES[id].name)} (${met}/${checks.length} met${judged ? `, +${judged} to judge` : ""})`;
@@ -497,7 +463,7 @@ async function titlesForm(p, t, back) {
     .dropdown("§7A shinobi holds one title of legend at a time.\n§fTitle", ["None", ...TITLE_IDS.map(label)], held ? 1 + TITLE_IDS.indexOf(held) : 0);
   const r = await showForm(p, f);
   if (r.canceled || !r.formValues || !alive(t)) return back();
-  const want = TITLE_IDS[Number(r.formValues[0]) - 1]; // undefined = None
+  const want = TITLE_IDS[Number(r.formValues[0]) - 1];
   for (const id of TITLE_IDS) {
     if (id === want || !hasTitle(t, id)) continue;
     t.removeTag(id);
@@ -542,10 +508,10 @@ async function kageForm(p, t, back) {
       t.sendMessage("§7Your Sannin title was removed by the server.");
       adminLog(p, `removed ${t.name}'s Sannin title`);
     } else if (s === 1 && isSannin(t)) {
-      t.setDynamicProperty("aegis:sannin_of", undefined); // (keeps the title, drops the legacy)
+      t.setDynamicProperty("aegis:sannin_of", undefined);
       adminLog(p, `made ${t.name}'s Sannin title a plain one`);
     } else {
-      if (isSannin(t)) clearSannin(t); // (switching legacy: the new one's set is given)
+      if (isSannin(t)) clearSannin(t);
       nameSannin(t, s >= 2 ? SANNIN()[s - 2] : undefined);
       adminLog(p, `named ${t.name} a Legendary Sannin${s >= 2 ? ` (${strip(SANNIN_SETS[SANNIN()[s - 2]])})` : ""}`);
     }
@@ -589,7 +555,7 @@ async function villageForm(p, t, back) {
     askVillage(t, true);
     if (t.id !== p.id) p.sendMessage(`§7${t.name} is choosing a village.`);
     adminLog(p, `let ${t.name} choose a village again`);
-    if (t.id === p.id) return; // (their own choice screen opens now)
+    if (t.id === p.id) return;
   }
   return back();
 }
@@ -613,17 +579,12 @@ async function playerGraceForm(p, t, back) {
   return back();
 }
 
-// ---------------------------------------------------------------------------
-// Server settings, lag, log
-// ---------------------------------------------------------------------------
 const SETTINGS = () => [
   ["Ban vanilla weapons, armour, redstone and bundles", vanillaBanned, (on) => setVanillaBan(on)],
   ["Automatic lag clear §8(dropped items every 5 min, hostile mobs after 20 min)", lagClearOn, (on) => setLagClear(on)],
   ["Friendly fire between village-mates", friendlyFire, (on) => setFriendlyFire(on)],
   ["Automatic world events §8(one every hour while 2+ players are online)", autoEvents, (on, p) => p.sendMessage(setAutoEvents(on))],
-  // v1.62: the bounty & honor tracker's boards
   ...Object.entries(TRACKERS).map(([id, label]) => [label, () => trackerOn(id), (on) => setTracker(id, on)]),
-  // v1.63: fun & games
   ["Ninja movement §8(chakra leap, wall running, water walking)", movementOn, (on) => setMovement(on)],
   ["Treasure Toads §8(a golden toad to catch every 6–10 minutes)", toadsOn, (on) => setToads(on)],
   ["Kill streak shout-outs in chat §8(Legendary Shinobi)", streakCallsOn, (on) => setStreakCalls(on)],
@@ -653,7 +614,6 @@ async function serverSettings(p) {
   return adminMenu(p);
 }
 
-// The economy: how expensive everything is, and how much Ryō quests pay (currency.js).
 async function economyPage(p) {
   const r = await showForm(p, new ModalFormData().title("§lEconomy")
     .slider(`§fPrices§7 — % of the v1.57 prices (100 = as they were, 200 = twice as expensive). Shops, the merchant, training,
@@ -703,9 +663,6 @@ async function logPage(p) {
   return adminMenu(p);
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function initAdmin(helpers) {
   api = helpers;
   system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity: p }) => {

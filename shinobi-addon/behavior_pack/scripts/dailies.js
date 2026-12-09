@@ -1,12 +1,3 @@
-// Daily missions & the login streak (v1.55).
-//   Every real day (UTC) each shinobi gets three random daily missions — defeat ninja, cast jutsu, eat ramen, earn honor,
-//   defeat a boss… Each pays Ryō (some an XP Shard) the moment it's done, and finishing all three pays a bonus.
-//   Logging in on consecutive days builds a streak: day 1 → 7 pay more and more (day 7: 10,000 Ryō and 2 XP Shards),
-//   then the week starts again. Miss a day and the streak starts over.
-//   Shinobi Record → Daily shows today's missions and your streak.
-//   /scriptevent aegis:daily          — today's missions
-//   /scriptevent aegis:daily reroll   — new missions now (testing)
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -20,13 +11,12 @@ import { TOOL_IDS } from "./tools.js";
 import { quiet } from "./settings.js";
 
 const DAY_PROP = "aegis:daily_day";
-const STATE_PROP = "aegis:daily"; // { list: [{ id, have, done }], base: { honor, missions, level }, bonus }
+const STATE_PROP = "aegis:daily";
 const STREAK_PROP = "aegis:streak";
 const STREAK_DAY_PROP = "aegis:streak_day";
 const STREAK_PAY = [500, 1000, 1500, 2500, 3500, 5000, 10000];
 const ALL_DONE = { ryo: 5000, shards: 1 };
 
-// [id, text, goal, reward { ryo, shards, item }, weight]
 export const DAILY = {
   ninja: ["Defeat 15 hostile ninja", 15, { ryo: 3000 }, 10],
   monsters: ["Defeat 30 monsters", 30, { ryo: 2000 }, 10],
@@ -79,7 +69,6 @@ export function rollDailies(p) {
   return st;
 }
 
-// (the missions and their bonus follow the economy's quest-reward setting; the login streak doesn't)
 const ryoOf = (reward, quest = true) => (quest ? questRyo(reward.ryo) : reward.ryo ?? 0);
 function pay(p, reward, quest = true) {
   const bits = [];
@@ -96,21 +85,17 @@ function pay(p, reward, quest = true) {
     try {
       const left = p.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(reward.item[0], reward.item[1]));
       if (left) p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     bits.push(`${reward.item[1]}× ${reward.item[0].replace("aegis:", "").replace(/_/g, " ")}`);
   }
   return bits.join("§7, §f");
 }
 
-// The current day's state (rolled fresh when the day has changed).
 export function dailyState(p) {
   if (p.getDynamicProperty(DAY_PROP) !== today()) return rollDailies(p);
   return readState(p) ?? rollDailies(p);
 }
 
-// Progress on one kind of daily (`set`: an absolute value instead of an increment).
 export function dailyProgress(p, id, by = 1, set) {
   if (p?.typeId !== "minecraft:player") return;
   const st = dailyState(p);
@@ -140,7 +125,6 @@ export function dailyProgress(p, id, by = 1, set) {
   saveState(p, st);
 }
 
-// Called by main.js when a jutsu is cast.
 export function noteDailyCast(p, itemId) {
   dailyProgress(p, "casts");
   const st = dailyState(p);
@@ -153,7 +137,6 @@ export function noteDailyCast(p, itemId) {
   dailyProgress(p, "variety", 0, seen.length);
 }
 
-// The login streak: called when a player joins (and checked now and then for players who stay online past midnight).
 export function checkStreak(p) {
   const day = today();
   const last = p.getDynamicProperty(STREAK_DAY_PROP);
@@ -214,9 +197,7 @@ export function initDailies(helpers) {
       try {
         checkStreak(player);
         dailyState(player);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 140);
   });
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
@@ -224,9 +205,7 @@ export function initDailies(helpers) {
     if (!k || !e || e.typeId === "minecraft:player") return;
     try {
       if (e.getDynamicProperty("aegis:no_xp")) return;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     const t = e.typeId;
     if (t === "aegis:hostile_ninja") dailyProgress(k, "ninja");
     else if (t === "aegis:legend" || t === "aegis:akatsuki") dailyProgress(k, "boss");
@@ -234,9 +213,7 @@ export function initDailies(helpers) {
     else {
       try {
         if (e.matches?.({ families: ["monster"] })) dailyProgress(k, "monsters");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   });
   world.afterEvents.itemCompleteUse.subscribe(({ source: p, itemStack }) => {
@@ -251,12 +228,9 @@ export function initDailies(helpers) {
       try {
         const owner = world.getEntity(entity.getDynamicProperty("aegis:owner"));
         if (owner?.typeId === "minecraft:player") dailyProgress(owner, "summon");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 3);
   });
-  // the ones measured from the day's start: honor, missions, levels — and the day changing for players online at midnight
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       try {
@@ -265,9 +239,7 @@ export function initDailies(helpers) {
         dailyProgress(p, "honor", 0, getHonor(p) - (st.base?.honor ?? 0));
         dailyProgress(p, "mission", 0, missionsDone(p) - (st.base?.missions ?? 0));
         dailyProgress(p, "levels", 0, getLevel(p) - (st.base?.level ?? 1));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 200);
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {

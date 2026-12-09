@@ -1,7 +1,3 @@
-// Chakra natures (basic releases): Fire, Wind, Lightning, Earth, Water.
-// Every player rolls one affinity the first time they join. Jutsu of a release you have cost 25% less chakra and
-// hit 25% harder. More releases can be learned from the Jutsu Sensei. Anyone can still cast any basic jutsu.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -17,7 +13,6 @@ export const NATURES = {
 };
 const IDS = Object.keys(NATURES);
 
-// Which basic release each jutsu scroll belongs to.
 export const JUTSU_NATURE = {
   "aegis:fireball_scroll": "fire",
   "aegis:phoenix_scroll": "fire",
@@ -33,7 +28,6 @@ export const JUTSU_NATURE = {
   "aegis:earth_spikes_scroll": "earth",
   "aegis:water_dragon_scroll": "water",
   "aegis:water_prison_scroll": "water",
-  // wave 3 (not clan-bound)
   "aegis:dragon_flame_scroll": "fire",
   "aegis:ash_burning_scroll": "fire",
   "aegis:water_shark_scroll": "water",
@@ -46,7 +40,6 @@ export const JUTSU_NATURE = {
   "aegis:earth_dragon_scroll": "earth",
   "aegis:headhunter_scroll": "earth",
   "aegis:swamp_scroll": "earth",
-  // wave 4 (v1.55)
   "aegis:toad_oil_scroll": "fire",
   "aegis:great_waterfall_scroll": "water",
   "aegis:gale_palm_scroll": "wind",
@@ -55,17 +48,16 @@ export const JUTSU_NATURE = {
   "aegis:mud_river_scroll": "earth",
 };
 
-// Level + price (in units of 100 Ryō) for your 2nd, 3rd, 4th and 5th release.
 export const NATURE_TRAINING = [null, null, { lvl: 25, ems: 24 }, { lvl: 50, ems: 40 }, { lvl: 90, ems: 56 }, { lvl: 140, ems: 64 }];
 
 const PROP = "aegis:natures";
 const AFFINITY_COST = 0.75;
 const AFFINITY_DAMAGE = 1.25;
-const BOOST_TICKS = 100; // damage dealt within 5s of casting an affinity jutsu is boosted
+const BOOST_TICKS = 100;
 
 let api;
-const boosted = new Map(); // player id -> tick the affinity damage boost ends
-const villageBoost = new Map(); // player id -> tick the village-element boost ends
+const boosted = new Map();
+const villageBoost = new Map();
 
 export function getNatures(player) {
   try {
@@ -82,18 +74,15 @@ function setNatures(player, list) {
 export const hasNature = (player, n) => getNatures(player).includes(n);
 export const natureLabel = (n) => `${NATURES[n].color}${NATURES[n].name}`;
 
-// Multiplier on a scroll's chakra cost (and starts the damage boost if it's an affinity jutsu).
 export function natureCostMultiplier(player, itemId) {
   const n = JUTSU_NATURE[itemId];
   return n && hasNature(player, n) ? AFFINITY_COST : 1;
 }
 
-// Every scroll cast resets the boost: only an affinity jutsu starts it, anything else ends it.
 export function onJutsuCast(player, itemId) {
   const n = JUTSU_NATURE[itemId];
   if (n && hasNature(player, n)) boosted.set(player.id, system.currentTick + BOOST_TICKS);
   else boosted.delete(player.id);
-  // your village's spirit: its element (the Rain: any jutsu while it rains)
   const el = villagePerk(player)?.element;
   if ((n && n === el) || (el === "rain" && isRaining())) villageBoost.set(player.id, system.currentTick + BOOST_TICKS);
   else villageBoost.delete(player.id);
@@ -124,12 +113,9 @@ function rollNature(player) {
   try {
     api.particle(player.dimension, "aegis:cine_ring", player.location, N.rgb);
     api.particle(player.dimension, "aegis:cine_swirl", player.location, N.rgb);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Jutsu Sensei: learn another release.
 export async function natureTraining(player, priceOf, getLevel) {
   const have = getNatures(player);
   const next = NATURE_TRAINING[have.length + 1];
@@ -154,13 +140,11 @@ export async function natureTraining(player, priceOf, getLevel) {
 export function initNatures(helpers) {
   api = helpers;
 
-  // Roll on first join (after the clan reveal), and for older players who don't have one yet.
   world.afterEvents.playerSpawn.subscribe(({ player }) => {
-    if (getNatures(player).length || !getVillage(player)) return; // new players: after choosing a village
+    if (getNatures(player).length || !getVillage(player)) return;
     system.runTimeout(() => api.isValid(player) && !getNatures(player).length && rollNature(player), 240);
   });
 
-  // /scriptevent aegis:nature info | reroll | add <nature> | set <nature> | clear
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {
     if (id !== "aegis:nature" || p?.typeId !== "minecraft:player") return;
     const [cmd, arg] = String(message ?? "").trim().toLowerCase().split(/\s+/);

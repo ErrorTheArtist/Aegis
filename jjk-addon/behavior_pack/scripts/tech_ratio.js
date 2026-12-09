@@ -1,15 +1,8 @@
-// Ratio Technique (Nanami's technique) — of no clan. Any target can be divided along a line in a 7:3 ratio: strike
-// exactly there and the blow is a critical hit.
-//   7:3                  a precise strike on the one in front of you: 10 damage, x1.7 while they're above 70% health.
-//   Blunt Sword Flurry   three blows on whoever is in front of you; the third always finds the 7:3 point.
-//   Overtime             (Grade 2) a binding vow: for 20 s, +40% damage and Strength.
-//   Extension: Collapse  (Grade 1) shatter everything around the spot you strike: 26 damage within 6 blocks.
-
 import { V, eye, look, fx, sound, task, aimed, inCone, foes, mid, knock, anim, COLOR, effect, bar, health, alive, rayEnd, ground, now } from "./core.js";
 import { hurt, dmgHooks, stun } from "./combat.js";
 import { statusHooks } from "./energy.js";
 
-const overtime = new Map(); // caster id -> tick
+const overtime = new Map();
 dmgHooks.push((caster) => ((overtime.get(caster?.id) ?? 0) > now() ? 1.4 : 1));
 statusHooks.push((p) => {
   const left = (overtime.get(p.id) ?? 0) - now();

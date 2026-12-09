@@ -1,18 +1,3 @@
-// Shinobi levels (1–300, v1.54) and stat points.
-//
-// XP: kills (scaled by the victim's max health — Tailed Beasts give a lot), player kills,
-// and casting jutsu / clan abilities / sword specials.
-// Every level gives 3 stat points (+3 bonus at level 300 = 900 total = every stat maxed at 150).
-// v1.54: your level also raises your max HP (about 1,044 at level 300 with full Vitality — Bedrock's limit) and the
-// damage of everything you do (×1 at level 1, ×10 at level 300), so jutsu keep their bite as health grows. Bosses hit
-// higher-level shinobi harder too. Out of a fight you heal 1% of your max HP a second.
-// Spend them in the Shinobi Record (item) or with /scriptevent aegis:stats.
-//
-// Commands (cheats on):
-//   /scriptevent aegis:stats              — open the stat menu
-//   /scriptevent aegis:level set 50       — set your level (points are recalculated)
-//   /scriptevent aegis:level xp 5000      — add XP
-
 import { bingoBook, bountyOf } from "./bounty.js";
 import { trackerMenu } from "./tracker.js";
 import { funMenu } from "./fun.js";
@@ -40,9 +25,6 @@ export const MAX_LEVEL = 300;
 const POINTS_PER_LEVEL = 3;
 export const STAT_CAP = 150;
 const RECORD_ITEM = "aegis:shinobi_record";
-// The last hotbar slot belongs to the Shinobi Record (Bedrock add-ons can't add a slot to the inventory, so one is
-// reserved): the Record is locked in it — it can't be moved, dropped, stored or thrown away — and kept on death. If it
-// ever goes missing (/clear, a creative inventory wipe…) it's put back within 2 seconds.
 export const RECORD_SLOT = 8;
 
 const P = { level: "aegis:level", xp: "aegis:xp", points: "aegis:points", slot: "aegis:record_slot" };
@@ -57,11 +39,7 @@ export const STATS = {
 };
 
 let api;
-const lastHurt = new Map(); // player id -> tick they were last hurt
-
-// ---------------------------------------------------------------------------
-// Data
-// ---------------------------------------------------------------------------
+const lastHurt = new Map();
 const num = (player, key, def = 0) => {
   try {
     const v = player.getDynamicProperty(key);
@@ -73,12 +51,10 @@ const num = (player, key, def = 0) => {
 const set = (player, key, v) => {
   try {
     player.setDynamicProperty(key, v);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 };
 
-export const RANKS = ["Genin", "Chūnin", "Jōnin"]; // exams stop at Jōnin; Sannin and Kage are titles given by server admins
+export const RANKS = ["Genin", "Chūnin", "Jōnin"];
 export const getRank = (player) => Math.max(0, Math.min(RANKS.length - 1, num(player, "aegis:rank", 0)));
 export const setRank = (player, r) => set(player, "aegis:rank", r);
 export const addPoints = (player, n) => set(player, P.points, num(player, P.points, 0) + n);
@@ -88,20 +64,13 @@ export const getStat = (player, id) => num(player, `aegis:stat_${id}`, 0);
 const setStat = (player, id, v) => set(player, `aegis:stat_${id}`, v);
 const getPoints = (player) => num(player, P.points, 0);
 
-// XP needed to go from `level` to `level + 1`.
-// v1.54: a little steeper than before (≈20% more per level), and on to level 300.
 export function xpToNext(level) {
   return Math.round(50 + 15 * level + 0.3 * level * level);
 }
 
-// Health boost levels (4 HP each) from level and Vitality; Bedrock allows 256 at most (1,044 HP).
 export const HP_LEVEL_CAP = 256;
 export const hpLevels = (player) => Math.floor((getLevel(player) - 1) * 0.69) + Math.floor(getStat(player, "vitality") / 3);
-// Everything a shinobi does hits harder as they level: ×1 at level 1 → ×9.97 at level 300.
 export const levelDamageFactor = (player) => (player?.typeId === "minecraft:player" ? 1 + (getLevel(player) - 1) * 0.03 : 1);
-// v1.60: melee — punches, blades and what rides on them (Gentle Fist, Lightning Armour, Tailed Beast Mode's punches) —
-// grows half as fast as jutsu: +1.5% per level (×5.49 at 300 instead of ×9.97). The server's admins can scale it further
-// (Admin Panel → Server Settings, or /scriptevent aegis:melee <percent>).
 export const MELEE_PER_LEVEL = 0.015;
 const MELEE_PROP = "aegis:melee_pct";
 export const MELEE_RANGE = [25, 200];
@@ -121,10 +90,8 @@ export function setMeleePercent(n) {
 }
 export const meleeDamageFactor = (player) =>
   player?.typeId === "minecraft:player" ? ((1 + (getLevel(player) - 1) * MELEE_PER_LEVEL) * meleePercent()) / 100 : 1;
-// …and the bosses hit higher-level shinobi harder (×1 → ×6.98 at level 300), though HP grows faster.
 export const bossDamageFactor = (target) => (target?.typeId === "minecraft:player" ? 1 + (getLevel(target) - 1) * 0.02 : 1);
 
-// For the HUD: XP into the current level, XP needed for the next one, unspent points.
 export function xpInfo(player) {
   const level = getLevel(player);
   return { xp: num(player, P.xp, 0), need: level >= MAX_LEVEL ? 0 : xpToNext(level), points: getPoints(player) };
@@ -138,32 +105,25 @@ function spentPoints(player) {
   return Object.keys(STATS).reduce((s, id) => s + getStat(player, id), 0);
 }
 
-// ---------------------------------------------------------------------------
-// Stat effects (used by main.js, clans.js)
-// ---------------------------------------------------------------------------
 export const levelChakraBonus = (player) => getStat(player, "chakra") * 2;
 export const levelRegenMultiplier = (player) => 1 + getStat(player, "chakra") * 0.005;
 export const ninjutsuMultiplier = (player) => 1 + getStat(player, "ninjutsu") * 0.01;
 export const taijutsuMultiplier = (player) => 1 + getStat(player, "taijutsu") * 0.01;
 export const cooldownMultiplier = (player) => (1 - getStat(player, "agility") * 0.0025) * villageCooldownMultiplier(player);
 
-// Extra "levels" of potion-style effects, merged with clan passives in clans.js.
 export function statEffectLevels(player) {
   return {
-    health_boost: Math.min(HP_LEVEL_CAP, hpLevels(player) + titleHpLevels(player, hpLevels(player))), // 1 level = +4 HP (Naruto's title: +10%)
-    strength: Math.floor(getStat(player, "taijutsu") / 50) + titleEffectBonus(player).strength, // v1.60: every 50 points (was 25); the Green Beast +1
+    health_boost: Math.min(HP_LEVEL_CAP, hpLevels(player) + titleHpLevels(player, hpLevels(player))),
+    strength: Math.floor(getStat(player, "taijutsu") / 50) + titleEffectBonus(player).strength,
     speed: Math.floor(Math.min(100, getStat(player, "agility")) / 25) + titleEffectBonus(player).speed,
   };
 }
 
-// ---------------------------------------------------------------------------
-// XP and levelling
-// ---------------------------------------------------------------------------
 export function gainXp(player, amount, quiet = false, shared = false) {
   if (!player || player.typeId !== "minecraft:player" || amount <= 0) return;
   let level = getLevel(player);
   if (level >= MAX_LEVEL) return;
-  let xp = num(player, P.xp, 0) + Math.round(amount * eventXpMultiplier()); // (a Double XP event, v1.55)
+  let xp = num(player, P.xp, 0) + Math.round(amount * eventXpMultiplier());
   let ups = 0;
   while (level < MAX_LEVEL && xp >= xpToNext(level)) {
     xp -= xpToNext(level);
@@ -182,13 +142,10 @@ export function gainXp(player, amount, quiet = false, shared = false) {
   }
 }
 
-// Called whenever a jutsu / clan ability / sword special is successfully used.
 export function gainJutsuXp(player, cost) {
   gainXp(player, 3 + cost * 0.5, true);
 }
 
-// Levelling up is silent: nothing in chat, nothing across the screen — the level and XP bars (and the level in the
-// name tag) simply update. The new stat points wait in the Shinobi Record.
 function levelUpFx(player) {
   applyNameTag(player);
 }
@@ -203,15 +160,11 @@ export function setLevel(player, level) {
   applyNameTag(player);
 }
 
-// ---------------------------------------------------------------------------
-// Menu
-// ---------------------------------------------------------------------------
 function bar(cur, max, n = 20) {
   const f = Math.round((cur / Math.max(1, max)) * n);
   return "§a" + "|".repeat(f) + "§8" + "|".repeat(n - f);
 }
 
-// The Shinobi Record (v1.56 redesign): a summary of your shinobi at the top, every page one tap away.
 export async function openStats(player) {
   const level = getLevel(player);
   const xp = num(player, P.xp, 0);
@@ -259,7 +212,6 @@ export async function openStats(player) {
   return pages[res.selection]?.[1]();
 }
 
-// Shinobi Record → Stats: spend your points.
 async function statsPage(player) {
   const points = getPoints(player);
   const ids = Object.keys(STATS);
@@ -315,16 +267,13 @@ function clearStatEffects(player) {
   for (const id of ["health_boost", "strength", "speed"]) {
     try {
       player.removeEffect(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   applyStatEffects(player);
 }
 
 function applyStatEffects(player) {
   refreshClanEffects(player, true);
-  // keep the chakra pool within the (possibly new) max
   api.setChakra(player, api.getChakra(player));
 }
 
@@ -335,11 +284,9 @@ function lockedRecord() {
   return stack;
 }
 
-// Keeps exactly one locked Shinobi Record in RECORD_SLOT. Stray copies (old unlocked ones, one picked up from a chest)
-// are removed; whatever the player had in that slot moves into the inventory, or drops at their feet if it's full.
 export function ensureRecord(player) {
   try {
-    if (!(player.getComponent("minecraft:health")?.currentValue > 0)) return; // not while dead
+    if (!(player.getComponent("minecraft:health")?.currentValue > 0)) return;
     const inv = player.getComponent("minecraft:inventory")?.container;
     if (!inv || inv.size <= RECORD_SLOT) return;
     for (let i = 0; i < inv.size; i++) {
@@ -359,9 +306,7 @@ export function ensureRecord(player) {
     } else if (first) {
       player.sendMessage("§7Your §eShinobi Record§7 lives in the last hotbar slot: it can't be moved, dropped or lost.");
     }
-  } catch {
-    /* try again on the next check */
-  }
+  } catch {}
 }
 
 export function handleRecordUse(player, itemStack) {
@@ -370,19 +315,14 @@ export function handleRecordUse(player, itemStack) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 function killXp(dead) {
   try {
-    if (dead.getDynamicProperty("aegis:no_xp")) return 0; // shadow clones etc.
-  } catch {
-    /* ignore */
-  }
+    if (dead.getDynamicProperty("aegis:no_xp")) return 0;
+  } catch {}
   if (dead.typeId === "minecraft:player") return 60 + getLevel(dead) * 6;
   try {
     const h = dead.getComponent("minecraft:health");
-    if (TAILED_BEAST_IDS.has(dead.typeId)) return beastXp(h.effectiveMax); // (v1.61: they're 4× tougher, worth 2× the XP)
+    if (TAILED_BEAST_IDS.has(dead.typeId)) return beastXp(h.effectiveMax);
     return Math.max(2, Math.round(h.effectiveMax * 3));
   } catch {
     return 5;
@@ -405,22 +345,17 @@ export function initLevels(helpers) {
     gainXp(killer, killXp(deadEntity));
   });
 
-  // Out of a fight (not hit for 8 s) you heal 1% of your max HP every second — big health pools refill in time.
   system.runInterval(() => {
     const now = system.currentTick;
     for (const p of world.getAllPlayers()) {
       if (now - (lastHurt.get(p.id) ?? -1e9) < 160) continue;
       try {
         const h = p.getComponent("minecraft:health");
-        // (the Slug Princess heals twice as fast — v1.62)
         if (h.currentValue > 0 && h.currentValue < h.effectiveMax) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + Math.max(0.5, h.effectiveMax * 0.01) * titleHealMultiplier(p)));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 20);
 
-  // Endurance: shrug off part of every hit.
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
     if (hurtEntity.typeId !== "minecraft:player") return;
     lastHurt.set(hurtEntity.id, system.currentTick);
@@ -430,9 +365,7 @@ export function initLevels(helpers) {
       const h = hurtEntity.getComponent("minecraft:health");
       if (h.currentValue <= 0) return;
       h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * Math.min(0.3, end * 0.002)));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
   world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
@@ -449,7 +382,6 @@ export function initLevels(helpers) {
     for (const p of world.getAllPlayers()) ensureRecord(p);
   }, 40);
 
-  // /scriptevent aegis:melee [percent]   — players' melee damage (25-200%, 100 = normal); no number shows it
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity }) => {
     if (id !== "aegis:melee") return;
     const n = Number(String(message ?? "").trim());

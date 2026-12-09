@@ -1,8 +1,3 @@
-// The Jujutsu Record (right-click it): your clan, technique, grade, cursed energy and fingers; every move with its cost,
-// cooldown and unlock; the grade ladder; the clans; your Binding Vow; a short guide to fighting; settings; the credits;
-// this server (its rules, the sanctuary, what's banned, the next event, your Daily Blessing, the Top Sorcerers) — and,
-// for admins (tag jjk_admin), the Admin Panel. The credit line on its first page can't be switched off.
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { show } from "./ui.js";
@@ -85,10 +80,10 @@ function moveLine(p, id, m) {
   if (m.hp) parts.push(`${m.hp} HP`);
   parts.push(`${m.cd}s`);
   const boost = moveBoost(m);
-  if (boost > 1) parts.push(`§c×${boost} damage§7`); // (a strong move hits harder than its listed numbers)
+  if (boost > 1) parts.push(`§c×${boost} damage§7`);
   const cd = cooldownLeft(p, id);
   let line = `${g < m.grade ? "§8" : "§f"}${m.name}§7 — ${parts.join(" · ")}${lock}${cd > 0 ? ` §e(${cd.toFixed(0)}s)` : ""}\n§8  ${m.info}`;
-  if (m.alt) { // a cursed tool's second art (sneak + right-click)
+  if (m.alt) {
     const acd = cooldownLeft(p, `${id}~alt`);
     line += `\n§7  Sneak: §f${m.alt.name}§7 — ${m.alt.cd}s${acd > 0 ? ` §e(${acd.toFixed(0)}s)` : ""}\n§8  ${m.alt.info}`;
   }
@@ -131,7 +126,7 @@ function clansPage(p) {
   const mine = clanOf(p);
   const lines = ["§7Your clan decides which techniques can awaken in you. The great clans' techniques run in their blood: no one born outside the clan can ever have them — and a technique's moves only work for the one who awakened it.", ""];
   for (const [id, c] of Object.entries(CLANS)) {
-    if (c.curse) continue; // (the cursed aren't a clan: below)
+    if (c.curse) continue;
     const techs = Object.entries(c.techniques).map(([t, pct]) => `${TECHNIQUES[t].c}${TECHNIQUES[t].name} §7${pct}%`).join("§7, ");
     lines.push(`${id === mine ? "§l» " : ""}${c.c}${c.name}§r${c.big ? " §6★ one of the Big Three" : ""} §8— born into: ${c.weight}%`);
     lines.push(`§7  ${techs || "§7no clan technique"} · §fperk: §7${c.perk}`);
@@ -143,7 +138,6 @@ function clansPage(p) {
   return back(p, "§5Clans", lines.join("\n"), () => openRecord(p));
 }
 
-// Binding Vows: one at a time, changed (or broken) once every 10 minutes.
 export async function vowsPage(p) {
   const mine = vowOf(p);
   const wait = vowReadyIn(p);
@@ -208,7 +202,6 @@ async function settingsPage(p) {
   if (v[limitless ? 3 : 2] === true) await confirmStartOver(p);
 }
 
-// This server: what a player needs to know to play on it.
 const span = (ms) => {
   const m = Math.ceil(ms / 60000);
   return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
@@ -231,9 +224,6 @@ async function serverPage(p) {
   return back(p, "§5This Server", lines.join("\n"), () => openRecord(p));
 }
 
-// ---------------------------------------------------------------------------
-// Admin Panel
-// ---------------------------------------------------------------------------
 export async function adminMenu(p) {
   if (!isAdmin(p)) return tell(p, `§cAdmins only (tag ${ADMIN_TAG}).`);
   const f = new ActionFormData().title("§4Admin Panel").body("§7Jujutsu Legacy")
@@ -301,11 +291,10 @@ export async function editPlayer(p, q) {
   const clan = CLAN_IDS[ci];
   setProp(q, "clan", clan);
   let tech = reroll ? rollTechnique(clan, techniqueOf(q)) : TECH_IDS[ti];
-  // a technique whose clan isn't theirs: the technique wins if it was just chosen, otherwise it's rerolled for the clan
   if (!canInherit(clan, tech) && tech === techniqueOf(q) && !reroll) tech = rollTechnique(clan, tech);
   if (tech !== techniqueOf(q)) setTechnique(q, tech, "reroll");
   else if (TECHNIQUES[tech].clan) setProp(q, "clan", TECHNIQUES[tech].clan);
-  syncPathTag(q); // (a curse, or not)
+  syncPathTag(q);
   if (gi !== gradeOf(q)) setXp(q, GRADES[gi].xp);
   setProp(q, "fingers", Math.max(0, Math.min(MAX_FINGERS, Math.round(fingers))));
   if (refill) {
@@ -341,7 +330,6 @@ async function serverSettings(p) {
   tell(p, "§7Server settings saved.");
 }
 
-// Server automation: everything that runs the server by itself (bans.js, server.js, upkeep.js).
 const AUTO_KEYS = Object.keys(AUTO);
 async function automationPage(p) {
   if (!isAdmin(p)) return;

@@ -1,12 +1,3 @@
-// Sound Amplification — of no clan. Your cursed energy rides on sound: you raise a voice, a clap or a note until it
-// becomes a weapon.
-//   Sonic Riff          a wave of sound in front of you (10 blocks): 8 damage, a push, and their heads spin.
-//   Feedback Loop       a ring of noise around you (6 blocks): 6 damage, and everyone in it is stunned for half a
-//                       second, deafened and slowed.
-//   Resonant Burst      (Grade 2) a note set ringing where you look — it bursts a beat later: 16 damage within 5
-//                       blocks, and a 1 s stun.
-//   Maximum: Encore     (Grade 1) four pulses, each louder than the last (6, 8, 10, 14), within 10 blocks of you.
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, ground, rayEnd, foes, inCone, knock, effect, alive, aimed, shake } from "./core.js";
 import { hurt, stun } from "./combat.js";
 

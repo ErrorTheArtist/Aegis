@@ -1,36 +1,11 @@
-"""The painting and modelling kit behind tools/gen_sorcerers.py (the cast's skins and 3D gear).
-
-Everything is drawn at TWICE the usual texture density (D = 2 texels per model pixel): the skins are 128x128 on the
-cast's own body geometry (geometry.jjk.sorcerer_body, written here), so a face is 16x16 instead of 8x8; the gear
-textures are 128x128 too.
-
-Skins (128x128, both layers):
-  Skin(seed)                           paint(part, faces, fn) with fn(face, u, v, w, h) in texels; rows() for pixel art
-  head_base(s, c, ...)                 skin on every side of the head (and the ears)
-  face(s, c, eyes=, brows=, mouth=)    an anime face on the 16x16 front: eyes from EYES, brows, nose, mouth, marks
-  hair_skin(s, c, front=, fringe=, side=, back=)   PLAIN hair, painted strand by strand on the head's two layers:
-                                       per-column outlines; the fringe on the outer layer; undercuts; partings
-  hair_on(s, c, part, face, rows)      the same hair on any other face (long hair down the back of the body)
-  outfit(s, c, top, sleeve, pants, shoes, ...)   shaded cloth on the body, arms and legs, with override hooks
-  jjh_uniform(c) / sneakers() / sandals() / boots()   the Jujutsu High jacket and footwear (fn hooks for outfit)
-  bake(s)                              soft baked light: tops bright, backs and undersides dark
-Gear (a second geometry over the skin; bones named like the body's, so the animations move it):
-  Gear(ident)                          bones, cubes and an auto-packed 128x128 texture
-  g.swatch(name, w, h, fn)             a painted patch of texture; g.box(bone, origin, size, swatch) samples a fresh
-                                       window of it for every face at 2x density (nothing stretched, nothing repeated)
-  Hair(g, base, shadow, light)         hair textures and slab() for the smooth shapes that stick out (tails, buns)
-  collar, hem, cuffs, soles, muscles, on_back, glasses, coat_skirt, wide_legs ... (clothes and props)
-Cube origins in a geometry are ABSOLUTE model coordinates (not relative to the bone's pivot).
-Rotations: +rx tips a part's top forward (-Z), +rz tips it toward +X (the character's left).
-"""
 import json
 import math
 import random
 
 from PIL import Image
 
-D = 2          # texels per model pixel
-SW = 128       # skin and gear textures are 128 x 128
+D = 2
+SW = 128
 
 
 def w(path, obj):
@@ -47,10 +22,7 @@ def mix(a, b, u):
     return tuple(int(round(a[i] + (b[i] - a[i]) * u)) for i in range(3))
 
 
-# ===========================================================================
-# Skins
-# ===========================================================================
-BOXES = {  # part: (base uv, overlay uv, (w, h, d)) in the classic 64x64 layout (doubled when painted)
+BOXES = {
     "head": ((0, 0), (32, 0), (8, 8, 8)),
     "body": ((16, 16), (16, 32), (8, 12, 4)),
     "rarm": ((40, 16), (40, 32), (4, 12, 4)),
@@ -79,7 +51,6 @@ class Skin:
         return rects(BOXES[part][layer], BOXES[part][2])[face]
 
     def paint(self, part, faces, fn, layer=0):
-        """fn(face, u, v, w, h) -> colour or None for every texel of those faces (u, v, w, h in texels)."""
         for face in faces:
             x, y, wd, ht = self.rect(part, face, layer)
             for u in range(wd):
@@ -98,14 +69,12 @@ class Skin:
             self.p[x + u, y + v] = tuple(c[:3]) + ((c[3],) if len(c) > 3 else (255,))
 
     def rows(self, part, face, art, pal, layer=0, at=(0, 0)):
-        """Pixel art: one string per row, one char per texel ('.' or a char not in pal = leave as is)."""
         for v, row in enumerate(art):
             for u, ch in enumerate(row):
                 if ch in pal:
                     self.put(part, face, at[0] + u, at[1] + v, pal[ch], layer)
 
     def cloth(self, base, face, u, v, wd, ht, grain=0.035, top=1.06, bottom=0.9):
-        """A shaded fabric texel: lighter at the top, darker at the bottom and toward the edges of the side faces."""
         k = top + (bottom - top) * (v / max(1, ht - 1))
         if face in ("right", "left") and (u <= 1 or u >= wd - 2):
             k *= 0.93
@@ -118,7 +87,6 @@ FACE_LIGHT = {"top": 1.07, "front": 1.0, "left": 0.95, "right": 0.91, "back": 0.
 
 
 def bake(s):
-    """Soft baked light on the base layer: the game lights faces too, this adds the painted look of a good skin."""
     for part, (base, _, dims) in BOXES.items():
         for face, (x, y, wd, ht) in rects(base, dims).items():
             k = FACE_LIGHT[face]
@@ -130,8 +98,6 @@ def bake(s):
 
 
 def body_geometry():
-    """The cast's own body: the vanilla humanoid's bones and boxes (and the outer layer), with per-face UVs on the
-    128x128 skins. Bone names match geometry.humanoid.custom, so the vanilla walk, look and attack animations work."""
     def faces(part, layer):
         r = rects(BOXES[part][layer], BOXES[part][2])
         out = {}
@@ -188,9 +154,6 @@ def palette(c):
 
 
 def head_base(s, c, hairline=4, back_hair=16, side_hair=8, sideburn=0, top=True):
-    """Skin on every side of the head and the hair colour where the hair grows (the 3D hair covers most of it; this
-    fills the gaps): the top, the front above `hairline` texels, the back above `back_hair`, the sides above
-    `side_hair` (plus a sideburn strip in front of the ear)."""
     pal = palette(c)
     H, Hd = pal["H"], pal["d"]
     rng = s.rng
@@ -214,7 +177,6 @@ def head_base(s, c, hairline=4, back_hair=16, side_hair=8, sideburn=0, top=True)
             return s.cloth(pal["S"], f, u, v, wd, ht, 0.012, 1.02, 0.96)
         return s.cloth(pal["S"], f, u, v, wd, ht, 0.012, 1.0, 0.94)
     s.paint("head", ("top", "bottom") + SIDES, fn)
-    # the ear: a little shadow on each side
     for f, u0 in (("right", 6), ("left", 8)):
         for v in range(9, 13):
             for u in (u0, u0 + 1):
@@ -222,9 +184,7 @@ def head_base(s, c, hairline=4, back_hair=16, side_hair=8, sideburn=0, top=True)
         s.put("head", f, u0 + (1 if f == "right" else 0), 10, pal["s"])
 
 
-# --- plain hair, painted on the skin --------------------------------------------------------------------------------
 def _prof(p, n=16):
-    """A hair outline: a list of n numbers, or a short list stretched to n (each value = hair rows from the top)."""
     if p is None:
         return [0] * n
     if isinstance(p, int):
@@ -236,7 +196,6 @@ def _prof(p, n=16):
 
 
 def hair_on(s, c, part, face, prof, layers=(0, 1), seed=11, fade=True):
-    """Hair on any face of any part (long hair down the back of the body): prof = rows per column, as in hair_skin."""
     rng = random.Random(seed)
     H = c.get("hair", (30, 30, 36))
     Hd = c.get("hair_d", mix(mul(H, 0.58), (40, 40, 90), 0.12))
@@ -258,14 +217,6 @@ def hair_on(s, c, part, face, prof, layers=(0, 1), seed=11, fade=True):
 
 def hair_skin(s, c, front=2, fringe=None, side=8, side_hat=None, back=12, back_hat=None, top=True, part=None,
               under=None, under_rows=0, sheen=True, seed=7):
-    """Plain hair on the skin's two layers (the classic way: no extra 3D). Outlines are hair rows from the top, per
-    column (16 columns, or a short list stretched over them):
-      front     base-layer hair over the forehead          fringe  the bangs, on the outer (hat) layer
-      side      the sides, from the BACK (col 0) to the front (col 15); side_hat the outer layer (default side - 1)
-      back      the back of the head; back_hat the outer layer (default back - 1)
-    part = the column of a parting on the front and top; under = a second colour (an undercut or dark roots) for the
-    lowest `under_rows` rows of the sides and back. The hair is shaded strand by strand: lighter where it starts, darker
-    toward its ends, a sheen band near the top, the outer layer brighter than the base underneath."""
     rng = random.Random(seed)
     H = c.get("hair", (30, 30, 36))
     Hd = c.get("hair_d", mix(mul(H, 0.58), (40, 40, 90), 0.12))
@@ -289,7 +240,7 @@ def hair_skin(s, c, front=2, fringe=None, side=8, side_hat=None, back=12, back_h
         if sheen and layer == 1 and 1 <= v <= 2:
             t += 0.25
         if v == length - 1 and layer == 1:
-            t -= 0.22                                                       # the edge of the outer layer
+            t -= 0.22
         if part is not None and face in ("front", "top") and u == part:
             t -= 0.5
         return tone(max(-1.0, min(1.0, t + rng.uniform(-0.04, 0.04))), base)
@@ -322,10 +273,6 @@ def hair_skin(s, c, front=2, fringe=None, side=8, side_hat=None, back=12, back_h
                     s.put("head", "top", u, v, tone(max(-1.0, min(1.0, t))), layer)
 
 
-# --- faces (16 x 16 on the front of the head) -----------------------------------------------------------------------
-# Eye templates for the character's RIGHT eye (on the image's left); the left eye is the mirror image. Rows top to
-# bottom. L lash, l soft lash, E white, e shaded white, I iris (light), J iris, j iris (dark), P pupil, * highlight,
-# U shadow under the eye, K brow, . skin (unchanged).
 EYES = {
     "round": [".LLL.",
               "LLjJL",
@@ -377,7 +324,7 @@ EYES = {
                "...IJ",
                "....l"],
 }
-BROWS = {  # the right brow (image left), 5 wide; the left brow is its mirror image
+BROWS = {
     "flat": ["KKKKk"],
     "soft": [".kKKk"],
     "raised": [".kKK.", "K...."],
@@ -388,7 +335,7 @@ BROWS = {  # the right brow (image left), 5 wide; the left brow is its mirror im
     "thin": [".kkk."],
     "none": [],
 }
-MOUTHS = {  # 6 wide, centred
+MOUTHS = {
     "neutral": ["..MM..", ".mmmm."],
     "line": [".MMMM."],
     "smile": ["M....M", ".MMMM."],
@@ -405,10 +352,6 @@ MOUTHS = {  # 6 wide, centred
 
 def face(s, c, eyes="round", brows="flat", mouth="neutral", eye_y=7, gap=1, brow_y=None, brow_shift=0, mouth_y=12, nose=True,
          blush=False, extra=None, layer=0):
-    """An anime face on the front of the head (16 x 16 texels): eyes from EYES `gap` texels either side of the centre,
-    brows from BROWS, a nose shadow, a mouth from MOUTHS. extra = [(u, v, palette key or rgb)] marks, scars and
-    stitches painted last. The left eye is the mirror image of the right one, with its highlight kept on the same side
-    of the pupil (the light comes from one place)."""
     pal = dict(palette(c))
     pal["*"] = (255, 255, 255)
     art = EYES[eyes] if isinstance(eyes, str) else eyes
@@ -451,10 +394,7 @@ def face(s, c, eyes="round", brows="flat", mouth="neutral", eye_y=7, gap=1, brow
         s.put("head", "front", u, v, pal[col] if isinstance(col, str) else col, layer)
 
 
-# --- clothes on the skin ---------------------------------------------------------------------------------------------
 def outfit(s, c, top, sleeve, pants, shoes, hands=None, top_fn=None, arm_fn=None, leg_fn=None, sleeve_to=10, shoe_rows=1):
-    """Body, arms and legs in shaded cloth; *_fn(...) may return a colour to override a texel. sleeve_to and shoe_rows
-    are in model pixels (12 = a whole limb)."""
     S = c["skin"]
     hands = hands or S
 
@@ -473,7 +413,7 @@ def outfit(s, c, top, sleeve, pants, shoes, hands=None, top_fn=None, arm_fn=None
                 return s.cloth(sleeve, f, u, v, wd, ht)
             k = 0.86 if v >= ht - 2 else (0.95 if f in ("left", "right") else 1.0)
             if f == "front" and v >= ht - 4 and u in (wd // 2 - 1,):
-                k *= 0.9                                                            # a hint of fingers
+                k *= 0.9
             return mul(hands, k)
         s.paint(arm, SIDES, ap)
         s.paint(arm, ("top",), lambda f, u, v, wd, ht: sleeve)
@@ -484,7 +424,7 @@ def outfit(s, c, top, sleeve, pants, shoes, hands=None, top_fn=None, arm_fn=None
             if o is not None:
                 return o
             if v < (12 - shoe_rows) * D:
-                k = 1.05 if (f == "front" and u == (3 if leg == "rleg" else 4)) else 1.0       # a pressed crease
+                k = 1.05 if (f == "front" and u == (3 if leg == "rleg" else 4)) else 1.0
                 return mul(s.cloth(pants, f, u, v, wd, ht), k)
             return mul(shoes, 1.12) if v == (12 - shoe_rows) * D and f == "front" else shoes
         s.paint(leg, SIDES, lp)
@@ -493,31 +433,29 @@ def outfit(s, c, top, sleeve, pants, shoes, hands=None, top_fn=None, arm_fn=None
 
 
 def jjh_uniform(c, buttons=True, collar_rows=3, cuffs=True, hem=True, closure=True):
-    """The Jujutsu High jacket: a high collar with the gold spiral button, gold buttons down the front, seams, cuffs and
-    a darker hem; returns (top_fn, arm_fn) for outfit()."""
     J = c["jacket"]
     gold = c.get("gold", (226, 186, 80))
 
     def top(f, u, v, wd, ht):
         if v < collar_rows:
             if f == "front" and u in (7, 8) and collar_rows >= 2:
-                return mul(gold, 1.12 if v == 0 else 0.86)                                 # the spiral button
+                return mul(gold, 1.12 if v == 0 else 0.86)
             return mul(J, 1.22 if v == 0 else 1.1)
         if v == collar_rows and f in SIDES:
-            return mul(J, 0.78)                                                             # the collar's shadow
+            return mul(J, 0.78)
         if f == "front":
             if closure and u == 7:
-                return mul(J, 0.66)                                                         # the front closure
+                return mul(J, 0.66)
             if closure and u == 8:
                 return mul(J, 1.08)
             if buttons and u in (9, 10) and v in (8, 9, 14, 15, 20, 21):
                 return mul(gold, 1.1 if (u, v % 2) == (9, 0) else 0.86)
             if v == 12 and (u <= 2 or u >= 13):
-                return mul(J, 0.8)                                                          # pocket flaps
+                return mul(J, 0.8)
         if f == "back" and u in (7, 8) and 4 < v < 22:
-            return mul(J, 0.84)                                                             # back seam
+            return mul(J, 0.84)
         if f in ("right", "left") and u in (3, 4):
-            return mul(J, 0.9)                                                              # side seam
+            return mul(J, 0.9)
         if hem and v >= ht - 2:
             return mul(J, 0.74 if v == ht - 1 else 0.84)
         return None
@@ -528,13 +466,12 @@ def jjh_uniform(c, buttons=True, collar_rows=3, cuffs=True, hem=True, closure=Tr
                 return gold
             return mul(J, 0.72 if v == 19 else 0.82)
         if f == "front" and v == 9 and u in (2, 3, 4, 5):
-            return mul(J, 0.88)                                                             # elbow crease
+            return mul(J, 0.88)
         return None
     return top, arm
 
 
 def sneakers(shoe, sole=(238, 236, 230), lace=None, rows=2, stripe=None):
-    """leg_fn for sneakers: the shoe over the last rows, a white sole, laces on top (and a stripe on the side)."""
     lace = lace or mix(shoe, (255, 255, 255), 0.6)
 
     def fn(leg, f, u, v, wd, ht):
@@ -574,10 +511,7 @@ def boots(col, rows=4, cuff=None):
     return fn
 
 
-# ===========================================================================
-# Gear
-# ===========================================================================
-NONE = (SW - 4, SW - 4, 4, 4)    # a transparent corner of every gear texture
+NONE = (SW - 4, SW - 4, 4, 4)
 BONE_PIVOT = {"head": (0, 24, 0), "body": (0, 24, 0), "rightArm": (-5, 22, 0), "leftArm": (5, 22, 0), "rightLeg": (-1.9, 12, 0),
               "leftLeg": (1.9, 12, 0)}
 FACE_DIMS = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
@@ -608,9 +542,7 @@ class Gear:
         self.idx[name] = b
         return name
 
-    # --- texture -----------------------------------------------------------------------------------------------------
     def region(self, wd, ht, fn):
-        """Allocates a wd x ht texel area of the texture (shelf packing) and paints it with fn(u, v, wd, ht)."""
         if self._x + wd > SW:
             self._x, self._y, self._row = 0, self._y + self._row, 0
         if self._y + ht > SW or (self._y + ht > SW - 4 and self._x + wd > NONE[0]):
@@ -631,12 +563,10 @@ class Gear:
         return name
 
     def plain(self, name, col, wd=16, ht=16, grain=0.04, top=1.08, bottom=0.88):
-        """A swatch of shaded cloth (or any flat material)."""
         rng = self.rng
         return self.swatch(name, wd, ht, lambda u, v, w_, h_: mul(col, (top + (bottom - top) * v / max(1, h_ - 1)) * (1 + rng.uniform(-grain, grain))))
 
     def window(self, sw, fw, fh):
-        """A fresh window of swatch `sw` for a face fw x fh model pixels (2x density); too big = the whole swatch."""
         if sw is None:
             return {"uv": [NONE[0] + 1, NONE[1] + 1], "uv_size": [2, 2]}
         if isinstance(sw, tuple):
@@ -648,9 +578,7 @@ class Gear:
         v = y + self.rng.random() * (ht - vh)
         return {"uv": [round(u, 2), round(v, 2)], "uv_size": [round(uw, 2), round(vh, 2)]}
 
-    # --- geometry ------------------------------------------------------------------------------------------------------
     def box(self, bone, origin, size, sw, faces=None, inflate=0.0, rotation=None, pivot=None):
-        """A cube; every face samples its own window of swatch `sw` (faces = {face: swatch | None to hide})."""
         faces = faces or {}
         uvd = {}
         for f, (a, b) in FACE_DIMS.items():
@@ -672,15 +600,7 @@ class Gear:
             "bones": [{k: v for k, v in b.items() if k != "cubes" or v} for b in self.bones]}]}
 
 
-# ===========================================================================
-# Hair
-# ===========================================================================
 class Hair:
-    """Hair textures for the few smooth shapes that stick out of a head (ponytails, buns, pigtails, a braid) — the hair
-    itself is painted on the skin (hair_skin). slab() is one block of hair: strands along its sides (fine darker
-    partings, a few bright strands, cool shadows, warm light), a shine on top, a darker underside. Each face samples its
-    own window of the swatches, at 2x density."""
-
     def __init__(self, g, base, shadow=None, light=None, bone="head", name="g_hair", seed=1):
         self.g = g
         self.base = base
@@ -696,7 +616,6 @@ class Hair:
         g.swatch(self.S["top"], 32, 32, self._top())
 
     def _tone(self, t):
-        """t from -1 (deep shadow) through 0 (base) to +1 (highlight)."""
         return mix(self.base, self.shadow, -t) if t < 0 else mix(self.base, self.light, t)
 
     def _strands(self, bias):
@@ -718,13 +637,12 @@ class Hair:
         rng = random.Random(self.rng.random())
 
         def fn(u, v, wd, ht):
-            ring = math.exp(-((math.hypot(u - wd / 2, v - ht / 2) - wd * 0.28) ** 2) / 10)        # the shine ring
+            ring = math.exp(-((math.hypot(u - wd / 2, v - ht / 2) - wd * 0.28) ** 2) / 10)
             t = 0.12 + 0.45 * ring + (-0.3 if (u * 5 + v * 3) % 11 == 0 else 0) + rng.uniform(-0.05, 0.05)
             return self._tone(max(-1.0, min(1.0, t)))
         return fn
 
     def slab(self, o, s, bone=None, rotation=None, pivot=None, tip=False, inflate=0.0, hide=()):
-        """One block of hair: strands on the sides, the shine on top, shadow underneath."""
         S = self.S
         faces = {"up": S["top"] if not tip else S["tip"], "down": S["under"]}
         for f in hide:
@@ -732,9 +650,7 @@ class Hair:
         return self.g.box(bone or self.b, o, s, S["tip"] if tip else S["side"], faces=faces, inflate=inflate, rotation=rotation, pivot=pivot)
 
 
-# --- clothes and props in 3D ---------------------------------------------------------------------------------------------
 def collar(g, col, y0=23.3, h=1.3, out=0.7, name="g_collar", button=None, open_front=False):
-    """A high collar round the neck (inflated past the body), with an optional gold spiral button at the front."""
     g.plain(f"{name}_c", col, 16, 8, 0.03, 1.2, 0.98)
     b = g.bone(name, "body")
     g.box(b, (-4, y0, -2), (8, h, 4), f"{name}_c", faces={"up": None, "down": None, **({"north": None} if open_front else {})}, inflate=out)
@@ -745,7 +661,6 @@ def collar(g, col, y0=23.3, h=1.3, out=0.7, name="g_collar", button=None, open_f
 
 
 def high_collar(g, col, y_top=27.4, name="g_mask", zipper=None):
-    """A collar zipped right up over the mouth (Inumaki, Gojo's teacher coat): a ring round the lower head."""
     g.plain(f"{name}_c", col, 16, 16, 0.03, 1.16, 0.92)
     b = g.bone(name, "body")
     g.box(b, (-4.65, 23.6, -4.65), (9.3, y_top - 23.6, 9.3), f"{name}_c", faces={"up": None, "down": None})
@@ -756,7 +671,6 @@ def high_collar(g, col, y_top=27.4, name="g_mask", zipper=None):
 
 
 def hem(g, col, name="g_hem", y=12.0, h=1.8, out=0.5):
-    """A jacket's lower edge flaring out a little over the hips."""
     g.plain(f"{name}_c", col, 16, 8, 0.03, 0.98, 0.8)
     b = g.bone(name, "body")
     g.box(b, (-4, y, -2), (8, h, 4), f"{name}_c", faces={"up": None, "down": None}, inflate=out)
@@ -771,7 +685,6 @@ def cuffs(g, col, name="g_cuffs", y=14.0, h=1.6, gold=None):
 
 
 def soles(g, sole=(238, 236, 230), toe=None, name="g_soles"):
-    """Sneaker soles: a thin plate under each foot, a bit longer at the toe."""
     g.plain(f"{name}_s", sole, 8, 8, 0.02, 1.0, 0.86)
     if toe:
         g.plain(f"{name}_t", toe, 8, 8, 0.02, 1.08, 0.9)
@@ -781,7 +694,6 @@ def soles(g, sole=(238, 236, 230), toe=None, name="g_soles"):
 
 
 def muscles(g, col, name="g_bulk", upper=True):
-    """Bulk on the arms (shoulders and biceps) for the big ones."""
     g.plain(f"{name}_m", col, 8, 12, 0.02, 1.06, 0.9)
     for arm, x in (("rightArm", -8), ("leftArm", 4)):
         b = g.bone(f"{name}_{arm}", arm)
@@ -792,7 +704,6 @@ SPINE = (0, 18, 2.6)
 
 
 def on_back(g, parts, angle=-38, name="g_back"):
-    """Things strapped diagonally across the back: parts = [(origin, size, swatch)] measured from the spine."""
     b = g.bone(name, "body", SPINE, (0, 0, angle))
     for o, sz, sw in parts:
         g.box(b, (o[0] + SPINE[0], o[1] + SPINE[1], o[2] + SPINE[2] + 0.4), sz, sw)
@@ -800,7 +711,6 @@ def on_back(g, parts, angle=-38, name="g_back"):
 
 
 def glasses(g, frame, lens=None, y=27.0, h=2.2, name="g_glasses", wide=True, round_=False):
-    """Glasses: a frame in front of the eyes, arms over the ears; lens=None leaves the lenses see-through."""
     def fn(u, v, wd, ht):
         inner = 1 <= v <= ht - 2 and ((2 <= u <= 6) or (9 <= u <= 13))
         if round_ and inner and (v in (1, ht - 2)) and u in (2, 6, 9, 13):
@@ -808,7 +718,7 @@ def glasses(g, frame, lens=None, y=27.0, h=2.2, name="g_glasses", wide=True, rou
         if inner:
             return lens
         if 7 <= u <= 8 and v >= 2:
-            return None                                                              # the bridge sits high
+            return None
         return frame
     g.swatch(f"{name}_f", 16, 6, fn)
     g.plain(f"{name}_a", frame, 4, 4, 0.02, 1.0, 0.9)
@@ -821,7 +731,6 @@ def glasses(g, frame, lens=None, y=27.0, h=2.2, name="g_glasses", wide=True, rou
 
 
 def coat_skirt(g, col, y0=5.0, name="g_skirt", out=0.55, split=False):
-    """A long coat or robe below the waist (it doesn't swing with the legs, like a real coat)."""
     g.plain(f"{name}_c", col, 16, 24, 0.03, 0.98, 0.78)
     b = g.bone(name, "body")
     if split:
@@ -833,7 +742,6 @@ def coat_skirt(g, col, y0=5.0, name="g_skirt", out=0.55, split=False):
 
 
 def wide_legs(g, col, name="g_wide", y0=1.5, out=0.5):
-    """Hakama / baggy trousers: a looser layer round each leg."""
     g.plain(f"{name}_c", col, 8, 24, 0.03, 1.02, 0.82)
     for leg, x in (("rightLeg", -3.9), ("leftLeg", -0.1)):
         b = g.bone(f"{name}_{leg}", leg)
@@ -841,7 +749,6 @@ def wide_legs(g, col, name="g_wide", y0=1.5, out=0.5):
 
 
 def lapels(g, col, name="g_lapels"):
-    """An open jacket's lapels: two plates forming a V down the chest."""
     g.plain(f"{name}_c", col, 4, 16, 0.02, 1.14, 0.98)
     b = g.bone(name, "body")
     for sgn in (-1, 1):

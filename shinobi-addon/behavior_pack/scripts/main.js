@@ -1,6 +1,3 @@
-// Way of The Shinobi — Naruto add-on for Minecraft Bedrock.
-// Chakra system, jutsu scrolls and ninja tools, driven by @minecraft/server.
-
 import { world, system, ItemStack, MolangVariableMap } from "@minecraft/server";
 import { initClans, applyNameTag, registerClanAbilities, beginClanRoll, getClanId, CLANS, clanMaxChakra, clanRegenMultiplier, handleClanItemUse, clanJutsuCostMultiplier, refreshClanEffects } from "./clans.js";
 import { initBijuu, bijuuChakraBonus, bijuuRegenMultiplier, handleBijuuItemUse, isTransformed, isBijuuMastered } from "./bijuu.js";
@@ -54,23 +51,18 @@ import { levelDamageFactor, bossDamageFactor, meleeDamageFactor } from "./levels
 import { chakraSealed } from "./clans.js";
 import { initLevels, handleRecordUse, levelChakraBonus, levelRegenMultiplier, ninjutsuMultiplier, taijutsuMultiplier, cooldownMultiplier, gainJutsuXp, getLevel, xpInfo } from "./levels.js";
 
-// ---------------------------------------------------------------------------
-// Config
-// ---------------------------------------------------------------------------
 const CHAKRA_PROP = "aegis:chakra";
 const WELCOME_PROP = "aegis:welcomed";
 const OWNER_PROP = "aegis:owner";
 
 const BASE_MAX_CHAKRA = 100;
 const getMaxChakra = (player) => clanMaxChakra(player, BASE_MAX_CHAKRA) + bijuuChakraBonus(player) + levelChakraBonus(player) + armorChakraBonus(player);
-const REGEN_PER_SECOND = 4; // base regen
-const HEADBAND_REGEN_BONUS = 1.5; // multiplier while wearing the headband
-const FOCUS_REGEN_BONUS = 3; // multiplier while sneaking and standing still
+const REGEN_PER_SECOND = 4;
+const HEADBAND_REGEN_BONUS = 1.5;
+const FOCUS_REGEN_BONUS = 3;
 const MAX_CLONES = 4;
 
-const HUD_INTERVAL = 5; // ticks
-
-// cost = chakra, cooldown = ticks
+const HUD_INTERVAL = 5;
 const JUTSU = {
   "aegis:fireball_scroll": { name: "Fire Style: Fireball Jutsu", cost: 25, cooldown: 40, cast: castFireball },
   "aegis:sphere_scroll": { name: "Rasengan", cost: 30, cooldown: 50, cast: castSphere },
@@ -87,9 +79,6 @@ const JUTSU = {
   "aegis:mystical_palm_scroll": { name: "Mystical Palm Technique", cost: 25, cooldown: 100, cast: castMysticalPalm },
 };
 
-// ---------------------------------------------------------------------------
-// Small helpers
-// ---------------------------------------------------------------------------
 const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 const scale = (v, s) => ({ x: v.x * s, y: v.y * s, z: v.z * s });
 const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -100,7 +89,6 @@ const norm = (v) => {
 };
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 
-// Every effect comes with its layers (flash, embers, smoke, shockwave …) — see particles.js.
 const particle = spawnLayered;
 
 function sound(dim, id, loc, volume = 1, pitch = 1) {
@@ -109,54 +97,44 @@ function sound(dim, id, loc, volume = 1, pitch = 1) {
   } catch {
     try {
       world.playSound(id, loc, { volume, pitch });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// applyKnockback changed signature in @minecraft/server 2.x — support both.
 function knockback(entity, dirX, dirZ, horizontal, vertical) {
   try {
     entity.applyKnockback(dirX, dirZ, horizontal, vertical);
   } catch {
     try {
       entity.applyKnockback({ x: dirX * horizontal, z: dirZ * horizontal }, vertical);
-    } catch {
-      /* entity may not support knockback */
-    }
+    } catch {}
   }
 }
 
-// Bosses whose hits scale with the target's level (v1.54).
 const BOSS_TYPES = new Set(["aegis:akatsuki", "aegis:legend", "aegis:juubi",
   ...["shukaku", "matatabi", "isobu", "son_goku", "kokuo", "saiken", "chomei", "gyuki", "kurama"].map((b) => `aegis:${b}`)]);
 
 function hurt(target, amount, attacker, cause = "entityAttack", kind = "tech") {
-  if (sameVillage(target, attacker)) return; // no friendly fire between village-mates
-  if (graceBlocks(target, attacker)) return; // grace period: no player-against-player damage
-  // Ninjutsu stat boosts every scripted technique a player lands (taijutsu scrolls use the Taijutsu stat instead).
+  if (sameVillage(target, attacker)) return;
+  if (graceBlocks(target, attacker)) return;
   if (attacker?.typeId === "minecraft:player") {
-    // ("onhit": damage that rides on a melee hit — Gentle Fist, Lightning Armour's sparks — counts as melee since v1.60)
     const melee = kind === "onhit";
     amount *= (kind === "fist" || melee ? taijutsuMultiplier(attacker) : ninjutsuMultiplier(attacker)) * sageMultiplier(attacker) * armorDamageMultiplier(attacker) * natureDamageMultiplier(attacker);
-    amount *= melee ? meleeDamageFactor(attacker) : levelDamageFactor(attacker); // stronger as you level (jutsu ×10, melee ×5.5 at 300)
-    amount *= titleDamageMultiplier(attacker, target, cause); // the titles' perks
-    if (melee || kind === "fist") amount *= titleMeleeMultiplier(attacker); // the Green Beast, the Slug Princess (v1.62)
-    amount *= factionDamageMultiplier(attacker, target); // Akatsuki / Anbu perks (v1.56)
+    amount *= melee ? meleeDamageFactor(attacker) : levelDamageFactor(attacker);
+    amount *= titleDamageMultiplier(attacker, target, cause);
+    if (melee || kind === "fist") amount *= titleMeleeMultiplier(attacker);
+    amount *= factionDamageMultiplier(attacker, target);
   } else if (target?.typeId === "minecraft:player" && BOSS_TYPES.has(attacker?.typeId)) {
-    amount *= bossDamageFactor(target); // bosses stay dangerous for high-level shinobi
+    amount *= bossDamageFactor(target);
   }
-  amount = capBeastHit(target, amount); // v1.61: Tailed Beasts can't be one-shot (at most 4% of their health a hit)
-  markScripted(target, attacker, cause, kind); // so the M1 combo doesn't mistake this for a punch
+  amount = capBeastHit(target, amount);
+  markScripted(target, attacker, cause, kind);
   try {
     target.applyDamage(amount, { cause, damagingEntity: attacker });
   } catch {
     try {
       target.applyDamage(amount);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -168,7 +146,6 @@ function isValid(e) {
   }
 }
 
-// Effect models (orbs, dragons, the shark, coffins …) are never targets — a projectile would "hit" its own model.
 const FX_MODELS = new Set([
   "aegis:jutsu_orb", "aegis:susanoo", "aegis:clash_orb", "aegis:edo_coffin", "aegis:edo_seal", "aegis:rasenshuriken",
   "aegis:fire_dragon", "aegis:water_shark", "aegis:lightning_hound", "aegis:earth_dragon",
@@ -178,42 +155,29 @@ function canBeHit(e, caster) {
   if (!isValid(e) || e.id === caster.id) return false;
   if (e.typeId === "minecraft:item" || e.typeId === "minecraft:xp_orb") return false;
   if (FX_MODELS.has(e.typeId)) return false;
-  // never hit friendly village NPCs with a player's techniques, nor your own clones / companions / summons
   if (e.typeId === "aegis:npc" && caster.typeId === "minecraft:player") return false;
-  // no friendly fire between village-mates
   if (sameVillage(e, caster)) return false;
-  // grace period: no player-against-player hits while either side has grace (ninja and bosses are fair game)
   if (graceBlocks(e, caster)) return false;
-  // an Akatsuki player and the Akatsuki's own members don't fight each other (v1.56)
   if (factionAllies(e, caster)) return false;
-  // a legend waiting for a challenger (v1.54) only fights enemy ninja — and players can't touch it until they accept
   if (caster?.typeId === "aegis:legend" && caster.hasTag?.("aegis_calm")) return e.typeId === "aegis:hostile_ninja" || e.typeId === "aegis:akatsuki";
   if (e.typeId === "aegis:legend" && e.hasTag?.("aegis_calm") && caster?.typeId !== "aegis:hostile_ninja" && caster?.typeId !== "aegis:akatsuki") return false;
   if (e.typeId.startsWith("aegis:")) {
     try {
       if (e.getDynamicProperty(OWNER_PROP) === caster.id) return false;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return !!e.getComponent("minecraft:health");
 }
 
-// ---------------------------------------------------------------------------
-// Visuals: player animations, effect models that follow things, lunges
-// ---------------------------------------------------------------------------
 function anim(entity, name, controller = "aegis_jutsu", stopExpression) {
   try {
     const opts = { blendOutTime: 0.15, controller };
     if (stopExpression) opts.stopExpression = stopExpression;
     entity.playAnimation(name, opts);
-  } catch {
-    /* ignore */
-  }
-  if (controller === "aegis_jutsu") animSfx(entity, name); // seal snaps, swishes, leaps and landings
+  } catch {}
+  if (controller === "aegis_jutsu") animSfx(entity, name);
 }
 
-// World position of the player's right hand (roughly).
 function handPos(player) {
   const d = player.getViewDirection();
   const h = norm({ x: d.x, y: 0, z: d.z });
@@ -221,8 +185,6 @@ function handPos(player) {
   return add(player.getHeadLocation(), add(add(scale(d, 0.7), scale(right, 0.35)), { x: 0, y: -0.45, z: 0 }));
 }
 
-// Where the lightning hand is in the Chidori stance (animation.aegis.chidori_charge, solved with tools/anim_preview.py):
-// held low at the right side, a little forward.
 const CHIDORI_HAND = { forward: 0.17, right: 0.5, up: 0.6 };
 function chidoriHand(entity) {
   const d = entity.getViewDirection();
@@ -244,12 +206,9 @@ function spawnFx(dim, typeId, event, loc) {
 function removeFx(e) {
   try {
     if (isValid(e)) e.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Effect models (Rasengan orb, Susanoo...) glued to a moving position every tick.
 const followers = [];
 
 function follow(entity, posFn, ticks, rotFn) {
@@ -268,13 +227,10 @@ function updateFollowers() {
     try {
       const rot = f.rotFn?.();
       f.entity.teleport(pos, rot ? { rotation: rot } : undefined);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// The air block on top of the ground near `pos` (searching 2 up and 3 down), or undefined.
 function surfaceY(dim, pos) {
   const x = Math.floor(pos.x);
   const z = Math.floor(pos.z);
@@ -291,7 +247,6 @@ function surfaceY(dim, pos) {
   return undefined;
 }
 
-// Dash forward; the first thing within `range` during the next `ticks` gets onHit().
 function lungeStrike(player, { power = 3, range = 2.5, ticks = 12, onHit, trail }) {
   const dim = player.dimension;
   const d = player.getViewDirection();
@@ -310,9 +265,6 @@ function lungeStrike(player, { power = 3, range = 2.5, ticks = 12, onHit, trail 
   }
 }
 
-// ---------------------------------------------------------------------------
-// Chakra
-// ---------------------------------------------------------------------------
 function getChakra(player) {
   const v = player.getDynamicProperty(CHAKRA_PROP);
   return typeof v === "number" ? v : getMaxChakra(player);
@@ -325,7 +277,7 @@ function setChakra(player, value) {
 function wearingHeadband(player) {
   try {
     const eq = player.getComponent("minecraft:equippable");
-    return HEADBANDS.has(eq?.getEquipment("Head")?.typeId); // any village's headband
+    return HEADBANDS.has(eq?.getEquipment("Head")?.typeId);
   } catch {
     return false;
   }
@@ -345,10 +297,7 @@ function heldTypeId(player) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Cooldowns
-// ---------------------------------------------------------------------------
-const cooldowns = new Map(); // `${playerId}|${itemId}` -> tick when ready
+const cooldowns = new Map();
 
 function cooldownLeft(player, itemId) {
   const ready = cooldowns.get(`${player.id}|${itemId}`) ?? 0;
@@ -356,13 +305,10 @@ function cooldownLeft(player, itemId) {
 }
 
 function startCooldown(player, itemId, ticks) {
-  const mult = player?.typeId === "minecraft:player" ? cooldownMultiplier(player) * titleCooldownMultiplier(player, itemId) : 1; // (v1.62: the Yellow Flash, Icha Icha)
+  const mult = player?.typeId === "minecraft:player" ? cooldownMultiplier(player) * titleCooldownMultiplier(player, itemId) : 1;
   cooldowns.set(`${player.id}|${itemId}`, system.currentTick + Math.round(ticks * mult));
 }
 
-// ---------------------------------------------------------------------------
-// Casting
-// ---------------------------------------------------------------------------
 world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
   if (!itemStack || player.typeId !== "minecraft:player") return;
   if (handleRecordUse(player, itemStack)) return;
@@ -379,14 +325,12 @@ world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
     player.onScreenDisplay.setActionBar("§6Your chakra is sealed — you can't cast jutsu right now.");
     return;
   }
-  // a title's jutsu answers only to that title's holder (v1.54)
   if (jutsu.title && !hasTitle(player, jutsu.title)) {
     player.onScreenDisplay.setActionBar(`§cOnly the holder of the ${TITLES[jutsu.title].name}§c title can use ${jutsu.name}.`);
     sound(player.dimension, "note.bass", player.location, 0.6, 0.6);
     return;
   }
 
-  // Kekkei genkai releases belong to one clan.
   if (jutsu.clan && getClanId(player) !== jutsu.clan) {
     const c = CLANS[jutsu.clan];
     player.onScreenDisplay.setActionBar(`§cOnly the ${c.color}${c.name} Clan§c can use ${jutsu.name.split(":")[0]}.`);
@@ -406,9 +350,8 @@ world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
     return;
   }
 
-  // cast() returns false if the jutsu fizzled (e.g. no target) — no cost then.
-  onJutsuCast(player, itemStack.typeId); // affinity damage boost starts before the jutsu lands
-  noteTitleCast(player, itemStack.typeId); // (Itachi's genjutsu, Sasuke's lightning)
+  onJutsuCast(player, itemStack.typeId);
+  noteTitleCast(player, itemStack.typeId);
   const ok = jutsu.cast(player);
   if (ok === false) return;
 
@@ -417,13 +360,12 @@ world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
   startCooldown(player, itemStack.typeId, jutsu.cooldown);
   registerCast(player, itemStack.typeId, cost);
   noteCast(player, itemStack.typeId);
-  noteAchCast(player, itemStack.typeId); // v1.55: achievements
-  noteDailyCast(player, itemStack.typeId); // …and daily missions
-  noteStoryCast(player); // …and the story (v1.56)
+  noteAchCast(player, itemStack.typeId);
+  noteDailyCast(player, itemStack.typeId);
+  noteStoryCast(player);
   player.onScreenDisplay.setActionBar(`§6${jutsu.name}!${natureTag(player, itemStack.typeId)}`);
 });
 
-// --- Scripted projectiles (Fireball Jutsu, Flame Bullet, Tailed Beast Bombs). ---
 const projectiles = [];
 
 const FIREBALL = {
@@ -431,14 +373,12 @@ const FIREBALL = {
   trail: "aegis:fire_trail", burst: "aegis:fire_burst", hitRadius: 1.6, sound: "random.explode",
 };
 
-// Launches a projectile from `start` along `dir`. opts override FIREBALL's defaults.
 function launchProjectile(caster, start, dir, opts = {}) {
   const o = { ...FIREBALL, ...opts };
   const orb = o.noOrb ? undefined : spawnFx(caster.dimension, o.orbEntity ?? "aegis:jutsu_orb", o.orbEntity ? undefined : o.orbEvent, sub(start, { x: 0, y: o.orbOffset ?? 0.25, z: 0 }));
   projectiles.push({ caster, dim: caster.dimension, pos: start, dir: norm(dir), age: 0, orb, o });
 }
 
-// Fire Style: Fireball — seals, a deep inhale, then the fireball bursts out (launch synced to the exhale).
 function castFireball(player, dir, animName = "animation.aegis.fireball_jutsu", delay = 12) {
   anim(player, animName);
   chargeFx(player, [1, 0.45, 0.1], delay);
@@ -474,19 +414,16 @@ function updateProjectiles() {
     const o = pr.o;
     let hit = false;
     let fizzled = false;
-    // Homing: steer a little toward the target every tick.
     if (o.home && isValid(o.home) && o.home.dimension.id === pr.dim.id) {
       const want = norm(sub(add(o.home.location, { x: 0, y: o.homeY ?? 1, z: 0 }), pr.pos));
       const k = o.turn ?? 0.15;
       pr.dir = norm(add(scale(pr.dir, 1 - k), scale(want, k)));
       if (o.hug) pr.dir = norm({ x: pr.dir.x, y: 0, z: pr.dir.z });
     }
-    // Move in small sub-steps so it doesn't skip through walls.
     const steps = Math.max(1, Math.ceil(o.speed / 0.45));
     for (let step = 0; step < steps && !hit; step++) {
       pr.pos = add(pr.pos, scale(pr.dir, o.speed / steps));
       if (o.hug) {
-        // runs along the ground, climbing and dropping with it
         const g = surfaceY(pr.dim, pr.pos);
         if (g !== undefined) pr.pos = { x: pr.pos.x, y: g + (o.hugHeight ?? 0.5), z: pr.pos.z };
       }
@@ -500,7 +437,7 @@ function updateProjectiles() {
           break;
         }
       } catch {
-        hit = true; // unloaded chunk
+        hit = true;
       }
       if (!hit && isValid(pr.caster)) {
         const near = pr.dim.getEntities({ location: pr.pos, maxDistance: o.hitRadius });
@@ -520,22 +457,17 @@ function updateProjectiles() {
     if (o.tick) {
       try {
         o.tick(pr);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     if (isValid(pr.orb)) {
       try {
         const at = sub(pr.pos, { x: 0, y: o.orbOffset ?? 0.25, z: 0 });
         if (o.faceDir) {
-          // models face their direction of travel
           const yaw = (Math.atan2(-pr.dir.x, pr.dir.z) * 180) / Math.PI;
           const pitch = (-Math.asin(Math.max(-1, Math.min(1, pr.dir.y))) * 180) / Math.PI;
           pr.orb.teleport(at, { rotation: { x: pitch, y: yaw } });
         } else pr.orb.teleport(at);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     pr.age++;
     if (hit || pr.age > o.maxAge) {
@@ -549,12 +481,9 @@ function updateProjectiles() {
 function explodeProjectile(pr) {
   const o = pr.o;
   if (o.custom) {
-    // the jutsu handles its own impact (bites, chain lightning, sticking tags …)
     try {
       o.onHit?.(pr);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     return;
   }
   sound(pr.dim, o.sound, pr.pos, 1, o.radius > 4 ? 0.6 : 1.2);
@@ -569,24 +498,19 @@ function explodeProjectile(pr) {
     if (o.fire) {
       try {
         e.setOnFire(o.fire, true);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     const away = norm(sub(e.location, pr.pos));
     knockback(e, away.x, away.z, o.knock, 0.35 + o.knock * 0.2);
     for (const [id, ticks, amp] of o.effects ?? []) {
       try {
         e.addEffect(id, ticks, { amplifier: amp });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   o.onExplode?.(pr.pos, pr.dim, pr.caster);
 }
 
-// --- Rasengan: form the spinning orb in your palm, then drive it into the first thing you reach. ---
 function castSphere(player) {
   const dim = player.dimension;
   const CHARGE = 10;
@@ -621,11 +545,9 @@ function castSphere(player) {
         const h = norm({ x: d.x, y: 0, z: d.z });
         knockback(target, h.x, h.z, 3.4, 0.75);
         try {
-          target.addEffect("slowness", 20, { amplifier: 3 }); // dazed by the grinding spiral
-        } catch {
-          /* ignore */
-        }
-        for (const e of dim.getEntities({ location: target.location, maxDistance: 3 })) {   // the burst catches whoever stands close
+          target.addEffect("slowness", 20, { amplifier: 3 });
+        } catch {}
+        for (const e of dim.getEntities({ location: target.location, maxDistance: 3 })) {
           if (e.id === target.id || !canBeHit(e, player)) continue;
           hurt(e, 8, player);
           const a = norm({ x: e.location.x - target.location.x, y: 0, z: e.location.z - target.location.z });
@@ -638,8 +560,7 @@ function castSphere(player) {
   return true;
 }
 
-// --- Substitution: the next hit within 8s is negated and you vanish behind the attacker. ---
-const substitutionArmed = new Map(); // playerId -> tick it expires
+const substitutionArmed = new Map();
 
 function castSubstitution(player) {
   substitutionArmed.set(player.id, system.currentTick + 160);
@@ -660,19 +581,14 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) =>
   const dim = player.dimension;
   const oldLoc = player.location;
 
-  // Undo the damage.
   try {
     const health = player.getComponent("minecraft:health");
     health.setCurrentValue(Math.min(health.effectiveMax, health.currentValue + damage));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 
-  // Poof: smoke where we stood.
   particle(dim, "aegis:smoke_puff", oldLoc);
   sound(dim, "mob.endermen.portal", oldLoc, 1, 1.4);
 
-  // Reappear behind the attacker (or step back if there isn't one).
   const attacker = damageSource?.damagingEntity;
   let dest;
   let facing;
@@ -690,9 +606,7 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) =>
     try {
       player.teleport(dest, facing ? { facingLocation: facing } : undefined);
       particle(dim, "aegis:smoke_puff", dest);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   player.onScreenDisplay.setActionBar("§6Substitution!");
 });
@@ -707,7 +621,6 @@ function isSafeSpot(dim, loc) {
   }
 }
 
-// --- Shadow Clone Jutsu: summon allies that fight hostile mobs for 30 seconds. ---
 function castClones(player) {
   const dim = player.dimension;
   const existing = dim
@@ -730,9 +643,7 @@ function castClones(player) {
       clone.setDynamicProperty(OWNER_PROP, player.id);
       clone.nameTag = `${player.name}'s Shadow Clone`;
       particle(dim, "aegis:smoke_puff", loc);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   sound(dim, "aegis.poof", player.location, 1, 0.85);
   return true;
@@ -742,12 +653,9 @@ world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
   if (deadEntity.typeId !== "aegis:chakra_clone") return;
   try {
     particle(deadEntity.dimension, "aegis:smoke_puff", deadEntity.location);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 });
 
-// Hitting your own clone dispels it.
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   if (hitEntity.typeId === "aegis:chakra_clone" && damagingEntity.typeId === "minecraft:player") {
     if (hitEntity.getDynamicProperty(OWNER_PROP) === damagingEntity.id) {
@@ -761,7 +669,6 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   }
 });
 
-// --- Body Flicker: a burst of speed in the direction you're looking. ---
 function castFlashStep(player) {
   anim(player, "animation.aegis.body_flicker");
   const dir = player.getViewDirection();
@@ -769,15 +676,12 @@ function castFlashStep(player) {
   knockback(player, h.x, h.z, 3.0, Math.max(0.25, dir.y * 0.8));
   try {
     player.addEffect("slow_falling", 30, { amplifier: 0, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   particle(player.dimension, "aegis:smoke_puff", player.location);
   sound(player.dimension, "aegis.swish", player.location, 0.8, 1.25);
   sfx(player.dimension, "aegis.whoosh", player.location, 1.2, 1.3);
 }
 
-// --- Wind Style: Great Breakthrough: blast everything in front of you away. ---
 function castGalePalm(player) {
   const dim = player.dimension;
   const dir = player.getViewDirection();
@@ -795,25 +699,23 @@ function castGalePalm(player) {
   for (const e of dim.getEntities({ location: head, maxDistance: 9 })) {
     if (!canBeHit(e, player)) continue;
     const to = sub(e.location, player.location);
-    if (dot(norm(to), dir) < 0.55) continue; // only a cone in front
+    if (dot(norm(to), dir) < 0.55) continue;
     const h = norm({ x: to.x, y: 0, z: to.z });
     knockback(e, h.x, h.z, 2.6, 0.55);
     hurt(e, 3, player);
   }
 }
 
-// --- Chidori: lightning gathers in your hand, then you lunge; the first thing you hit takes it all. ---
 function castChidori(player) {
   const dim = player.dimension;
   const CHARGE = 12;
   anim(player, "animation.aegis.chidori_charge");
   chargeFx(player, [0.6, 0.85, 1], CHARGE);
   sound(dim, "ambient.weather.thunder", player.location, 0.5, 1.8);
-  sfx(dim, "aegis.chidori", player.location, 1.4, 1); // the "thousand birds" chirp
+  sfx(dim, "aegis.chidori", player.location, 1.4, 1);
   for (let i = 0; i < CHARGE + 14; i++) {
     system.runTimeout(() => {
       if (!isValid(player)) return;
-      // lightning in the hand while charging, then on the fist as you lunge
       const hand = i < CHARGE ? chidoriHand(player) : sub(handPos(player), { x: 0, y: 0.1, z: 0 });
       particle(dim, "aegis:chidori", hand);
       if (i % 2 === 0) particle(dim, "aegis:chidori", hand);
@@ -830,12 +732,9 @@ function castChidori(player) {
         const kb = norm({ x: target.location.x - player.location.x, y: 0, z: target.location.z - player.location.z });
         knockback(target, kb.x, kb.z, 1.5, 0.4);
         try {
-          target.addEffect("slowness", 30, { amplifier: 5 });   // paralysed by the current
+          target.addEffect("slowness", 30, { amplifier: 5 });
           target.addEffect("weakness", 60, { amplifier: 1 });
-        } catch {
-          /* ignore */
-        }
-        // the thousand birds don't stop at one: the current arcs to the two closest enemies around
+        } catch {}
         const from = add(target.location, { x: 0, y: 1, z: 0 });
         const others = dim.getEntities({ location: target.location, maxDistance: 4 }).filter((e) => e.id !== target.id && canBeHit(e, player)).slice(0, 2);
         for (const e of others) {
@@ -844,9 +743,7 @@ function castChidori(player) {
           hurt(e, 8, player, "lightning");
           try {
             e.addEffect("slowness", 20, { amplifier: 3 });
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }
         particle(dim, "aegis:lightning_burst", add(target.location, { x: 0, y: 1, z: 0 }));
         sound(dim, "ambient.weather.lightning.impact", target.location, 0.8, 1.4);
@@ -857,7 +754,6 @@ function castChidori(player) {
   }, CHARGE);
 }
 
-// --- Fire Style: Phoenix Sage Fire — a fan of small fireballs. ---
 function castPhoenix(player) {
   anim(player, "animation.aegis.phoenix_breath");
   chargeFx(player, [1, 0.45, 0.1], 9);
@@ -880,7 +776,6 @@ function castPhoenix(player) {
   }, 9);
 }
 
-// --- Water Style: Water Dragon Bullet — a heavy water orb that crashes and slows. ---
 function castWaterDragon(player) {
   anim(player, "animation.aegis.water_seals");
   chargeFx(player, [0.3, 0.6, 1], 14);
@@ -898,7 +793,6 @@ function castWaterDragon(player) {
   }, 14);
 }
 
-// --- Earth Style: Earth Wall — a mud-brick wall erupts in front of you for 15s. ---
 function castEarthWall(player) {
   const dim = player.dimension;
   const d = player.getViewDirection();
@@ -921,9 +815,7 @@ function castEarthWall(player) {
             b.setType("minecraft:mud_bricks");
             placed.push(l);
           }
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }, (l.y - base.y) * 2);
     }
     particle(dim, "aegis:dust", { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
@@ -941,15 +833,12 @@ function castEarthWall(player) {
       try {
         const b = dim.getBlock(l);
         if (b?.typeId === "minecraft:mud_bricks") b.setType("minecraft:air");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     particle(dim, "aegis:dust", { x: base.x + 0.5, y: base.y, z: base.z + 0.5 });
   }, 300);
 }
 
-// --- Lightning Style: Chidori Current — lightning bursts out of your whole body. ---
 function castChidoriCurrent(player) {
   const dim = player.dimension;
   anim(player, "animation.aegis.lightning_burst");
@@ -977,14 +866,11 @@ function castChidoriCurrent(player) {
         try {
           e.addEffect("slowness", slowTicks, { amplifier: 6 });
           e.addEffect("weakness", 80, { amplifier: 1 });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
         particle(dim, "aegis:chidori", add(e.location, { x: 0, y: 1, z: 0 }));
       }
     };
     zap(14, 60);
-    // the current keeps flowing: a second pulse half a second later
     system.runTimeout(() => {
       if (!isValid(player)) return;
       particle(dim, "aegis:lightning_burst", add(player.location, { x: 0, y: 1, z: 0 }));
@@ -994,7 +880,6 @@ function castChidoriCurrent(player) {
   }, 6);
 }
 
-// --- Wind Style: Rasenshuriken — form the shuriken overhead, hurl it, and it erupts into a storm of wind blades. ---
 function castRasenshuriken(player) {
   const dim = player.dimension;
   const CHARGE = 21;
@@ -1015,20 +900,16 @@ function castRasenshuriken(player) {
     if (!isValid(player)) return;
     removeFx(model);
     const d = player.getViewDirection();
-    // it's thrown from above your head, so fly it to what the crosshair is on (an enemy, else straight ahead)
     const from = add(above(), scale(d, 1));
     let aim = add(player.getHeadLocation(), scale(d, 32));
     try {
       const hit = player.getEntitiesFromViewDirection({ maxDistance: 40 }).map((h) => h.entity).find((e) => canBeHit(e, player));
       if (hit) aim = add(hit.location, { x: 0, y: 1, z: 0 });
-    } catch {
-      /* straight ahead */
-    }
+    } catch {}
     launchProjectile(player, from, sub(aim, from), {
       orbEntity: "aegis:rasenshuriken", orbOffset: 0.4, speed: 1.4, maxAge: 36, damage: 34, radius: 6.5, knock: 1.8, fire: 0,
       trail: "aegis:wind_gust", burst: "aegis:chakra_burst", hitRadius: 2.6, sound: "random.explode",
       onExplode: (pos, pdim, caster) => {
-        // the sphere of micro wind blades lingers and keeps cutting (every half second, so each cut lands)
         for (let k = 1; k <= 6; k++) {
           system.runTimeout(() => {
             for (let i = 0; i < 18; i++) {
@@ -1043,9 +924,7 @@ function castRasenshuriken(player) {
               hurt(e, 6, caster, "magic");
               try {
                 e.addEffect("slowness", 30, { amplifier: 2 });
-              } catch {
-                /* ignore */
-              }
+              } catch {}
             }
           }, k * 10);
         }
@@ -1056,16 +935,13 @@ function castRasenshuriken(player) {
   }, CHARGE);
 }
 
-// --- Medical: Mystical Palm Technique — heal the ally you're looking at (or yourself). ---
 function castMysticalPalm(player) {
   let target = player;
   try {
     const hit = player.getEntitiesFromViewDirection({ maxDistance: 6 }).map((h) => h.entity)
       .find((e) => e.typeId === "minecraft:player" || e.typeId === "aegis:genin" || e.getDynamicProperty?.(OWNER_PROP) === player.id);
     if (hit) target = hit;
-  } catch {
-    /* heal self */
-  }
+  } catch {}
   anim(player, "animation.aegis.heal_palms");
   chargeFx(player, [0.3, 1, 0.4], 9);
   sound(player.dimension, "aegis.heal", player.location, 1, 1.25);
@@ -1078,53 +954,35 @@ function castMysticalPalm(player) {
       try {
         const h = target.getComponent("minecraft:health");
         h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 2));
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, t);
   }
   try {
     target.addEffect("regeneration", 100, { amplifier: 1 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (target !== player) player.onScreenDisplay.setActionBar(`§aHealing ${target.nameTag || target.name || "your ally"}…`);
 }
 
-// ---------------------------------------------------------------------------
-// Chakra pill
-// ---------------------------------------------------------------------------
 world.afterEvents.itemCompleteUse.subscribe(({ source: player, itemStack }) => {
   if (itemStack?.typeId !== "aegis:chakra_pill") return;
   setChakra(player, getChakra(player) + 50);
   try {
     player.addEffect("speed", 200, { amplifier: 0 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   player.onScreenDisplay.setActionBar("§a+50 Chakra");
   sound(player.dimension, "random.levelup", player.location, 0.5, 1.6);
 });
 
-// ---------------------------------------------------------------------------
-// Kunai: drop back as an item when it sticks into a block, so you can pick it up.
-// ---------------------------------------------------------------------------
 world.afterEvents.projectileHitBlock.subscribe((ev) => {
   if (ev.projectile?.typeId !== "aegis:kunai") return;
   try {
     ev.dimension.spawnItem(new ItemStack("aegis:kunai", 1), ev.location);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 });
 
-// ---------------------------------------------------------------------------
-// Tick loops
-// ---------------------------------------------------------------------------
 system.runInterval(() => {
   updateProjectiles();
   updateFollowers();
-  // drop expired cooldowns once a minute
   if (system.currentTick % 1200 === 0) for (const [k, t] of cooldowns) if (t < system.currentTick) cooldowns.delete(k);
 }, 1);
 
@@ -1139,7 +997,6 @@ system.runInterval(() => {
     const chakra = getChakra(player);
     const max = getMaxChakra(player);
 
-    // Regeneration
     let rate = isTransformed(player) && !isBijuuMastered(player) ? 0 : REGEN_PER_SECOND * clanRegenMultiplier(player) * bijuuRegenMultiplier(player) * levelRegenMultiplier(player) * armorRegenMultiplier(player) * villageRegenMultiplier(player) * titleRegenMultiplier(player);
     if (wearingHeadband(player)) rate *= HEADBAND_REGEN_BONUS;
 
@@ -1150,7 +1007,6 @@ system.runInterval(() => {
     const focusing = player.isSneaking && still && chakra < max && !isTransformed(player);
     const held = heldTypeId(player);
 
-    // Ninja run: arms swept back while sprinting.
     const sprinting = !!player.isSprinting;
     if (sprinting && !running.has(player.id)) {
       running.add(player.id);
@@ -1164,14 +1020,10 @@ system.runInterval(() => {
     const next = Math.min(max, chakra + rate * (HUD_INTERVAL / 20));
     if (next !== chakra) setChakra(player, next);
 
-    // Chakra / HP / level are drawn on the custom HUD bars (hud.js); just hint while focusing.
     if (focusing) player.onScreenDisplay.setActionBar("§3Focusing chakra...");
   }
 }, HUD_INTERVAL);
 
-// ---------------------------------------------------------------------------
-// Welcome message
-// ---------------------------------------------------------------------------
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (!initialSpawn || player.getDynamicProperty(WELCOME_PROP)) return;
   player.setDynamicProperty(WELCOME_PROP, true);
@@ -1188,9 +1040,6 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   );
 });
 
-// ---------------------------------------------------------------------------
-// Clans (see clans.js)
-// ---------------------------------------------------------------------------
 initClans({
   add, sub, scale, norm, dot, particle, sound, knockback, hurt, isValid, canBeHit, isSafeSpot,
   getChakra, setChakra, getMaxChakra, cooldownLeft, startCooldown, castFireball, gainJutsuXp,
@@ -1210,7 +1059,7 @@ initSwords({
 
 initLevels({ add, particle, sound, getChakra, setChakra });
 
-initHud({ getChakra, getMaxChakra, getLevel, xpInfo, getBounty: bountyOf, getHonor }); // (v1.62: + the bounty & honor tracker)
+initHud({ getChakra, getMaxChakra, getLevel, xpInfo, getBounty: bountyOf, getHonor });
 
 const npcApi = {
   add, sub, scale, norm, dot, particle, sound, knockback, hurt, isValid, canBeHit,
@@ -1219,9 +1068,9 @@ const npcApi = {
 };
 Object.assign(JUTSU, makeJutsu2(npcApi));
 Object.assign(JUTSU, makeJutsu3(npcApi));
-Object.assign(JUTSU, makeJutsu4(npcApi)); // v1.55: the fourth wave
-Object.assign(JUTSU, makeTitleJutsu(npcApi)); // v1.54: the titles' scrolls
-Object.assign(JUTSU, makeFunJutsu(npcApi)); // v1.63: A Thousand Years of Death
+Object.assign(JUTSU, makeJutsu4(npcApi));
+Object.assign(JUTSU, makeTitleJutsu(npcApi));
+Object.assign(JUTSU, makeFunJutsu(npcApi));
 {
   const rel = makeReleases(npcApi);
   Object.assign(JUTSU, rel.jutsu);
@@ -1236,25 +1085,24 @@ initStarter(npcApi);
 initXpShards(npcApi);
 initGrace(npcApi);
 initRampage(npcApi);
-initJuubi(npcApi); // v1.54: the Ten-Tails (spawn egg only)
-initTools(npcApi); // v1.55: ninja tools & food
-initBounty({ ...npcApi, refreshName: applyNameTag }); // v1.55: the Bingo Book
-initAchievements(npcApi); // v1.55: achievements
-initDailies(npcApi); // v1.55: daily missions & login streak
-initEvents(npcApi); // v1.55: world events
-initStory(npcApi); // v1.56: the Path of the Shinobi
-initFactions({ ...npcApi, refreshName: applyNameTag }); // v1.56: the Akatsuki and the Anbu
-initAdmin(npcApi); // v1.56: the Admin Panel
-initTracker(); // v1.62: the bounty & honor tracker
+initJuubi(npcApi);
+initTools(npcApi);
+initBounty({ ...npcApi, refreshName: applyNameTag });
+initAchievements(npcApi);
+initDailies(npcApi);
+initEvents(npcApi);
+initStory(npcApi);
+initFactions({ ...npcApi, refreshName: applyNameTag });
+initAdmin(npcApi);
+initTracker();
 initBans();
 initTitles({ ...npcApi, refreshName: applyNameTag });
-initMovement(npcApi); // v1.63: chakra leap, wall running, water walking
-initFun(npcApi); // v1.63: combos, streaks, Mystery Scrolls, Treasure Toads, the eating contest, emotes
-initWar(npcApi); // v1.64: the Great Shinobi War
+initMovement(npcApi);
+initFun(npcApi);
+initWar(npcApi);
 initEdoTensei(npcApi);
 initM1(npcApi);
 initLagClear();
-// new shinobi: choose a village → teleport + starter kit → clan roll → chakra nature → starter quests
 initVillages({ ...npcApi, refreshName: applyNameTag }, (player) => {
   system.runTimeout(() => isValid(player) && beginClanRoll(player), 30);
   system.runTimeout(() => isValid(player) && beginNatureRoll(player), 260);

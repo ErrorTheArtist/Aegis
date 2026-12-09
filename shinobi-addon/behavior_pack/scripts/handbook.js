@@ -1,5 +1,3 @@
-// The Shinobi Handbook (v1.56) — Shinobi Record → Handbook: how everything in the add-on works, in short pages.
-
 import { ActionFormData } from "@minecraft/server-ui";
 
 export const TOPICS = [

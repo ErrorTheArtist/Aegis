@@ -1,10 +1,3 @@
-// Sage Mode: learned from the Jutsu Sensei (Lv 60). Hold sneak and stand still for 5 seconds to
-// gather natural energy, then enter Sage Mode for 60 seconds:
-//   Strength II, Speed II, Resistance, Jump Boost, +50% damage for all techniques,
-//   full chakra on entering, and you sense hostile mobs within 32 blocks.
-// 2 minute cooldown after it ends.
-//   /scriptevent aegis:sage learn   — learn it instantly (testing)
-
 import { world, system } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { isTransformed } from "./bijuu.js";
@@ -19,8 +12,8 @@ const ORANGE = [1.0, 0.55, 0.1];
 const GREEN = [0.4, 0.95, 0.4];
 
 let api;
-const gathering = new Map(); // player id -> ticks gathered
-const active = new Map(); // player id -> tick Sage Mode ends
+const gathering = new Map();
+const active = new Map();
 const lastPos = new Map();
 
 export const hasSageTraining = (p) => {
@@ -42,13 +35,11 @@ export function grantSage(player) {
 function eff(p, id, amp) {
   try {
     p.addEffect(id, 30, { amplifier: amp, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function enter(player) {
-  active.set(player.id, system.currentTick + Math.round(DURATION * sageDurationMultiplier(player))); // (the Toad Sage: twice as long — v1.62)
+  active.set(player.id, system.currentTick + Math.round(DURATION * sageDurationMultiplier(player)));
   gathering.delete(player.id);
   api.setChakra(player, api.getMaxChakra(player));
   transformCinematic(player, { color: [0.35, 0.95, 0.35], title: "§6Sage Mode", subtitle: "§7Natural energy flows through you" });
@@ -82,7 +73,6 @@ function tick() {
       api.particle(p.dimension, "aegis:beast_aura", loc, ORANGE);
       if (now % 10 < 5) aura(p, [0.35, 0.95, 0.35]);
       if (now % 20 === 0) {
-        // sense hostile life nearby
         for (const e of p.dimension.getEntities({ location: loc, maxDistance: 32, families: ["monster"] })) {
           api.particle(p.dimension, "aegis:byakugan_mark", api.add(e.location, { x: 0, y: 2.3, z: 0 }));
         }

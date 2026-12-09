@@ -1,13 +1,3 @@
-// Limitless (Gojo's technique) — rarest of all, with the Shrine.
-//   Blue           pulls everything around the enemy you aim at (or a point 8 blocks ahead) into it, then crushes it.
-//                  Sneak: Blue pulls YOU there instead.
-//   Red            a bolt of repulsion: it explodes on the first thing it touches and hurls everyone away.
-//   Hollow Purple  (Grade 2) Blue and Red meet in front of you and the imaginary mass erases a 40-block path.
-//                  It has its own cinematic (cinematic.js, "purple" in cine_shots.js): fired where you faced when you
-//                  cast it. Cast by Gojo the NPC (or with cinematics off), everyone near gets a warning title instead.
-//   Unlimited Void (Grade 1) Domain Expansion.
-// Passive — Infinity: 40% less damage while you have cursed energy (see combat.js).
-
 import { world } from "@minecraft/server";
 import {
   V, eye, look, fx, fxMust, sound, task, spawnFx, removeFx, tp, valid, foes, mid, knock, anim, COLOR, rayEnd, effect, worldProp, alive, aimed,
@@ -24,7 +14,7 @@ function blue(p) {
   anim(p, "point");
   const dim = p.dimension;
   const dir = look(p);
-  if (p.isSneaking) { // Blue pulls you to it: a dash
+  if (p.isSneaking) {
     const to = rayEnd(dim, eye(p), dir, 10).at;
     const d = V.norm(V.sub(to, p.location));
     knock(p, d.x, d.z, 2.4, Math.max(0.25, d.y * 1.3));
@@ -33,7 +23,6 @@ function blue(p) {
     sound(dim, "mob.endermen.portal", p.location, 1, 1.4);
     return true;
   }
-  // Blue forms on the enemy you aim at (10 blocks), or 8 blocks ahead
   const target = aimed(p, 10);
   const point = target ? mid(target) : rayEnd(dim, eye(p), dir, 8).at;
   const orb = spawnFx(dim, "jjk:orb", point, "jjk:as_blue");
@@ -97,19 +86,14 @@ function purple(p) {
   try {
     filmed = play("purple", p, {
       until: () => alive(p),
-      // everyone near watches Blue and Red close in, and gets their camera back as it fires (in time to dodge)
       victims: () => world.getAllPlayers().filter((q) => q.id !== p.id && q.dimension?.id === dim.id && V.dist(q.location, p.location) <= 28 && !isSafe(q)),
     });
-  } catch {
-    /* (it fires whatever happens to its cinematic) */
-  }
-  if (!filmed) { // a warning for everyone near
+  } catch {}
+  if (!filmed) {
     for (const q of world.getAllPlayers()) {
       if (q.dimension?.id === dim.id && V.dist(q.location, p.location) <= 32 && !inCinematic(q)) title(q, "§5§lHOLLOW PURPLE", "§d虚式「茈」", 20);
     }
   }
-  // (watching, you can't turn: it all happens where you faced; a character NPC's is filmed for the players near, so its
-  // aim is kept too)
   const facing = () => (filmed || !isPlayer(p) ? aim : look(p));
   const side = () => {
     const f = V.flat(facing());
@@ -124,7 +108,7 @@ function purple(p) {
       removeFx(right);
       return false;
     }
-    const k = 1 - age / 20; // the two orbs close in
+    const k = 1 - age / 20;
     const s = side();
     const c = front();
     if (valid(left)) tp(left, V.add(c, V.mul(s, 2.2 * k)));
@@ -165,18 +149,16 @@ function launchPurple(p, from, dir) {
             if (x * x + y * y + z * z > 5) continue;
             try {
               const at = { x: pos.x + x, y: pos.y + y, z: pos.z + z };
-              if (isSafeSpot(at, dim.id)) continue; // (the sanctuary is never carved)
+              if (isSafeSpot(at, dim.id)) continue;
               const b = dim.getBlock(at);
               if (b && !b.isAir && !UNBREAKABLE.test(b.typeId)) b.setType("minecraft:air");
-            } catch {
-              /* unloaded */
-            }
+            } catch {}
           }
         }
       }
     }
     if (age % 2 === 0) fx(dim, "jjk:burst", pos, COLOR.purple, 0.8);
-    if (age % 4 === 2) fx(dim, "jjk:debris", { x: pos.x, y: pos.y - 1.2, z: pos.z }, COLOR.grey, 1.2); // the ground it tears up
+    if (age % 4 === 2) fx(dim, "jjk:debris", { x: pos.x, y: pos.y - 1.2, z: pos.z }, COLOR.grey, 1.2);
     if (age < 36) return true;
     removeFx(orb);
     fxMust(dim, "jjk:burst", pos, COLOR.purple, 2.5);

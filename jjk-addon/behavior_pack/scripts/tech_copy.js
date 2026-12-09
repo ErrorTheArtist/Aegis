@@ -1,12 +1,3 @@
-// Copy (Yuta Okkotsu's technique) — the Sugawara clan's. Rika stores what you have seen, and you use it as your own.
-//   Rika                          Rika manifests and fights beside you for 25 s.
-//   Copy                          use the last technique anyone near you (24 blocks) used in the last 20 s — any move
-//                                 but a domain, a ritual, a cursed tool or someone's universal art. What you copy is
-//                                 remembered (up to 6).
-//   Pure Love Beam                (Grade 2) Rika and you pour out pure love: a beam of 26 damage, 28 blocks long.
-//   Authentic Mutual Love         (Grade 1) Domain Expansion: a field of katanas, each holding a technique you have
-//                                 copied. Rika draws one and strikes whoever is inside, again and again.
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, ground, rayEnd, bar, getProp, setProp, valid, now, shake, alive } from "./core.js";
 import { hurt, stun } from "./combat.js";
 import { expand, registerDomain } from "./domains.js";
@@ -15,14 +6,12 @@ import { summonShikigami } from "./summon.js";
 
 let MOVES = {};
 let TECHS = {};
-// (techniques.js hands over its tables: this module can't import it — techniques.js imports this one)
 export function bindMoves(moves, techniques) {
   MOVES = moves;
   TECHS = techniques;
 }
 
-// Every move used by anyone, for a few seconds: what Copy can copy.
-const seen = []; // { id, by, dim, loc, tick }
+const seen = [];
 export function noteMove(caster, id) {
   try {
     seen.push({ id, by: caster.id, dim: caster.dimension.id, loc: { ...caster.location }, tick: now() });
@@ -36,7 +25,6 @@ export function copyable(id) {
   if (!m || m.cost === "domain" || m.universal || m.curse || !m.tech) return false;
   return m.tech !== "copy" && m.tech !== "heavenly" && id !== "summon_mahoraga";
 }
-// The newest move someone else used near p (24 blocks, 20 s).
 export function lastSeen(p) {
   for (let i = seen.length - 1; i >= 0; i--) {
     const s = seen[i];
@@ -52,7 +40,7 @@ export function lastSeen(p) {
 }
 export const copiedOf = (p) => String(getProp(p, "copied", "")).split(",").filter((id) => copyable(id));
 
-const rikas = new Map(); // owner id -> Rika
+const rikas = new Map();
 function rika(p) {
   const old = rikas.get(p.id);
   if (old && valid(old)) {
@@ -127,7 +115,6 @@ function pureLove(p) {
   return true;
 }
 
-// Authentic Mutual Love: every 1.5 s Rika draws a katana from the field — one of your copied techniques — and strikes.
 const DEFAULT_STRIKES = [["Dismantle", COLOR.red, "slash"], ["Blue", COLOR.blue, "pull"], ["Don't Move", COLOR.teal, "stun"], ["Ember Insects", COLOR.fire, "burst"]];
 function strikesFor(p) {
   const list = copiedOf(p).map((id) => [MOVES[id].name, TECHS[MOVES[id].tech]?.rgb ?? COLOR.ce, ["slash", "pull", "stun", "burst"][id.length % 4]]);
@@ -146,9 +133,7 @@ registerDomain("love", { name: "Authentic Mutual Love", tech: "copy", radius: 13
         const to = V.flat(V.sub(d.center, e.location));
         try {
           e.applyKnockback(to.x, to.z, 1.2, 0.2);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       } else if (how === "burst") fx(d.dim, "jjk:burst", mid(e), color, 1.2);
       fx(d.dim, "jjk:slash", mid(e), color, 1.4);
       fx(d.dim, "jjk:pillar", e.location, color, 0.8);
@@ -156,7 +141,6 @@ registerDomain("love", { name: "Authentic Mutual Love", tech: "copy", radius: 13
       bar(d.caster, `§dRika draws a katana: §f${name}`, 25);
     }
     if (every(8)) {
-      // katanas standing in the ground, glinting
       const a = Math.random() * Math.PI * 2;
       const r = 2 + Math.random() * (d.def.radius - 2);
       fx(d.dim, "jjk:glyph", { x: d.center.x + Math.cos(a) * r, y: d.center.y + 0.6, z: d.center.z + Math.sin(a) * r }, COLOR.white, 0.7);

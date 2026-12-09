@@ -1,8 +1,3 @@
-// Kekkei genkai releases — clan-bound jutsu only that clan can use:
-//   Senju: Wood Release · Uchiha: Blaze Release · Yuki: Ice Release · Terumi: Lava & Boil Release
-// plus the clan items of the newer clans (Yuki, Terumi, Hōzuki). main.js merges the scrolls into its JUTSU table
-// (each has `clan`, which main.js checks) and clans.js registers the clan-item abilities.
-
 import { world, system } from "@minecraft/server";
 import { impactFx, sfx, shake, chargeFx, castFx, aura } from "./cinematic.js";
 
@@ -14,15 +9,13 @@ const LAVA = [1, 0.32, 0.05];
 const STEAM = [0.85, 0.9, 0.85];
 const WATER = [0.3, 0.6, 1];
 
-const boilStrength = new Map(); // player id -> end tick
-const hydrified = new Map(); // player id -> end tick
+const boilStrength = new Map();
+const hydrified = new Map();
 
 function eff(e, id, ticks, amp = 0, show = true) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 const flat = (d) => api.norm({ x: d.x, y: 0, z: d.z });
@@ -52,8 +45,6 @@ function groundAt(dim, x, y, z) {
   return undefined;
 }
 
-// Wood Release for anyone (Hashirama's reanimated body uses it): roots and trunks burst out of the ground around a
-// spot and wither away again after `ticks`.
 export function growWood(dim, center, radius = 3, count = 7, ticks = 100) {
   const spots = [];
   for (let i = 0; i < count; i++) {
@@ -71,7 +62,6 @@ export function growWood(dim, center, radius = 3, count = 7, ticks = 100) {
   [...byHeight.keys()].sort((a, b) => a - b).forEach((y, i) => system.runTimeout(() => tempBlocks(dim, byHeight.get(y), ticks - i * 3), i * 3));
 }
 
-// Temporarily places blocks (only into air) and removes them later.
 function tempBlocks(dim, spots, ticks) {
   const placed = [];
   for (const [l, type] of spots) {
@@ -81,26 +71,19 @@ function tempBlocks(dim, spots, ticks) {
         b.setType(type);
         placed.push([l, type]);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   system.runTimeout(() => {
     for (const [l, type] of placed) {
       try {
         const b = dim.getBlock(l);
         if (b?.typeId === type) b.setType("minecraft:air");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.particle(dim, "aegis:dust", l);
     }
   }, ticks);
 }
 
-// ===========================================================================
-// Wood Release (Senju)
-// ===========================================================================
 function castDeepForest(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.earth_slam");
@@ -121,7 +104,6 @@ function castDeepForest(player) {
       for (let y = 1; y <= h; y++) spots.push([{ x: g.x, y: g.y + y, z: g.z }, "minecraft:oak_log"]);
       api.particle(dim, "aegis:wood_burst", g, WOOD);
     }
-    // trees grow upward over a second
     const byHeight = new Map();
     for (const s of spots) {
       const k = s[0].y;
@@ -168,7 +150,6 @@ function castWoodDragon(player) {
       for (const e of enemiesNear(player, dest, 3)) {
         api.hurt(e, 14, player);
         eff(e, "slowness", 60, 255);
-        // the dragon drinks their chakra
         if (e.typeId === "minecraft:player") {
           const stolen = Math.min(40, api.getChakra(e));
           api.setChakra(e, api.getChakra(e) - stolen);
@@ -178,18 +159,13 @@ function castWoodDragon(player) {
           try {
             const h = player.getComponent("minecraft:health");
             h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 4));
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }
       }
     }, 17);
   }, 12);
 }
 
-// ===========================================================================
-// Blaze Release (Uchiha)
-// ===========================================================================
 function castKagutsuchi(player) {
   api.anim(player, "animation.aegis.eye_activate");
   castFx(player, [0.6, 0.1, 0.15], "aegis.fire");
@@ -225,9 +201,7 @@ function castBlackFlameBarrier(player) {
         api.hurt(e, 3, player, "fire");
         try {
           e.setOnFire(6, true);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
         const away = flat(api.sub(e.location, player.location));
         api.knockback(e, away.x, away.z, 0.6, 0.2);
       }
@@ -235,9 +209,6 @@ function castBlackFlameBarrier(player) {
   }
 }
 
-// ===========================================================================
-// Ice Release (Yuki)
-// ===========================================================================
 function castIceDragon(player) {
   api.anim(player, "animation.aegis.ice_seal");
   chargeFx(player, ICE, 14, "aegis.seal");
@@ -261,7 +232,6 @@ function castIceDragon(player) {
   }, 14);
 }
 
-// Yuki clan item
 function iceMirrors(player) {
   const t = lookTarget(player, 16);
   if (!t) {
@@ -315,9 +285,6 @@ function iceDome(player) {
   return true;
 }
 
-// ===========================================================================
-// Lava & Boil Release (Terumi)
-// ===========================================================================
 function castLavaGlobs(player) {
   api.anim(player, "animation.aegis.jutsu_breath");
   chargeFx(player, LAVA, 12, "aegis.fire");
@@ -357,7 +324,6 @@ function castBoilStrength(player) {
   }, 12);
 }
 
-// Terumi clan item
 function meltingApparition(player) {
   const dim = player.dimension;
   const d = flat(player.getViewDirection());
@@ -380,13 +346,11 @@ function meltingApparition(player) {
     for (const e of enemiesNear(player, player.location, 9)) {
       const rel = api.sub(e.location, player.location);
       const dist = Math.hypot(rel.x, rel.z);
-      if (dist < 0.1 || (rel.x * d.x + rel.z * d.z) / dist < 0.75) continue; // only inside the cone
+      if (dist < 0.1 || (rel.x * d.x + rel.z * d.z) / dist < 0.75) continue;
       api.hurt(e, 9, player, "fire");
       try {
         e.setOnFire(6, true);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       eff(e, "weakness", 100, 1);
     }
   }, 8);
@@ -416,9 +380,6 @@ function skilledMist(player) {
   return true;
 }
 
-// ===========================================================================
-// Hōzuki clan item: Water Gun / Hydrification
-// ===========================================================================
 function waterGun(player) {
   api.anim(player, "animation.aegis.palm_thrust");
   const d = player.getViewDirection();
@@ -440,7 +401,6 @@ function hydrification(player) {
   return true;
 }
 
-// ===========================================================================
 export const RELEASE_SCROLLS = {
   senju: [["aegis:wood_forest_scroll", "Wood Release: Deep Forest Emergence", 40, 30], ["aegis:wood_dragon_scroll", "Wood Release: Wood Dragon", 56, 60]],
   uchiha: [["aegis:blaze_spears_scroll", "Blaze Release: Kagutsuchi Spears", 40, 40], ["aegis:blaze_barrier_scroll", "Blaze Release: Black Flame Barrier", 56, 70]],
@@ -451,12 +411,11 @@ export const RELEASE_SCROLLS = {
 export function makeReleases(helpers) {
   api = helpers;
 
-  // Unrivalled Strength punches; Hydrification ticks.
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     if (damagingEntity?.typeId !== "minecraft:player" || !boilStrength.has(damagingEntity.id) || !api.isValid(hitEntity)) return;
     const d = flat(api.sub(hitEntity.location, damagingEntity.location));
     api.knockback(hitEntity, d.x, d.z, 2.5, 0.5);
-    api.hurt(hitEntity, 3, damagingEntity, "fire", "onhit"); // (melee: v1.60)
+    api.hurt(hitEntity, 3, damagingEntity, "fire", "onhit");
     api.particle(hitEntity.dimension, "aegis:beast_mist", api.add(hitEntity.location, { x: 0, y: 1, z: 0 }), STEAM);
     api.sound(hitEntity.dimension, "random.fizz", hitEntity.location, 0.8, 0.8);
   });
@@ -467,9 +426,7 @@ export function makeReleases(helpers) {
       if (h.currentValue <= 0) return;
       h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage));
       api.particle(hurtEntity.dimension, "aegis:water_splash", api.add(hurtEntity.location, { x: 0, y: 1, z: 0 }));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   system.runInterval(() => {
     const now = system.currentTick;

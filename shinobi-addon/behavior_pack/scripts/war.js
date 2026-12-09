@@ -1,21 +1,3 @@
-// The Great Shinobi War (v1.64) — the whole server, summoned to the Hidden Leaf.
-//   An admin declares war (Admin Panel → World Events, or /scriptevent aegis:event war). After a 15-second call to arms
-//   every player online — and anyone who joins while it lasts — is summoned to the Hidden Leaf (healed, chakra full, a few
-//   seconds of protection), and four battles follow, each harder than the last and scaled to how many are fighting:
-//     1. The Zetsu Army   — three waves of enemy ninja storm the village, Zetsu with the last (4 minutes)
-//     2. The Reanimated   — Edo Tensei legends rise around the walls (5 minutes)
-//     3. The Akatsuki     — the cloaks come for the Hidden Leaf (5 minutes)
-//     4. Madara Uchiha    — the final battle; with 4 or more shinobi the Ten-Tails comes too (6 minutes)
-//   A battle ends when its enemies are all down (every fighter: +15) — or its time runs out and they pull back.
-//   War Merit — the competition, live on the sidebar (the top shinobi and every village's total):
-//     an enemy ninja +10 · an Akatsuki member +60 · a legend +100 · the Ten-Tails +250 · the final blow on Madara +200
-//     (Hero of the War) · every 1% of a boss's health you deal +1 · a shinobi of another village +40 · falling −15.
-//   Who's leading is announced as it changes, and the standings every minute.
-//   The end: the top three win big (Ryō, XP Shards and Mystery Scrolls), everyone is paid for their merit, the village
-//   with the most merit wins (+500 honor for each of its fighters) — and 15 seconds later everyone is sent back to where
-//   they were. Players killed in the war come straight back into it. Kills between players during the war count for
-//   merit, never bounty; friendly fire and grace periods still apply.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { shake } from "./cinematic.js";
@@ -29,12 +11,12 @@ import { claimEvent, releaseEvent, currentEvent } from "./events.js";
 import { MYSTERY, bumpFun } from "./fun.js";
 
 export const WAR_TAG = "aegis_war";
-const EVENT_TAG = "aegis_event"; // (events.js clears these after a restart)
-const RETURN = "aegis:war_return"; // player: where to send them back to
+const EVENT_TAG = "aegis_event";
+const RETURN = "aegis:war_return";
 const OBJ = "aegis_war";
-export const MUSTER = 15; // seconds from the declaration to the summons
-export const READY = 10; // seconds between the summons and the first battle
-export const BREAK = 8; // seconds between battles
+export const MUSTER = 15;
+export const READY = 10;
+export const BREAK = 8;
 export const PHASES = [
   { id: "zetsu", title: "§2Battle 1 — The Zetsu Army", sub: "§7waves of enemy ninja storm the village", seconds: 240 },
   { id: "edo", title: "§5Battle 2 — The Reanimated", sub: "§7Edo Tensei legends rise around the walls", seconds: 300 },
@@ -42,14 +24,14 @@ export const PHASES = [
   { id: "madara", title: "§4Battle 4 — Madara Uchiha", sub: "§7\"Wake up to reality.\"", seconds: 360 },
 ];
 export const MERIT = { ninja: 10, akatsuki: 60, legend: 100, juubi: 250, hero: 200, pvp: 40, death: -15, phase: 15 };
-export const RANK_PRIZES = [[60000, 5, 3], [35000, 3, 2], [20000, 2, 1]]; // Ryō (at the full quest rate), XP Shards, Mystery Scrolls
+export const RANK_PRIZES = [[60000, 5, 3], [35000, 3, 2], [20000, 2, 1]];
 const EDO = ["zabuza", "hanzo", "tobirama", "hashirama", "sarutobi", "minato"];
 const CLOAKS = ["itachi", "kisame", "deidara", "sasori", "hidan", "kakuzu", "konan", "pain"];
 const NINJA = ["rogue", "sound", "anbu"];
 const BOSSES = new Set(["aegis:legend", "aegis:akatsuki", "aegis:juubi"]);
 
 let api;
-let war; // the running war — also events.js's current event
+let war;
 
 export const warOn = () => !!war;
 export const warState = () => war;
@@ -59,7 +41,6 @@ const center = () => VILLAGES.leaf.pos;
 const online = (id) => world.getAllPlayers().find((p) => p.id === id);
 const fighting = () => world.getAllPlayers().filter((p) => war?.merit.has(p.id));
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
-// Kills between two of the war's shinobi are part of the war (bounty.js skips them).
 export const isWarKill = (killer, victim) => !!war && war.stage !== "muster" && war.merit.has(killer?.id) && war.merit.has(victim?.id);
 
 function ownerOf(e) {
@@ -101,10 +82,6 @@ export function villageTotals() {
 }
 const villageName = (v) => (VILLAGES[v] ? `${VILLAGES[v].color}${VILLAGES[v].name}` : "§8Rogue ninja");
 
-// ---------------------------------------------------------------------------
-// Places
-// ---------------------------------------------------------------------------
-// A spot to stand (air over something solid) near x/z, searched downward from above `yHint`.
 function ground(dim, x, z, yHint) {
   for (let y = Math.floor(yHint) + 12; y >= Math.floor(yHint) - 12; y--) {
     try {
@@ -113,7 +90,7 @@ function ground(dim, x, z, yHint) {
       const below = dim.getBlock({ x, y: y - 1, z });
       if (b?.isAir && up?.isAir && below && !below.isAir && !below.isLiquid) return y;
     } catch {
-      return undefined; // not loaded
+      return undefined;
     }
   }
   return undefined;
@@ -132,9 +109,6 @@ function ringSpot(r0, r1) {
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// The summons and the way home
-// ---------------------------------------------------------------------------
 function summon(p, first = true) {
   if (!war || !api.isValid(p)) return;
   entry(p);
@@ -142,28 +116,20 @@ function summon(p, first = true) {
     if (first && p.getDynamicProperty(RETURN) === undefined) {
       p.setDynamicProperty(RETURN, JSON.stringify({ dim: p.dimension.id, x: p.location.x, y: p.location.y, z: p.location.z }));
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const c = center();
-  const at = ringSpot(2, 9) ?? { x: c.x, y: c.y, z: c.z }; // (not loaded yet: the village's own teleport point)
+  const at = ringSpot(2, 9) ?? { x: c.x, y: c.y, z: c.z };
   try {
     p.teleport(at, { dimension: overworld(), facingLocation: { x: c.x, y: c.y + 1.5, z: c.z } });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     const h = p.getComponent("minecraft:health");
     h?.setCurrentValue(h.effectiveMax);
-  } catch {
-    /* ignore */
-  }
-  api.setChakra(p, 1e9); // (clamped to their max)
+  } catch {}
+  api.setChakra(p, 1e9);
   try {
     p.addEffect("resistance", first ? 100 : 60, { amplifier: 4, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   api.particle(overworld(), "aegis:smoke_puff", at);
 }
 export function sendHome(p) {
@@ -183,9 +149,6 @@ export function sendHome(p) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// The sidebar: the top shinobi and every village's total
-// ---------------------------------------------------------------------------
 function board() {
   try {
     return world.scoreboard;
@@ -207,35 +170,25 @@ function showBoard() {
   for (const e of ranking().slice(0, 10)) rows.set(`§f${e.name}`, e.merit);
   try {
     for (const id of o.getParticipants()) if (!rows.has(id.displayName)) o.removeParticipant(id);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   for (const [name, v] of rows) {
     try {
       o.setScore(name, Math.max(0, Math.floor(v)));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   try {
     if (sb.getObjectiveAtDisplaySlot("Sidebar")?.objective?.id !== OBJ) sb.setObjectiveAtDisplaySlot("Sidebar", { objective: o, sortOrder: 1 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 function hideBoard() {
   const sb = board();
   if (!sb) return;
   try {
     if (sb.getObjectiveAtDisplaySlot("Sidebar")?.objective?.id === OBJ) sb.clearObjectiveAtDisplaySlot("Sidebar");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     if (sb.getObjective(OBJ)) sb.removeObjective(OBJ);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 function standings() {
   const top = ranking().slice(0, 3);
@@ -244,9 +197,6 @@ function standings() {
   say(`§6Leading: ${top.map((e, i) => `§f${i + 1}. ${e.name} §6${Math.floor(e.merit)}`).join("§7 · ")}${vs.length ? ` §8| ${vs.map((t) => `${villageName(t.v)} §f${Math.floor(t.total)}`).join(" §7· ")}` : ""}`);
 }
 
-// ---------------------------------------------------------------------------
-// The battles
-// ---------------------------------------------------------------------------
 function spawnOne(kind, at, label) {
   let e;
   try {
@@ -258,9 +208,7 @@ function spawnOne(kind, at, label) {
   try {
     e.addTag(EVENT_TAG);
     e.addTag(WAR_TAG);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   war.enemies.add(e.id);
   if (label) war.labels.set(e.id, label);
   api.particle(overworld(), "aegis:smoke_puff", at);
@@ -312,7 +260,6 @@ function startPhase(i) {
     spawnGroup([...A.map((id) => [id]), ...ninjas(Math.min(10, 2 + n))]);
     return undefined;
   }
-  // the final battle
   const at = ringSpot(18, 26);
   const madara = at && spawnOne("legend_madara", at, LEGENDS.madara?.name);
   ev.madara = madara?.id;
@@ -352,9 +299,7 @@ function phaseTimeout(ev) {
     try {
       api.particle(e.dimension, "aegis:smoke_puff", e.location);
       e.remove();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   ev.enemies.clear();
   if (ev.phase === PHASES.length - 1) return results(ev, false);
@@ -365,23 +310,16 @@ function phaseTimeout(ev) {
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// The end
-// ---------------------------------------------------------------------------
 function give(p, id, n) {
   if (n <= 0) return;
   let left = new ItemStack(id, n);
   try {
     left = p.getComponent("minecraft:inventory")?.container?.addItem(left);
-  } catch {
-    /* drop it */
-  }
+  } catch {}
   if (left) {
     try {
       p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 export const meritPay = (merit) => questRyo(Math.min(30000, Math.floor(merit) * 25));
@@ -392,9 +330,7 @@ function results(ev, victory) {
   for (const id of [...ev.enemies]) {
     try {
       world.getEntity(id)?.remove();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   ev.enemies.clear();
   const ranked = ranking();
@@ -426,9 +362,7 @@ function results(ev, victory) {
   });
   try {
     overworld().setWeather?.("Clear", 20 * 60 * 10);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return undefined;
 }
 function finish(ev) {
@@ -436,18 +370,13 @@ function finish(ev) {
   for (const id of [...ev.enemies]) {
     try {
       world.getEntity(id)?.remove();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   hideBoard();
   if (war === ev) war = undefined;
   releaseEvent(ev);
 }
 
-// ---------------------------------------------------------------------------
-// The clock (events.js calls it every second)
-// ---------------------------------------------------------------------------
 function tick(ev) {
   const now = system.currentTick;
   if (ev.stage === "muster") {
@@ -466,9 +395,7 @@ function tick(ev) {
     }
     try {
       overworld().setWeather?.("Thunder", 20 * 60 * 25);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     say(`§7${fighting().length} shinobi stand at the Hidden Leaf. The first battle begins in ${READY} seconds!`);
     ev.stage = "ready";
     ev.readyUntil = now + READY * 20;
@@ -490,14 +417,12 @@ function tick(ev) {
     }
     return undefined;
   }
-  // a battle
   const P = PHASES[ev.phase];
   const left = alive(ev);
   if (P.id === "zetsu" && ev.wave < 3 && (now >= ev.nextWave || left === 0)) spawnWave(ev);
   else if (left === 0 && (P.id !== "zetsu" || ev.wave >= 3)) phaseCleared(ev);
   else if (now >= ev.phaseUntil) phaseTimeout(ev);
   if (!war || ev.stage === "results") return undefined;
-  // who's in front?
   const lead = ranking()[0];
   if (lead && lead.merit > 0 && lead.id !== ev.leader && now >= (ev.leadAnnounced ?? 0)) {
     ev.leader = lead.id;
@@ -515,7 +440,6 @@ function stop(ev, quiet) {
   finish(ev);
 }
 
-// Declares war. Returns an error for the admin, or undefined.
 export function startWar(by) {
   if (war || currentEvent()) return `§7An event is already running: ${currentEvent()?.label ?? "the war"}.`;
   if (!world.getAllPlayers().length) return "§7Nobody is online.";
@@ -532,9 +456,6 @@ export function startWar(by) {
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function initWar(helpers) {
   api = helpers;
   world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource }) => {
@@ -563,11 +484,8 @@ export function initWar(helpers) {
         addMerit(p, MERIT.hero, "the final blow on Madara");
         for (const q of fighting()) showTitle(q, "§6§lMADARA HAS FALLEN", { subtitle: `§f${p.name}§7 struck the final blow!`, fadeInDuration: 2, stayDuration: 50, fadeOutDuration: 12 });
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
-  // every 1% of a boss's health you deal: +1 War Merit
   world.afterEvents.entityHurt.subscribe(({ hurtEntity: e, damage, damageSource }) => {
     if (!war || damage <= 0 || !war.enemies.has(e?.id) || !BOSSES.has(e.typeId)) return;
     const p = ownerOf(damageSource?.damagingEntity);
@@ -575,9 +493,7 @@ export function initWar(helpers) {
     let max = 1000;
     try {
       max = e.getComponent("minecraft:health")?.effectiveMax ?? max;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     const en = entry(p);
     en.dmg += (Math.min(damage, max) / max) * 100;
     if (en.dmg >= 1) {
@@ -586,7 +502,6 @@ export function initWar(helpers) {
       en.merit += whole;
     }
   });
-  // back into the fight after falling; summoned on joining mid-war; sent home if they left before it ended
   world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
     system.runTimeout(() => {
       if (!api.isValid(p)) return;
@@ -598,9 +513,7 @@ export function initWar(helpers) {
       } else if (!war) {
         try {
           if (p.getDynamicProperty(RETURN) !== undefined && sendHome(p)) p.sendMessage("§7The war ended while you were away — you've been sent back to where you were.");
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }, 20);
   });

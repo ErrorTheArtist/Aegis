@@ -1,5 +1,3 @@
-// 1.7: the clans Fujiwara, Abe and Sugawara, the twelve new techniques, Curtains and New Shadow Style — and every new
-// move's item, icon and effect model.
 import { H, mkPlayer, spawn, tick, fire, use, check, done, world, hp } from "./harness.mjs";
 import { readFileSync, existsSync } from "node:fs";
 await import("./main.mjs");
@@ -25,7 +23,6 @@ const N = await import("./npc_moves.mjs");
 const ROOT = process.env.JJK_ROOT;
 const json = (rel) => JSON.parse(readFileSync(`${ROOT}/${rel}`, "utf8"));
 
-// --- the clans ---------------------------------------------------------------------------------------------------
 check("the Big Three are Gojo, Zen'in and Kamo", JSON.stringify([...Cl.BIG_THREE].sort()) === JSON.stringify(["gojo", "kamo", "zenin"]));
 check("Inumaki, Fujiwara, Abe and Sugawara are clans", ["inumaki", "fujiwara", "abe", "sugawara"].every((c) => Cl.CLANS[c]?.weight > 0));
 const rolls = (clan, n = 600) => { const out = {}; for (let i = 0; i < n; i++) { const t = Cl.rollTechnique(clan); out[t] = (out[t] ?? 0) + 1; } return out; };
@@ -67,9 +64,7 @@ other._max = 400; other._hp = 400;
 C.hurt(curse, other, 20);
 check("…a curse's technique hits an Abe for 15% less", abeTook > 0 && Math.abs(abeTook / (400 - other._hp) - 0.85) < 0.02, `${abeTook} vs ${400 - other._hp}`);
 curse._valid = false;
-other.location = { x: 900, y: 64, z: 900 }; // (out of the way: moves below would find them first)
-
-// --- a technique per move: every new move is an item with an icon --------------------------------------------------------
+other.location = { x: 900, y: 64, z: 900 };
 const tex = json("resource_pack/textures/item_texture.json").texture_data;
 const NEW_TECH = ["copy", "puppet", "tool_manipulation", "construction", "rot", "sound_amplification", "black_bird", "seance", "miracles",
   "auspicious_beasts", "ice_formation", "brain_transplant"];
@@ -82,7 +77,6 @@ check("every move has an item, an icon and an atlas entry", missing.length === 0
 check("no move id is also a technique id", Object.keys(T.MOVES).every((id) => !T.TECHNIQUES[id]));
 check("every new technique has a Grade 1 finisher", NEW_TECH.every((t) => Object.values(T.TECHNIQUES[t].moves).some((m) => m.grade >= Gr.G.ONE)));
 
-// --- effect models and their events --------------------------------------------------------------------------------------
 const events = (id) => Object.keys(json(`behavior_pack/entities/${id}.json`)["minecraft:entity"].events);
 check("every effect model is an entity", [...Core.FX_IDS].every((id) => existsSync(`${ROOT}/behavior_pack/entities/${id.slice(4)}.json`)));
 check("the crow can dive (jjk:as_strike)", events("crow").includes("jjk:as_strike"));
@@ -98,21 +92,19 @@ check("the Curtain has a barrier of its own", domeEv.includes("jjk:as_curtain"))
 const rc = json("resource_pack/render_controllers/jjk.render_controllers.json").render_controllers;
 check("render controllers for the beasts and the dead", !!rc["controller.render.jjk.beast"] && !!rc["controller.render.jjk.cursed_corpse"]);
 
-// --- moves ------------------------------------------------------------------------------------------------------------------
 async function ready(tech, xp = 40000) {
-  await tick(12); // (past the last hit's hurt cooldown, and the action bar's)
+  await tick(12);
   T.setTechnique(p, tech);
   Gr.setXp(p, xp);
   T.resetCooldowns(p);
   E.setCE(p, Gr.maxCE(p));
   p.location = { x: 0, y: 64, z: 0 }; p._view = { x: 1, y: 0, z: 0 };
   p._max = 40; p._hp = 40;
-  p.removeEffect("resistance"); // (a miracle or a spare body leaves you untouchable for a moment)
+  p.removeEffect("resistance");
 }
 const zombie = (x, z = 0) => { const e = spawn("minecraft:zombie", { x, y: 64, z }); e._max = 400; e._hp = 400; return e; };
 const clear = () => { for (const e of H.entities) if (e !== p && e !== other) e._valid = false; };
 
-// Copy: what someone near you just used, you use
 await ready("copy");
 const caster = mkPlayer("Nobara");
 caster.location = { x: 6, y: 64, z: 0 };
@@ -134,7 +126,6 @@ await use(p, "jjk:copy_rika");
 check("…only one Rika at a time (and that costs nothing)", H.entities.filter((e) => e.typeId === "jjk:rika" && e._valid).length === 1 && E.getCE(p) === ce);
 clear();
 
-// Miracles: stored, and spent by themselves to save you
 await ready("miracles");
 Mir.setMiracles(p, 0);
 await use(p, "jjk:miracle_blessings");
@@ -145,7 +136,6 @@ await tick(1);
 check("a miracle saves you at a quarter of your health", p._hp >= 20 && Mir.miraclesOf(p) === 0, `${p._hp}`);
 clear();
 
-// Borrowed Body: one blow that would leave you near death — and you're in a spare body
 await ready("brain_transplant");
 await use(p, "jjk:brain_borrowed");
 p.applyDamage(36, { cause: "entityAttack" });
@@ -159,7 +149,6 @@ await tick(1);
 check("…once", p._hp < 10, `${p._hp}`);
 clear();
 
-// Rot: the blood marks them, Decay finds everyone rotting
 await ready("rot");
 z = zombie(3);
 await use(p, "jjk:rot_blood");
@@ -172,14 +161,12 @@ await use(p, "jjk:rot_decay");
 check("Decay reaches the rotting far away", hp(far) < before && !!far.getEffect("wither"));
 clear();
 
-// Ice: Absolute Zero freezes everything near
 await ready("ice_formation");
 z = zombie(5);
 await use(p, "jjk:ice_absolute");
 check("Absolute Zero: frozen solid", C.stunned(z) && z._dmgLog.length > 0);
 clear();
 
-// The puppets and the dead fight for you
 await ready("puppet");
 await use(p, "jjk:puppet_corpses");
 const corpses = H.entities.filter((e) => e.typeId === "jjk:cursed_corpse" && e._valid);
@@ -195,11 +182,10 @@ await use(p, "jjk:seance_descent");
 check("Heavenly Descent: no sure-hit can find you", D.sureShields.some((f) => f(p)));
 clear();
 
-// Black birds: Crow's Eye marks them, and you hit the marked harder
 await ready("black_bird");
 z = zombie(6);
 await use(p, "jjk:bird_eye");
-await tick(2); // (the crows find them)
+await tick(2);
 const plain = zombie(6, 3);
 const a0 = hp(z), b0 = hp(plain);
 C.hurt(p, z, 10);
@@ -207,7 +193,6 @@ C.hurt(p, plain, 10);
 check("Crow's Eye: +25% on the marked", Math.abs((a0 - hp(z)) / (b0 - hp(plain)) - 1.25) < 0.02, `${a0 - hp(z)} vs ${b0 - hp(plain)}`);
 clear();
 
-// Curtain: whoever was inside can't leave until it lifts
 await ready("blood", 600);
 z = zombie(6);
 await use(p, "jjk:curtain");
@@ -226,7 +211,6 @@ await tick(B.CURTAIN_TICKS);
 check("…and it lifts after 30 s", B.activeCurtains().length === 0 && !H.entities.some((e) => e.typeId === "jjk:domain_dome" && e._valid));
 clear();
 
-// New Shadow Style: a little circle no sure-hit enters, and the first to step in is cut
 await ready("blood", 600);
 await use(p, "jjk:new_shadow_style");
 check("New Shadow Style: no sure-hit can touch you", Sum.marked(p, "nss") && D.sureShields.some((f) => f(p)));
@@ -244,11 +228,10 @@ await use(p, "jjk:new_shadow_style");
 check("Heavenly Restriction has no cursed energy for them", p._bars.some((x) => x.includes("Heavenly Restriction")));
 check("the barrier arts are universal", ["curtain", "new_shadow_style"].every((id) => T.MOVES[id].universal && id in T.UNIVERSAL));
 
-// --- the cast uses them -----------------------------------------------------------------------------------------------------
 const cast = S.CAST;
 check("Yuta fights with Copy and Rika", cast.yuta.tech === "copy" && cast.yuta.clan === "sugawara" && cast.yuta.moves.some(([m]) => m === "copy_pure_love"));
 check("Mei Mei fights with her crows", cast.mei_mei.tech === "black_bird" && cast.mei_mei.moves.some(([m]) => m === "bird_dive"));
 const unknown = Object.values(cast).flatMap((c) => c.moves.map(([m]) => m))
-  .filter((m) => !T.MOVES[m] && !N.NPC_MOVES[m] && !(m.endsWith("~alt") && T.MOVES[m.slice(0, -4)]?.alt)); // (~alt: a tool's second art)
+  .filter((m) => !T.MOVES[m] && !N.NPC_MOVES[m] && !(m.endsWith("~alt") && T.MOVES[m.slice(0, -4)]?.alt));
 check("every move the cast uses exists", unknown.length === 0, unknown.join(","));
 done();

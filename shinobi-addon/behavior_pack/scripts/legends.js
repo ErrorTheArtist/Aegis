@@ -1,9 +1,3 @@
-// Legendary bosses: Naruto, Sasuke, Tsunade, Sarutobi (Third Hokage), Minato — and the reanimated Madara Uchiha.
-// v1.51: a legend for every other village too — Gaara (Sand), Zabuza (Mist), Killer B (Cloud), Ōnoki (Stone) and
-// Hanzō of the Salamander (Rain).
-// They never spawn naturally — place an NPC Spawner and choose them. Each has a signature moveset and a
-// second phase at half health. Called from enemies.js for entities of type aegis:legend.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { mayFight } from "./grace.js";
 import { MessageFormData } from "@minecraft/server-ui";
@@ -24,7 +18,6 @@ export const LEGENDS = {
   madara: { name: "§4Madara Uchiha §8[Edo Tensei]", skin: 29, color: [0.35, 0.45, 1], phase: "Perfect Susanoo", entrance: "§7returns from the dead!",
     drops: [["aegis:great_fire_scroll", 1, 1], ["aegis:ryo", 64, 1], ["aegis:ryo", 64, 1], ["aegis:phoenix_scroll", 1, 0.5],
       ["aegis:wood_dragon_scroll", 1, 0.35], ["aegis:edo_tensei_scroll", 1, 0.15]] },
-  // ---- v1.51: the other villages' legends ----
   gaara: { name: "§6Gaara of the Desert", skin: 64, color: [0.86, 0.72, 0.45], phase: "Ultimate Defence: Shukaku Shield", village: "sand",
     entrance: "§7The sand begins to stir…",
     drops: [["aegis:wind_scroll", 1, 1], ["aegis:sand_gourd", 1, 0.35], ["aegis:pressure_damage_scroll", 1, 0.4], ["aegis:sand_headband", 1, 0.5]] },
@@ -40,7 +33,6 @@ export const LEGENDS = {
   hanzo: { name: "§5Hanzō of the Salamander", skin: 68, color: [0.55, 0.3, 0.75], phase: "Salamander's Venom", village: "rain",
     entrance: "§7The rain falls harder…",
     drops: [["aegis:water_prison_scroll", 1, 1], ["aegis:water_shockwave_scroll", 1, 0.4], ["aegis:ryo", 64, 1], ["aegis:rain_headband", 1, 0.5]] },
-  // ---- v1.55: eight more legends ----
   kakashi: { name: "§bKakashi Hatake", skin: 70, color: [0.6, 0.85, 1], phase: "Mangekyō Sharingan: Kamui", village: "leaf",
     entrance: "§7looks up from his book…",
     drops: [["aegis:raikiri_scroll", 1, 1], ["aegis:summon_hounds_scroll", 1, 0.5], ["aegis:lightning_hound_scroll", 1, 0.4], ["aegis:kunai", 16, 1]] },
@@ -69,7 +61,6 @@ export const LEGENDS = {
     drops: [["aegis:ryo", 64, 1], ["aegis:ryo", 64, 1], ["aegis:ryo", 64, 1], ["aegis:reroll_scroll", 1, 0.6], ["aegis:hundred_healings_scroll", 1, 0.4],
       ["aegis:nirvana_scroll", 1, 0.4], ["aegis:planetary_rasengan_scroll", 1, 0.25]] },
 };
-// v1.51 colours
 const SAND = [0.86, 0.72, 0.45];
 const MIST = [0.6, 0.78, 0.95];
 const WATER = [0.3, 0.6, 1];
@@ -79,16 +70,14 @@ const DUST = [0.92, 0.95, 1];
 const ROCK = [0.6, 0.45, 0.3];
 const VENOM = [0.55, 0.3, 0.75];
 const WOOD = [0.45, 0.32, 0.18];
-const reformed = new Set(); // Edo Madara: his body reforms once
-// Villains don't guard the area while they wait for a challenger (v1.54's Madara rule); the backers make enemy ninja
-// near them stronger instead.
+const reformed = new Set();
 export const VILLAINS = new Set(["madara", "orochimaru", "obito", "kaguya"]);
 const BACKERS = new Set(["madara", "orochimaru", "obito"]);
-export const LEGEND_SHARDS = { madara: 8, hashirama: 8, tobirama: 6, obito: 10, kaguya: 15 }; // the others drop 4–5
+export const LEGEND_SHARDS = { madara: 8, hashirama: 8, tobirama: 6, obito: 10, kaguya: 15 };
 
 let api;
-const phase2 = new Set(); // entity ids that entered their second phase
-const susanoo = new Map(); // sasuke entity id -> susanoo model
+const phase2 = new Set();
+const susanoo = new Map();
 
 const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 const chest = (e) => add(e.location, { x: 0, y: 1.2, z: 0 });
@@ -96,9 +85,7 @@ const chest = (e) => add(e.location, { x: 0, y: 1.2, z: 0 });
 function eff(e, id, ticks, amp = 0) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function dirTo(from, to) {
@@ -115,7 +102,7 @@ function playersAround(dim, pos, r, enemy) {
   try {
     return dim.getPlayers({ location: pos, maxDistance: r }).filter((p) => {
       const gm = String(p.getGameMode()).toLowerCase();
-      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy); // (a player with grace: only once they've struck this enemy — grace.js)
+      return gm !== "creative" && gm !== "spectator" && mayFight(p, enemy);
     });
   } catch {
     return [];
@@ -138,7 +125,6 @@ function shoot(boss, t, opts) {
   api.launchProjectile(boss, start, aim, { ignoreFamily: "ninja", ...opts });
 }
 
-// Charge a dash at the target; the first enemy touched takes the hit.
 function dashStrike(boss, t, color, dmg, windup, animName, power = 3.2) {
   api.anim(boss, animName ?? "animation.aegis.rasengan_form");
   chargeFx(boss, color, windup);
@@ -190,9 +176,7 @@ function heal(e, n) {
   try {
     const h = e.getComponent("minecraft:health");
     h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + n));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function hpOf(e) {
@@ -203,7 +187,6 @@ function hpOf(e) {
   }
 }
 
-// Several projectiles in a fan toward the target.
 function fan(boss, t, n, step, opts) {
   const d = dirTo(boss, t);
   const start = boss.getHeadLocation();
@@ -214,7 +197,6 @@ function fan(boss, t, n, step, opts) {
   }
 }
 
-// Living-thing targets inside a radius (never the boss, its clones or other bosses).
 function victims(boss, pos, r) {
   try {
     return boss.dimension.getEntities({ location: pos, maxDistance: r })
@@ -232,7 +214,6 @@ const clonesOf = (boss) => {
   }
 };
 
-// Clones that vanish when hit (the shadow-clone rule in initLegends) and on their own after 20 seconds.
 function clones(boss, skin, name, max, puff = "aegis:smoke_puff") {
   api.anim(boss, "animation.aegis.clone_seal");
   sfx(boss.dimension, "aegis.whoosh", boss.location, 1.5, 1);
@@ -254,9 +235,7 @@ function clones(boss, skin, name, max, puff = "aegis:smoke_puff") {
           c.remove();
         }
       }, 400);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -264,9 +243,6 @@ function warnAll(boss, pos, r, title, subtitle) {
   for (const p of playersAround(boss.dimension, pos, r, boss)) showTitle(p, title, { subtitle, fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 5 });
 }
 
-// ---------------------------------------------------------------------------
-// Movesets — each returns the cooldown (ticks) until the next move.
-// ---------------------------------------------------------------------------
 const AI = {
   naruto(boss, t, dist, p2) {
     const r = Math.random();
@@ -292,14 +268,11 @@ const AI = {
               c.remove();
             }
           }, 400);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       return 70;
     }
     if (p2 && r < 0.5) {
-      // Tailed Beast Bomb (Kurama mode)
       api.anim(boss, "animation.aegis.both_palms");
       chargeFx(boss, [1, 0.5, 0.1], 20, "aegis.charge");
       system.runTimeout(() => api.isValid(boss) && api.isValid(t) && shoot(boss, t, {
@@ -323,7 +296,6 @@ const AI = {
   sasuke(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.3) {
-      // Kirin: telegraphed lightning strike from the sky
       const spot = { ...t.location };
       api.anim(boss, "animation.aegis.sword_raise");
       sfx(boss.dimension, "aegis.charge", boss.location, 2, 1.2);
@@ -354,9 +326,7 @@ const AI = {
           api.hurt(t, 3, boss, "fire");
           try {
             t.setOnFire(4, true);
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }, i * 20);
       }
       return 120;
@@ -373,9 +343,7 @@ const AI = {
     try {
       const h = boss.getComponent("minecraft:health");
       hp = h.currentValue / h.effectiveMax;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (hp < 0.7 && r < 0.2) {
       api.anim(boss, "animation.aegis.heal_palms");
       chargeFx(boss, [0.4, 1, 0.5], 10, "aegis.seal");
@@ -383,7 +351,6 @@ const AI = {
       return 120;
     }
     if (dist < 4.5) {
-      // chakra-enhanced punch
       api.anim(boss, "animation.aegis.palm_thrust");
       system.runTimeout(() => {
         if (!api.isValid(boss) || !api.isValid(t)) return;
@@ -394,7 +361,6 @@ const AI = {
       }, 6);
       return 60;
     }
-    // Heavenly heel drop: leap at the target and crack the ground
     api.anim(boss, "animation.aegis.earth_slam");
     const d = dirTo(boss, t);
     const flat = Math.hypot(t.location.x - boss.location.x, t.location.z - boss.location.z);
@@ -411,7 +377,6 @@ const AI = {
   sarutobi(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.25) {
-      // Reaper Death Seal: a ghostly grip on the target's soul
       api.anim(boss, "animation.aegis.mind_seal");
       chargeFx(boss, [0.3, 0.2, 0.4], 14, "aegis.seal");
       system.runTimeout(() => {
@@ -422,15 +387,12 @@ const AI = {
         for (const [id, amp] of [["weakness", 2], ["slowness", 2], ["mining_fatigue", 2], ["nausea", 0]]) {
           try {
             t.addEffect(id, 200, { amplifier: amp });
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }
       }, 14);
       return 160;
     }
     if (r < 0.45) {
-      // Shuriken Shadow Clone: a storm of shuriken
       api.anim(boss, "animation.aegis.hand_signs");
       sfx(boss.dimension, "aegis.whoosh", boss.location, 1.2, 1.4);
       for (let i = 0; i < 12; i++) {
@@ -446,12 +408,10 @@ const AI = {
       return 80;
     }
     if (dist < 4.5) {
-      // Enma's adamantine staff sweep
       api.anim(boss, "animation.aegis.sword_spin");
       system.runTimeout(() => api.isValid(boss) && (impactFx(boss.dimension, boss.location, [0.85, 0.75, 0.6], 1.5), blast(boss, boss.location, 4.5, 13, 2.2)), 6);
       return 60;
     }
-    // Fire Style: Fire Dragon Flame Bullet
     api.anim(boss, "animation.aegis.phoenix_breath");
     chargeFx(boss, [1, 0.45, 0.1], 10);
     system.runTimeout(() => {
@@ -472,7 +432,6 @@ const AI = {
       return 160;
     }
     if (dist < 4.5 && r < 0.6) {
-      // Uchiha Return: the gunbai sweeps everything away
       api.anim(boss, "animation.aegis.sword_spin");
       system.runTimeout(() => {
         if (!api.isValid(boss)) return;
@@ -497,7 +456,6 @@ const AI = {
   minato(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.35) {
-      // Flying Raijin barrage: blink around the target, cut, finish with a Rasengan
       showTitle(t, "§eFlying Raijin", { subtitle: "§7He's everywhere at once!", fadeInDuration: 0, stayDuration: 25, fadeOutDuration: 5 });
       for (let k = 0; k < 5; k++) system.runTimeout(() => api.isValid(boss) && api.isValid(t) && teleportStrike(boss, t, 6, [1, 0.9, 0.4]), k * 5);
       system.runTimeout(() => api.isValid(boss) && api.isValid(t) && dashStrike(boss, t, [0.4, 0.75, 1], 18, 4), 28);
@@ -520,14 +478,11 @@ const AI = {
     api.particle(boss.dimension, "aegis:smoke_puff", boss.location);
     try {
       boss.teleport(behind(t, 3), { facingLocation: t.location });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     dashStrike(boss, t, [0.4, 0.75, 1], p2 ? 20 : 15, 8);
     return 80;
   },
 
-  // --- Gaara (Sand): the sand does everything — and often blocks your blows (see initLegends) ---
   gaara(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.22) {
@@ -539,7 +494,6 @@ const AI = {
       return 110;
     }
     if (dist < 4.5) {
-      // a fist of sand
       api.anim(boss, "animation.aegis.palm_thrust");
       sfx(boss.dimension, "dig.sand", boss.location, 1.2, 0.7);
       system.runTimeout(() => {
@@ -560,7 +514,6 @@ const AI = {
     return 100;
   },
 
-  // --- Zabuza (Mist): the Hidden Mist, silent killing, water jutsu and the Kubikiribōchō ---
   zabuza(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.18 && clonesOf(boss) < 2) {
@@ -588,7 +541,6 @@ const AI = {
     return 70;
   },
 
-  // --- Killer B (Cloud): Lariat, seven swords, octopus ink — and the Eight-Tails ---
   killer_bee(boss, t, dist, p2) {
     const r = Math.random();
     if (Math.random() < 0.3) rap(boss);
@@ -612,7 +564,6 @@ const AI = {
     return 75;
   },
 
-  // --- Ōnoki (Stone): Added Weight Rock, Flight, earth — and Dust Release. Mind his back. ---
   onoki(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.25) {
@@ -637,7 +588,6 @@ const AI = {
     return 100;
   },
 
-  // --- Hanzō (Rain): the salamander's poison and the chain-sickle ---
   hanzo(boss, t, dist, p2) {
     const r = Math.random();
     if (p2 && r < 0.22) {
@@ -661,8 +611,6 @@ const AI = {
   },
 };
 
-// --- Gaara --------------------------------------------------------------------
-// Sand Coffin: the sand gathers where the target stood, then closes; in the second phase Sand Burial crushes whoever it caught.
 function sandCoffin(boss, t, p2) {
   const dim = boss.dimension;
   const spot = { ...t.location };
@@ -706,7 +654,6 @@ function sandCoffin(boss, t, p2) {
   }, 40);
 }
 
-// Sand Shuriken: a fan of hardened sand.
 function sandShuriken(boss, t, p2) {
   api.anim(boss, "animation.aegis.throw_overhead");
   sfx(boss.dimension, "aegis.wind", boss.location, 1, 1.4);
@@ -715,7 +662,6 @@ function sandShuriken(boss, t, p2) {
     color: SAND, hitRadius: 1.2, power: 0.4, sound: "dig.sand" }), 8);
 }
 
-// Sand Tsunami: a wave of sand rolls out toward the target and sweeps everyone along.
 function sandWave(boss, t, p2) {
   const dim = boss.dimension;
   const o = { ...boss.location };
@@ -738,7 +684,6 @@ function sandWave(boss, t, p2) {
   }
 }
 
-// Phase 2 — Sand Waterfall Funeral: the ground around the target becomes a tidal wave of sand.
 function sandFuneral(boss, t) {
   const dim = boss.dimension;
   const spot = { ...t.location };
@@ -762,8 +707,6 @@ function sandFuneral(boss, t) {
   }, 38);
 }
 
-// --- Zabuza -------------------------------------------------------------------
-// Hidden Mist Jutsu → Silent Killing: a blinding fog rolls in, he vanishes, and strikes from behind.
 function hiddenMist(boss, t, p2) {
   const dim = boss.dimension;
   const c = { ...boss.location };
@@ -786,14 +729,11 @@ function hiddenMist(boss, t, p2) {
     system.runTimeout(() => {
       try {
         if (api.isValid(boss)) boss.removeEffect("invisibility");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 6);
   }, 40);
 }
 
-// The Kubikiribōchō sweeps round him — and drinks the blood it spills.
 function cleaverSweep(boss, p2) {
   api.anim(boss, "animation.aegis.sword_spin");
   sfx(boss.dimension, "aegis.slash", boss.location, 1.5, 0.6);
@@ -820,14 +760,13 @@ function waterDragon(boss, t) {
   }, 14);
 }
 
-// Water Prison: a sphere of water holds the target in place for four seconds — hurt him enough and it bursts.
 function waterPrison(boss, t, p2) {
   const dim = boss.dimension;
   api.anim(boss, "animation.aegis.water_seals");
   sfx(dim, "aegis.water", t.location, 1.4, 0.7);
   showTitle(t, "§bWater Prison", { subtitle: "§7Hit him hard to break free!", fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 5 });
   const hp0 = hpOf(boss);
-  eff(boss, "slowness", 80, 6); // he has to keep a hand in the prison
+  eff(boss, "slowness", 80, 6);
   let open = true;
   for (let k = 0; k < 80; k += 5) {
     system.runTimeout(() => {
@@ -837,9 +776,7 @@ function waterPrison(boss, t, p2) {
         try {
           boss.removeEffect("slowness");
           for (const id of ["slowness", "mining_fatigue", "weakness"]) t.removeEffect(id);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
         api.particle(dim, "aegis:water_splash", chest(t));
         if (t.typeId === "minecraft:player") t.onScreenDisplay?.setActionBar("§bThe Water Prison bursts — you're free!");
         return;
@@ -849,12 +786,11 @@ function waterPrison(boss, t, p2) {
       eff(t, "slowness", 10, 6);
       eff(t, "mining_fatigue", 10, 2);
       eff(t, "weakness", 10, 1);
-      if (k % 20 === 0) api.hurt(t, p2 ? 4 : 3, boss, "drowning"); // (water breathing keeps you safe)
+      if (k % 20 === 0) api.hurt(t, p2 ? 4 : 3, boss, "drowning");
     }, k);
   }
 }
 
-// --- Killer B -----------------------------------------------------------------
 const RAPS = [
   "♪ Eight tails, one host — I'm the one you fear the most! ♪",
   "♪ Seven swords spinning, no chance you're winning! ♪",
@@ -869,14 +805,12 @@ function rap(boss) {
   for (const p of playersAround(boss.dimension, boss.location, 24, boss)) p.onScreenDisplay?.setActionBar(`§eKiller B: §f${line}`);
 }
 
-// Lightning Release: Lariat — a charging arm wrapped in lightning.
 function lariat(boss, t, p2) {
   sfx(boss.dimension, "aegis.thunder", boss.location, 1.2, 1.4);
   api.particle(boss.dimension, "aegis:lightning_burst", chest(boss));
   dashStrike(boss, t, BOLT, p2 ? 22 : 17, 10, "animation.aegis.lightning_burst", 3.8);
 }
 
-// Acrobat: seven swords spinning in a whirlwind of cuts.
 function swordDance(boss, p2) {
   api.anim(boss, "animation.aegis.sword_spin");
   for (let k = 0; k < 3; k++) {
@@ -889,7 +823,6 @@ function swordDance(boss, p2) {
   }
 }
 
-// Octopus ink: blinds and slows whoever it splashes.
 function inkShot(boss, t) {
   api.anim(boss, "animation.aegis.jutsu_breath");
   sfx(boss.dimension, "aegis.water", boss.location, 1.2, 0.6);
@@ -906,7 +839,6 @@ function bijuuBomb(boss, t, color) {
     trail: "aegis:beast_aura", burst: "aegis:beast_burst", color, hitRadius: 2, power: 2.5 }), 20);
 }
 
-// Phase 2 — Octopus Hold: eight tentacles burst up round the target and slam down.
 function octopusHold(boss, t) {
   const dim = boss.dimension;
   const spot = { ...t.location };
@@ -930,8 +862,6 @@ function octopusHold(boss, t) {
   }, 22);
 }
 
-// --- Ōnoki --------------------------------------------------------------------
-// He's not as young as he was: after a big jutsu his back sometimes gives out — a moment to strike.
 function backPain(boss, chance) {
   if (Math.random() > chance) return;
   system.runTimeout(() => {
@@ -943,7 +873,6 @@ function backPain(boss, chance) {
   }, 70);
 }
 
-// Added Weight Rock: a touch of earth chakra makes the target so heavy they can barely move.
 function addedWeight(boss, t) {
   api.anim(boss, "animation.aegis.palm_thrust");
   chargeFx(boss, ROCK, 8, "aegis.earth");
@@ -969,7 +898,6 @@ function rockFist(boss, t, p2) {
   }, 6);
 }
 
-// Earth spikes burst out of the ground in a line toward the target and toss whoever they catch.
 function rockLine(boss, t, p2) {
   const dim = boss.dimension;
   const o = { ...boss.location };
@@ -992,7 +920,6 @@ function rockLine(boss, t, p2) {
   }
 }
 
-// Flight: he floats up out of reach and rains rock down on the target.
 function flightBarrage(boss, t, p2) {
   sfx(boss.dimension, "aegis.whoosh", boss.location, 1.4, 0.8);
   eff(boss, "levitation", 22, 4);
@@ -1007,9 +934,8 @@ function flightBarrage(boss, t, p2) {
   }
 }
 
-// Phase 2 — Dust Release, Detachment of the Primitive World: a cube of light grows round the target, then erases what's in it.
 const CUBE = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z])))
-  .filter((p) => p.filter((v) => v !== 0).length >= 2); // the corners and the middle of each edge
+  .filter((p) => p.filter((v) => v !== 0).length >= 2);
 function dustRelease(boss, t) {
   const dim = boss.dimension;
   const spot = add(t.location, { x: 0, y: 1, z: 0 });
@@ -1033,8 +959,6 @@ function dustRelease(boss, t) {
   }, 38);
 }
 
-// --- Hanzō --------------------------------------------------------------------
-// The salamander's poison: a cloud of venom settles where the target stands.
 function poisonMist(boss, t, p2) {
   const dim = boss.dimension;
   const spot = { ...t.location };
@@ -1055,7 +979,6 @@ function poisonMist(boss, t, p2) {
   }
 }
 
-// Kusarigama: the chain wraps the target and drags them in for the sickle.
 function chainSickle(boss, t, p2) {
   const dim = boss.dimension;
   api.anim(boss, "animation.aegis.chains_cast");
@@ -1093,7 +1016,6 @@ function sickleSlash(boss, p2) {
   }, 5);
 }
 
-// Venom spat in a fan.
 function poisonFan(boss, t, p2) {
   api.anim(boss, "animation.aegis.jutsu_breath");
   chargeFx(boss, VENOM, 10);
@@ -1102,7 +1024,6 @@ function poisonFan(boss, t, p2) {
     color: VENOM, hitRadius: 1.4, power: 0.6, sound: "aegis.wind", effects: [["poison", 80, 1]] }), 10);
 }
 
-// Phase 2 — Venom Rain: poison falls like rain all around him.
 function venomRain(boss) {
   const dim = boss.dimension;
   const c = { ...boss.location };
@@ -1128,8 +1049,6 @@ function venomRain(boss) {
   }
 }
 
-// --- Madara ------------------------------------------------------------------
-// Great Fire Annihilation: a wall of flame in a wide fan.
 function fireAnnihilation(boss, t, p2) {
   api.anim(boss, "animation.aegis.phoenix_breath");
   chargeFx(boss, [1, 0.45, 0.1], 16, "aegis.charge");
@@ -1147,14 +1066,13 @@ function fireAnnihilation(boss, t, p2) {
   }, 16);
 }
 
-// Wood Release: roots burst out of the ground in a line toward the target and bind whoever they catch.
 function woodLine(boss, t) {
   api.anim(boss, "animation.aegis.earth_slam");
   chargeFx(boss, [0.4, 0.8, 0.3], 12, "aegis.seal");
   const o = { ...boss.location };
   const d = dirTo(boss, t);
   const dim = boss.dimension;
-  const caught = new Set(); // the roots grab each target once
+  const caught = new Set();
   for (let i = 2; i <= 16; i += 2) system.runTimeout(() => api.particle(dim, "aegis:cine_ring", add(o, { x: d.x * i, y: 0.1, z: d.z * i }), [0.4, 0.8, 0.3]), i);
   for (let i = 2; i <= 16; i += 2) {
     system.runTimeout(() => {
@@ -1172,7 +1090,6 @@ function woodLine(boss, t) {
   }
 }
 
-// Tengai Shinsei: a meteor falls on the target's position. Telegraphed for 3 seconds.
 function meteor(boss, t) {
   const dim = boss.dimension;
   const spot = { ...t.location };
@@ -1200,14 +1117,11 @@ function meteor(boss, t) {
     blast(boss, spot, 8, 30, 3, (e) => {
       try {
         e.setOnFire(5, true);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     });
   }, 60);
 }
 
-// Susanoo blade: a giant chakra sword comes down on the target.
 function susanooSlash(boss, t, p2) {
   api.anim(boss, "animation.aegis.sword_slash");
   const spot = { ...t.location };
@@ -1222,16 +1136,13 @@ function susanooSlash(boss, t, p2) {
   }, 10);
 }
 
-// The reanimated body reforms once from the brink of death.
 function edoReform(boss) {
   reformed.add(boss.id);
   const dim = boss.dimension;
   try {
     const h = boss.getComponent("minecraft:health");
     h.setCurrentValue(h.effectiveMax * 0.45);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   for (let k = 0; k < 30; k += 3) {
     system.runTimeout(() => {
       if (!api.isValid(boss)) return;
@@ -1245,26 +1156,15 @@ function edoReform(boss) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Challenges (v1.54). A legend from an NPC Spawner (or a spawn egg) doesn't charge in: it waits by its spawner, calm.
-// Talk to it and it asks whether you want to fight — beat it and you get its rewards. While it waits it can't be hurt
-// by players and it fights off any enemy ninja or Akatsuki that come near — except Madara, who backs them (their
-// strength grows near him). If nobody's left to fight for 30 seconds, a spawner's legend heals up and waits again.
-// Legends a quest calls up fight straight away.
-// ---------------------------------------------------------------------------
-
-// ===========================================================================
-// v1.55 movesets: Kakashi, Might Guy, Jiraiya, Orochimaru, Hashirama, Tobirama, Obito, Kaguya
-// ===========================================================================
 const BOLT2 = [0.6, 0.85, 1];
 const GREEN = [0.3, 0.85, 0.4];
 const TOAD = [0.95, 0.45, 0.3];
 const SNAKE = [0.55, 0.35, 0.7];
 const SENJU = [0.4, 0.8, 0.3];
-const TSB = [0.18, 0.15, 0.22]; // the truth-seeking balls
+const TSB = [0.18, 0.15, 0.22];
 const GODDESS = [0.85, 0.8, 1];
 const KAMUI = [0.55, 0.35, 0.8];
-const guyGates = new Map(); // boss id -> the gate he's opened (3, 6, 7, 8)
+const guyGates = new Map();
 const nightGuyDone = new Set();
 
 function hpFrac(e) {
@@ -1276,7 +1176,6 @@ function hpFrac(e) {
   }
 }
 
-// Everyone in a cone toward the target.
 function coneBlast(boss, t, range, minDot, dmg, color, particle, extra) {
   const o = { ...boss.location };
   const d = dirTo(boss, t);
@@ -1292,7 +1191,6 @@ function coneBlast(boss, t, range, minDot, dmg, color, particle, extra) {
   }
 }
 
-// Everyone in a straight lane toward the target.
 function laneHit(boss, t, length, half, dmg, color, particle, extra) {
   const o = { ...boss.location };
   const d = dirTo(boss, t);
@@ -1306,7 +1204,6 @@ function laneHit(boss, t, length, half, dmg, color, particle, extra) {
   }
 }
 
-// A safe spot near pos (on the ground), or undefined.
 function groundNear(dim, pos) {
   const y = api.surfaceY(dim, pos);
   return y === undefined ? undefined : { x: pos.x, y, z: pos.z };
@@ -1318,7 +1215,6 @@ const kunaiFan = (boss, t, n = 5) => {
     trail: "aegis:slash", burst: "aegis:slash", color: [0.85, 0.85, 0.9], hitRadius: 1.1, power: 0.3 });
 };
 
-// Kamui: the space around the target twists — whoever is still inside when it closes is warped away.
 function kamuiWarp(boss, t, dmg = 22) {
   const at = { ...t.location };
   api.anim(boss, "animation.aegis.eye_activate");
@@ -1334,18 +1230,14 @@ function kamuiWarp(boss, t, dmg = 22) {
       if (to) {
         try {
           e.teleport(to);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       api.particle(boss.dimension, "aegis:cine_swirl", e.location, KAMUI);
     }
   }, 26);
 }
 
-// ---- Kakashi Hatake ----
 function trackingFang(boss, t) {
-  // Earth Release: Tracking Fang — ninja hounds burst out of the ground and pin the target
   api.anim(boss, "animation.aegis.summon_slam");
   sfx(boss.dimension, "aegis.summon", boss.location, 1.2, 1.2);
   const at = { ...t.location };
@@ -1368,7 +1260,6 @@ function kakashiAI(boss, t, dist, p2) {
     return 140;
   }
   if (dist < 4.5) {
-    // Raikiri
     sfx(boss.dimension, "aegis.chidori", boss.location, 1.4, 0.9);
     dashStrike(boss, t, BOLT2, p2 ? 22 : 16, 10, "animation.aegis.chidori_charge");
     return 70;
@@ -1378,7 +1269,6 @@ function kakashiAI(boss, t, dist, p2) {
     return 110;
   }
   if (r < 0.55) {
-    // Lightning Hound
     api.anim(boss, "animation.aegis.lightning_burst");
     chargeFx(boss, BOLT2, 10, "aegis.thunder");
     system.runTimeout(() => api.isValid(boss) && api.isValid(t) && shoot(boss, t, { noOrb: true, speed: 1.3, maxAge: 36, damage: 14, radius: 2.5,
@@ -1387,14 +1277,13 @@ function kakashiAI(boss, t, dist, p2) {
     return 90;
   }
   if (r < 0.75) {
-    waterDragon(boss, t); // copied with the Sharingan
+    waterDragon(boss, t);
     return 100;
   }
   kunaiFan(boss, t);
   return 60;
 }
 
-// ---- Might Guy ----
 const GATE_NAMES = { 3: "Gate of Life", 6: "Gate of Joy", 7: "Gate of Wonder", 8: "Gate of Death" };
 function guyGate(boss) {
   const f = hpFrac(boss);
@@ -1433,7 +1322,6 @@ function morningPeacock(boss, t) {
 }
 
 function nightGuy(boss, t) {
-  // the Eighth Gate: one kick that bends space — and then he's spent
   warnAll(boss, boss.location, 40, "§cNight Guy!", "§7The Eighth Gate — get out of the way!");
   api.anim(boss, "animation.aegis.gates_release");
   chargeFx(boss, [1, 0.25, 0.2], 30, "aegis.gates");
@@ -1459,9 +1347,7 @@ function nightGuy(boss, t) {
       for (const id of ["strength", "speed"]) {
         try {
           boss.removeEffect(id);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       eff(boss, "slowness", 400, 2);
       eff(boss, "weakness", 400, 2);
@@ -1478,7 +1364,6 @@ function guyAI(boss, t, dist, p2) {
     return 220;
   }
   if (gate >= 7 && Math.random() < 0.3) {
-    // Daytime Tiger
     api.anim(boss, "animation.aegis.power_up");
     chargeFx(boss, [1, 0.8, 0.35], 14, "aegis.gates");
     system.runTimeout(() => api.isValid(boss) && api.isValid(t) && shoot(boss, t, { noOrb: true, speed: 1.3, maxAge: 30, damage: 26, radius: 4.5, knock: 3,
@@ -1490,18 +1375,15 @@ function guyAI(boss, t, dist, p2) {
     return 120;
   }
   if (dist < 4) {
-    // Leaf Hurricane
     api.anim(boss, "animation.aegis.leaf_hurricane");
     sfx(boss.dimension, "aegis.wind", boss.location, 1.4, 1.2);
     system.runTimeout(() => api.isValid(boss) && (api.particle(boss.dimension, "aegis:wind_gust", boss.location, GREEN), blast(boss, boss.location, 3.8, p2 ? 16 : 12, 2.4)), 6);
     return 50;
   }
   if (dist > 6) {
-    // Dynamic Entry!
     dashStrike(boss, t, GREEN, p2 ? 18 : 12, 6, "animation.aegis.dynamic_entry", 3.6);
     return 70;
   }
-  // Leaf Gale: a sweeping kick that throws up a gust
   api.anim(boss, "animation.aegis.leaf_hurricane");
   coneBlast(boss, t, 6, 0.6, 10, GREEN, "aegis:wind_gust", (e) => {
     const d = dirTo(boss, e);
@@ -1510,7 +1392,6 @@ function guyAI(boss, t, dist, p2) {
   return 60;
 }
 
-// ---- Jiraiya ----
 function toadFlame(boss, t, pulses, dmg = 6) {
   api.anim(boss, "animation.aegis.jutsu_breath");
   chargeFx(boss, TOAD, 12, "aegis.inhale");
@@ -1519,15 +1400,12 @@ function toadFlame(boss, t, pulses, dmg = 6) {
     system.runTimeout(() => api.isValid(boss) && api.isValid(t) && coneBlast(boss, t, 11, 0.75, dmg, [1, 0.45, 0.1], "aegis:cine_flame", (e) => {
       try {
         e.setOnFire(5, true);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }), 12 + k * 6);
   }
 }
 
 function frogSong(boss) {
-  // Demonic Illusion: Gamarinshō — the two toads' duet freezes everyone who hears it
   api.anim(boss, "animation.aegis.mind_seal");
   sfx(boss.dimension, "aegis.eye", boss.location, 1.6, 0.6);
   api.sound(boss.dimension, "mob.slime.big", boss.location, 2, 0.5);
@@ -1547,13 +1425,11 @@ function jiraiyaAI(boss, t, dist, p2) {
     return 160;
   }
   if (p2 && r < 0.4) {
-    // Sage Art: Goemon — fire, wind and toad oil together
     warnAll(boss, boss.location, 30, "§cSage Art: Goemon", "§7a river of burning oil!");
     toadFlame(boss, t, 4, 10);
     return 130;
   }
   if (dist < 4.5) {
-    // Rasengan
     dashStrike(boss, t, [0.4, 0.75, 1], p2 ? 22 : 16, 10);
     return 70;
   }
@@ -1562,7 +1438,6 @@ function jiraiyaAI(boss, t, dist, p2) {
     return 110;
   }
   if (r < 0.55) {
-    // Needle Jizō: his hair hardens into a ball of needles
     api.anim(boss, "animation.aegis.power_up");
     eff(boss, "resistance", 100, 2);
     for (let k = 0; k < 12; k++) {
@@ -1573,7 +1448,6 @@ function jiraiyaAI(boss, t, dist, p2) {
     return 90;
   }
   if (r < 0.75) {
-    // Toad Mouth Trap: the ground under the target turns into toad flesh
     const at = { ...t.location };
     api.anim(boss, "animation.aegis.summon_slam");
     sfx(boss.dimension, "aegis.summon", boss.location, 1.2, 0.8);
@@ -1587,18 +1461,15 @@ function jiraiyaAI(boss, t, dist, p2) {
     }
     return 120;
   }
-  // Hair Needle Senbon
   api.anim(boss, "animation.aegis.hand_signs");
   fan(boss, t, 5, 0.18, { noOrb: true, speed: 1.7, maxAge: 18, damage: 5, radius: 1.2, knock: 0.2, fire: 0, trail: "aegis:slash",
     burst: "aegis:slash", color: [0.95, 0.95, 0.9], hitRadius: 1.1, power: 0.3 });
   return 70;
 }
 
-// ---- Orochimaru ----
 function orochimaruAI(boss, t, dist, p2) {
   const r = Math.random();
   if (p2 && r < 0.3) {
-    // Eight Branches Technique: eight great serpent heads strike one after another
     const at = { ...t.location };
     warnAll(boss, at, 20, "§5Eight Branches Technique", "§7eight serpents strike!");
     for (let k = 0; k < 8; k++) {
@@ -1614,14 +1485,12 @@ function orochimaruAI(boss, t, dist, p2) {
     return 150;
   }
   if (dist < 5) {
-    // the Sword of Kusanagi shoots out of his mouth
     api.anim(boss, "animation.aegis.sword_thrust");
     system.runTimeout(() => api.isValid(boss) && api.isValid(t) && laneHit(boss, t, 7, 1.4, p2 ? 20 : 14, [0.8, 0.85, 0.95], "aegis:slash"), 6);
     sfx(boss.dimension, "aegis.slash", boss.location, 1.2, 1.2);
     return 60;
   }
   if (r < 0.35) {
-    // Striking Shadow Snakes
     api.anim(boss, "animation.aegis.palm_thrust");
     api.sound(boss.dimension, "mob.silverfish.say", boss.location, 1.5, 0.6);
     fan(boss, t, p2 ? 5 : 3, 0.2, { noOrb: true, speed: 1.3, maxAge: 18, damage: 8, radius: 1.4, knock: 0.3, fire: 0, trail: "aegis:slash",
@@ -1629,7 +1498,6 @@ function orochimaruAI(boss, t, dist, p2) {
     return 90;
   }
   if (r < 0.55) {
-    // Many Hidden Shadow Snake Hands: snakes burst out all around him
     api.anim(boss, "animation.aegis.both_palms");
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2;
@@ -1639,7 +1507,6 @@ function orochimaruAI(boss, t, dist, p2) {
     return 110;
   }
   if (r < 0.75) {
-    // Wind Release: Great Breakthrough
     api.anim(boss, "animation.aegis.wind_palm");
     coneBlast(boss, t, 9, 0.7, 10, [0.75, 1, 0.85], "aegis:wind_gust", (e) => {
       const d = dirTo(boss, e);
@@ -1651,11 +1518,9 @@ function orochimaruAI(boss, t, dist, p2) {
   return 110;
 }
 
-// ---- Hashirama Senju ----
 function hashiramaAI(boss, t, dist, p2) {
   const r = Math.random();
   if (p2 && r < 0.25) {
-    // Sage Mode — Gate of the Great God: huge wooden gates crash down on the target
     const at = { ...t.location };
     warnAll(boss, at, 10, "§2Gate of the Great God", "§7move — NOW!");
     for (let k = 0; k < 30; k += 5) system.runTimeout(() => api.particle(boss.dimension, "aegis:cine_ring", add(at, { x: 0, y: 0.1, z: 0 }), SENJU), k);
@@ -1670,14 +1535,12 @@ function hashiramaAI(boss, t, dist, p2) {
     return 170;
   }
   if (dist < 4.5) {
-    // Wood Release: Cutting Technique — wooden spikes burst from his arms
     api.anim(boss, "animation.aegis.palm_thrust");
     for (let k = 0; k < 8; k++) api.particle(boss.dimension, "aegis:wood_burst", add(boss.location, { x: Math.cos(k) * 2, y: 1, z: Math.sin(k) * 2 }), WOOD);
     system.runTimeout(() => api.isValid(boss) && blast(boss, boss.location, 4.2, p2 ? 18 : 14, 2.2), 5);
     return 60;
   }
   if (r < 0.3) {
-    // Deep Forest Emergence: trees burst up everywhere around the target
     const at = { ...t.location };
     api.anim(boss, "animation.aegis.earth_slam");
     chargeFx(boss, SENJU, 14, "aegis.wood");
@@ -1704,23 +1567,19 @@ function hashiramaAI(boss, t, dist, p2) {
     clones(boss, 30, "§aHashirama §7(Wood Clone)", 2, "aegis:wood_burst");
     return 120;
   }
-  // his famous healing
   api.anim(boss, "animation.aegis.heal_palms");
   heal(boss, 60);
   api.particle(boss.dimension, "aegis:heal", boss.location, SENJU);
   return 100;
 }
 
-// ---- Tobirama Senju ----
 function tobiramaAI(boss, t, dist, p2) {
   const r = Math.random();
   if (p2 && r < 0.3) {
-    // Flying Thunder God: three strikes from three directions in a blink
     for (let k = 0; k < 3; k++) system.runTimeout(() => api.isValid(boss) && api.isValid(t) && teleportStrike(boss, t, 10, WATER), k * 10);
     return 120;
   }
   if (dist < 4.5) {
-    // the Thunder God Sword
     api.anim(boss, "animation.aegis.sword_thrust");
     system.runTimeout(() => api.isValid(boss) && api.isValid(t) && laneHit(boss, t, 7, 1.5, p2 ? 20 : 14, [1, 0.92, 0.45], "aegis:chidori_arc",
       (e) => eff(e, "slowness", 30, 2)), 5);
@@ -1736,7 +1595,6 @@ function tobiramaAI(boss, t, dist, p2) {
     return 100;
   }
   if (r < 0.8) {
-    // Water Formation Wall
     api.anim(boss, "animation.aegis.water_seals");
     eff(boss, "resistance", 100, 2);
     for (let k = 0; k < 16; k++) {
@@ -1750,10 +1608,8 @@ function tobiramaAI(boss, t, dist, p2) {
   return 60;
 }
 
-// ---- Obito Uchiha, the Ten-Tails' Jinchūriki ----
 function truthSeekingBalls(boss, t, n) {
   if (!t || !n) {
-    // (phase two: a ring of black orbs flares round him)
     for (let k = 0; k < 9; k++) {
       const a = (k / 9) * Math.PI * 2;
       api.particle(boss.dimension, "aegis:beast_burst", add(boss.location, { x: Math.cos(a) * 1.6, y: 2.2, z: Math.sin(a) * 1.6 }), TSB);
@@ -1779,7 +1635,6 @@ function obitoAI(boss, t, dist, p2) {
     return 110;
   }
   if (dist < 4.5) {
-    // the Six Paths staff
     api.anim(boss, "animation.aegis.sword_spin");
     system.runTimeout(() => api.isValid(boss) && (impactFx(boss.dimension, boss.location, TSB, 1.6), blast(boss, boss.location, 4.5, p2 ? 22 : 16, 2.4)), 6);
     return 60;
@@ -1793,7 +1648,6 @@ function obitoAI(boss, t, dist, p2) {
     return 120;
   }
   if (r < 0.7) {
-    // the war fan's gale
     api.anim(boss, "animation.aegis.sword_overhead");
     coneBlast(boss, t, 10, 0.65, 14, [0.9, 0.85, 0.75], "aegis:wind_gust", (e) => {
       const d = dirTo(boss, e);
@@ -1805,9 +1659,7 @@ function obitoAI(boss, t, dist, p2) {
   return 120;
 }
 
-// ---- Kaguya Ōtsutsuki ----
 function hairBind(boss) {
-  // her hair lashes out and binds everyone around her
   api.anim(boss, "animation.aegis.both_palms");
   for (const e of victims(boss, boss.location, 15)) {
     const a = chest(boss);
@@ -1821,7 +1673,6 @@ function hairBind(boss) {
 function kaguyaAI(boss, t, dist, p2) {
   const r = Math.random();
   if (r < 0.15) {
-    // Dimension Shift: she drags everyone near her into another world — up into the sky and down again
     const players = playersAround(boss.dimension, boss.location, 30, boss);
     if (players.length) {
       api.anim(boss, "animation.aegis.both_palms");
@@ -1841,7 +1692,6 @@ function kaguyaAI(boss, t, dist, p2) {
     return 130;
   }
   if (dist < 4.5) {
-    // Eight Trigrams Vacuum Palm
     api.anim(boss, "animation.aegis.palm_thrust");
     system.runTimeout(() => {
       if (!api.isValid(boss) || !api.isValid(t)) return;
@@ -1853,14 +1703,12 @@ function kaguyaAI(boss, t, dist, p2) {
     return 60;
   }
   if (r < 0.45) {
-    // All-Killing Ash Bones: bones that crumble whoever they strike
     api.anim(boss, "animation.aegis.palm_thrust");
     fan(boss, t, p2 ? 6 : 4, 0.14, { noOrb: true, speed: 1.6, maxAge: 22, damage: 12, radius: 1.3, knock: 0.3, fire: 0, trail: "aegis:slash",
       burst: "aegis:edo_ash", color: [0.95, 0.94, 0.9], hitRadius: 1.2, power: 0.5, effects: [["wither", 80, 1]] });
     return 90;
   }
   if (r < 0.65) {
-    // Expansive Truth-Seeking Ball: slow and huge — run!
     warnAll(boss, boss.location, 40, "§fExpansive Truth-Seeking Ball", "§7run from it!");
     api.anim(boss, "animation.aegis.both_palms");
     chargeFx(boss, GODDESS, 24, "aegis.charge");
@@ -1869,7 +1717,6 @@ function kaguyaAI(boss, t, dist, p2) {
       turn: 0.04 }), 24);
     return 150;
   }
-  // Yomotsu Hirasaka: she steps through a portal and strikes from behind
   api.particle(boss.dimension, "aegis:cine_swirl", boss.location, GODDESS);
   teleportStrike(boss, t, 16, GODDESS);
   return 90;
@@ -1910,7 +1757,7 @@ const CHALLENGE_LINES = {
   onoki: "Hmph, young people these days… You want to fight an old man? Beat me and I'll reward you. Oof, my back…",
   hanzo: "You seek to challenge Hanzō of the Salamander? Defeat me and be rewarded. Fail, and the poison takes you.",
 };
-const fights = new Map(); // boss id -> { lastFoe: tick }
+const fights = new Map();
 const GUARD_FOES = new Set(["aegis:hostile_ninja", "aegis:akatsuki"]);
 
 export const isCalm = (e) => {
@@ -1943,7 +1790,6 @@ function rewardText(id) {
   return `§f${[...sure, `${LEGEND_SHARDS[id] ?? "4–5"} XP Shards`, "Ryō"].join("§7, §f")}${maybe.length ? `§7 — and maybe: §f${maybe.join("§7, §f")}` : ""}`;
 }
 
-// Back to waiting: healed, calm, phase two undone.
 export function makeCalm(boss, line) {
   const id = memberOf(boss);
   phase2.delete(boss.id);
@@ -1954,24 +1800,18 @@ export function makeCalm(boss, line) {
   susanoo.delete(boss.id);
   try {
     for (const c of boss.dimension.getEntities({ tags: [`aegis_lclone_${boss.id}`] })) c.remove();
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   for (const ef of ["strength", "speed", "resistance", "invisibility", "slowness", "weakness", "levitation", "slow_falling", "regeneration"]) {
     try {
       boss.removeEffect(ef);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   heal(boss, 1e6);
   try {
     boss.addTag("aegis_calm");
     boss.setDynamicProperty("aegis:state", "calm");
     boss.triggerEvent(VILLAINS.has(id) ? "aegis:calm_madara" : "aegis:calm");
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (line) for (const p of playersAround(boss.dimension, boss.location, 48, boss)) p.sendMessage(line);
 }
 
@@ -2000,9 +1840,7 @@ async function challengeMenu(player, boss) {
   let hp = 800;
   try {
     hp = Math.round(boss.getComponent("minecraft:health").effectiveMax);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const rec = Math.max(30, Math.round(hp / 12 / 5) * 5);
   const r = await new MessageFormData()
     .title(`§l${L.name}`)
@@ -2031,14 +1869,12 @@ const nearestFoe = (boss, r) => {
   }
 };
 
-// While calm: guard the area. Returns the cooldown (ticks).
 export function calmUpdate(boss) {
   const id = memberOf(boss);
   const L = LEGENDS[id];
   if (!L) return 40;
   if (VILLAINS.has(id)) {
-    if (!BACKERS.has(id)) return 60; // Kaguya cares for no one
-    // Madara (and Orochimaru, and Obito) back the rogues: enemy ninja near them grow stronger
+    if (!BACKERS.has(id)) return 60;
     try {
       for (const e of boss.dimension.getEntities({ location: boss.location, maxDistance: 16 })) {
         if (!GUARD_FOES.has(e.typeId)) continue;
@@ -2046,16 +1882,13 @@ export function calmUpdate(boss) {
         eff(e, "resistance", 90, 0);
         api.particle(e.dimension, "aegis:cine_ring", e.location, [0.55, 0.2, 0.9]);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     return 60;
   }
   const near = nearestFoe(boss, 20);
   if (!near) return 40;
   const { foe, dist } = near;
   if (dist < 3.5) {
-    // a burst of chakra that only hits the enemy ninja
     api.anim(boss, "animation.aegis.palm_thrust");
     impactFx(boss.dimension, boss.location, L.color, 1);
     try {
@@ -2065,9 +1898,7 @@ export function calmUpdate(boss) {
         const d = dirTo(boss, e);
         api.knockback(e, d.x, d.z, 1.8, 0.4);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     return 50;
   }
   api.anim(boss, "animation.aegis.palm_thrust");
@@ -2076,7 +1907,6 @@ export function calmUpdate(boss) {
   return 60;
 }
 
-// Second phase at half health.
 function enterPhase2(boss, id) {
   const L = LEGENDS[id];
   phase2.add(boss.id);
@@ -2090,52 +1920,45 @@ function enterPhase2(boss, id) {
     showTitle(p, `${L.name}`, { subtitle: `§7${L.phase}!`, fadeInDuration: 2, stayDuration: 40, fadeOutDuration: 10 });
   }
   if (id === "tsunade") {
-    // Creation Rebirth: heals half her health once
     try {
       const h = boss.getComponent("minecraft:health");
       h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + h.effectiveMax * 0.5));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   if (id === "sasuke" || id === "madara") {
     const model = api.spawnFx(boss.dimension, "aegis:susanoo", undefined, boss.location);
     if (model) susanoo.set(boss.id, model);
   }
   if (id === "gaara") {
-    // the Shukaku Shield: a wall of sand rises round him
     for (let a = 0; a < 12; a++) api.particle(boss.dimension, "aegis:earth_burst", add(boss.location, { x: Math.cos(a / 1.9) * 2, y: 0.5, z: Math.sin(a / 1.9) * 2 }));
     sfx(boss.dimension, "dig.sand", boss.location, 2, 0.5);
   }
   if (id === "zabuza") clones(boss, L.skin, "§bZabuza §7(Water Clone)", 2, "aegis:water_splash");
-  if (id === "killer_bee") eff(boss, "regeneration", 200, 1); // the Eight-Tails' chakra
+  if (id === "killer_bee") eff(boss, "regeneration", 200, 1);
   if (id === "orochimaru") {
-    // he sheds his skin: a new body, healed
     heal(boss, (boss.getComponent("minecraft:health")?.effectiveMax ?? 1100) * 0.25);
     api.particle(boss.dimension, "aegis:smoke_puff", boss.location);
     for (const p of playersAround(boss.dimension, boss.location, 48, boss)) p.sendMessage("§5Orochimaru§7 sheds his skin — a fresh body!");
   }
   if (id === "tobirama") clones(boss, L.skin, "§9Tobirama §7(Shadow Clone)", 2);
-  if (id === "hashirama") eff(boss, "regeneration", 200, 1); // Sage Mode
+  if (id === "hashirama") eff(boss, "regeneration", 200, 1);
   if (id === "obito") {
-    heal(boss, (boss.getComponent("minecraft:health")?.effectiveMax ?? 2600) * 0.15); // the Six Paths' Yang
+    heal(boss, (boss.getComponent("minecraft:health")?.effectiveMax ?? 2600) * 0.15);
     truthSeekingBalls(boss, undefined, 0);
   }
   if (id === "kaguya") hairBind(boss);
   if (id === "hanzo") {
-    // a burst of venom
     for (let a = 0; a < 8; a++) api.particle(boss.dimension, "aegis:beast_mist", add(boss.location, { x: Math.cos(a) * 2.5, y: 0.8, z: Math.sin(a) * 2.5 }), VENOM);
     blast(boss, boss.location, 5, 8, 1.5, (e) => eff(e, "poison", 100, 1));
   }
 }
 
-// Runs every AI tick (twice a second): phase change + phase-2 aura.
 export function legendTick(boss) {
   const id = boss.getDynamicProperty("aegis:member");
   const L = LEGENDS[id];
   if (!L) return;
-  if (boss.getDynamicProperty("aegis:state") === undefined) return makeCalm(boss); // legends from before v1.54, spawn eggs
-  if (isCalm(boss)) return heal(boss, 4 + (boss.getComponent("minecraft:health")?.effectiveMax ?? 800) * 0.01); // waiting: always fresh
+  if (boss.getDynamicProperty("aegis:state") === undefined) return makeCalm(boss);
+  if (isCalm(boss)) return heal(boss, 4 + (boss.getComponent("minecraft:health")?.effectiveMax ?? 800) * 0.01);
   const now = system.currentTick;
   const f = fights.get(boss.id) ?? { lastFoe: now };
   if (playersAround(boss.dimension, boss.location, 40, boss).length) f.lastFoe = now;
@@ -2145,31 +1968,24 @@ export function legendTick(boss) {
   try {
     const h = boss.getComponent("minecraft:health");
     hp = h.currentValue / h.effectiveMax;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (!phase2.has(boss.id) && hp <= 0.5) enterPhase2(boss, id);
   if (id === "madara" && hp <= 0.12 && !reformed.has(boss.id)) edoReform(boss);
   if (phase2.has(boss.id)) aura(boss, L.color, id === "naruto" || id === "killer_bee");
   if (id === "hanzo") {
     try {
-      if (boss.getEffect("poison")) boss.removeEffect("poison"); // the salamander's master is immune to its venom
-    } catch {
-      /* ignore */
-    }
-    // Salamander's Venom: in the second phase, poison seeps from him onto anyone close
+      if (boss.getEffect("poison")) boss.removeEffect("poison");
+    } catch {}
     if (phase2.has(boss.id)) for (const e of victims(boss, boss.location, 2.8)) eff(e, "poison", 40, 0);
   }
 }
 
-// Picks and runs a move; returns the cooldown in ticks.
 export function updateLegend(boss, target, dist) {
   const id = boss.getDynamicProperty("aegis:member");
   if (!LEGENDS[id] || !target) return 40;
   return AI[id](boss, target, dist, phase2.has(boss.id));
 }
 
-// Keeps Sasuke's Susanoo wrapped around him.
 function tickSusanoo() {
   for (const [bid, model] of [...susanoo]) {
     const boss = world.getEntity(bid);
@@ -2185,9 +2001,7 @@ function tickSusanoo() {
     }
     try {
       model.teleport(boss.location, { rotation: { x: 0, y: boss.getRotation().y } });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -2195,13 +2009,12 @@ export function initLegends(helpers) {
   api = helpers;
   system.runInterval(tickSusanoo, 1);
 
-  // Entrance
   world.afterEvents.entitySpawn.subscribe(({ entity }) => {
     if (entity.typeId !== "aegis:legend") return;
     system.runTimeout(() => {
       if (!api.isValid(entity)) return;
       const L = LEGENDS[entity.getDynamicProperty("aegis:member")];
-      if (!L || entity.getDynamicProperty("aegis:state") !== "fighting") return; // a calm legend arrives quietly
+      if (!L || entity.getDynamicProperty("aegis:state") !== "fighting") return;
       impactFx(entity.dimension, entity.location, L.color, 2.5);
       sfx(entity.dimension, "aegis.transform", entity.location, 2, 1.1);
       for (const p of playersAround(entity.dimension, entity.location, 48, entity)) {
@@ -2210,7 +2023,6 @@ export function initLegends(helpers) {
     }, 3);
   });
 
-  // Gaara — Shield of Sand: the sand often blocks a blow outright (more often behind the Shukaku Shield).
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
     if (hurtEntity.typeId !== "aegis:legend" || damage <= 0) return;
     try {
@@ -2229,14 +2041,12 @@ export function initLegends(helpers) {
     if (by?.typeId === "minecraft:player") by.onScreenDisplay?.setActionBar("§6The sand blocks your attack!");
   });
 
-  // Talk to a legend that's waiting → its challenge.
   world.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
     if (target?.typeId !== "aegis:legend" || !isCalm(target)) return;
-    if (target.hasTag?.("aegis_bells")) return void player.sendMessage("§bKakashi§f: The bells? Come and take them — with the intent to kill. §8(hit him)"); // v1.63
+    if (target.hasTag?.("aegis_bells")) return void player.sendMessage("§bKakashi§f: The bells? Come and take them — with the intent to kill. §8(hit him)");
     system.run(() => challengeMenu(player, target).catch(() => {}));
   });
 
-  // Shadow clones vanish in a puff of smoke when hit (no loot, no XP).
   world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
     if (hurtEntity.typeId !== "aegis:hostile_ninja") return;
     let clone = false;
@@ -2251,7 +2061,6 @@ export function initLegends(helpers) {
     system.run(() => api.isValid(hurtEntity) && hurtEntity.remove());
   });
 
-  // Defeat: signature drops + announcement
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     if (deadEntity.typeId !== "aegis:legend") return;
     let id;
@@ -2271,9 +2080,7 @@ export function initLegends(helpers) {
       if (Math.random() > chance) continue;
       try {
         deadEntity.dimension.spawnItem(new ItemStack(item, n), deadEntity.location);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     for (const c of deadEntity.dimension.getEntities({ tags: [`aegis_lclone_${deadEntity.id}`] })) c.remove();
     fights.delete(deadEntity.id);

@@ -1,11 +1,3 @@
-// Cursed Spirit Manipulation (Geto's technique) — of no clan. Every curse you exorcise is absorbed (up to 12), and
-// you can release them to fight for you.
-//   Release            release your strongest stored curse: it fights for you for 30 s.
-//   Absorb             swallow a weakened curse in front of you (40% health or less) on the spot.
-//   Cursed Swarm       (Grade 2) release up to four at once.
-//   Maximum: Uzumaki   (Grade 1) compress every stored curse into one spiralling blast: 10 + 3 for each curse.
-// (An NPC Geto keeps a few curses in him for ever, and his Uzumaki always compresses four.)
-
 import { V, eye, look, fx, sound, task, foes, mid, anim, COLOR, bar, tell, getProp, setProp, health, alive, isPlayer, ground, aimed, bump, removeFx, rayEnd } from "./core.js";
 import { hurt } from "./combat.js";
 import { addXp } from "./grades.js";
@@ -14,11 +6,11 @@ import { spawnServant } from "./servants.js";
 import { deathHooks, CURSE_XP } from "./curses.js";
 
 export const MAX_SPIRITS = 12;
-const ABSORBABLE = ["jjk:fly_head", "jjk:lanky_curse", "jjk:mouth_curse", "jjk:eye_curse"]; // weakest -> strongest
+const ABSORBABLE = ["jjk:fly_head", "jjk:lanky_curse", "jjk:mouth_curse", "jjk:eye_curse"];
 const NAMES = { "jjk:fly_head": "Grade 4", "jjk:lanky_curse": "Grade 3", "jjk:mouth_curse": "Grade 2", "jjk:eye_curse": "Grade 1" };
 
 export function spiritsOf(p) {
-  if (!isPlayer(p)) return ["jjk:mouth_curse", "jjk:lanky_curse", "jjk:mouth_curse", "jjk:eye_curse", "jjk:lanky_curse", "jjk:mouth_curse"]; // an NPC Geto never runs out
+  if (!isPlayer(p)) return ["jjk:mouth_curse", "jjk:lanky_curse", "jjk:mouth_curse", "jjk:eye_curse", "jjk:lanky_curse", "jjk:mouth_curse"];
   const raw = getProp(p, "spirits", "");
   return raw ? raw.split(",").filter((t) => ABSORBABLE.includes(t)) : [];
 }
@@ -42,7 +34,6 @@ function takeStrongest(p) {
   return t;
 }
 
-// exorcising a curse absorbs it
 deathHooks.push((dead, p) => {
   if (!p || getProp(p, "technique") !== "cursed_spirit" || !ABSORBABLE.includes(dead.typeId)) return;
   if (absorb(p, dead.typeId)) bar(p, `§6Absorbed a ${NAMES[dead.typeId]} curse §7(${spiritsOf(p).length}/${MAX_SPIRITS})`, 30);

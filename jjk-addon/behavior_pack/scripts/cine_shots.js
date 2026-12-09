@@ -1,20 +1,6 @@
-// The cinematics' shot lists — Hollow Purple and every Domain Expansion, one each. Pure data (no imports), so the
-// storyboards can be rendered offline from exactly what the game plays (tools/cine_board.py).
-//
-// Positions are [f, r, h]: blocks in FRONT of the caster, to the caster's RIGHT, and ABOVE the caster's feet, taken
-// when the technique starts. Times are game ticks (20 a second). A shot with ease = 0 is a cut; with ease > 0 the
-// camera glides there over that many seconds.
-//   shots   the camera            text    titles (title, sub, stay ticks)        fades   fade to a colour and back
-//   fog     the fog its watchers see from fogAt on (resource_pack/fogs; a domain's stays while you're inside it)
-//   shakes  camera shakes         fx      particles in the world (id, at, size)  sounds  sounds in the world
-// The caster watches from tick 0; the players it's done to watch from `victim` on (a domain is already opening around
-// them; Blue and Red are already out) until `victimEnd` (default: the end). Every domain cinematic: the hand sign -> DOMAIN EXPANSION -> a flash in the domain's colour
-// at 22 -> the domain revealed -> its name at 40 -> a last shot -> the camera comes back at `length`.
-
 const SIGN = (colour, jp = "§f領域展開") => ({ t: 2, title: `${colour}§lDOMAIN EXPANSION`, sub: jp, stay: 16 });
 
 export const CINE = {
-  // Gojo — Unlimited Void: the hand sign, a push in on his face, a white-out, then the void: endless stars.
   void: {
     name: "Unlimited Void", length: 62, victim: 24, fog: "void", fogAt: 22, color: [0.55, 0.8, 1],
     shots: [
@@ -39,7 +25,6 @@ export const CINE = {
     sounds: [{ t: 0, id: "beacon.activate", pitch: 1.4 }, { t: 21, id: "beacon.power", pitch: 0.6, volume: 1.4 }, { t: 24, id: "mob.warden.sonic_charge", pitch: 0.6 }],
   },
 
-  // Sukuna — Malevolent Shrine: looking up at him, the shrine rising behind, the world filling with cuts.
   shrine: {
     name: "Malevolent Shrine", length: 62, victim: 24, fog: "shrine", fogAt: 22, color: [1, 0.2, 0.18],
     shots: [
@@ -66,7 +51,6 @@ export const CINE = {
       { t: 26, id: "item.trident.throw", pitch: 1.6 }, { t: 32, id: "item.trident.throw", pitch: 1.4 }, { t: 38, id: "item.trident.throw", pitch: 1.7 }],
   },
 
-  // Megumi — Chimera Shadow Garden: the shadow spreads across the ground, the world sinks into ink.
   garden: {
     name: "Chimera Shadow Garden", length: 62, victim: 24, fog: "garden", fogAt: 22, color: [0.45, 0.25, 0.75],
     shots: [
@@ -90,7 +74,6 @@ export const CINE = {
     sounds: [{ t: 0, id: "mob.wolf.growl", pitch: 0.7 }, { t: 12, id: "bubble.pop", pitch: 0.5, volume: 1.4 }, { t: 21, id: "mob.wither.spawn", pitch: 1.3, volume: 0.6 }],
   },
 
-  // Naoya — Time Cell Moon Palace: frame-by-frame cuts round him (24 a second), a white-out, the moon.
   moon: {
     name: "Time Cell Moon Palace", length: 62, victim: 24, fog: "moon", fogAt: 22, color: [0.92, 0.94, 1],
     shots: [
@@ -122,7 +105,6 @@ export const CINE = {
       { t: 16, id: "random.click", pitch: 1.8 }, { t: 21, id: "beacon.power", pitch: 1.6 }, { t: 30, id: "mob.phantom.swoop", pitch: 2 }],
   },
 
-  // Jogo — Coffin of the Iron Mountain: the ground cracks and smoulders, an orange flash, the volcano.
   volcano: {
     name: "Coffin of the Iron Mountain", length: 62, victim: 24, fog: "volcano", fogAt: 22, color: [1, 0.5, 0.12],
     shots: [
@@ -149,7 +131,6 @@ export const CINE = {
       { t: 26, id: "mob.ghast.fireball", pitch: 0.6 }, { t: 34, id: "fire.ignite", pitch: 0.6 }],
   },
 
-  // Mahito — Self-Embodiment of Perfection: his hands up close, the dark, then a slow circle round him.
   perfection: {
     name: "Self-Embodiment of Perfection", length: 62, victim: 24, fog: "perfection", fogAt: 22, color: [0.42, 0.5, 0.95],
     shots: [
@@ -173,7 +154,6 @@ export const CINE = {
     sounds: [{ t: 0, id: "mob.zombie.unfect", pitch: 0.6 }, { t: 21, id: "mob.elderguardian.curse", pitch: 1.2, volume: 0.6 }, { t: 40, id: "mob.zombie.unfect", pitch: 0.5 }],
   },
 
-  // Hakari — Idle Death Gamble: the reels spin (four cuts round him), a green flash, the pachinko parlour.
   jackpot: {
     name: "Idle Death Gamble", length: 62, victim: 24, fog: "jackpot", fogAt: 22, color: [0.4, 1, 0.55],
     shots: [
@@ -201,8 +181,6 @@ export const CINE = {
       { t: 22, id: "random.click", pitch: 1.5 }, { t: 24, id: "random.levelup", pitch: 1.4 }, { t: 30, id: "random.orb", pitch: 1.8 }],
   },
 
-  // Dagon (a Cursed Spirit of the sea) — Horizon of the Captivating Skandha: the sign from the left, the tide rising round
-  // their feet at ground level, a flash of sea-blue, then from behind them out to a horizon without end, and the swarm.
   tides: {
     name: "Horizon of the Captivating Skandha", length: 62, victim: 24, fog: "tides", fogAt: 22, color: [0.35, 0.65, 1],
     shots: [
@@ -229,8 +207,6 @@ export const CINE = {
       { t: 21, id: "ambient.underwater.enter", pitch: 0.8, volume: 1.4 }, { t: 26, id: "random.splash", pitch: 0.5 }, { t: 34, id: "mob.fish.flop" }],
   },
 
-  // Yuta — Authentic Mutual Love: the sign with Rika's ring, Rika rising behind him, a pink-white flash, then from
-  // high above a field of katanas planted in the ground under a grey sky, and a last look at the ring.
   love: {
     name: "Authentic Mutual Love", length: 62, victim: 24, fog: "love", fogAt: 22, color: [1, 0.86, 0.95],
     shots: [
@@ -258,8 +234,6 @@ export const CINE = {
       { t: 26, id: "item.trident.throw", pitch: 0.7 }, { t: 30, id: "item.trident.hit", pitch: 1.4 }],
   },
 
-  // Kenjaku — Womb Profusion: the sign, the stitches across the forehead, a dark magenta flash, the womb opening wide
-  // round him from below, and the first curses being born at his feet.
   womb: {
     name: "Womb Profusion", length: 62, victim: 24, fog: "womb", fogAt: 22, color: [0.86, 0.45, 0.62],
     shots: [
@@ -286,8 +260,6 @@ export const CINE = {
       { t: 26, id: "mob.warden.heartbeat", pitch: 0.8 }, { t: 46, id: "mob.zombie.say", pitch: 0.5 }],
   },
 
-  // Gojo — Hollow Purple: from behind as Blue and Red close in, face to face between them, from the side as they merge
-  // in front of him, a purple flash, alongside it as it tears away, and back behind him down the empty path.
   purple: {
     name: "Hollow Purple", length: 50, victim: 6, victimEnd: 22, fog: "purple", fogAt: 13, color: [0.72, 0.36, 1],
     shots: [

@@ -1,11 +1,3 @@
-// M1 combos — basic attacks that chain. Land hits within 1.4 s of each other and they build a combo:
-//   bare hands (or anything that isn't a blade):  jab → cross → roundhouse kick → rising uppercut (finisher)
-//   swords, kunai, axes:                          slash → backhand → leaping chop (finisher)
-// Every hit plays its own animation and sound and pulls you a step toward the target so the next one connects.
-// Fists are buffed: each hit adds bonus damage (more with the Taijutsu stat); the finisher hits hardest, launches the
-// target back and staggers them. Blades already hit hard, so their combo adds a small bonus on the finisher only.
-//   /scriptevent aegis:m1 off | on   — turn your own combo animations off / on (damage bonus stays)
-
 import { world, system } from "@minecraft/server";
 import { getStat, meleeDamageFactor } from "./levels.js";
 import { boostHit, isEcho, healBack, scriptedHit, capBeastHit } from "./dmgutil.js";
@@ -13,7 +5,7 @@ import { bijuuMeleeBonus } from "./bijuu.js";
 import { titleMeleeMultiplier, titleStrikeMultiplier, titleFinisherMultiplier } from "./titles.js";
 import { backstabMultiplier } from "./fun.js";
 
-const WINDOW = 28; // ticks between hits to keep the combo going
+const WINDOW = 28;
 const FISTS = [
   { anim: "m1_jab", bonus: 2 },
   { anim: "m1_cross", bonus: 2 },
@@ -28,7 +20,7 @@ const BLADE = [
 const BLADES = /sword|kunai|kusanagi|samehada|kubikiribocho|hiramekarei|kiba|nuibari|shibuki|chakra_blades|totsuka|gunbai|chakra_rod|kabutowari|adamantine_staff|six_paths_staff|nunchaku|_axe$|trident|mace/;
 
 let api;
-const combo = new Map(); // player id -> { step, tick, target }
+const combo = new Map();
 
 function heldId(player) {
   try {
@@ -53,13 +45,9 @@ function onHit(player, target, damage) {
   api.sound(dim, move.finisher ? "aegis.hit_heavy" : blade ? "aegis.slash" : "aegis.hit", at, move.finisher ? 1.3 : 0.9, 0.95 + (c.step % 3) * 0.08);
   if (!blade) api.particle(dim, "aegis:slash", at, [1, 0.95, 0.8]);
 
-  // bonus damage: fists scale with Taijutsu.
-  // A bigger hit is applied as (this hit + bonus) so it lands inside the hurt cooldown; a weaker one is healed back.
   const bonus = Math.round(move.bonus * (blade ? 1 : 1 + getStat(player, "taijutsu") / 100));
-  // …and in Tailed Beast Mode every hit carries the beast's chakra
-  // (v1.60: half the jutsu growth; v1.61: beasts capped; v1.62: the titles of legend)
   const titles = titleMeleeMultiplier(player) * titleStrikeMultiplier(player, target) * (move.finisher ? titleFinisherMultiplier(player) : 1) *
-    backstabMultiplier(player, target); // (v1.63: +25% from behind)
+    backstabMultiplier(player, target);
   const total = capBeastHit(target, (damage + bonus + bijuuMeleeBonus(player, target)) * meleeDamageFactor(player) * titles);
   if (total > damage) boostHit(target, damage, total, player);
   else healBack(target, damage - total);
@@ -70,18 +58,14 @@ function onHit(player, target, damage) {
     api.knockback(target, d.x, d.z, 1.5, 0.45);
     try {
       target.addEffect("slowness", 20, { amplifier: 2, showParticles: false });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(dim, "aegis:cine_ring", { x: at.x, y: target.location.y + 0.1, z: at.z }, [1, 0.9, 0.7]);
     api.particle(dim, "aegis:dust", target.location);
     try {
       player.runCommand("camerashake add @s 0.25 0.15 positional");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   } else if (gap > 1.6) {
-    api.knockback(player, d.x, d.z, 0.35, 0); // step in so the next hit connects
+    api.knockback(player, d.x, d.z, 0.35, 0);
   }
 }
 
@@ -93,9 +77,7 @@ export function initM1(helpers) {
     if (p?.typeId !== "minecraft:player" || !api.isValid(hurtEntity) || !api.canBeHit(hurtEntity, p)) return;
     try {
       onHit(p, hurtEntity, damage);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   system.runInterval(() => {
     const now = system.currentTick;

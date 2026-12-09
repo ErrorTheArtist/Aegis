@@ -1,24 +1,3 @@
-// Fun & games (v1.63).
-//   Hit combos      — every hit you land within 2.5 s of the last one counts; the counter shows on your action bar
-//                     (10, 25, 50 and 100 hits get a callout). Just for the thrill — there's nothing to farm.
-//   Kill streaks    — defeat enemies within 6 s of each other: Double Kill, Triple Kill, Quadra Kill, Ninja Rampage
-//                     (5), Unstoppable (8), Legendary Shinobi (12). From the second kill on, every kill of the streak
-//                     pays +10% XP per step (+100% at most); Legendary Shinobi also drops a Mystery Scroll.
-//   Backstab        — melee from behind an enemy hits 25% harder (m1.js).
-//   Mystery Scroll  — right-click to unroll it: a random reward (Ryō, XP Shards, a jutsu scroll, ramen, ninja tools…
-//                     rarely a Bloodline Reroll Scroll or a jackpot).
-//   Treasure Toad   — every 6–10 minutes a golden toad hops out near someone and runs for it. Catch it within a minute:
-//                     Ryō, a Mystery Scroll and maybe an XP Shard.
-//   Eating contest  — Ramen Shop → Eating Contest: as many bowls as you can in 30 seconds. Prizes, a personal best and
-//                     a server record.
-//   Emotes          — Shinobi Record → Fun & Games → Emotes.
-//   A Thousand Years of Death — the Jutsu Sensei's prank jutsu.
-// Rewards follow the server's economy (questRyo / price). Admins switch the toads and the streak callouts off in
-// Server Settings.
-//   /scriptevent aegis:fun                 — your fun stats
-//   /scriptevent aegis:fun toad            — a Treasure Toad near you (admins)
-//   /scriptevent aegis:fun mystery [n]     — Mystery Scrolls (admins)
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -32,8 +11,8 @@ export const MYSTERY = "aegis:mystery_scroll";
 export const CONTEST_RAMEN = "aegis:contest_ramen";
 export const TOAD = "aegis:treasure_toad";
 export const CONTEST_SECONDS = 30;
-const STATS = "aegis:fun"; // player: { toads, bowls, bells, streak, combo, contests, scrolls }
-const RECORD = "aegis:ramen_record"; // world: { name, bowls }
+const STATS = "aegis:fun";
+const RECORD = "aegis:ramen_record";
 const TOADS_OFF = "aegis:toads_off";
 const CALLS_OFF = "aegis:streak_calls_off";
 const ENEMY = new Set(["aegis:hostile_ninja", "aegis:akatsuki", "aegis:legend", "aegis:juubi",
@@ -41,9 +20,6 @@ const ENEMY = new Set(["aegis:hostile_ninja", "aegis:akatsuki", "aegis:legend", 
 
 let api;
 
-// ---------------------------------------------------------------------------
-// Settings and stats
-// ---------------------------------------------------------------------------
 export const toadsOn = () => world.getDynamicProperty(TOADS_OFF) !== true;
 export const setToads = (on) => world.setDynamicProperty(TOADS_OFF, on ? undefined : true);
 export const streakCallsOn = () => world.getDynamicProperty(CALLS_OFF) !== true;
@@ -61,9 +37,7 @@ export function bumpFun(p, key, by = 1, best = false) {
   s[key] = best ? Math.max(s[key] ?? 0, by) : (s[key] ?? 0) + by;
   try {
     p.setDynamicProperty(STATS, JSON.stringify(s));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return s[key];
 }
 export function ramenRecord() {
@@ -78,15 +52,11 @@ function give(p, id, n = 1) {
   let left = new ItemStack(id, n);
   try {
     left = p.getComponent("minecraft:inventory")?.container?.addItem(left);
-  } catch {
-    /* fall through: drop it */
-  }
+  } catch {}
   if (left) {
     try {
       p.dimension.spawnItem(left, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 function takeAll(p, id) {
@@ -99,9 +69,7 @@ function takeAll(p, id) {
       n += it.amount;
       inv.setItem(i, undefined);
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return n;
 }
 function useHeld(p, id) {
@@ -129,10 +97,7 @@ const ownerOf = (e) => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// Hit combos
-// ---------------------------------------------------------------------------
-const combos = new Map(); // player id -> { n, tick }
+const combos = new Map();
 const COMBO_GAP = 50;
 const comboColor = (n) => (n >= 50 ? "§d" : n >= 25 ? "§c" : n >= 10 ? "§6" : "§e");
 export function noteHit(p) {
@@ -153,10 +118,7 @@ export const comboOf = (p) => {
   return c && system.currentTick - c.tick <= COMBO_GAP ? c.n : 0;
 };
 
-// ---------------------------------------------------------------------------
-// Kill streaks
-// ---------------------------------------------------------------------------
-const streaks = new Map(); // player id -> { n, tick, crowned }
+const streaks = new Map();
 const STREAK_GAP = 120;
 export const CALLS = { 2: "§eDouble Kill!", 3: "§6Triple Kill!", 4: "§cQuadra Kill!", 5: "§4Ninja Rampage!", 8: "§5Unstoppable!", 12: "§dLegendary Shinobi!" };
 function isEnemy(e) {
@@ -200,9 +162,6 @@ export function noteKill(p, dead) {
   return n;
 }
 
-// ---------------------------------------------------------------------------
-// Backstab (m1.js): melee from behind hits 25% harder
-// ---------------------------------------------------------------------------
 export function backstabMultiplier(attacker, target) {
   if (attacker?.typeId !== "minecraft:player" || !target || target.id === attacker.id) return 1;
   try {
@@ -211,7 +170,7 @@ export function backstabMultiplier(attacker, target) {
     const l = Math.hypot(to.x, to.z);
     const lv = Math.hypot(v.x, v.z);
     if (l < 0.01 || lv < 0.01) return 1;
-    if ((v.x * to.x + v.z * to.z) / (l * lv) > -0.5) return 1; // not behind (within 120° of where it's looking)
+    if ((v.x * to.x + v.z * to.z) / (l * lv) > -0.5) return 1;
   } catch {
     return 1;
   }
@@ -220,14 +179,10 @@ export function backstabMultiplier(attacker, target) {
   return 1.25;
 }
 
-// ---------------------------------------------------------------------------
-// Mystery Scrolls
-// ---------------------------------------------------------------------------
 const JUTSU_POOL = ["aegis:fireball_scroll", "aegis:water_dragon_scroll", "aegis:wind_scroll", "aegis:chidori_scroll", "aegis:earth_wall_scroll",
   "aegis:clone_scroll", "aegis:sphere_scroll", "aegis:flash_scroll", "aegis:substitution_scroll", "aegis:phoenix_scroll", "aegis:mud_river_scroll",
   "aegis:thousand_years_scroll"];
 const nice = (id) => id.replace("aegis:", "").replace(/_scroll$/, "").split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
-// [weight, give(p) → what it was, rare?]
 export const PRIZES = [
   [26, (p) => { const r = questRyo(1000); addRyo(p, r, true); return `§6${fmtRyo(r)}`; }],
   [10, (p) => { const r = questRyo(4000); addRyo(p, r, true); return `§6a pile of Ryō: ${fmtRyo(r)}`; }],
@@ -279,11 +234,8 @@ export function openMystery(p) {
   return true;
 }
 
-// ---------------------------------------------------------------------------
-// Treasure Toad
-// ---------------------------------------------------------------------------
-const toads = new Map(); // toad id -> { until, near, dim }
-let nextToad = 1200 * 3; // the first one a few minutes after the server starts
+const toads = new Map();
+let nextToad = 1200 * 3;
 const TOAD_SECONDS = 60;
 export function spawnToad(near, dist = 12) {
   const dim = near.dimension;
@@ -328,9 +280,7 @@ function toadTick() {
     if (now > t.until + 40) {
       try {
         toad.remove();
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   if (!toadsOn() || toads.size || now < nextToad) return;
@@ -352,10 +302,7 @@ export function caughtToad(p, toad) {
   world.sendMessage(`§6✦ ${p.name}§6 caught a Treasure Toad! §8(${n} so far)`);
 }
 
-// ---------------------------------------------------------------------------
-// The eating contest (Ramen Shop)
-// ---------------------------------------------------------------------------
-const contests = new Map(); // player id -> { start, end, bowls }
+const contests = new Map();
 export const contestFee = () => price(300);
 export const contestPrize = (bowls) => (bowls >= 10 ? questRyo(bowls * bowls * 12) : 0);
 export const inContest = (p) => contests.has(p.id);
@@ -424,9 +371,6 @@ export function finishContest(p) {
   return bowls;
 }
 
-// ---------------------------------------------------------------------------
-// Emotes and the Fun & Games page (Shinobi Record)
-// ---------------------------------------------------------------------------
 export const EMOTES = [
   ["nice_guy", "§aNice Guy Pose", "Might Guy's thumbs-up — teeth sparkle included"],
   ["wave", "§eWave", "hello there"],
@@ -486,13 +430,9 @@ export async function funMenu(p, back) {
   return back?.();
 }
 
-// ---------------------------------------------------------------------------
-// The prank jutsu
-// ---------------------------------------------------------------------------
 export function makeFunJutsu(helpers) {
   api = helpers;
   return {
-    // Hidden Leaf Secret Technique: A Thousand Years of Death — two fingers, from behind, and up they go.
     "aegis:thousand_years_scroll": { name: "A Thousand Years of Death", cost: 10, cooldown: 200, cast(p) {
       let t;
       try {
@@ -516,15 +456,12 @@ export function makeFunJutsu(helpers) {
         api.sound(t.dimension, "mob.cat.hit", t.location, 1.2, 1.6);
         if (t.typeId === "minecraft:player") showTitle(t, "§d§l!!!", { subtitle: "§7A THOUSAND YEARS OF DEATH!", fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 8 });
         p.onScreenDisplay?.setActionBar("§dA Thousand Years of Death!");
-      }, 6); // (on the animation's thrust)
+      }, 6);
       return true;
     } },
   };
 }
 
-// ---------------------------------------------------------------------------
-// Setup
-// ---------------------------------------------------------------------------
 export function initFun(helpers) {
   api = helpers;
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
@@ -540,9 +477,7 @@ export function initFun(helpers) {
     try {
       if (deadEntity.typeId === TOAD) return caughtToad(p, deadEntity);
       if (isEnemy(deadEntity)) noteKill(p, deadEntity);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
     if (p?.typeId === "minecraft:player" && itemStack?.typeId === MYSTERY) openMystery(p);

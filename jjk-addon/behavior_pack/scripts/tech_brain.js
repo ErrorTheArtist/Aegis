@@ -1,14 +1,3 @@
-// Brain Transplant (Kenjaku's technique) — of no clan, and the rarest of them. You move from body to body, and keep
-// the techniques of the bodies you've worn.
-//   Anti-Gravity System    (a borrowed body's technique) everything in front of you (10 blocks) is thrown away and
-//                          lifted: 8 damage.
-//   Borrowed Body          for 60 s a spare body waits: the first blow that leaves you at a fifth of your health or
-//                          less, you move into it — full health, and a moment untouchable. Once.
-//   Gravity Crush          (Grade 2) gravity crushes the spot you look at (radius 5): 20 damage, and they're pinned
-//                          (Slowness V for 3 s).
-//   Womb Profusion         (Grade 1) Domain Expansion: a womb of curses. 3 damage a second; every 1.5 s a curse is
-//                          born and strikes someone inside (10), and everyone is drawn towards its centre.
-
 import { world } from "@minecraft/server";
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, foes, inCone, knock, effect, alive, isPlayer, health, aimed, ground, rayEnd, shake, title, bar } from "./core.js";
 import { hurt } from "./combat.js";
@@ -117,9 +106,6 @@ export function initBrain() {
       fx(hurtEntity.dimension, "jjk:smoke", hurtEntity.location, COLOR.dark, 1.4);
       sound(hurtEntity.dimension, "random.totem", hurtEntity.location, 0.6, 0.6);
       title(hurtEntity, "§d§lBORROWED BODY", "§7You moved into your spare body", 20);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
-  // (old marks are swept by summon.js)
 }

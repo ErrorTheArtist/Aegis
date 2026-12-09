@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Offline previews for Tailed Beast Mode: the player wearing each Jinchūriki cloak, and the transformation storyboard.
-
-  python3 tools/jin_preview.py sheet -o cloaks.png                 # every beast, V1 and mastered, front and back
-  python3 tools/jin_preview.py sheet -o kurama.png --beast kurama --form 2.6   # mid-transformation (tails sprouting)
-  python3 tools/jin_preview.py story -o story.png --beast kurama    # the transformation cinematic, shot by shot
-  python3 tools/jin_preview.py story -o frame.png --beast kurama --tick 74
-
-Uses the renderer in tools/cine_preview.py; the cloak follows the player's bones the way an attachable does
-(the player's animation on root/waist/body/head/arms/legs, the cloak's own form + sway animations on top).
-"""
 import argparse
 import json
 import math
@@ -35,8 +25,6 @@ def anims():
 
 
 def combined(model, layers):
-    """A constant 'animation' for `model`: per bone, the sum of every layer's rotation/position, product of scales.
-    layers: [(anim, t, bone filter or None)]."""
     bones = {}
     for b in model.bones:
         name = b["name"]
@@ -75,7 +63,6 @@ def cloak_models(bid, gold):
 
 
 def glow_quads(glow, anim, place):
-    """The additive layer, approximated: bright texels drawn as faint translucent quads."""
     out = []
     for pts, col, face, a in CP.model_quads(glow, anim, 0, place):
         lum = max(col)
@@ -102,7 +89,7 @@ def sheet(args):
     player = CP.humanoid(CP.NPC / f"{args.skin}.png")
     beasts = [args.beast] if args.beast else BEASTS
     forms = [False, True] if not args.only else [args.only == "mastered"]
-    views = [(2.6, 2.0, 1.55, 1.15), (-2.9, -1.4, 2.0, 1.2)]   # (f, r, h, look h): front-right, back-left
+    views = [(2.6, 2.0, 1.55, 1.15), (-2.9, -1.4, 2.0, 1.2)]
     if args.view:
         views = [tuple(float(x) for x in v.split(",")) for v in args.view.split(";")]
     cw, ch = 240, 260
@@ -122,15 +109,12 @@ def sheet(args):
     print("wrote", args.out)
 
 
-# ---------------------------------------------------------------------------
-# The transformation storyboard (reads behavior_pack/scripts/jin_shots.js)
-# ---------------------------------------------------------------------------
 def story_frame(E, A, player, bid, gold, tick, w=480, h=270):
     key = "MASTERED" if gold else "FERAL"
     shots = E[key]["SHOTS"]
     pos, look, name = CP.camera_at(shots, tick)
     t = tick / 20
-    lag = E["EQUIP_LAG"] / 20      # the cloak goes on a moment before the cinematic starts
+    lag = E["EQUIP_LAG"] / 20
     place = CP.placer(0, 0, 0)
     quads = scene(A, player, bid, gold, t, t + lag, t + lag, E[key]["ANIM"], place)
     img = CP.render(CP.Camera(pos, look, w, h), [quads], sky=((30, 10, 12), (70, 30, 26)) if not gold else ((40, 30, 8), (90, 70, 30)))

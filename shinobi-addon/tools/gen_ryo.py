@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Ryō note item (100 Ryō, auto-deposited into the wallet) and the switch from emerald drops to Ryō notes.
-Run from the shinobi-addon folder:  python3 tools/gen_ryo.py
-"""
 import json
 import sys
 from pathlib import Path
@@ -21,7 +18,6 @@ def w(path, obj):
         f.write("\n")
 
 
-# --- icon: a small stack of banknotes with a gold seal -----------------------------
 img = G.new()
 for k, (dx, dy) in enumerate(((10, 30), (4, 20), (-2, 10))):
     G.shape(img, lambda d, dx=dx, dy=dy: d.rounded_rectangle([18 + dx, 30 + dy, 110 + dx, 82 + dy], radius=6, fill=255),
@@ -45,7 +41,6 @@ atlas = json.loads(atlas_p.read_text())
 atlas["texture_data"]["aegis_ryo"] = {"textures": "textures/items/aegis/ryo"}
 w(atlas_p, atlas)
 
-# --- enemies drop Ryō notes instead of emeralds -------------------------------------
 n = 0
 for p in (BP / "loot_tables" / "entities").glob("*.json"):
     txt = p.read_text()

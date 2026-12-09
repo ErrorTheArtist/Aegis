@@ -1,9 +1,3 @@
-// Disaster Flames (Jogo's technique) — of no clan. Volcanic heat, made into a technique.
-//   Ember Insects                    three burning insects fly out and burst on what they touch.
-//   Fire Stream                      a cone of fire in front of you for a second.
-//   Maximum: Meteor                  (Grade 2) a burning mountain falls on the enemy you aim at.
-//   Coffin of the Iron Mountain      (Grade 1) Domain Expansion: the inside of a volcano. Everyone burns.
-
 import { V, eye, look, fx, sound, task, aimed, foes, inCone, mid, anim, COLOR, spawnFx, removeFx, tp, valid, alive, ground, rayEnd } from "./core.js";
 import { hurt } from "./combat.js";
 import { expand, registerDomain } from "./domains.js";
@@ -12,9 +6,7 @@ import { projectile } from "./projectile.js";
 const burn = (e, secs) => {
   try {
     e.setOnFire(secs, true);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 };
 
 function embers(p) {

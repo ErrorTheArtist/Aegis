@@ -1,8 +1,6 @@
-// The five techniques added in 1.2: Projection Sorcery, Disaster Flames, Idle Transfiguration, Idle Death Gamble and
-// Cursed Spirit Manipulation — what each move really does, their domains, and whose side a servant curse is on.
 import { H, mkPlayer, spawn, tick, fire, use, check, done, world } from "./harness.mjs";
 await import("./main.mjs");
-world.setDynamicProperty("jjk:cinematics", false); // (moves back to back: no cinematics here — test9 plays them)
+world.setDynamicProperty("jjk:cinematics", false);
 const T = await import("./techniques.mjs");
 const E = await import("./energy.mjs");
 const Gr = await import("./grades.mjs");
@@ -38,7 +36,6 @@ const mob = (type, at, max = 400) => {
 };
 const last = (e) => e._dmgLog.at(-1)?.amount ?? 0;
 
-// --- Projection Sorcery (Zen'in) ----------------------------------------------------------------------------------
 check("Projection Sorcery is a Zen'in technique", T.TECHNIQUES.projection.clan === "zenin");
 reset("projection");
 const passed = mob("minecraft:zombie", { x: 0, y: 64, z: 4 });
@@ -80,7 +77,6 @@ check("Time Cell Moon Palace: whoever moves is torn apart", mover._dmgLog.length
   JSON.stringify([mover._dmgLog.length, still._dmgLog.length]));
 check("…its own barrier", H.entities.some((e) => e._valid && e.typeId === "jjk:domain_dome" && e._events.includes("jjk:as_moon")));
 
-// --- Disaster Flames -----------------------------------------------------------------------------------------------
 reset("disaster_flames");
 const aimedAt = mob("minecraft:zombie", { x: 0, y: 64, z: 10 });
 const beside = mob("minecraft:zombie", { x: 3, y: 64, z: 12 });
@@ -105,7 +101,6 @@ await tick(41);
 check("Coffin of the Iron Mountain: sure-hit damage and burning", roasted._dmgLog.length >= 2 && roasted._fire > 0);
 check("…inside a volcano", H.entities.some((e) => e._valid && e.typeId === "jjk:domain_dome" && e._events.includes("jjk:as_volcano")));
 
-// --- Idle Transfiguration ------------------------------------------------------------------------------------------
 reset("idle_transfiguration");
 const touched = mob("minecraft:zombie", { x: 0, y: 64, z: 3 });
 await use(p, "jjk:idle_soul_touch");
@@ -126,11 +121,10 @@ await use(p, "jjk:self_embodiment");
 await tick(170);
 const perSecond = last(soul);
 check("Self-Embodiment of Perfection: touched every second, slowed and sick", soul._dmgLog.length >= 8 && !!soul.getEffect("nausea"));
-await tick(Math.round(D.KINDS.perfection.ticks * D.DOMAIN_TIME) - 170 + 15); // (a domain lasts 30% longer than its listed time)
+await tick(Math.round(D.KINDS.perfection.ticks * D.DOMAIN_TIME) - 170 + 15);
 check("…and the final touch when it runs its full course (12 vs 3)", Math.abs(last(soul) / perSecond - 4) < 0.01, JSON.stringify(soul._dmgLog.slice(-2)));
 check("…a dome of its own", H.entities.some((e) => e.typeId === "jjk:domain_dome" && e._events.includes("jjk:as_perfection")));
 
-// --- Idle Death Gamble ---------------------------------------------------------------------------------------------
 reset("idle_death_gamble");
 const real = Math.random;
 const lucky = mob("minecraft:zombie", { x: 0, y: 64, z: 5 });
@@ -147,12 +141,12 @@ check("Shutter Doors: damage and slowness", shut._dmgLog.length === 1 && !!shut.
 
 reset("idle_death_gamble");
 const bystander = mob("minecraft:zombie", { x: 3, y: 64, z: 0 });
-Math.random = () => 0.9; // the reels miss...
+Math.random = () => 0.9;
 await use(p, "jjk:idle_death_gamble_domain");
 await tick(41);
 check("Idle Death Gamble: no jackpot yet — the reels spin on", p._msgs.some((m) => m.includes("no luck")) && !G.inJackpot(p) && !!D.domainOf(p));
 check("…and it never hurts anyone", bystander._dmgLog.length === 0);
-Math.random = () => 0.1; // ...then hit
+Math.random = () => 0.1;
 await tick(40);
 Math.random = real;
 check("JACKPOT: the domain closes, with no burnout", G.inJackpot(p) && !D.domainOf(p) && D.burnedOut(p) === 0 && p._titles.some((t) => t.includes("JACKPOT")));
@@ -168,7 +162,6 @@ C.hurt(p, lucky2, 10);
 check("…+25% damage for 20 s", !G.inJackpot(p) && Math.abs(jackpotHit / last(lucky2) - 1.25) < 0.01, JSON.stringify(lucky2._dmgLog));
 check("…and everyone hears about it", H.worldMsgs.some((m) => m.includes("JACKPOT")));
 
-// --- Cursed Spirit Manipulation ------------------------------------------------------------------------------------
 reset("cursed_spirit");
 p._props["jjk:spirits"] = "";
 const prey = mob("jjk:mouth_curse", { x: 0, y: 64, z: 3 }, 20);
@@ -212,7 +205,6 @@ const ce1 = E.getCE(p);
 await use(p, "jjk:uzumaki");
 check("…with nothing stored it refuses (and costs nothing)", E.getCE(p) === ce1 && T.cooldownLeft(p, "uzumaki") === 0);
 
-// --- whose side a summoned curse is on ---------------------------------------------------------------------------------
 reset("cursed_spirit");
 const geto = S.spawnSorcerer(dim, "geto", { x: 0, y: 64, z: 20 });
 const victim = mkPlayer("Victim", { x: 0, y: 64, z: 26 });
@@ -228,7 +220,6 @@ const mine = Sv.spawnServant(p, "jjk:mouth_curse", { x: 1, y: 64, z: 1 });
 check("a player's servant curse: villains can hit it, its owner and Jujutsu High can't", core.canHit(geto, mine) && !core.canHit(p, mine) && !core.canHit(gojo, mine));
 check("…and Jujutsu High doesn't hunt it", S.targetOf(gojo)?.id !== mine.id);
 
-// --- the Record and the cast know them ---------------------------------------------------------------------------------
 for (const t of ["projection", "disaster_flames", "idle_transfiguration", "idle_death_gamble", "cursed_spirit"]) {
   const moves = Object.keys(T.TECHNIQUES[t].moves);
   check(`${t}: four moves, the last a domain or a Maximum at Grade 1`, moves.length === 4 && T.TECHNIQUES[t].moves[moves[3]].grade === 4);

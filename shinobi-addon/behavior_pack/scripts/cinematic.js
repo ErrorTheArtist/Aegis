@@ -1,16 +1,8 @@
-// Cinematic effects (inspired by anime transformation sequences):
-//  - transformCinematic: camera orbit + lightning pillars + debris + anime flames → cut to black →
-//    reveal with a burst, coloured sky, spinning ground vortex and lightning streaks.
-//  - beastAwakenFx: Tailed Beast awakening / rage.
-//  - impactFx: shockwave ring, debris, flames, screen shake and a boom for big hits.
-//  - aura: the vortex + streaks that stay under you while transformed.
-// Uses /camera, /camerashake, /fog and /inputpermission through the script API (no cheats needed).
-
 import { world, system } from "@minecraft/server";
 import { showTitle } from "./hud.js";
 import { spawnLayered } from "./particles.js";
 
-const busy = new Set(); // players currently in a cinematic
+const busy = new Set();
 
 function cmd(entity, command) {
   try {
@@ -18,20 +10,16 @@ function cmd(entity, command) {
   } catch {
     try {
       entity.runCommandAsync(command);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-const fx = spawnLayered; // with its layers — see particles.js
+const fx = spawnLayered;
 
 export function sfx(dim, id, loc, volume = 1, pitch = 1) {
   try {
     dim.playSound(id, loc, { volume, pitch });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 const valid = (e) => {
@@ -50,9 +38,7 @@ export function shake(dim, pos, intensity = 0.3, seconds = 0.5, radius = 24) {
     for (const p of dim.getPlayers({ location: pos, maxDistance: radius })) {
       cmd(p, `camerashake add @s ${Math.min(4, intensity).toFixed(2)} ${seconds.toFixed(2)} positional`);
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function camera(p, pos, facing, ease = 0) {
@@ -77,7 +63,6 @@ function popFog(p, tag) {
   cmd(p, `fog @s remove ${tag}`);
 }
 
-// Spinning vortex + lightning streaks around an entity (call every few ticks).
 export function aura(entity, color, strong = false) {
   if (!valid(entity)) return;
   const dim = entity.dimension;
@@ -85,7 +70,6 @@ export function aura(entity, color, strong = false) {
   if (strong || Math.random() < 0.5) fx(dim, "aegis:cine_bolt", add(entity.location, { x: 0, y: 1.1, z: 0 }), color);
 }
 
-// Shockwave for big hits.
 export function impactFx(dim, pos, color = [1, 0.5, 0.1], power = 1) {
   fx(dim, "aegis:cine_ring", pos, color);
   fx(dim, "aegis:cine_flame", add(pos, { x: 0, y: 0.6, z: 0 }), color);
@@ -101,7 +85,6 @@ export function impactFx(dim, pos, color = [1, 0.5, 0.1], power = 1) {
   shake(dim, pos, 0.12 * power, 0.25 + 0.15 * power, 10 + power * 8);
 }
 
-// Elemental wind-up while a jutsu charges: vortex under the feet, chakra streaks and puffs.
 export function chargeFx(player, color, ticks = 12, sound) {
   if (!valid(player)) return;
   if (sound) sfx(player.dimension, sound, player.location, 1.2, 1);
@@ -117,14 +100,12 @@ export function chargeFx(player, color, ticks = 12, sound) {
   system.runTimeout(() => valid(player) && fx(player.dimension, "aegis:cine_flame", add(player.location, { x: 0, y: 1, z: 0 }), color), Math.max(0, ticks - 2));
 }
 
-// Quick cast flourish for regular jutsu.
 export function castFx(player, color, sound) {
   if (!valid(player)) return;
   fx(player.dimension, "aegis:cine_ring", player.location, color);
   if (sound) sfx(player.dimension, sound, player.location, 1, 1);
 }
 
-// Tailed Beast awakening / rage: lightning pillars, vortex, tinted sky for nearby players, roar.
 export function beastAwakenFx(boss, color) {
   if (!valid(boss)) return;
   const dim = boss.dimension;
@@ -135,9 +116,7 @@ export function beastAwakenFx(boss, color) {
   let players = [];
   try {
     players = dim.getPlayers({ location: center, maxDistance: 48 });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   const tag = `aegis_beast_${Math.floor(Math.random() * 1e6)}`;
   for (const p of players) pushFog(p, fogFor(color), tag);
   for (let t = 0; t < 50; t += 3) {
@@ -159,10 +138,6 @@ export function beastAwakenFx(boss, color) {
   }, 120);
 }
 
-/**
- * Full transformation sequence (≈4.5s). Locks movement, takes over the camera, then gives it back.
- * opts: { color: [r,g,b], title, subtitle, fog (name), keepFogTicks }
- */
 export function transformCinematic(player, opts) {
   if (!valid(player) || busy.has(player.id)) return false;
   busy.add(player.id);
@@ -192,10 +167,7 @@ export function transformCinematic(player, opts) {
   cmd(player, "inputpermission set @s movement disabled");
   try {
     player.playAnimation("animation.aegis.power_up", { controller: "aegis_cinematic", blendOutTime: 0.3 });
-  } catch {
-    /* ignore */
-  }
-  // Phase 1 (0–36): orbiting camera, lightning pillars, debris, anime flames, rising charge.
+  } catch {}
   camera(player, at(35, 4.6, 1.8), chest);
   run(() => camera(player, at(-10, 4.0, 1.4), chest, 1.2), 2);
   run(() => camera(player, at(-55, 3.4, 1.0), head, 1.0), 26);
@@ -214,13 +186,11 @@ export function transformCinematic(player, opts) {
     }, t);
   }
   run(() => shake(dim, base, 0.25, 1.6, 16), 4);
-  // Phase 2 (36–46): cut to black.
   run(() => {
     cmd(player, `camera @s fade time 0.25 0.4 0.6 color 0 0 0`);
     sfx(dim, "aegis.boom", base, 2, 0.7);
   }, 36);
   run(() => camera(player, at(0, 2.9, 1.0), head), 44);
-  // Phase 3 (46+): reveal.
   run(() => {
     pushFog(player, fog, tag);
     sfx(dim, "aegis.transform", base, 2.2, 1);
@@ -252,13 +222,11 @@ export function transformCinematic(player, opts) {
 }
 
 export const inCinematic = (p) => busy.has(p?.id);
-// Lets other cinematics (jutsu clashes) reserve a player so two sequences never fight over the camera.
 export function setCinematicBusy(id, on) {
   if (on) busy.add(id);
   else busy.delete(id);
 }
 
-// Safety: if a player leaves mid-cinematic, give everything back when they return.
 world.afterEvents.playerSpawn.subscribe(({ player }) => {
   busy.delete(player.id);
   cmd(player, "camera @s clear");

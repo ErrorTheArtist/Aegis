@@ -1,11 +1,8 @@
-// Running a multiplayer server by itself: the vanilla bans (bans.js), the welcome, the spawn sanctuary, newcomer and
-// respawn protection, Daily Blessings, grade tags, tips (server.js), item clears, the Top Sorcerers board and the server
-// events (upkeep.js) — and the Record's This Server page, the Admin Panel's automation page and the commands.
 import { H, mkPlayer, spawn, tick, fire, use, check, done, world, system, answers, inv } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 await import("./main.mjs");
 world.setDynamicProperty("jjk:cinematics", false);
-world.setDynamicProperty("jjk:curse_path", false); // (everyone a sorcerer here: the path choice is test11's)
+world.setDynamicProperty("jjk:curse_path", false);
 const E = await import("./energy.mjs");
 const Gr = await import("./grades.mjs");
 const C = await import("./combat.mjs");
@@ -23,7 +20,6 @@ function sorcerer(name, loc, tech = "boogie", xp = 0) {
 }
 const CURSES = /^jjk:(fly_head|lanky_curse|mouth_curse|eye_curse)$/;
 
-// --- vanilla bans -----------------------------------------------------------------------------------------------------
 const p = sorcerer("Yuji", { x: 0, y: 64, z: 0 });
 const admin = sorcerer("Admin", { x: 0, y: 64, z: -30 });
 admin.addTag("jjk_admin");
@@ -74,7 +70,6 @@ const loaf = spawn("minecraft:item", { x: 3, y: 64, z: 4 }); loaf._item = new It
 for (const e of [boots, loaf]) await fire("w.entitySpawn", { entity: e });
 check("a banned item dropped on the ground vanishes", !boots._valid && loaf._valid);
 
-// --- the spawn sanctuary ------------------------------------------------------------------------------------------------
 const s = SV.sanctuary();
 check("the sanctuary sits on the world spawn, 24 blocks wide", s && s.x === 5000.5 && s.z === 5000.5 && s.r === 24, JSON.stringify(s));
 const host = sorcerer("Host", { x: 5003, y: 64, z: 5002 }, "limitless", 40000);
@@ -122,7 +117,6 @@ await say(admin, "jjk:auto", "sanctuary on");
 host.location = { x: 5100, y: 64, z: 5000 };
 await tick(11);
 
-// --- joining: the welcome, newcomer protection, the MOTD, respawns -------------------------------------------------------
 await say(admin, "jjk:motd", "Be nice — and exorcise curses!");
 const n = mkPlayer("Newbie", { x: 0, y: 64, z: 10 });
 await fire("w.playerSpawn", { player: n, initialSpawn: true });
@@ -156,7 +150,6 @@ check("the MOTD on every join — no second welcome or kit", n._msgs.some((m) =>
 await fire("w.playerSpawn", { player: n, initialSpawn: false });
 check("respawning: 5 s in which nothing can hurt you", n.getEffect("resistance")?.amplifier === 4 && n.getEffect("resistance").duration > 90);
 
-// --- the Daily Blessing -------------------------------------------------------------------------------------------------
 const d = sorcerer("Daily", { x: 0, y: 64, z: 20 });
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 let x0 = Gr.xpOf(d);
@@ -171,7 +164,6 @@ check("day 7 in a row: +60% and a Cursed Womb", SV.dailyBlessing(d) && Gr.xpOf(d
 d._props["jjk:daily_day"] = day(Date.now() - 3 * 86400000);
 check("a missed day starts the streak again", SV.dailyBlessing(d) && d._props["jjk:daily_streak"] === 1);
 
-// --- grade tags, tips -----------------------------------------------------------------------------------------------------
 await tick(101);
 check("every player's grade above their name", d.nameTag === "§7Grade 4§r\n§fDaily", JSON.stringify(d.nameTag));
 Gr.setXp(d, 15000);
@@ -183,7 +175,6 @@ check("…and off when switched off", d.nameTag === "Daily");
 const t1 = SV.tip();
 check("tips in chat, one after another", H.worldMsgs.at(-1).includes(t1) && SV.tip() !== t1);
 
-// --- dropped-item clears --------------------------------------------------------------------------------------------------
 const lying = spawn("minecraft:item", { x: 30, y: 64, z: 30 }); lying._item = new ItemStack("minecraft:dirt");
 const justDropped = spawn("minecraft:item", { x: 31, y: 64, z: 30 }); justDropped._item = new ItemStack("minecraft:cobblestone");
 for (const e of [lying, justDropped]) await fire("w.entitySpawn", { entity: e });
@@ -198,7 +189,6 @@ check("…and 10 s before", H.worldMsgs.some((m) => m.includes("10s")));
 await tick(220);
 check("…then cleared", H.worldMsgs.some((m) => m.includes("Cleared") || m.includes("No dropped items")) && U._upkeep.clearState.next > now() + 10000);
 
-// --- the Top Sorcerers board -----------------------------------------------------------------------------------------------
 U._upkeep.boardTick();
 const sb = world.scoreboard;
 check("Top Sorcerers on the sidebar, best first", sb.getObjectiveAtDisplaySlot("Sidebar")?.objective?.id === "jjk_top" && sb.getObjectiveAtDisplaySlot("Sidebar").sortOrder === 1);
@@ -208,10 +198,9 @@ U._upkeep.boardTick();
 check("…and gone when switched off", !sb.getObjectiveAtDisplaySlot("Sidebar"));
 await say(admin, "jjk:auto", "board on");
 
-// --- server events ---------------------------------------------------------------------------------------------------------
 for (const e of H.entities) if (CURSES.test(e.typeId) || e.typeId === "jjk:finger_bearer") e._valid = false;
 const hunter = sorcerer("Hunter", { x: 300, y: 64, z: 300 }, "shrine", 2000);
-host.location = { x: 5003, y: 64, z: 5002 }; // (in the sanctuary: never picked)
+host.location = { x: 5003, y: 64, z: 5002 };
 await tick(11);
 H.worldMsgs.length = 0;
 check("a curse outbreak", U.startEvent("outbreak") === "outbreak" && H.worldMsgs.some((m) => m.includes("CURSE OUTBREAK")));
@@ -222,7 +211,7 @@ check("…but never in the sanctuary", around(5000.5, 5000.5, 30).length === 0);
 check("…the CE bar counts down", E.hudLine(hunter).includes("OUTBREAK"), E.hudLine(hunter));
 const prey = spawn("jjk:fly_head", { x: 302, y: 64, z: 300 });
 x0 = Gr.xpOf(hunter);
-const rnd = Math.random; Math.random = () => 0.999; // (the kill counts as a punch: no Black Flash, which pays its own 15 XP)
+const rnd = Math.random; Math.random = () => 0.999;
 prey.applyDamage(999, { cause: "entityAttack", damagingEntity: hunter });
 await tick(1);
 Math.random = rnd;
@@ -233,7 +222,7 @@ check("…and the top exorcist wins a Cursed Womb", inv(hunter).includes("jjk:cu
 check("a Special Grade hunt: a Finger Bearer near a Grade 2+ sorcerer, announced", U.startEvent("hunt") === "hunt"
   && H.entities.some((e) => e._valid && e.typeId === "jjk:finger_bearer") && H.worldMsgs.some((m) => m.includes("SPECIAL GRADE HUNT")));
 for (const e of H.entities) if (e.typeId === "jjk:finger_bearer") e._valid = false;
-Gr.setXp(d, 0); // (nobody outside the sanctuary is Grade 1 now)
+Gr.setXp(d, 0);
 check("a villain raid with nobody Grade 1 becomes an outbreak", U.startEvent("raid") === "outbreak");
 U._upkeep.evState.until = now();
 await tick(21);
@@ -250,23 +239,20 @@ U._upkeep.evState.until = now();
 await tick(21);
 check("…the next one is lined up", U.eventInfo().includes("Special Grade Hunt"), U.eventInfo());
 
-// --- the Record and the Admin Panel ------------------------------------------------------------------------------------------
 globalThis.formLog = [];
-answers.push({ selection: 7 }, { canceled: true }); // (This Server: after Settings and Credits)
+answers.push({ selection: 7 }, { canceled: true });
 await use(hunter, "jjk:jujutsu_record");
 await tick(2);
 const page = formLog.find((f) => f.t === "§5This Server");
 check("Record -> This Server: the rules, the sanctuary, the bans, events, the Top Sorcerers", !!page && ["Be nice", "Sanctuary", "Banned", "Server events", "Top Sorcerers"]
   .every((x) => page.b.includes(x)), page?.b);
 hunter.addTag("jjk_admin");
-// 3 ban groups, then welcome, sanctuary, newcomer, daily, tags, tips, clears, board, events; then the two sliders
 answers.push({ selection: 8 }, { selection: 5 }, { formValues: [false, true, true, true, true, true, true, true, false, true, true, true, 32, 15] });
 await use(hunter, "jjk:jujutsu_record");
 await tick(3);
 check("Admin Panel -> Server automation: bans, every part, the radius and the event timer", !B.groupOn("armour") && B.groupOn("redstone") && !SV.on("tips")
   && SV.on("tags") && SV.sanctuary()?.r === 32 && world.getDynamicProperty("jjk:events_every") === 15);
 
-// --- commands -------------------------------------------------------------------------------------------------------------------
 await say(hunter, "jjk:sanctuary", "here 16");
 check("/scriptevent jjk:sanctuary here 16", SV.sanctuary().x === 300 && SV.sanctuary().r === 16);
 await say(hunter, "jjk:sanctuary", "spawn");

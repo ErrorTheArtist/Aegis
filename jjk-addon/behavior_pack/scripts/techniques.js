@@ -1,15 +1,3 @@
-// Innate techniques: who gets what, the move items, and what happens when you right-click one.
-//
-// Every player is born into a clan and awakens an innate technique on their first join. The great clans' techniques
-// are inherited by blood (see clans.js): nobody outside the Gojo clan can awaken Limitless, and so on.
-// A technique belongs to whoever awakened it — its moves refuse to work for anyone else.
-// Each technique has four moves: two from the start, the third at Grade 2 and its domain (or Maximum) at Grade 1.
-// Everyone (but Heavenly Restriction) also learns Simple Domain at Grade 2 and Reverse Cursed Technique at
-// Semi-Grade 1. Move items are locked in your inventory and kept when you die; new ones appear as you're promoted.
-// A Cursed Womb rerolls your technique — always into a different one your clan's blood allows.
-// Cursed Spirits (paths.js) awaken a disaster instead, and get the curse's own powers (curse_powers.js) in place of
-// Simple Domain and Reverse Cursed Technique.
-
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import {
   getProp, setProp, bump, bar, tell, title, sound, fx, mid, anim, COLOR, health, alive, effect, gameMode, isSafe, withMove,
@@ -113,10 +101,9 @@ export const TECHNIQUES = {
     blurb: "Move from body to body and keep what each could do — anti-gravity, a spare body to cheat death — and the Womb Profusion." },
 };
 for (const [id, t] of Object.entries(TECHNIQUES)) {
-  t.rarity = rarityOf(id); // from the clan tables (clans.js)
-  t.curseRarity = id in CURSE_POOL ? `§4Cursed Spirits · ${Math.round(curseChance(id))}%` : null; // (what a curse sees)
+  t.rarity = rarityOf(id);
+  t.curseRarity = id in CURSE_POOL ? `§4Cursed Spirits · ${Math.round(curseChance(id))}%` : null;
 }
-// each technique's cursed energy colour (the flare when you cast one of its moves)
 const RGB = {
   limitless: COLOR.blue, shrine: COLOR.red, ten_shadows: COLOR.shadow, heavenly: COLOR.gold, projection: COLOR.white, cursed_speech: COLOR.teal,
   blood: COLOR.blood, disaster_flames: COLOR.fire, idle_death_gamble: COLOR.green, cursed_spirit: [0.85, 0.4, 0.9],
@@ -127,8 +114,8 @@ const RGB = {
   ice_formation: [0.7, 0.92, 1], brain_transplant: [0.86, 0.45, 0.62],
 };
 for (const [id, t] of Object.entries(TECHNIQUES)) t.rgb = RGB[id] ?? COLOR.ce;
-nameKinds(Object.fromEntries(Object.entries(TECHNIQUES).map(([id, t]) => [id, `${t.c}${t.name}`]))); // (what Mahoraga adapts to)
-for (const [id, t] of Object.entries(TECHNIQUES)) t.clan = BOUND[id] ?? null; // the clan whose blood it runs in (null: any)
+nameKinds(Object.fromEntries(Object.entries(TECHNIQUES).map(([id, t]) => [id, `${t.c}${t.name}`])));
+for (const [id, t] of Object.entries(TECHNIQUES)) t.clan = BOUND[id] ?? null;
 
 const universal = {
   simple_domain: { name: "Simple Domain", cost: 25, cd: 25, grade: G.TWO, universal: true, run: (p) => (startSimpleDomain(p), true),
@@ -148,9 +135,7 @@ function rct(p) {
   for (const e of ["poison", "wither", "fatal_poison"]) {
     try {
       p.removeEffect(e);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   anim(p, "heal");
   fx(p.dimension, "jjk:aura", p.location, COLOR.green, 2);
@@ -159,25 +144,20 @@ function rct(p) {
   return true;
 }
 
-// item id -> move (with its technique)
 export const MOVES = {};
 for (const [tech, t] of Object.entries(TECHNIQUES)) for (const [id, m] of Object.entries(t.moves)) MOVES[id] = { ...m, tech };
 for (const [id, m] of Object.entries(universal)) MOVES[id] = { ...m, tech: null };
 for (const [id, m] of Object.entries(CURSE_MOVES)) MOVES[id] = { ...m, tech: null };
 export const UNIVERSAL = universal;
-bindMoves(MOVES, TECHNIQUES); // (Copy reads them)
+bindMoves(MOVES, TECHNIQUES);
 export { CURSE_MOVES };
-// The rarity a player sees for their technique (a curse sees the curse odds).
 export const rarityFor = (p, id) => (isCurse(p) && TECHNIQUES[id]?.curseRarity) || TECHNIQUES[id]?.rarity || "";
 
 export const techniqueOf = (p) => getProp(p, "technique");
 export const moveCost = (p, m) => Math.round((m.cost === "domain" ? maxCE(p) * DOMAIN_COST : m.cost * (inOwnDomain(p) ? OWN_DOMAIN.cost : 1))
   * vowMult(p, "ce"));
-// The strong moves hit harder than their listed damage: Grade 2 and Semi-Grade 1 moves ×1.3, Grade 1 and up ×1.4
-// (a domain's own strength is its sure-hit instead).
 export const moveBoost = (m) => (m.cost === "domain" ? 1 : m.grade >= G.ONE ? 1.4 : m.grade >= G.TWO ? 1.3 : 1);
 
-// The move items this player should be holding right now.
 export function itemsFor(p) {
   const tech = TECHNIQUES[techniqueOf(p)];
   if (!tech) return [];
@@ -194,13 +174,10 @@ function lockedStack(id) {
   try {
     s.lockMode = ItemLockMode.inventory;
     s.keepOnDeath = true;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return s;
 }
 
-// Gives missing move items (and the Record); removes move items that aren't yours (after a reroll).
 export function syncItems(p) {
   if (!alive(p) || !techniqueOf(p)) return [];
   let inv;
@@ -217,7 +194,7 @@ export function syncItems(p) {
     if (!it?.typeId?.startsWith("jjk:")) continue;
     const id = it.typeId.slice(4);
     if (!(id in MOVES) && id !== "jujutsu_record") continue;
-    if (!want.has(id) || have.has(id)) inv.setItem(i, undefined); // not yours, or a duplicate
+    if (!want.has(id) || have.has(id)) inv.setItem(i, undefined);
     else have.add(id);
   }
   const added = [];
@@ -230,9 +207,7 @@ export function syncItems(p) {
         continue;
       }
       added.push(id);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return added;
 }
@@ -240,7 +215,6 @@ export function syncItems(p) {
 export function setTechnique(p, id, why = "awaken") {
   const t = TECHNIQUES[id];
   if (!t) return false;
-  // a clan technique runs in its clan's blood: whoever is given it (by an admin) joins that clan
   if (t.clan && clanOf(p) !== t.clan) setProp(p, "clan", t.clan);
   if (!clanOf(p)) ensureClan(p);
   setProp(p, "technique", id);
@@ -248,9 +222,7 @@ export function setTechnique(p, id, why = "awaken") {
   if (id === "heavenly") {
     try {
       p.removeEffect("resistance");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   syncItems(p);
   const clan = CLANS[clanOf(p)];
@@ -266,9 +238,7 @@ export function setTechnique(p, id, why = "awaken") {
   if (id === "limitless" || id === "shrine") {
     try {
       world.sendMessage(`§6✦ §f${p.name} §7was born with ${t.c}${t.name}§7!`);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return true;
 }
@@ -280,11 +250,8 @@ export function awaken(p) {
   return setTechnique(p, rollTechnique(clan));
 }
 
-// ---------------------------------------------------------------------------
-// Using a move
-// ---------------------------------------------------------------------------
-const cooldowns = new Map(); // player id -> { item id: Date.now() when ready }
-const nagged = new Map(); // player id -> tick of the last "recharging" message
+const cooldowns = new Map();
+const nagged = new Map();
 export const cooldownLeft = (p, id) => Math.max(0, ((cooldowns.get(p.id) ?? {})[id] ?? 0) - Date.now()) / 1000;
 export function resetCooldowns(p) {
   cooldowns.delete(p.id);
@@ -294,12 +261,10 @@ function startCooldown(p, id, secs, overlay = true) {
   secs *= clanCooldown(p) * vowMult(p, "cd") * (inOwnDomain(p) ? OWN_DOMAIN.cd : 1);
   c[id] = Date.now() + secs * 1000;
   cooldowns.set(p.id, c);
-  if (!overlay) return; // (a second art has no item of its own to grey out)
+  if (!overlay) return;
   try {
     p.startItemCooldown?.(`jjk_${id}`, Math.round(secs * 20));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 function nag(p, text) {
   const last = nagged.get(p.id) ?? -99;
@@ -308,7 +273,6 @@ function nag(p, text) {
   bar(p, text, 30);
 }
 
-// A move, or (alt: sneak + right-click) its second art: a cursed tool's alt, with a cooldown of its own (key "<id>~alt").
 export function useMove(p, id, alt = false) {
   const base = MOVES[id];
   if (!base || (alt && !base.alt)) return false;
@@ -316,15 +280,13 @@ export function useMove(p, id, alt = false) {
   const key = alt ? `${id}~alt` : id;
   if (!creditsIntact()) return nag(p, tamperedLine()), false;
   const tech = techniqueOf(p);
-  // a technique belongs to whoever awakened it: no one else can use its moves
   if (m.tech && m.tech !== tech) return nag(p, `§cOnly a sorcerer born with ${TECHNIQUES[m.tech].name} can use that.`), false;
-  // (which side you're on first: a curse's power is no sorcerer's, whatever their technique)
   if (m.curse && !isCurse(p)) return nag(p, "§cOnly a Cursed Spirit can do that."), false;
   if (m.universal && isCurse(p)) return nag(p, "§cThat's a sorcerer's technique — curses heal on their own."), false;
   if (!m.tech && isHeavenly(p)) return nag(p, "§eHeavenly Restriction: you have no cursed energy to use that."), false;
   if (gradeOf(p) < m.grade) return nag(p, `§7${m.name} unlocks at ${GRADES[m.grade].c}${GRADES[m.grade].name}§7.`), false;
   if (stunned(p)) return nag(p, "§cYou can't move!"), false;
-  if (inCinematic(p)) return false; // (the camera isn't yours until it ends)
+  if (inCinematic(p)) return false;
   if (isSafe(p)) return nag(p, "§aThe sanctuary holds your technique back §7— step outside it to fight."), false;
   if (m.tech && m.tech !== "heavenly" && burnedOut(p)) return nag(p, `§cBurnout: your technique is spent for ${Math.ceil(burnedOut(p) / 20)}s more.`), false;
   const left = cooldownLeft(p, key);
@@ -348,13 +310,11 @@ export function useMove(p, id, alt = false) {
   if (vow?.reveal) reveal(p, m);
   startCooldown(p, key, m.cd, !alt);
   bump(p, "moves_used");
-  if (!alt) noteMove(p, id); // (what Copy can copy)
-  // the flare of cursed energy at your feet (domains and Hollow Purple have cinematics of their own)
+  if (!alt) noteMove(p, id);
   if (m.cost !== "domain" && id !== "hollow_purple") fx(p.dimension, "jjk:ring", p.location, TECHNIQUES[tech]?.rgb ?? COLOR.ce, 0.55);
   return true;
 }
 
-// Revealed Technique: every move is explained aloud to everyone near you.
 function reveal(p, m) {
   for (const q of world.getAllPlayers()) {
     try {
@@ -366,9 +326,6 @@ function reveal(p, m) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Keepsakes
-// ---------------------------------------------------------------------------
 function consumeHeld(p, typeId) {
   try {
     const inv = p.getComponent("minecraft:inventory")?.container;
@@ -402,9 +359,7 @@ export function eatFinger(p) {
     title(p, "§4§lKING OF CURSES", "§7All twenty fingers", 80);
     try {
       world.sendMessage(`§4✦ ${p.name} has eaten all twenty of Sukuna's Fingers.`);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -426,9 +381,7 @@ export function initTechniques() {
       if (!techniqueOf(p)) continue;
       try {
         syncItems(p);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 100);
   world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => nagged.delete(playerId));

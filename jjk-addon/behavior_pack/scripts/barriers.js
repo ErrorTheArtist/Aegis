@@ -1,11 +1,3 @@
-// Barrier techniques anyone can learn (sorcerers, not Heavenly Restriction or curses) — next to Simple Domain and
-// Reverse Cursed Technique in techniques.js.
-//   Curtain              (Grade 3) "Emerge from the darkness, blacker than black…" A black barrier (radius 16) for
-//                        30 s: whoever is inside when it falls — or walks in — can't get out until it lifts.
-//                        You see in the dark inside your own curtain.
-//   New Shadow Style: Battō (Grade 3) a sword-drawing circle (radius 2.8) for 3 s — a simple domain of the New Shadow
-//                        School: no sure-hit can touch you, and the first enemy to step in is cut on reflex (14).
-
 import { world, system } from "@minecraft/server";
 import { V, fx, fxMust, sound, task, mid, anim, COLOR, foes, knock, effect, alive, spawnFx, removeFx, ground, tp, bar, nameOf, tell, isPlayer, now } from "./core.js";
 import { hurt } from "./combat.js";
@@ -15,7 +7,7 @@ import { G } from "./grades.js";
 
 export const CURTAIN_RADIUS = 16;
 export const CURTAIN_TICKS = 600;
-const curtains = []; // { caster, center, dim, until, dome, kept: Set of ids }
+const curtains = [];
 export const curtainOf = (p) => curtains.find((c) => c.caster.id === p.id);
 export const activeCurtains = () => curtains;
 const insideOf = (c, e) => e.dimension?.id === c.dim.id && V.dist(e.location, c.center) <= CURTAIN_RADIUS;
@@ -54,8 +46,6 @@ function tickCurtain(c) {
   if (!alive(p) || p.dimension?.id !== c.dim.id || now() >= c.until) return lift(c);
   c.n = (c.n ?? 0) + 1;
   if (c.n % 4 === 1 && isPlayer(p) && insideOf(c, p)) effect(p, "night_vision", 260, 0);
-  // whoever is inside stays inside: a step past the edge and the curtain throws them back
-  // (a wide search: someone who got far past the edge in one go — a dash, a pearl — is still brought back)
   for (const e of foes(p, c.center, CURTAIN_RADIUS + 48, c.dim)) {
     const d = V.dist(e.location, c.center);
     if (d <= CURTAIN_RADIUS - 0.5) {
@@ -73,7 +63,6 @@ function tickCurtain(c) {
   }
 }
 
-// New Shadow Style: a little circle, and a draw quicker than thought.
 function newShadow(p) {
   anim(p, "stance");
   const dim = p.dimension;
@@ -89,9 +78,7 @@ function newShadow(p) {
     unmark(p, "nss");
     try {
       p.removeEffect("slowness");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     hurt(p, near, 14);
     const d = V.flat(V.sub(near.location, p.location));
     knock(near, d.x, d.z, 0.8, 0.2);

@@ -1,18 +1,3 @@
-// Tailed Beast Mode v2 — the show: the transformation cinematic (shot list in jin_shots.js), the transformation roar,
-// the nine Beast Arts and the beast-chakra punch. bijuu.js decides who is a Jinchūriki and who is transformed and calls
-// in here; the cloak models and their "form" animation (tools/gen_jinchuriki.py) are timed to the same beats.
-//
-// Beast Arts (double-tap sneak while transformed; 30 chakra / 10 s, mastered 15 chakra / 6 s and 1.5× damage):
-//   Shukaku  — Sand Coffin: sand engulfs the enemy you look at, then Sand Burial crushes them
-//   Matatabi — Blue Fire: a cone of blue cat-fire
-//   Isobu    — Coral Spikes: rings of coral burst out around you while a shell hardens over you
-//   Son Goku — Lava Globs: three globs of lava
-//   Kokuo    — Steam Rush: a boiling charge straight through everything in front of you
-//   Saiken   — Acid Bubbles: a fan of corrosive bubbles
-//   Chomei   — Scale Powder: you take flight and rain blinding scales on everyone below
-//   Gyuki    — Ink & Lariat: an ink spray, then Killer B's lariat
-//   Kurama   — Chakra Arms: two chakra claws reach out, grab the first enemy in reach, drag them in and slam them down
-
 import { system } from "@minecraft/server";
 import { FERAL, MASTERED } from "./jin_shots.js";
 import { sfx, shake, impactFx, inCinematic, setCinematicBusy, fogFor } from "./cinematic.js";
@@ -33,25 +18,19 @@ const isBig = (e) => e.typeId === "aegis:legend" || e.typeId === "aegis:akatsuki
 function cmd(p, c) {
   try {
     p.runCommand(c);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function eff(e, id, ticks, amp = 0, show = false) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function setFire(e, s) {
   try {
     e.setOnFire(s, true);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function foes(player, pos, r) {
@@ -76,27 +55,17 @@ function lookTarget(player, range) {
   }
 }
 
-// Direction from `from` to what the player aims at (an enemy in the crosshair, else straight ahead).
 function aimFrom(player, from, range = 32) {
   const t = lookTarget(player, range);
   const point = t ? up(t.location, 1) : api.add(player.getHeadLocation(), api.scale(player.getViewDirection(), range));
   return api.norm(api.sub(point, from));
 }
 
-// ===========================================================================
-// The transformation cinematic
-// ===========================================================================
 const fogTag = (player) => `aegis_jin_${String(player.id).replace(/[^0-9a-z]/gi, "").slice(-8)}`;
 
-// A player who left mid-transformation gets their sky back when they return (cinematic.js resets the camera).
 export function jinCleanup(player) {
   cmd(player, `fog @s remove ${fogTag(player)}`);
 }
-/**
- * Plays the Tailed Beast Mode transformation for `player` (≈5.3 s). b: the beast (bijuu.js BEASTS entry), mastered:
- * the golden Tailed Beast Chakra Mode version. isActive(): still transformed — if the cloak comes off, the film stops.
- * Returns true if the camera sequence ran (false: another cinematic owns the camera; the world effects still play).
- */
 export function jinTransform(player, b, mastered, isActive) {
   const S = mastered ? MASTERED : FERAL;
   const T = S.T;
@@ -129,7 +98,6 @@ export function jinTransform(player, b, mastered, isActive) {
       fn();
     }, Math.max(1, Math.round(t)));
 
-  // the shroud protects you while it forms
   eff(player, "resistance", T.release + 10, 4);
   if (film) {
     setCinematicBusy(player.id, true);
@@ -144,7 +112,6 @@ export function jinTransform(player, b, mastered, isActive) {
     }
   }
 
-  // --- the seal burns (feral) / the calm before the flash (mastered)
   const belly = () => api.add(api.add(player.location, api.scale(flat(player.getViewDirection()), 0.34)), { x: 0, y: 0.95, z: 0 });
   if (mastered) sfx(dim, "aegis.jin_gold", base, 1.6, 0.9);
   for (let t = 1; t < T.erupt; t += 3) {
@@ -160,7 +127,6 @@ export function jinTransform(player, b, mastered, isActive) {
     }, t);
   }
 
-  // --- the chakra erupts
   run(() => {
     const c = up(player.location, 1);
     sfx(dim, mastered ? "aegis.boom" : "aegis.jin_erupt", base, 2.4, mastered ? 1.2 : 1);
@@ -185,14 +151,12 @@ export function jinTransform(player, b, mastered, isActive) {
     }, t);
   }
 
-  // --- down on all fours (feral) / standing in the flames (mastered)
   run(() => {
     api.particle(dim, mastered ? "aegis:cine_swirl" : "aegis:cine_debris", player.location, color);
     api.sound(dim, "aegis.land", player.location, 1.2, 0.7);
   }, T.fours);
 
-  // --- the tails sprout, one by one (same order and rhythm as the cloak's form animation)
-  const n = b.tails === 7 ? 4 : b.tails; // Chomei: one tail and three pairs of wings
+  const n = b.tails === 7 ? 4 : b.tails;
   for (let k = 0; k < n; k++) {
     run(() => {
       const behind = api.add(player.location, api.add(api.scale(flat(player.getViewDirection()), -0.35), { x: 0, y: 0.9, z: 0 }));
@@ -203,7 +167,6 @@ export function jinTransform(player, b, mastered, isActive) {
   }
   for (let t = T.tails; t < T.coil; t += 4) run(() => api.particle(dim, "aegis:cine_swirl", player.location, color), t);
 
-  // --- coil, then the ROAR
   run(() => sfx(dim, "aegis.inhale", player.location, 1.4, 0.65), T.coil);
   run(() => {
     const c = player.location;
@@ -226,7 +189,6 @@ export function jinTransform(player, b, mastered, isActive) {
     roarShockwave(player, b, mastered);
   }, T.roar);
 
-  // --- the name
   run(() => {
     showTitle(player, mastered ? "§6§lTailed Beast Chakra Mode" : `${b.text}§lTailed Beast Mode`, {
       subtitle: `§7${b.name}, ${b.title}`, fadeInDuration: 3, stayDuration: 34, fadeOutDuration: 10,
@@ -236,7 +198,6 @@ export function jinTransform(player, b, mastered, isActive) {
   return film;
 }
 
-// The roar at the end of the transformation: everything close is blasted back.
 export function roarShockwave(player, b, mastered) {
   const c = player.location;
   const dmg = (mastered ? 10 : 6) + b.tails;
@@ -248,9 +209,6 @@ export function roarShockwave(player, b, mastered) {
   }
 }
 
-// ===========================================================================
-// Beast-chakra punches: every melee hit while transformed (added by the M1 combo)
-// ===========================================================================
 export function beastPunch(player, target, b, mastered) {
   const color = mastered ? GOLD : b.color;
   const dim = player.dimension;
@@ -259,9 +217,6 @@ export function beastPunch(player, target, b, mastered) {
   return (2 + b.tails * 0.4) * (mastered ? 1.5 : 1);
 }
 
-// ===========================================================================
-// Beast Arts
-// ===========================================================================
 function artSandCoffin(player, b, m, t) {
   const dim = player.dimension;
   const sand = b.color;
@@ -278,7 +233,7 @@ function artSandCoffin(player, b, m, t) {
       api.particle(dim, "aegis:dust", t.location);
     }, k);
   }
-  system.runTimeout(() => {   // Sand Burial
+  system.runTimeout(() => {
     if (!api.isValid(t) || !api.isValid(player)) return;
     const c = t.location;
     api.particle(dim, "aegis:beast_burst", up(c, 1), sand);
@@ -459,7 +414,7 @@ function artInkLariat(player, b, m) {
       eff(e, "blindness", 60, 0, true);
     }
   }, 6);
-  system.runTimeout(() => {   // Lariat!
+  system.runTimeout(() => {
     if (!api.isValid(player)) return;
     api.anim(player, "animation.aegis.ram_strike");
     player.onScreenDisplay?.setActionBar(`${b.text}§lLariat!`);
@@ -494,18 +449,16 @@ function artChakraArms(player, b, m) {
       system.runTimeout(() => {
         if (!api.isValid(e) || !api.isValid(player)) return;
         api.particle(dim, "aegis:beast_aura", up(e.location, 0.8), col);
-        if (big) return; // too big to drag — the claws just hold on
+        if (big) return;
         const dest = api.add(player.location, api.scale(flat(player.getViewDirection()), 2.2));
         const p = e.location;
         const u = j / 6;
         try {
           e.teleport({ x: p.x + (dest.x - p.x) * u, y: p.y + (dest.y + 1.2 - p.y) * u * 0.6, z: p.z + (dest.z - p.z) * u }, { keepVelocity: false });
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }, j);
     }
-    system.runTimeout(() => {   // slammed into the ground
+    system.runTimeout(() => {
       if (!api.isValid(e) || !api.isValid(player)) return;
       api.anim(player, "animation.aegis.summon_slam");
       api.hurt(e, 14 * m, player);
@@ -537,7 +490,7 @@ function artChakraArms(player, b, m) {
       if (caught) grab(caught);
     }, k);
   }
-  system.runTimeout(() => {   // nothing caught: the claws smash the ground at full reach
+  system.runTimeout(() => {
     if (caught || !api.isValid(player)) return;
     const end = api.add(from, api.scale(d, REACH));
     impactFx(dim, end, col, 1.4);
@@ -563,7 +516,6 @@ export const ARTS = {
 export const ART_COST = { normal: 30, mastered: 15 };
 export const ART_COOLDOWN = { normal: 200, mastered: 120 };
 
-// Double-tap sneak while transformed. Returns true if the art went off.
 export function beastArt(player, bid, b, mastered) {
   const art = ARTS[bid];
   if (!art) return false;

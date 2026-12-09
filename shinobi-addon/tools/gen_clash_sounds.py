@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Synthesized sound effects for the Jutsu Clash cinematic (numpy + scipy, encoded with ffmpeg).
-Adds aegis.clash_* entries to sound_definitions.json without touching the others.
-Run from the shinobi-addon folder:  python3 tools/gen_clash_sounds.py
-"""
 import json
 import subprocess
 import tempfile
@@ -32,7 +28,6 @@ def filt(x, kind, f, order=2):
 
 
 def sweep_bp(x, f0, f1, q=0.6, chunks=64):
-    """Band-pass whose centre glides from f0 to f1 (processed in overlapping chunks)."""
     out = np.zeros_like(x)
     n = len(x)
     size = n // chunks + 1
@@ -98,7 +93,6 @@ def pad(*parts):
     return out
 
 
-# ---------------------------------------------------------------------------
 def s_wind():
     sec = 3.0
     x = noise(sec)

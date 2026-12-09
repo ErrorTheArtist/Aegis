@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Third wave of jutsu (none clan-bound): scroll icons, items, the 3D jutsu models (Water Shark, Lightning
-Hound, Fire Dragon, Earth Dragon) and the mist fog. Behaviour lives in behavior_pack/scripts/jutsu3.js.
-Run from the shinobi-addon folder:  python3 tools/gen_jutsu3.py
-"""
 import json
 import math
 import random
@@ -25,9 +21,6 @@ def w(path, obj):
 G.RODS["green"] = ((70, 160, 80), (25, 80, 35))
 G.RODS["brown"] = ((140, 95, 55), (70, 45, 25))
 
-# ===========================================================================
-# Scroll emblems (128×128, centre 64,64)
-# ===========================================================================
 def lay():
     return G.new()
 
@@ -40,8 +33,8 @@ def e_dragon_flame(img):
     d.line(pts, fill=(255, 225, 120, 255), width=5, joint="curve")
     G.shape(l, lambda d: d.ellipse([78, 26, 102, 50], fill=255), (255, 200, 80), (230, 70, 10), "radial", center=(86, 34), radius=16)
     d = ImageDraw.Draw(l)
-    d.polygon([(98, 34), (114, 28), (104, 44)], fill=(230, 70, 10, 255))                     # jaw
-    d.polygon([(84, 28), (78, 14), (90, 26)], fill=(255, 200, 80, 255))                      # horn
+    d.polygon([(98, 34), (114, 28), (104, 44)], fill=(230, 70, 10, 255))
+    d.polygon([(84, 28), (78, 14), (90, 26)], fill=(255, 200, 80, 255))
     d.ellipse([88, 32, 94, 38], fill=(255, 255, 255, 255))
     G.glow(img, l, (255, 110, 20), 6, 2)
 
@@ -63,10 +56,10 @@ def e_shark(img):
     body = [(26, 66), (44, 52), (72, 50), (96, 58), (104, 64), (96, 70), (72, 78), (44, 76)]
     G.shape(l, lambda d: d.polygon(body, fill=255), (120, 190, 255), (30, 80, 190))
     d = ImageDraw.Draw(l)
-    d.polygon([(58, 52), (66, 30), (74, 51)], fill=(40, 100, 210, 255))                      # dorsal fin
-    d.polygon([(30, 66), (14, 50), (20, 66), (14, 82)], fill=(40, 100, 210, 255))            # tail
+    d.polygon([(58, 52), (66, 30), (74, 51)], fill=(40, 100, 210, 255))
+    d.polygon([(30, 66), (14, 50), (20, 66), (14, 82)], fill=(40, 100, 210, 255))
     d.polygon([(64, 76), (58, 90), (72, 77)], fill=(40, 100, 210, 255))
-    d.polygon([(96, 66), (104, 64), (96, 70), (84, 70)], fill=(250, 250, 250, 255))          # mouth
+    d.polygon([(96, 66), (104, 64), (96, 70), (84, 70)], fill=(250, 250, 250, 255))
     for x in range(86, 100, 4):
         d.polygon([(x, 66), (x + 2, 70), (x + 4, 66)], fill=(255, 255, 255, 255))
     d.ellipse([88, 58, 93, 63], fill=(10, 10, 20, 255))
@@ -201,7 +194,7 @@ def e_dynamic_entry(img):
     leg = [(40, 92), (54, 54), (88, 40), (100, 46), (98, 56), (64, 64), (52, 96)]
     G.shape(l, lambda d: d.polygon(leg, fill=255), (90, 170, 80), (40, 100, 40))
     d = ImageDraw.Draw(l)
-    d.polygon([(88, 40), (104, 36), (106, 50), (98, 56)], fill=(250, 140, 40, 255))           # orange leg warmer
+    d.polygon([(88, 40), (104, 36), (106, 50), (98, 56)], fill=(250, 140, 40, 255))
     for y in (60, 72, 84):
         d.line([18, y, 40, y - 6], fill=(255, 255, 255, 230), width=3)
     G.glow(img, l, (120, 220, 90), 4, 1.3)
@@ -215,7 +208,7 @@ def e_lotus(img):
         G.shape(l, lambda d, cx=cx, cy=cy: d.ellipse([cx - 11, cy - 18, cx + 11, cy + 18], fill=255), (255, 210, 230), (220, 90, 150), "radial", center=(cx, cy - 8), radius=22)
     G.shape(l, lambda d: d.ellipse([52, 64, 76, 88], fill=255), (255, 235, 140), (230, 170, 60))
     d = ImageDraw.Draw(l)
-    d.line([(26, 100), (102, 96)], fill=(245, 240, 225, 255), width=5)                       # the bandage
+    d.line([(26, 100), (102, 96)], fill=(245, 240, 225, 255), width=5)
     G.glow(img, l, (255, 150, 200), 4, 1.3)
 
 
@@ -263,7 +256,6 @@ def e_tags(img):
     G.glow(img, l, (255, 170, 60), 3, 1.0)
 
 
-# id: (display name, rod, emblem, old recipe ingredient, extra ingredient or None — recipes are gone since v1.46)
 SCROLLS = {
     "dragon_flame_scroll": ("Fire Style: Dragon Flame Bullet", "red", e_dragon_flame, "minecraft:blaze_rod", None),
     "ash_burning_scroll": ("Fire Style: Ash Pile Burning", "red", e_ash, "minecraft:gunpowder", "minecraft:charcoal"),
@@ -294,16 +286,11 @@ for sid, (name, rod, emblem, ing, extra) in SCROLLS.items():
         "description": {"identifier": f"aegis:{sid}", "menu_category": {"category": "equipment"}},
         "components": {"minecraft:icon": {"textures": {"default": f"aegis_{sid}"}}, "minecraft:display_name": {"value": f"Jutsu Scroll: {name}"},
                        "minecraft:max_stack_size": 1, "minecraft:glint": True}}})
-    # No crafting since v1.46: scrolls are bought from the Jutsu Sensei or the Travelling Merchant.
     (BP / "recipes" / f"{sid}.json").unlink(missing_ok=True)
     atlas["texture_data"][f"aegis_{sid}"] = {"textures": f"textures/items/aegis/{sid}"}
 w(atlas_p, atlas)
 
 
-# ===========================================================================
-# 3D jutsu models. Front = −Z (they fly / run / look that way). 16 px = 1 block.
-# Texture: a 64×64 palette of 16×16 painted swatches; each cube face shows a window of one.
-# ===========================================================================
 class Model:
     def __init__(self, ident, swatches, seed):
         self.ident = ident
@@ -371,7 +358,7 @@ def rock(base):
             for y in range(16):
                 k = rnd.uniform(0.82, 1.12)
                 if (x * 7 + y * 3) % 11 == 0 or (x - y) % 13 == 0:
-                    k *= 0.6                                                   # cracks
+                    k *= 0.6
                 img.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(v * k))) for v in base) + (255,))
     return p
 
@@ -380,7 +367,6 @@ def anim_file(name, anims):
     w(RP / "animations" / f"{name}.animation.json", {"format_version": "1.8.0", "animations": anims})
 
 
-# ---------------------------------------------------------------- Water Shark (Suikōdan)
 m = Model("water_shark", {"body": paint((60, 140, 235), 0.06, (200, 235), streak=(110, 185, 255)), "belly": paint((215, 238, 255), 0.04, 225),
                           "dark": paint((25, 70, 160), 0.05, 235), "teeth": paint((250, 252, 255), 0.02, 255), "eye": paint((8, 12, 30), 0.02, 255),
                           "foam": paint((160, 210, 255), 0.08, (28, 70))}, 7)
@@ -392,11 +378,11 @@ m.box(body, [-3, 5, -21], [6, 5.5, 4], "body", "belly")
 for sx in (-1, 1):
     m.box(body, [sx * 4.1 - 0.2, 9, -16], [0.4, 1.6, 1.6], "eye")
     for k in range(3):
-        m.box(body, [sx * 5.05 - 0.15, 5.5, -9 + k * 2], [0.3, 5, 0.5], "dark")                 # gills
-    m.box(body, [sx * 5 + (0 if sx > 0 else -7), 4, -6], [7, 1, 5], "dark", rot=[0, 0, sx * -22], pivot=[sx * 5, 4.5, -3.5])   # pectoral fins
+        m.box(body, [sx * 5.05 - 0.15, 5.5, -9 + k * 2], [0.3, 5, 0.5], "dark")
+    m.box(body, [sx * 5 + (0 if sx > 0 else -7), 4, -6], [7, 1, 5], "dark", rot=[0, 0, sx * -22], pivot=[sx * 5, 4.5, -3.5])
 for x in (-2.5, -1, 0.5, 2):
-    m.box(body, [x, 4.3, -20.8], [1, 1.4, 1], "teeth")                                          # upper teeth
-m.box(body, [-1, 12, -4], [2, 8, 7], "dark", rot=[-28, 0, 0], pivot=[0, 12, -1])               # dorsal fin
+    m.box(body, [x, 4.3, -20.8], [1, 1.4, 1], "teeth")
+m.box(body, [-1, 12, -4], [2, 8, 7], "dark", rot=[-28, 0, 0], pivot=[0, 12, -1])
 jaw = m.bone("jaw", "body", (0, 5, -12))
 m.box(jaw, [-3.5, 2.5, -20.5], [7, 2.5, 8.5], "belly")
 for x in (-2.5, -1, 0.5, 2):
@@ -406,7 +392,7 @@ m.box(tail, [-3, 5, 10], [6, 6, 8], "body", "belly")
 m.box(tail, [-1, 8, 16], [2, 10, 5], "dark", rot=[38, 0, 0], pivot=[0, 9, 17])
 m.box(tail, [-1, 0, 16], [2, 8, 5], "dark", rot=[-38, 0, 0], pivot=[0, 7, 17])
 wake = m.bone("wake", "body", (0, 8, 0))
-m.box(wake, [-6, 2, -11], [12, 12, 30], "foam", inflate=0.6)                                    # the water it's made of
+m.box(wake, [-6, 2, -11], [12, 12, 30], "foam", inflate=0.6)
 m.write((4, 3))
 anim_file("water_shark", {"animation.aegis.water_shark.swim": {"loop": True, "bones": {
     "body": {"rotation": [0, "math.sin(q.life_time * 500) * 6", "math.sin(q.life_time * 250) * 4"]},
@@ -414,18 +400,17 @@ anim_file("water_shark", {"animation.aegis.water_shark.swim": {"loop": True, "bo
     "jaw": {"rotation": ["12 + math.sin(q.life_time * 360) * 12", 0, 0]},
     "wake": {"scale": "1.0 + math.sin(q.life_time * 900) * 0.04"}}}})
 
-# ---------------------------------------------------------------- Lightning Hound (Raijū Tsuiga)
 m = Model("lightning_hound", {"body": paint((150, 220, 255), 0.06, (210, 250), glow=True), "core": paint((245, 252, 255), 0.03, 250),
                               "dark": paint((60, 150, 255), 0.05, 235), "eye": paint((255, 255, 255), 0.0, 255)}, 11)
 body = m.bone("body", None, (0, 8, 0))
 m.box(body, [-3, 7, -6], [6, 6, 13], "body", "dark")
-m.box(body, [-3.6, 6.5, -8], [7.2, 7.5, 6], "body", "dark")                                    # deep chest
+m.box(body, [-3.6, 6.5, -8], [7.2, 7.5, 6], "body", "dark")
 for z in range(-6, 7, 3):
-    m.box(body, [-0.5, 12.6, z], [1, 2.2, 1.6], "core", rot=[-30, 0, 0], pivot=[0, 13, z + 0.8])   # crackling spines
+    m.box(body, [-0.5, 12.6, z], [1, 2.2, 1.6], "core", rot=[-30, 0, 0], pivot=[0, 13, z + 0.8])
 head = m.bone("head", "body", (0, 12, -8))
 m.box(head, [-3, 10, -13], [6, 6, 6], "body", "dark")
 m.box(head, [-1.8, 10, -17], [3.6, 3.2, 4], "body", "dark")
-m.box(head, [-1.6, 9.2, -16.6], [3.2, 1, 3.4], "core")                                          # bared teeth
+m.box(head, [-1.6, 9.2, -16.6], [3.2, 1, 3.4], "core")
 for sx in (-1, 1):
     m.box(head, [sx * 1.8 - 1, 15.5, -10], [2, 4, 1.4], "body", rot=[-15, 0, sx * -12], pivot=[sx * 1.8, 15.5, -9.3])
     m.box(head, [sx * 1.6 - 0.6, 13.4, -13.2], [1.2, 0.9, 0.3], "eye")
@@ -448,21 +433,20 @@ anim_file("lightning_hound", {"animation.aegis.lightning_hound.run": {"loop": Tr
     "leg2": {"rotation": [f"-{gallop} * 55", 0, 0]}, "leg3": {"rotation": [f"-{gallop} * 55", 0, 0]},
     "tail": {"rotation": [f"{gallop} * 12", "math.sin(q.life_time * 700) * 18", 0]}}}})
 
-# ---------------------------------------------------------------- Fire Dragon (Karyū Endan)
 m = Model("fire_dragon", {"fire": paint((255, 140, 30), 0.1, (215, 250), streak=(255, 210, 90), glow=True), "hot": paint((255, 235, 150), 0.05, 245),
                           "deep": paint((220, 60, 10), 0.08, (200, 240)), "eye": paint((255, 255, 230), 0.0, 255), "horn": paint((255, 190, 70), 0.06, 245)}, 13)
 head = m.bone("head", None, (0, 8, 0))
 m.box(head, [-6, 2, -14], [12, 11, 14], "fire", "deep")
 m.box(head, [-4.5, 3, -22], [9, 7, 8], "fire", "deep")
-m.box(head, [-6.5, 10.5, -13], [13, 2.5, 9], "deep")                                          # brow
+m.box(head, [-6.5, 10.5, -13], [13, 2.5, 9], "deep")
 for sx in (-1, 1):
-    m.box(head, [sx * 4 - 1, 12, -6], [2, 2, 9], "horn", rot=[32, sx * 14, 0], pivot=[sx * 4, 13, -6])    # horns sweep back
+    m.box(head, [sx * 4 - 1, 12, -6], [2, 2, 9], "horn", rot=[32, sx * 14, 0], pivot=[sx * 4, 13, -6])
     m.box(head, [sx * 4.6 - 1, 9, -14.4], [2, 1.6, 0.5], "eye")
-    m.box(head, [sx * 4 - 0.4, 4, -21], [0.8, 0.8, 16], "hot", rot=[0, sx * 28, 0], pivot=[sx * 4, 4.4, -21])   # whiskers
+    m.box(head, [sx * 4 - 0.4, 4, -21], [0.8, 0.8, 16], "hot", rot=[0, sx * 28, 0], pivot=[sx * 4, 4.4, -21])
 for x in (-3.5, -1.5, 0.5, 2.5):
     m.box(head, [x, 2.1, -21.6], [1, 1.6, 1], "hot")
 for z in (-10, -6, -2):
-    m.box(head, [-0.8, 13, z], [1.6, 3, 3], "hot", rot=[-35, 0, 0], pivot=[0, 13, z + 1.5])      # mane flames
+    m.box(head, [-0.8, 13, z], [1.6, 3, 3], "hot", rot=[-35, 0, 0], pivot=[0, 13, z + 1.5])
 jaw = m.bone("jaw", "head", (0, 4, -8))
 m.box(jaw, [-4, 0, -21], [8, 3, 12], "fire", "deep")
 for x in (-3, -1, 1, 3):
@@ -480,14 +464,13 @@ anim_file("fire_dragon", {"animation.aegis.fire_dragon.fly": {"loop": True, "bon
     "head": {"rotation": ["math.sin(q.life_time * 300) * 5", "math.sin(q.life_time * 400) * 6", 0]},
     "jaw": {"rotation": ["18 + math.sin(q.life_time * 520) * 12", 0, 0]}, **seg_anims}}})
 
-# ---------------------------------------------------------------- Earth Dragon (Doryūdan): rises, spits three times, sinks
 m = Model("earth_dragon", {"rock": rock((140, 105, 70)), "dark": rock((90, 65, 42)), "moss": rock((90, 110, 60)), "eye": paint((255, 200, 60), 0.04, 255),
                            "mouth": paint((50, 30, 20), 0.05, 255)}, 17)
 root = m.bone("root", None, (0, 0, 0))
 neck = m.bone("neck", "root", (0, 0, 0))
 m.box(neck, [-6, 0, -4], [12, 28, 12], "rock", "dark")
 m.box(neck, [-7, 0, -5], [14, 6, 14], "dark")
-m.box(neck, [-1.5, 6, 7.5], [3, 22, 3], "dark")                                                 # spine ridge
+m.box(neck, [-1.5, 6, 7.5], [3, 22, 3], "dark")
 for y in (10, 18):
     m.box(neck, [-6.4, y, -4.4], [12.8, 1.4, 12.8], "moss")
 head = m.bone("head", "neck", (0, 28, 0))
@@ -495,7 +478,7 @@ m.box(head, [-7, 25, -14], [14, 11, 17], "rock", "dark")
 m.box(head, [-5.5, 26, -24], [11, 8, 10], "rock", "dark")
 m.box(head, [-4.5, 27.5, -24.4], [9, 2, 0.6], "mouth")
 for sx in (-1, 1):
-    m.box(head, [sx * 4.5 - 1.5, 34, -8], [3, 7, 3], "dark", rot=[-30, 0, sx * -10], pivot=[sx * 4.5, 34, -6.5])   # horns
+    m.box(head, [sx * 4.5 - 1.5, 34, -8], [3, 7, 3], "dark", rot=[-30, 0, sx * -10], pivot=[sx * 4.5, 34, -6.5])
     m.box(head, [sx * 5.5 - 1, 31, -14.4], [2, 1.6, 0.5], "eye")
 jaw = m.bone("jaw", "head", (0, 27, -10))
 m.box(jaw, [-5, 23, -23], [10, 3, 13], "rock", "dark")
@@ -513,7 +496,6 @@ anim_file("earth_dragon", {"animation.aegis.earth_dragon.rise": {"loop": "hold_o
     "head": {"rotation": {"0.0": [-20, 0, 0], "0.6": [8, 0, 0], "0.75": [0, 0, 0], "1.8": [0, 0, 0], "2.1": [-6, 0, 0]}},
     "jaw": {"rotation": {"0.0": [0, 0, 0], **spit, "2.0": [0, 0, 0]}}}}})
 
-# ---------------------------------------------------------------- client + server entities
 w(RP / "render_controllers" / "jutsu3.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
     "controller.render.aegis.fx_lit": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]},
     "controller.render.aegis.fx_glow": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
@@ -543,13 +525,11 @@ for ident, (mat, anim, rc, life) in MODELS.items():
             "minecraft:timer": {"time": life, "looping": False, "time_down_event": {"event": "aegis:expire", "target": "self"}}},
         "events": {"aegis:expire": {"add": {"component_groups": ["aegis:expire"]}}}}})
 
-# the white-out of Hiding in Mist
 w(RP / "fogs" / "aegis_mist.json", {"format_version": "1.16.100", "minecraft:fog_settings": {
     "description": {"identifier": "aegis:fog_mist"},
     "distance": {"air": {"fog_start": 0.0, "fog_end": 6.0, "fog_color": "#D8E0E6", "render_distance_type": "fixed"},
                  "weather": {"fog_start": 0.0, "fog_end": 6.0, "fog_color": "#D8E0E6", "render_distance_type": "fixed"},
                  "water": {"fog_start": 0.0, "fog_end": 4.0, "fog_color": "#B8CCDA", "render_distance_type": "fixed"}}}})
-# Big Ball Rasengan: the Rasengan orb at 2.4x size (jutsu_orb variant 0 + scale). Its centre sits 0.6 above the entity.
 orb_p = BP / "entities" / "jutsu_orb.json"
 orb = json.loads(orb_p.read_text())
 oe = orb["minecraft:entity"]

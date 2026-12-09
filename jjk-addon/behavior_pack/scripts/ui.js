@@ -1,5 +1,3 @@
-// Showing a form: waits (up to 15 s) while the player is busy in another screen, instead of failing.
-
 import { system } from "@minecraft/server";
 
 export async function show(p, form) {

@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Synthesized sounds for the Edo Tensei cinematic (numpy + scipy, encoded with ffmpeg):
-hand-seal snap, clap, a deep gong, the earth rumbling as the coffin heaves out, the lid's creak and crash, and an
-eerie drone. Adds aegis.edo_* to sound_definitions.json.   Run from the shinobi-addon folder:  python3 tools/gen_edo_sounds.py
-"""
 import json
 import subprocess
 import tempfile
@@ -40,7 +36,6 @@ def master(x, peak=0.92, drive=1.3):
 
 
 def place(total, *parts):
-    """parts: (start seconds, samples) mixed into a buffer of `total` seconds."""
     out = np.zeros(int(SR * total))
     for t0, p in parts:
         a = int(t0 * SR)
@@ -60,7 +55,7 @@ def burst(sec, lo, hi, decay):
     return filt(noise(sec), "bandpass", [lo, hi]) * np.exp(-T(sec) * decay)
 
 
-def s_seal():  # cloth whip + a dry wooden clack
+def s_seal():
     whip = burst(0.16, 900, 5200, 30) * np.linspace(0.2, 1, int(SR * 0.16)) ** 0.5
     clack = (np.sin(2 * np.pi * 1150 * T(0.09)) + 0.5 * np.sin(2 * np.pi * 2870 * T(0.09))) * np.exp(-T(0.09) * 70)
     return master(place(0.3, (0, whip * 0.8), (0.05, clack * 1.2), (0.05, burst(0.05, 2000, 8000, 80) * 0.6)), 0.8)
@@ -84,7 +79,7 @@ def s_gong():
     return master(place(sec, (0, x), (0, strike), (0, shimmer)), 0.95, drive=1.1)
 
 
-def s_rumble():  # three heaves and a settle, like the coffin's rise
+def s_rumble():
     sec = 3.0
     t = T(sec)
     heave = np.zeros(len(t))
@@ -102,7 +97,7 @@ def s_rumble():  # three heaves and a settle, like the coffin's rise
     return master(place(sec, (0, (low + grind + stones) * (0.12 + heave)), (2.2, settle), (2.2, burst(0.3, 100, 1200, 12) * 0.6)), 0.95)
 
 
-def s_creak():  # stick-slip wood creak
+def s_creak():
     sec = 0.75
     t = T(sec)
     f = 150 + 90 * np.sin(2 * np.pi * 1.6 * t + 0.6) + 25 * np.sin(2 * np.pi * 9 * t)
@@ -114,7 +109,7 @@ def s_creak():  # stick-slip wood creak
     return master(x * e, 0.75)
 
 
-def s_thud():  # the lid crashes down, bounces, rattles
+def s_thud():
     hit = place(0.7, (0, thump(0.7, 95, 38, 6) * 1.8), (0, burst(0.25, 120, 1800, 16) * 1.3), (0, burst(0.04, 1500, 7000, 80) * 0.8))
     hit2 = place(0.3, (0, thump(0.3, 110, 60, 14)), (0, burst(0.1, 200, 2500, 30))) * 0.45
     hit3 = place(0.2, (0, thump(0.2, 120, 70, 20)), (0, burst(0.06, 300, 3000, 40))) * 0.22
@@ -122,7 +117,7 @@ def s_thud():  # the lid crashes down, bounces, rattles
     return master(place(1.5, (0, hit), (0.17, hit2), (0.29, hit3), (0.02, dust)), 0.97)
 
 
-def s_drone():  # the air of the afterlife: low, beating, with a breath of wind
+def s_drone():
     sec = 10.0
     t = T(sec)
     x = np.zeros(len(t))

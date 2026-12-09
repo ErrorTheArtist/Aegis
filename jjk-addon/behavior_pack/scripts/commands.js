@@ -1,42 +1,3 @@
-// Admin commands (/scriptevent needs operator permission). The last word may name another player.
-//   /scriptevent jjk:record                      open your Jujutsu Record
-//   /scriptevent jjk:admin                       open the Admin Panel
-//   /scriptevent jjk:technique limitless [name]  set an innate technique (limitless, shrine, ten_shadows, heavenly,
-//                                                projection, cursed_speech, blood, disaster_flames, idle_death_gamble,
-//                                                cursed_spirit, idle_transfiguration, straw_doll, ratio, boogie, random;
-//                                                a curse's own: disaster_plants, disaster_tides — they make them a curse)
-//   /scriptevent jjk:grade 4 [name]              set a grade (0 = Grade 4 … 5 = Special Grade)
-//   /scriptevent jjk:xp 500 [name]               give XP
-//   /scriptevent jjk:finger 20 [name]            set Sukuna's Fingers eaten
-//   /scriptevent jjk:ce [name]                   refill cursed energy and reset cooldowns
-//   /scriptevent jjk:clan zenin [name]           set a clan (gojo, zenin, kamo, inumaki, clanless); a technique their
-//                                                new clan's blood doesn't allow is rerolled
-//   /scriptevent jjk:boss                        summon the Finger Bearer next to you
-//   /scriptevent jjk:mahoraga                    summon a wild Mahoraga next to you (no ritual: nobody can tame it)
-//   /scriptevent jjk:tame_mahoraga [name]        let a Ten Shadows sorcerer skip the ritual (or "off" to undo it)
-//   /scriptevent jjk:summon gojo [stay]          summon a character next to you (stay: they don't move — for a hub)
-//   /scriptevent jjk:reset [name]                wipe a player (they choose their path again and awaken again)
-//   /scriptevent jjk:path curse [name]           make a player a Cursed Spirit (or "sorcerer"), keeping their grade;
-//                                                a technique their new path doesn't allow is rerolled
-//   /scriptevent jjk:cinematics off              cinematics on/off for everyone (each player can also switch theirs off)
-//   /scriptevent jjk:vfx light                   fewer particles for slower devices ("full" to go back)
-//   /scriptevent jjk:cinematic void              watch a cinematic without casting anything (void, shrine, garden, moon,
-//                                                volcano, perfection, jackpot, purple)
-// Running the server (all of it is automatic; these change it):
-//   /scriptevent jjk:auto                        what's on (welcome, sanctuary, newcomer, daily, tags, tips, clears,
-//                                                board, events)
-//   /scriptevent jjk:auto tips off               switch one part off (or on)
-//   /scriptevent jjk:bans                        what's banned; jjk:bans armour off switches a group (armour, redstone,
-//                                                bundles) off or on
-//   /scriptevent jjk:ban totem_of_undying        ban any item by hand (jjk:unban <item> allows it again)
-//   /scriptevent jjk:sanctuary here 32           move the spawn sanctuary to where you stand (and its radius); "spawn"
-//                                                puts it back on the world spawn, a number alone sets the radius
-//   /scriptevent jjk:motd Be nice!               the message everyone sees when they join ("off" removes it)
-//   /scriptevent jjk:event outbreak              start a server event now: outbreak, hunt or raid
-//   /scriptevent jjk:clear                       clear every dropped item now
-//   /scriptevent jjk:protection off [name]       end a player's newcomer protection (or give minutes: jjk:protection 20)
-//   /scriptevent jjk:credits                     who made this add-on
-
 import { world, system } from "@minecraft/server";
 import { setProp, setWorldProp, worldProp, tell, isPlayer } from "./core.js";
 import { CINE } from "./cine_shots.js";
@@ -61,13 +22,10 @@ function say(src, text) {
   else {
     try {
       world.sendMessage(text);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// "<value> [player name]" -> [value, target]
 function parse(src, message) {
   const words = String(message ?? "").trim().split(/\s+/).filter(Boolean);
   const value = words.shift();
@@ -239,8 +197,6 @@ export function initCommands() {
     if (!id.startsWith("jjk:")) return;
     try {
       runCommand(id, message, sourceEntity);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 }

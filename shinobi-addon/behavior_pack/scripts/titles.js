@@ -1,14 +1,3 @@
-// Titles (v1.54) — Pain, Itachi of the Sharingan, Tobi, Sasuke and Naruto; v1.62: the Toad Sage, the Slug Princess, the
-// White Snake, the Yellow Flash, the Green Beast, the Copy Ninja, the Sage of Six Paths and Madara's Heir. A player
-// holds ONE title of legend at a time (v1.62): granting another replaces it.
-// A server admin grants one with the tag command once a player has earned it:
-//   /tag <player> add pain        (or itachi, tobi, sasuke, naruto)
-// The holder gets the title's reward gear — creative-only items nobody can get any other way, kept on death — its
-// perks, and the title over their name. /tag <player> remove pain takes the title and its perks away (the gear stays,
-// but only the title's holder can use it). The requirements are in the Shinobi Record → Titles, ticked where the add-on
-// can check them — since v1.55 that includes bounties and the players you've defeated (the Bingo Book, bounty.js); only
-// "every village quest chain without dying" is left for the admin to judge.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -25,8 +14,8 @@ import { kamuiHolder } from "./kamui.js";
 import { JUTSU_NATURE } from "./natures.js";
 import { bountyOf, pvpRecord } from "./bounty.js";
 
-const REWARDED = "aegis:titles_rewarded"; // titles whose gear this player has been given (once each)
-const ACTIVE = "aegis:titles_active"; // titles they held at the last check (to announce changes)
+const REWARDED = "aegis:titles_rewarded";
+const ACTIVE = "aegis:titles_active";
 const NINJA_KILLS = "aegis:ninja_kills";
 export const MISSIONS_DONE = "aegis:missions_done";
 
@@ -69,11 +58,11 @@ const prop = (p, k) => {
     return undefined;
   }
 };
-const beaten = (p, key, id) => (achStats(p)[key] ?? []).includes(id); // a legend / Akatsuki member this player has defeated
-const jutsuKnown = (p) => (achStats(p).jutsu ?? []).length; // different jutsu cast
+const beaten = (p, key, id) => (achStats(p)[key] ?? []).includes(id);
+const jutsuKnown = (p) => (achStats(p).jutsu ?? []).length;
 const knows = (p, id) => (achStats(p).jutsu ?? []).includes(id);
 const wasKage = (p) => prop(p, "aegis:was_kage") === true || !!getKage(p);
-const COUNTS = "aegis:jutsu_counts"; // jutsu id -> times cast (since v1.62)
+const COUNTS = "aegis:jutsu_counts";
 function counts(p) {
   try {
     return JSON.parse(p.getDynamicProperty(COUNTS) ?? "{}");
@@ -83,7 +72,6 @@ function counts(p) {
 }
 export const castCount = (p, id) => counts(p)[id] ?? 0;
 
-// requirement: [text, check(player) → bool, or null when an admin has to judge it]
 const R = {
   lvl300: ["Reach Level 300", (p) => getLevel(p) >= 300],
   left: ["Leave your village", (p) => everLeft(p)],
@@ -142,7 +130,6 @@ export const TITLES = {
     perks: "+15% chakra regen · +10% max HP",
     goal: ["honor", 3000000],
   },
-  // ---- v1.62 ----------------------------------------------------------------------------------------------------------
   toad_sage: {
     name: "§aThe Toad Sage", short: "§aToad Sage",
     reqs: [R.lvl300, ["Master Sage Mode", (p) => hasSageTraining(p)], ["Carry Jiraiya's legacy (a Sannin named with his set)", (p) => sanninOf(p) === "jiraiya"],
@@ -236,7 +223,6 @@ Object.assign(ITEM_NAMES, {
   "aegis:susanoo_v2_scroll": "Perfect Susanoo V2 Scroll", "aegis:tengai_shinsei_scroll": "Tengai Shinsei Scroll", "aegis:gunbai_v2": "Madara's Gunbai",
 });
 export const itemName = (id) => ITEM_NAMES[id] ?? id;
-// which title each reward belongs to (only that title's holder can use it)
 export const ITEM_TITLE = Object.fromEntries(TITLE_IDS.flatMap((t) => TITLES[t].rewards.map((it) => [it, t])));
 
 export const hasTitle = (p, id) => {
@@ -251,24 +237,19 @@ export const titlePrefix = (p) => titlesOf(p).map((id) => TITLES[id].short).join
 
 let api;
 
-// ---------------------------------------------------------------------------
-// Perks
-// ---------------------------------------------------------------------------
 const GENJUTSU = new Set(["aegis:hell_viewing_scroll", "aegis:tsukuyomi_scroll", "aegis:sharingan"]);
-const castWindow = new Map(); // player id -> { genjutsu: tick, lightning: tick }
-const rinnegan = new Map(); // player id -> tick the Advanced Rinnegan ends
-const sixPaths = new Map(); // player id -> tick Six Paths Sage Mode ends
-const sixPathsFull = new Map(); // player id -> tick the full Six Paths Sage Mode (+25% damage) ends
-const insight = new Map(); // player id -> tick the Copy Ninja's Icha Icha insight ends
+const castWindow = new Map();
+const rinnegan = new Map();
+const sixPaths = new Map();
+const sixPathsFull = new Map();
+const insight = new Map();
 const TELEPORTS = new Set(["aegis:flying_raijin_scroll", "aegis:flash_scroll", "aegis:raijin_strike_scroll", "aegis:minato_kunai"]);
 const SUSANOO = new Set(["aegis:susanoo_scroll", "aegis:perfect_susanoo_scroll", "aegis:susanoo_v2_scroll"]);
 
-// Called by main.js whenever a jutsu is cast.
 export function noteTitleCast(player, itemId) {
   const w = castWindow.get(player.id) ?? {};
   if (GENJUTSU.has(itemId)) w.genjutsu = system.currentTick + 100;
   if (JUTSU_NATURE[itemId] === "lightning" || itemId === "aegis:indra_arrow_scroll" || itemId === "aegis:chidori_nagashi_scroll") w.lightning = system.currentTick + 100;
-  // v1.62: fire / wind (the Toad Sage, Madara's Heir), the last jutsu (the Copy Ninja), a teleport (the Yellow Flash)
   if (JUTSU_NATURE[itemId] === "fire" || itemId === "aegis:goemon_scroll" || itemId === "aegis:tengai_shinsei_scroll") w.fire = system.currentTick + 100;
   if (JUTSU_NATURE[itemId] === "wind" || itemId === "aegis:goemon_scroll") w.wind = system.currentTick + 100;
   w.last = itemId;
@@ -279,40 +260,30 @@ export function noteTitleCast(player, itemId) {
     const c = counts(player);
     c[itemId] = (c[itemId] ?? 0) + 1;
     player.setDynamicProperty(COUNTS, JSON.stringify(c));
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// A teleport just happened (the Minato kunai — the scrolls are noted by noteTitleCast).
 function noteTeleport(p) {
   const w = castWindow.get(p.id) ?? {};
   w.teleport = system.currentTick + 100;
   castWindow.set(p.id, w);
 }
-// Madara's Heir: enemies within 8 blocks of the heir take 10% more damage (the heirs are listed every half second).
 let heirs = [];
 function heirAura(target) {
   if (!heirs.length) return 1;
   try {
     for (const p of heirs) {
       if (!api.isValid(p) || p.id === target.id || p.dimension.id !== target.dimension.id) continue;
-      if (target.typeId === "minecraft:player" && getVillage(target) && getVillage(target) === getVillage(p)) continue; // not their own people
+      if (target.typeId === "minecraft:player" && getVillage(target) && getVillage(target) === getVillage(p)) continue;
       if (Math.hypot(p.location.x - target.location.x, p.location.z - target.location.z) <= 8) return 1.1;
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return 1;
 }
-// The Copy Ninja's three most-used jutsu.
 function topThree(p) {
   return Object.entries(counts(p)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id);
 }
 
-// What every blow of a title holder gets — jutsu (through titleDamageMultiplier) and the M1 combo (m1.js) alike:
-// the Sage of Six Paths' +25%, Six Paths Sage Mode's +25%, the Yellow Flash's strike after a teleport (×2, once),
-// and Madara's Heir's aura on the target.
 export function titleStrikeMultiplier(attacker, target) {
   let m = target ? heirAura(target) : 1;
   if (attacker?.typeId !== "minecraft:player") return m;
@@ -327,7 +298,6 @@ export function titleStrikeMultiplier(attacker, target) {
   return m;
 }
 
-// Extra damage from the attacker's titles (main.js hurt()).
 export function titleDamageMultiplier(attacker, target, cause) {
   let m = titleStrikeMultiplier(attacker, target);
   if (attacker?.typeId !== "minecraft:player" || !titlesOf(attacker).length) return m;
@@ -337,49 +307,41 @@ export function titleDamageMultiplier(attacker, target, cause) {
     try {
       const crowd = target.dimension.getEntities({ location: target.location, maxDistance: 8 })
         .filter((e) => e.id !== target.id && e.id !== attacker.id && api.canBeHit(e, attacker) && e.typeId !== "minecraft:item").length;
-      if (crowd >= 1) m *= 1.15; // the target and at least one more: a group
-    } catch {
-      /* ignore */
-    }
+      if (crowd >= 1) m *= 1.15;
+    } catch {}
     if ((rinnegan.get(attacker.id) ?? 0) > now) m *= 1.15;
   }
   if (hasTitle(attacker, "tobi")) m *= 1.1;
   if (hasTitle(attacker, "itachi") && (w.genjutsu ?? 0) > now) m *= 1.15;
   if (hasTitle(attacker, "sasuke") && (w.lightning ?? 0) > now) m *= 1.15;
-  // v1.62
   if (hasTitle(attacker, "toad_sage") && ((w.fire ?? 0) > now || (w.wind ?? 0) > now)) m *= 1.2;
   if (hasTitle(attacker, "madara_heir") && ((w.fire ?? 0) > now || cause === "fire")) m *= 1.2;
   if (hasTitle(attacker, "copy_ninja") && now - (w.lastTick ?? -1e9) < 100 && topThree(attacker).includes(w.last)) m *= 1.2;
   return m;
 }
-// Melee only (the M1 combo, taijutsu and what rides on a hit): the Green Beast, the Slug Princess.
 export const titleMeleeMultiplier = (p) => (hasTitle(p, "green_beast") ? 1.35 : 1) * (hasTitle(p, "slug_princess") ? 1.2 : 1);
 export const titleFinisherMultiplier = (p) => (hasTitle(p, "green_beast") ? 1.5 : 1);
-// Chakra cost of a jutsu: the Copy Ninja (−20%), Madara's Heir (Susanoo −50%), the Icha Icha insight (−50%).
 export function titleCostMultiplier(p, itemId) {
   return (hasTitle(p, "copy_ninja") ? 0.8 : 1) * (hasTitle(p, "madara_heir") && SUSANOO.has(itemId) ? 0.5 : 1) *
     ((insight.get(p.id) ?? 0) > system.currentTick ? 0.5 : 1);
 }
-// Cooldown of a jutsu: the Yellow Flash (teleports and dashes ×0.5), the Icha Icha insight (×0.7).
 export function titleCooldownMultiplier(p, itemId) {
   return (hasTitle(p, "yellow_flash") && TELEPORTS.has(itemId) ? 0.5 : 1) * ((insight.get(p.id) ?? 0) > system.currentTick ? 0.7 : 1);
 }
-export const titleHealMultiplier = (p) => (hasTitle(p, "slug_princess") ? 2 : 1); // out-of-fight healing
+export const titleHealMultiplier = (p) => (hasTitle(p, "slug_princess") ? 2 : 1);
 export const sageDurationMultiplier = (p) => (hasTitle(p, "toad_sage") ? 2 : 1);
 export const titleEffectBonus = (p) => (hasTitle(p, "green_beast") ? { strength: 1, speed: 1 } : { strength: 0, speed: 0 });
 export const titleRegenMultiplier = (p) => (hasTitle(p, "naruto") ? 1.15 : 1) * (hasTitle(p, "toad_sage") ? 1.25 : 1) * ((sixPaths.get(p.id) ?? 0) > system.currentTick ? 2 : 1);
 export const titleKamuiCdMultiplier = (p) => (hasTitle(p, "tobi") ? 0.7 : 1);
-// Naruto: +10% max HP (health boost levels on top of `levels`)
 export const titleHpLevels = (p, levels) => (hasTitle(p, "naruto") ? Math.round((20 + 4 * levels) * 0.1 / 4) : 0);
 
 const DEBUFFS = ["slowness", "weakness", "poison", "wither", "blindness", "nausea", "mining_fatigue", "hunger", "levitation", "darkness"];
-const immuneReady = new Map(); // player id -> tick
+const immuneReady = new Map();
 
 function perkTick() {
   const now = system.currentTick;
   heirs = world.getAllPlayers().filter((p) => hasTitle(p, "madara_heir"));
   for (const p of world.getAllPlayers()) {
-    // Itachi: shrugs off one debuff every 45 seconds
     if (hasTitle(p, "itachi") && now >= (immuneReady.get(p.id) ?? 0)) {
       for (const id of DEBUFFS) {
         try {
@@ -394,63 +356,45 @@ function perkTick() {
         break;
       }
     }
-    // v1.62: the White Snake shrugs off poison; the Sage of Six Paths every debuff, and floats
     if (hasTitle(p, "white_snake")) {
       try {
         if (p.getEffect("poison")) p.removeEffect("poison");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     if (hasTitle(p, "six_paths")) {
       for (const id of DEBUFFS) {
         try {
           if (p.getEffect(id)) p.removeEffect(id);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       eff(p, "jump_boost", 40, 1);
-      // the Sage floats down instead of falling (sneak to drop)
       try {
         if (!p.isOnGround && !p.isSneaking && p.getVelocity().y < -0.45) eff(p, "slow_falling", 20, 0);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
-    // Sasuke: +10% movement speed; the Yellow Flash: +30%
     try {
       const mv = p.getComponent("minecraft:movement");
       if (mv) {
         const want = mv.defaultValue * (hasTitle(p, "sasuke") ? 1.1 : 1) * (hasTitle(p, "yellow_flash") ? 1.3 : 1);
         if (Math.abs(mv.currentValue - want) > 0.001 && !p.getEffect("speed") && !p.getEffect("slowness")) mv.setCurrentValue(want);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
-// ---------------------------------------------------------------------------
-// Granting (watches the tags)
-// ---------------------------------------------------------------------------
 function giveReward(p, id) {
   const st = new ItemStack(id, 1);
   try {
     st.keepOnDeath = true;
     st.setLore([`§7${TITLES[ITEM_TITLE[id]].name}§7 title reward`]);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   try {
     const left = p.getComponent("minecraft:inventory")?.container?.addItem(st);
     if (left) p.dimension.spawnItem(left, p.location);
   } catch {
     try {
       p.dimension.spawnItem(st, p.location);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
 }
 
@@ -458,7 +402,6 @@ function checkTitles(p) {
   const rewarded = list(p, REWARDED);
   const before = list(p, ACTIVE);
   let now = titlesOf(p);
-  // v1.62: one title of legend at a time — a newly granted title replaces the one held before
   if (now.length > 1) {
     const fresh = now.filter((id) => !before.includes(id));
     const keep = fresh[0] ?? before.find((id) => now.includes(id)) ?? now[0];
@@ -466,9 +409,7 @@ function checkTitles(p) {
       if (id === keep) continue;
       try {
         p.removeTag(id);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       p.sendMessage(`§7A shinobi can hold only one title of legend — ${TITLES[keep].name}§7 replaces ${TITLES[id].name}§7.`);
     }
     now = [keep];
@@ -493,9 +434,6 @@ function checkTitles(p) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Claiming (v1.65): meet every requirement and the title is yours to claim — no admin needed
-// ---------------------------------------------------------------------------
 const passes = (check, p) => {
   try {
     return !!check && !!check(p);
@@ -508,7 +446,6 @@ export function titleProgress(p, id) {
   return { met: reqs.filter(([, c]) => passes(c, p)).length, total: reqs.length };
 }
 export const titleReady = (p, id) => TITLES[id].reqs.every(([, c]) => passes(c, p));
-// Gives `id` to a player who meets every requirement (replacing any title they hold). Returns true if it did.
 export function claimTitle(p, id) {
   if (!TITLES[id] || hasTitle(p, id)) return false;
   if (!titleReady(p, id)) {
@@ -519,16 +456,13 @@ export function claimTitle(p, id) {
     if (t === id || !hasTitle(p, t)) continue;
     try {
       p.removeTag(t);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   p.addTag(id);
-  checkTitles(p); // the gear (once), the announcement and the name tag — right away
+  checkTitles(p);
   return true;
 }
 
-// The Shinobi Record → Titles page.
 export async function titlesMenu(player, back) {
   const held = TITLE_IDS.find((id) => hasTitle(player, id));
   const f = new ActionFormData().title("§lTitles")
@@ -571,9 +505,6 @@ async function titlePage(player, id, back) {
   return undefined;
 }
 
-// ---------------------------------------------------------------------------
-// Title gear: the eyes and the weapons' specials (right-click)
-// ---------------------------------------------------------------------------
 const PURPLE = [0.62, 0.35, 0.95];
 const BOLT = [0.6, 0.85, 1];
 const RED = [0.9, 0.15, 0.15];
@@ -582,9 +513,7 @@ const GOLD = [1, 0.8, 0.25];
 function eff(e, id, ticks, amp = 0) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 function foesNear(p, pos, r) {
   try {
@@ -604,9 +533,7 @@ function lookPoint(p, range) {
   try {
     const b = p.getBlockFromViewDirection({ maxDistance: range });
     if (b) return { x: b.block.location.x + 0.5, y: b.block.location.y + 1, z: b.block.location.z + 0.5 };
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return api.add(p.location, api.scale(api.norm({ ...p.getViewDirection(), y: 0 }), Math.min(range, 12)));
 }
 const noTarget = (p) => {
@@ -630,7 +557,6 @@ function denied(p, id) {
 }
 
 const SPECIALS = {
-  // Pain's eyes: 60 s of the Advanced Rinnegan — +15% damage, night vision, a ripple in the eyes
   "aegis:advanced_rinnegan"(p) {
     if (!ready(p, "adv_rinnegan", 2400)) return;
     rinnegan.set(p.id, system.currentTick + 1200);
@@ -640,7 +566,6 @@ const SPECIALS = {
     showTitle(p, "§5Advanced Rinnegan", { subtitle: "§7+15% damage for 60 seconds", fadeInDuration: 2, stayDuration: 30, fadeOutDuration: 8 });
     for (let t = 0; t < 1200; t += 40) system.runTimeout(() => api.isValid(p) && api.particle(p.dimension, "aegis:cine_ring", p.location, PURPLE), t);
   },
-  // Chakra Receiver Rods: thrown, they pin whoever they hit
   "aegis:chakra_rod"(p) {
     if (!ready(p, "chakra_rod", 60)) return;
     api.anim(p, "animation.aegis.throw_overhead");
@@ -649,7 +574,6 @@ const SPECIALS = {
       trail: "aegis:slash", burst: "aegis:slash", color: [0.25, 0.22, 0.3], hitRadius: 1.1, power: 0.4, effects: [["slowness", 60, 4]] });
     api.sound(p.dimension, "random.bow", p.location, 1, 0.7);
   },
-  // Totsuka Blade: a thrust that seals — weakened foes are sealed away outright
   "aegis:totsuka_blade"(p) {
     const t = targetInView(p, 7);
     if (!t) return noTarget(p);
@@ -662,14 +586,11 @@ const SPECIALS = {
       const h = t.getComponent("minecraft:health");
       low = h.currentValue / h.effectiveMax <= 0.15;
       api.hurt(t, low ? h.currentValue + 50 : 16, p, "magic");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     eff(t, "weakness", 60, 2);
     eff(t, "slowness", 60, 2);
     if (low) showTitle(p, "§cTotsuka Blade", { subtitle: "§7sealed away", fadeInDuration: 0, stayDuration: 20, fadeOutDuration: 6 });
   },
-  // Uchiha War Fan: Uchiha Return — a gust that hurls everything in front away
   "aegis:gunbai"(p) {
     if (!ready(p, "gunbai", 120)) return;
     api.anim(p, "animation.aegis.sword_spin");
@@ -681,7 +602,6 @@ const SPECIALS = {
       api.knockback(e, d.x, d.z, 4, 0.6);
     }
   },
-  // Kusanagi V2: a lightning dash through the first enemy in the way
   "aegis:kusanagi_v2"(p) {
     if (!ready(p, "kusanagi_v2", 100)) return;
     api.anim(p, "animation.aegis.sword_thrust");
@@ -695,9 +615,6 @@ const SPECIALS = {
   },
 };
 
-// ---------------------------------------------------------------------------
-// The title jutsu (scrolls) — registered into main.js JUTSU; `title` = who may cast it
-// ---------------------------------------------------------------------------
 function susanooFor(p, seconds, perfect) {
   const dim = p.dimension;
   const model = api.spawnFx(dim, "aegis:susanoo", undefined, p.location);
@@ -720,7 +637,6 @@ function susanooFor(p, seconds, perfect) {
   }
 }
 
-// What legend_titles.js needs from here.
 const H = () => ({
   foesNear, eff, ready, targetInView, lookPoint, noTarget, susanooFor, noteTeleport,
   setSixPaths: (p, ticks) => {
@@ -789,14 +705,12 @@ function makeTitleJutsuV1() {
       if (!t) return noTarget(p);
       api.anim(p, "animation.aegis.eye_activate");
       sfx(p.dimension, "aegis.seal", t.location, 1.5, 0.5);
-      const ticks = 92; // 4 s, +15% genjutsu strength
+      const ticks = 92;
       if (t.typeId === "minecraft:player") {
         showTitle(t, "§4Tsukuyomi", { subtitle: "§7Seventy-two hours of torment…", fadeInDuration: 2, stayDuration: 50, fadeOutDuration: 10 });
         try {
           t.runCommand("camera @s fade time 0.3 3 0.6 color 120 0 0");
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       for (const [id, a] of [["slowness", 255], ["weakness", 4], ["mining_fatigue", 4], ["blindness", 0]]) eff(t, id, ticks, a);
       for (let k = 0; k < 4; k++) {
@@ -820,9 +734,7 @@ function makeTitleJutsuV1() {
           api.hurt(t, 3, p, "fire");
           try {
             t.setOnFire(3, true);
-          } catch {
-            /* ignore */
-          }
+          } catch {}
         }, k * 10);
       }
       return true;
@@ -947,14 +859,13 @@ function makeTitleJutsuV1() {
   };
 }
 
-const orbBlock = new Map(); // player id -> tick the Six Paths orbs can block again
-const rebirthReady = new Map(); // the Slug Princess's Creation Rebirth
-const shedReady = new Map(); // the White Snake's Shed Skin
+const orbBlock = new Map();
+const rebirthReady = new Map();
+const shedReady = new Map();
 
 export function initTitles(helpers) {
   api = helpers;
   Object.assign(SPECIALS, makeLegendSpecials(helpers, H()));
-  // v1.62: the Six Paths orbs, Creation Rebirth, Shed Skin
   world.afterEvents.entityHurt.subscribe(({ hurtEntity: p, damage }) => {
     if (p?.typeId !== "minecraft:player" || damage <= 0) return;
     const now = system.currentTick;
@@ -985,16 +896,13 @@ export function initTitles(helpers) {
       for (const id of DEBUFFS) {
         try {
           p.removeEffect(id);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
       api.particle(p.dimension, "aegis:smoke_puff", p.location);
       api.sound(p.dimension, "mob.silverfish.say", p.location, 1, 0.5);
       showTitle(p, "§5Shed Skin", { subtitle: "§7a new body, whole again", fadeInDuration: 0, stayDuration: 25, fadeOutDuration: 8 });
     }
   });
-  // the White Snake's every melee hit poisons
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
     if (p?.typeId !== "minecraft:player" || !hasTitle(p, "white_snake") || !api.isValid(e) || !api.canBeHit(e, p)) return;
     eff(e, "poison", 60, 1);
@@ -1003,9 +911,7 @@ export function initTitles(helpers) {
     for (const p of world.getAllPlayers()) {
       try {
         checkTitles(p);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }, 40);
   system.runInterval(perkTick, 10);
@@ -1016,7 +922,6 @@ export function initTitles(helpers) {
     special(p);
   });
 
-  // the Chakra Receiver Rods drain whoever they strike; count hostile ninja defeated (Sasuke's and Naruto's titles)
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
     if (p?.typeId !== "minecraft:player" || !api.isValid(e)) return;
     let held;
@@ -1034,7 +939,7 @@ export function initTitles(helpers) {
     if (deadEntity.typeId !== "aegis:hostile_ninja") return;
     let k = damageSource?.damagingEntity;
     try {
-      if (deadEntity.getDynamicProperty("aegis:no_xp")) return; // clones
+      if (deadEntity.getDynamicProperty("aegis:no_xp")) return;
       if (k && k.typeId !== "minecraft:player") k = world.getEntity(k.getDynamicProperty("aegis:owner"));
     } catch {
       return;

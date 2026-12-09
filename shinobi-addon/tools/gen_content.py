@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""The v1.55 content drop: items and hand-drawn icons for the fourth wave of jutsu scrolls (behavior_pack/scripts/
-jutsu4.js), the new summoning scrolls, and the new ninja tools and food (tools.js).  Run:  python3 tools/gen_content.py
-"""
 import json
 import math
 import sys
@@ -32,16 +29,13 @@ def tint(c, k):
     return tuple(max(0, min(255, int(v * k))) for v in c)
 
 
-# ===========================================================================
-# Scroll emblems (centre 64,64 on the parchment)
-# ===========================================================================
-def toad_oil(img):                       # an oil drop catching fire
+def toad_oil(img):
     G.shape(img, lambda d: d.polygon([(64, 40), (84, 72), (80, 92), (64, 100), (48, 92), (44, 72)], fill=255), (250, 200, 80), (170, 110, 20),
             "radial", center=(58, 74), radius=36)
     G.emblem_flame(img, 64, 46, 24)
 
 
-def waterfall(img):                      # a wall of falling water and its splash
+def waterfall(img):
     def draw(l, d):
         for i, x in enumerate(range(34, 96, 8)):
             d.rounded_rectangle([x, 26, x + 6, 86 + (i % 2) * 6], radius=3, fill=(90, 160, 255, 255) if i % 2 else (160, 210, 255, 255))
@@ -51,7 +45,7 @@ def waterfall(img):                      # a wall of falling water and its splas
     G.glow(img, layer(draw), (90, 160, 255), 5, 1.5)
 
 
-def gale_palm(img):                      # an open palm pushing a gust
+def gale_palm(img):
     def draw(l, d):
         d.rounded_rectangle([40, 52, 70, 96], radius=10, fill=(245, 215, 185, 255))
         for k, (x, h) in enumerate(((40, 30), (47, 36), (55, 38), (63, 34))):
@@ -63,7 +57,7 @@ def gale_palm(img):                      # an open palm pushing a gust
     G.glow(img, layer(draw), (90, 220, 150), 5, 1.3)
 
 
-def raikiri(img):                        # the Lightning Blade: a jagged white-blue blade of lightning
+def raikiri(img):
     def draw(l, d):
         pts = [(30, 98), (52, 70), (46, 66), (70, 44), (64, 40), (98, 22), (76, 50), (82, 54), (60, 76), (66, 80)]
         d.polygon(pts, fill=(235, 245, 255, 255))
@@ -72,16 +66,16 @@ def raikiri(img):                        # the Lightning Blade: a jagged white-b
     G.glow(img, layer(draw), (120, 190, 255), 7, 2.2)
 
 
-def black_panther(img):                  # a black lightning bolt with a violet edge
+def black_panther(img):
     lay = G.new()
     G.shape(lay, lambda d: d.polygon(G.bolt_pts(64, 64, 1.45), fill=255), (70, 50, 110), (20, 12, 30))
     G.glow(img, lay, (150, 110, 230), 7, 2.2)
     d = ImageDraw.Draw(img)
-    d.ellipse([52, 40, 60, 46], fill=(250, 220, 90, 255))     # the panther's eyes
+    d.ellipse([52, 40, 60, 46], fill=(250, 220, 90, 255))
     d.ellipse([66, 40, 74, 46], fill=(250, 220, 90, 255))
 
 
-def mud_river(img):                      # bands of flowing mud
+def mud_river(img):
     def draw(l, d):
         for k, col in enumerate(((120, 85, 50), (150, 110, 65), (100, 70, 40), (140, 100, 60))):
             y = 38 + k * 14
@@ -90,7 +84,7 @@ def mud_river(img):                      # bands of flowing mud
     G.glow(img, layer(draw), (150, 110, 60), 3, 1.0)
 
 
-def planetary(img):                      # a big Rasengan with three moons on an orbit
+def planetary(img):
     def draw(l, d):
         d.ellipse([20, 48, 108, 80], outline=(170, 220, 255, 220), width=3)
         d.ellipse([44, 44, 84, 84], fill=(110, 180, 255, 255))
@@ -100,7 +94,7 @@ def planetary(img):                      # a big Rasengan with three moons on an
     G.glow(img, layer(draw), (100, 170, 255), 6, 1.6)
 
 
-def snakes(img):                         # three snakes lashing forward
+def snakes(img):
     d = ImageDraw.Draw(img)
     for k, y0 in enumerate((40, 64, 88)):
         pts = [(28 + i * 5, y0 + math.sin(i * 0.8 + k) * 6) for i in range(12)]
@@ -111,7 +105,7 @@ def snakes(img):                         # three snakes lashing forward
         d.line([hx + 9, hy, hx + 15, hy - 3], fill=(220, 40, 60, 255), width=2)
 
 
-def clone_blast(img):                    # a shadow clone going up in a burst
+def clone_blast(img):
     def draw(l, d):
         pts = []
         for k in range(16):
@@ -122,11 +116,11 @@ def clone_blast(img):                    # a shadow clone going up in a burst
         d.ellipse([48, 48, 80, 80], fill=(255, 235, 140, 255))
     G.glow(img, layer(draw), (255, 140, 40), 6, 1.6)
     d = ImageDraw.Draw(img)
-    d.ellipse([58, 42, 70, 54], fill=(40, 34, 40, 255))           # the clone's silhouette
+    d.ellipse([58, 42, 70, 54], fill=(40, 34, 40, 255))
     d.rounded_rectangle([56, 54, 72, 80], radius=4, fill=(40, 34, 40, 255))
 
 
-def raijin_kunai(img):                   # Minato's three-pronged kunai with a seal swirl
+def raijin_kunai(img):
     def draw(l, d):
         d.line([(64, 104), (64, 52)], fill=(90, 70, 50, 255), width=8)
         for x0, top in ((64, 20), (46, 34), (82, 34)):
@@ -136,7 +130,7 @@ def raijin_kunai(img):                   # Minato's three-pronged kunai with a s
     G.glow(img, layer(draw), (255, 210, 90), 5, 1.4)
 
 
-def five_seal(img):                      # five glowing fingertips
+def five_seal(img):
     def draw(l, d):
         d.ellipse([40, 48, 88, 96], outline=(255, 200, 80, 255), width=4)
         for k in range(5):
@@ -148,7 +142,7 @@ def five_seal(img):                      # five glowing fingertips
     G.glow(img, layer(draw), (255, 190, 60), 5, 1.5)
 
 
-def tree_binding(img):                   # a trunk whose branches wrap round
+def tree_binding(img):
     d = ImageDraw.Draw(img)
     d.rectangle([56, 40, 72, 104], fill=(110, 76, 44, 255))
     for k, y in enumerate((48, 64, 80)):
@@ -157,7 +151,7 @@ def tree_binding(img):                   # a trunk whose branches wrap round
         d.ellipse([cx - 13, cy - 11, cx + 13, cy + 11], fill=(80, 150, 70, 255))
 
 
-def feathers(img):                       # white feathers drifting down
+def feathers(img):
     d = ImageDraw.Draw(img)
     for cx, cy, a in ((44, 44, -0.6), (82, 52, 0.5), (60, 84, -0.2)):
         pts = []
@@ -169,7 +163,7 @@ def feathers(img):                       # white feathers drifting down
         d.line([(cx - 18 * math.sin(-a), cy - 18 * math.cos(a)), (cx + 18 * math.sin(-a), cy + 18 * math.cos(a))], fill=(190, 195, 210, 255), width=2)
 
 
-def crows(img):                          # three crows in flight and a red eye
+def crows(img):
     d = ImageDraw.Draw(img)
     for cx, cy, s in ((44, 44, 1.0), (82, 56, 0.85), (56, 84, 0.9)):
         d.polygon([(cx - 18 * s, cy - 4 * s), (cx - 4 * s, cy + 2 * s), (cx, cy - 2 * s), (cx + 4 * s, cy + 2 * s), (cx + 18 * s, cy - 4 * s),
@@ -178,7 +172,7 @@ def crows(img):                          # three crows in flight and a red eye
     d.ellipse([89, 87, 93, 91], fill=(20, 8, 8, 255))
 
 
-def byakugo(img):                        # Hundred Healings: the diamond seal and green light
+def byakugo(img):
     def draw(l, d):
         d.polygon([(64, 30), (88, 64), (64, 98), (40, 64)], fill=(150, 80, 200, 255))
         d.polygon([(64, 44), (78, 64), (64, 84), (50, 64)], fill=(210, 160, 255, 255))
@@ -188,7 +182,7 @@ def byakugo(img):                        # Hundred Healings: the diamond seal an
     G.glow(img, layer(draw), (110, 255, 150), 6, 1.4)
 
 
-def peacock(img):                        # a fan of fiery feathers with eye spots
+def peacock(img):
     def draw(l, d):
         for k in range(7):
             a = math.pi + k * math.pi / 6
@@ -199,7 +193,7 @@ def peacock(img):                        # a fan of fiery feathers with eye spot
     G.glow(img, layer(draw), (255, 130, 40), 6, 1.5)
 
 
-def tiger(img):                          # a fist driving a ring of air
+def tiger(img):
     def draw(l, d):
         for r in (40, 30):
             d.ellipse([64 - r, 64 - r * 0.8, 64 + r, 64 + r * 0.8], outline=(255, 215, 120, 255), width=4)
@@ -209,14 +203,14 @@ def tiger(img):                          # a fist driving a ring of air
     G.glow(img, layer(draw), (255, 190, 80), 6, 1.6)
 
 
-def paw(img):                            # a hound's paw print
+def paw(img):
     d = ImageDraw.Draw(img)
     d.ellipse([46, 62, 82, 96], fill=(120, 80, 50, 255))
     for cx, cy in ((42, 50), (56, 40), (72, 40), (86, 50)):
         d.ellipse([cx - 8, cy - 9, cx + 8, cy + 9], fill=(120, 80, 50, 255))
 
 
-def hawk(img):                           # a hawk with spread wings
+def hawk(img):
     d = ImageDraw.Draw(img)
     d.polygon([(20, 52), (46, 48), (58, 58), (64, 54), (70, 58), (82, 48), (108, 52), (88, 64), (72, 66), (68, 84), (64, 92), (60, 84),
                (56, 66), (40, 64)], fill=(120, 80, 50, 255))
@@ -226,7 +220,6 @@ def hawk(img):                           # a hawk with spread wings
         d.line([(x, 54), (x - 3 if x < 64 else x + 3, 62)], fill=(70, 46, 30, 255), width=2)
 
 
-# id → (display name, rod colour, emblem)
 SCROLLS = {
     "toad_oil_scroll": ("Jutsu Scroll: Fire Style: Toad Oil Flame Bomb", "red", toad_oil),
     "great_waterfall_scroll": ("Jutsu Scroll: Water Style: Great Waterfall", "blue", waterfall),
@@ -250,9 +243,6 @@ SCROLLS = {
 }
 
 
-# ===========================================================================
-# Ninja tools & food icons
-# ===========================================================================
 def bomb(body, body_d, mark=None):
     img = G.new()
     G.shape(img, lambda d: d.ellipse([26, 34, 102, 110], fill=255), body, body_d, "radial", center=(52, 58), radius=70)
@@ -364,10 +354,10 @@ def curry():
     G.shape(img, lambda d: d.chord([10, 30, 118, 120], 0, 180, fill=255), (240, 240, 245), (150, 150, 165))
     G.shape(img, lambda d: d.ellipse([10, 56, 118, 86], fill=255), (196, 120, 40), (130, 70, 20))
     d = ImageDraw.Draw(img)
-    d.ellipse([22, 58, 62, 80], fill=(250, 248, 240, 255))       # the rice
+    d.ellipse([22, 58, 62, 80], fill=(250, 248, 240, 255))
     for cx, cy in ((76, 66), (92, 72), (84, 62)):
         d.ellipse([cx - 5, cy - 4, cx + 5, cy + 4], fill=(150, 80, 30, 255))
-    for k in range(3):                                             # steam
+    for k in range(3):
         d.arc([40 + k * 18, 20, 52 + k * 18, 46], 200, 340, fill=(255, 140, 60, 255), width=3)
     return img
 
@@ -392,7 +382,6 @@ if __name__ == "__main__" or True:
         emblem(img)
         G.finish(img, sid)
         item(sid, name, glint=True)
-    # ninja tools (scripted in tools.js — right-click to use)
     TOOLS = {
         "smoke_bomb": ("Smoke Bomb\n§7Right-click: vanish in a cloud of smoke", 16, smoke_bomb),
         "flash_bomb": ("Flash Bomb\n§7Right-click: throw — blinds everyone near the flash", 16, flash_bomb),
@@ -405,7 +394,6 @@ if __name__ == "__main__" or True:
     for tid, (name, stack, draw) in TOOLS.items():
         G.finish(draw(), tid)
         item(tid, name, {"minecraft:hand_equipped": True}, stack=stack)
-    # food (eaten; the effects in tools.js)
     FOOD = {
         "dango": ("§dDango§r\n§7Heals a little, Speed", 6, 0.8, 1.0, dango),
         "food_pill": ("§6Food Pill§r\n§7+80 chakra and Strength — hard on the stomach", 2, 0.2, 0.8, lambda: pill_icon((140, 90, 40))),
@@ -418,7 +406,6 @@ if __name__ == "__main__" or True:
         item(fid, name, {"minecraft:food": {"nutrition": nut, "saturation_modifier": sat, "can_always_eat": True},
                          "minecraft:use_animation": "eat", "minecraft:use_modifiers": {"use_duration": dur, "movement_modifier": 0.5}},
              category="items", stack=16)
-    # the Hidden Scroll (events.js): a sealed scroll with a gold seal
     hs = G.scroll("black")
     seal = G.new()
     G.shape(seal, lambda d: d.ellipse([46, 46, 82, 82], fill=255), (250, 210, 90), (190, 130, 30), "radial", center=(58, 56), radius=30)
@@ -427,12 +414,11 @@ if __name__ == "__main__" or True:
     ImageDraw.Draw(hs).line([(52, 64), (76, 64)], fill=(160, 40, 30, 255), width=4)
     G.finish(hs, "hidden_scroll")
     item("hidden_scroll", "§eHidden Scroll§r\n§7Right-click to break the seal", stack=16, glint=True)
-    # v1.56: the Kaguya clan's Shikotsumyaku — a scroll with a sword of bone on it
     def bone_sword(img):
         def draw(l, d):
             pts = [(40, 96), (46, 90), (84, 30), (90, 26), (92, 34), (52, 98)]
             d.polygon(pts, fill=(246, 242, 228, 255))
-            for k in range(4):                                             # the knuckles of bone along the blade
+            for k in range(4):
                 x, y = 56 + k * 8, 78 - k * 12
                 d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(232, 226, 206, 255))
             d.line([(36, 102), (48, 90)], fill=(206, 196, 170, 255), width=6)

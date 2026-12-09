@@ -1,6 +1,3 @@
-// 1.7: stronger domains and strong moves — the strong-move multiplier (and that a hit landing ticks after the cast
-// still carries it), the sure-hit multiplier, a domain's cost and longer time, and what your own domain gives you
-// (cheaper, quicker, stronger moves — but never a stronger sure-hit).
 import { H, mkPlayer, spawn, tick, use, check, done, world } from "./harness.mjs";
 await import("./main.mjs");
 world.setDynamicProperty("jjk:cinematics", false);
@@ -29,7 +26,6 @@ async function ready(tech) {
 const dummy = (dx, dz) => { const z = spawn("minecraft:zombie", at(dx, dz)); z._max = z._hp = 5000; return z; };
 const near = (a, b) => Math.abs(a - b) < 0.01;
 
-// --- strong moves -----------------------------------------------------------------------------------------------
 check("Grade 4 and Grade 3 moves hit as listed, Grade 2 and Semi-Grade 1 x1.3, Grade 1 and up x1.4, a domain x1",
   T.moveBoost({ grade: 0 }) === 1 && T.moveBoost({ grade: 1 }) === 1 && T.moveBoost({ grade: 2 }) === 1.3 && T.moveBoost({ grade: 3 }) === 1.3
   && T.moveBoost({ grade: 4 }) === 1.4 && T.moveBoost({ grade: 5 }) === 1.4 && T.moveBoost(T.MOVES.unlimited_void) === 1);
@@ -50,13 +46,11 @@ await use(p, "jjk:red");
 await tick(4);
 check("…and Grade 4 moves hit as listed (Red: 12)", red._dmgLog.length >= 1 && near(red._dmgLog[0].amount, 12 * k), JSON.stringify(red._dmgLog));
 
-// --- the sure-hit ----------------------------------------------------------------------------------------------------
 const sure = dummy(-6, 0);
 C.hurt(p, sure, 10, { sure: true });
 check("a domain's sure-hit lands 60% harder than a technique's hit", C.SURE_HIT === 1.6 && near(sure._dmgLog.at(-1)?.amount ?? 0, 10 * k * 1.6),
   JSON.stringify(sure._dmgLog));
 
-// --- your own domain -------------------------------------------------------------------------------------------------
 await ready("shrine");
 const k2 = Gr.dmgMult(p) * Cl.clanDamage(p);
 const fullCost = T.moveCost(p, T.MOVES.dismantle);
@@ -92,6 +86,5 @@ D.collapse(D.domainOf(p));
 check("when it ends your technique burns out for 10 s", D.BURNOUT === 200 && D.burnedOut(p) > 180 && D.burnedOut(p) <= 200, D.burnedOut(p));
 check("…and the domain's perks are gone", !D.inOwnDomain(p) && T.moveCost(p, T.MOVES.dismantle) === T.MOVES.dismantle.cost);
 
-// --- a character NPC's moves are its own (no player's boost) ------------------------------------------------------------
 check("the strong-move boost is for players' casts only (an NPC's move runs without one)", Core.currentMove() === null);
 done();

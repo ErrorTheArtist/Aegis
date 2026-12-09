@@ -1,17 +1,9 @@
-// Projection Sorcery (Naobito and Naoya Zen'in) — a Zen'in clan technique. You split one second into 24 frames and
-// move along them at impossible speed; anyone you touch who can't keep up is frozen inside a frame.
-//   24 FPS Rush             four frames forward in a blink (12 blocks): 6 damage to everyone you pass, frozen 1 s.
-//   Frame Freeze            touch the one in front of you: trapped in a frame for 2.5 s — touch a frozen one to shatter it.
-//   Accelerated Barrage     (Grade 2) 6 s of Speed III and +50% damage.
-//   Time Cell Moon Palace   (Grade 1) Domain Expansion: every cell of everyone inside follows the 24-frame rule —
-//                           whoever moves is torn apart a little, every second.
-
 import { V, eye, look, fx, sound, task, aimed, foes, mid, tp, anim, COLOR, effect, bar, alive, solidAt, now } from "./core.js";
 import { hurt, stun, stunned, dmgHooks } from "./combat.js";
 import { expand, registerDomain } from "./domains.js";
 import { statusHooks } from "./energy.js";
 
-const accel = new Map(); // caster id -> tick
+const accel = new Map();
 dmgHooks.push((caster) => ((accel.get(caster?.id) ?? 0) > now() ? 1.5 : 1));
 statusHooks.push((p) => {
   const left = (accel.get(p.id) ?? 0) - now();
@@ -58,7 +50,7 @@ function freeze(p) {
   }
   anim(p, "point");
   if (stunned(t)) {
-    hurt(p, t, 14); // the frame shatters
+    hurt(p, t, 14);
     fx(t.dimension, "jjk:spark", mid(t), COLOR.white, 1.6);
     sound(t.dimension, "random.glass", t.location, 1, 0.8);
     return true;
@@ -79,7 +71,6 @@ function barrage(p) {
   return true;
 }
 
-// Time Cell Moon Palace: whoever moves inside takes damage every second
 registerDomain("moon", { name: "Time Cell Moon Palace", tech: "projection", radius: 12, ticks: 180, color: COLOR.white, dome: "moon" },
   (d, victims, every, k) => {
     if (!every(20)) return;

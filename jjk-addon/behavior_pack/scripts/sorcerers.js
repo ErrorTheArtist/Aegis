@@ -1,21 +1,3 @@
-// The Jujutsu Kaisen cast in the world. One entity, jjk:sorcerer: its jjk:npc property picks who it is (models:
-// tools/gen_sorcerers.py; indices: roster_ids.js). They fight with the same techniques players use — Gojo casts Hollow
-// Purple and the Unlimited Void, Sukuna opens the Malevolent Shrine — plus a few of their own (npc_moves.js).
-//
-// Jujutsu High (allies): Gojo, Yuji, Megumi, Nobara, Maki, Inumaki, Panda, Nanami, Mei Mei, Todo, Yuta, Hakari.
-//   They exorcise curses, fight villains, and never hurt a player who isn't sparring them (and players' techniques
-//   don't hurt them either). At night one may turn up to help a sorcerer surrounded by curses.
-//   Right-click one to talk: a line in character, what their technique is — and a spar. A spar is a real fight, but
-//   they pull their punches: it can't kill you. Bring them to half health to win XP (once every 10 minutes for each
-//   character). Ask Todo what he asks everyone.
-// Villains (bosses, with a boss bar): Sukuna, Toji, Geto, Mahito, Choso, Jogo, Naoya. At night one may appear near a
-//   Grade 1 sorcerer (Sukuna only for Special Grade, or anyone who has eaten 15 fingers) — one at a time. Beaten, they
-//   pay a lot of XP and drop Sukuna's Fingers or Cursed Wombs. Left alone for a minute, they leave.
-// Admins: Admin Panel -> Summon a character (it can stay put, for a hub), or /scriptevent jjk:summon <id> [stay].
-// Cursed Spirit players (paths.js) are curses to Jujutsu High: allies attack them, won't talk or spar with them, and at
-// night one may come to exorcise them (a hunter — stronger for a stronger curse; Gojo only for a Special Grade one).
-// Beating one gives a curse twice that ally's spar XP. Mahito, Jogo, Geto and Choso (kin) spare Cursed Spirits.
-
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { NPC_IDS } from "./roster_ids.js";
@@ -36,8 +18,6 @@ const NAMES = {
   sukuna: "Ryomen Sukuna", toji: "Toji Fushiguro", geto: "Suguru Geto", mahito: "Mahito", choso: "Choso", jogo: "Jogo",
   hakari: "Kinji Hakari", naoya: "Naoya Zen'in",
 };
-// who: title, colour, side, clan, technique (for the Record), grade (domain clashes), power (damage multiplier),
-// moves [[id, range]], spar XP (allies) or xp + drops [[item, count, chance]] (villains), lines
 export const CAST = {
   gojo: { title: "The Strongest", c: "§b", side: "ally", clan: "gojo", tech: "limitless", grade: 5, power: 1.6, spar: 1500, infinity: true,
     moves: [["blue", 10], ["red", 24], ["hollow_purple", 32], ["unlimited_void", 10]],
@@ -103,52 +83,42 @@ export const CAST = {
     lines: ["Three steps behind me. That's where you belong.", "Can you even keep up with 24 frames a second?", "The next head of the Zen'in clan is me."] },
 };
 const isDomain = (id) => MOVES[id]?.cost === "domain";
-export const SPAR_COOLDOWN = 600000; // ms per character
-for (const k of ["mahito", "jogo", "geto", "choso"]) CAST[k].kin = true; // (curses, or on their side: they spare Cursed Spirits)
+export const SPAR_COOLDOWN = 600000;
+for (const k of ["mahito", "jogo", "geto", "choso"]) CAST[k].kin = true;
 export const VILLAINS = Object.keys(CAST).filter((k) => CAST[k].side === "villain");
 export const ALLIES = Object.keys(CAST).filter((k) => CAST[k].side === "ally");
 
 export const whoIs = (e) => getProp(e, "who");
 export const nameOfCast = (who) => NAMES[who] ?? who;
-const sparring = new Map(); // npc id -> { pid, start, who }
-const casting = new Map(); // npc id -> { next: tick, cds: { move: tick } }
-const idle = new Map(); // villain id -> ticks with nobody near
+const sparring = new Map();
+const casting = new Map();
+const idle = new Map();
 export const sparPartner = (npc) => sparring.get(npc?.id)?.pid;
 export const sparOf = (p) => [...sparring].find(([, s]) => s.pid === p?.id)?.[0];
 
-// ---------------------------------------------------------------------------
-// Setup: the jjk:npc property says who it is; the event gives it their health, size and side
-// ---------------------------------------------------------------------------
 export function setupSorcerer(e, who) {
   if (!valid(e)) return undefined;
   if (!who && getProp(e, "who")) return getProp(e, "who");
   if (!who) {
-    // a spawn egg rolled jjk:roll (1-99): a random member of Jujutsu High. /summon with jjk:as_<id> set jjk:npc instead.
     let idx = 0;
     let roll = 0;
     try {
       idx = e.getProperty("jjk:npc") ?? 0;
       roll = e.getProperty("jjk:roll") ?? 0;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     who = roll > 0 ? ALLIES[roll % ALLIES.length] : NPC_IDS[idx] ?? "yuji";
   }
   const c = CAST[who];
   if (!c) return undefined;
   try {
     e.triggerEvent(`jjk:as_${who}`);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   setProp(e, "who", who);
   setProp(e, "side", c.side);
   setProp(e, "grade", c.grade);
   try {
     e.nameTag = `${c.c}§l${nameOfCast(who)}\n§r§7${c.title}`;
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   return who;
 }
 
@@ -166,9 +136,6 @@ export function spawnSorcerer(dim, who, loc, opts = {}) {
   return e;
 }
 
-// ---------------------------------------------------------------------------
-// Teams: who may hurt whom
-// ---------------------------------------------------------------------------
 const CURSES = /^jjk:(fly_head|lanky_curse|mouth_curse|eye_curse|finger_bearer)$/;
 const tagged = (e, t) => {
   try {
@@ -177,35 +144,29 @@ const tagged = (e, t) => {
     return false;
   }
 };
-// a villain's summoned curse (servants.js) — the players' own servant curses are tagged jjk_servant
 const minion = (e) => tagged(e, "jjk_minion");
 targetRules.push((caster, e) => {
   const cs = sideOf(caster);
   const es = sideOf(e);
   if (cs === "ally") {
     if (es === "ally") return false;
-    if (isPlayer(e)) return sparPartner(caster) === e.id || isCurse(e); // only the player they're sparring — or a curse
-    if (getProp(e, "owner") && !es && !minion(e)) return false; // players' shikigami and servant curses
+    if (isPlayer(e)) return sparPartner(caster) === e.id || isCurse(e);
+    if (getProp(e, "owner") && !es && !minion(e)) return false;
   }
   if (cs === "villain") {
-    if (es === "villain" || (CURSES.test(e.typeId) && !tagged(e, "jjk_servant"))) return false; // villains and curses don't fight each other
-    if (isPlayer(e) && isCurse(e) && CAST[whoIs(caster)]?.kin) return false; // kin spare Cursed Spirits
+    if (es === "villain" || (CURSES.test(e.typeId) && !tagged(e, "jjk_servant"))) return false;
+    if (isPlayer(e) && isCurse(e) && CAST[whoIs(caster)]?.kin) return false;
   }
-  if (isPlayer(caster) && es === "ally") return sparPartner(e) === caster.id || isCurse(caster); // no friendly fire on Jujutsu High (curses fight them)
+  if (isPlayer(caster) && es === "ally") return sparPartner(e) === caster.id || isCurse(caster);
   return true;
 });
-// their strength
 dmgHooks.push((caster) => (caster?.typeId === "jjk:sorcerer" ? CAST[whoIs(caster)]?.power ?? 1 : 1));
-// a sparring partner pulls every punch: 35%, and never below 1 health
 dmgCaps.push((caster, target, dmg) => {
   if (caster?.typeId !== "jjk:sorcerer" || !isPlayer(target) || sparPartner(caster) !== target.id) return dmg;
   const h = health(target)?.currentValue ?? 20;
   return Math.max(0, Math.min(dmg * 0.35, h - 1));
 });
 
-// ---------------------------------------------------------------------------
-// Fighting
-// ---------------------------------------------------------------------------
 function isMonster(x) {
   try {
     return !!x.getComponent("minecraft:type_family")?.hasTypeFamily("monster");
@@ -244,7 +205,7 @@ export function targetOf(e) {
     if (!huntable(e, x)) continue;
     const xs = sideOf(x);
     let foe;
-    if (c.side === "ally" && x.typeId === "jjk:mahoraga") continue; // (a ritual is the summoner's alone)
+    if (c.side === "ally" && x.typeId === "jjk:mahoraga") continue;
     const owned = !!getProp(x, "owner") && !xs;
     if (c.side === "ally") {
       foe = (CURSES.test(x.typeId) && (!owned || minion(x))) || xs === "villain" || (isPlayer(x) && isCurse(x)) ||
@@ -266,12 +227,12 @@ function face(e, t) {
 
 export function runMove(e, id, t) {
   if (NPC_MOVES[id]) return NPC_MOVES[id](e, t) !== false;
-  const alt = id.endsWith("~alt"); // (a cursed tool's second art)
+  const alt = id.endsWith("~alt");
   const m = alt ? MOVES[id.slice(0, -4)]?.alt : MOVES[id];
   if (!m) return false;
   try {
     const ok = m.run(e) !== false;
-    if (ok && !alt) noteMove(e, id); // (a player with Copy can copy the cast too)
+    if (ok && !alt) noteMove(e, id);
     return ok;
   } catch {
     return false;
@@ -284,14 +245,13 @@ function cooldownTicks(id) {
   return Math.round((m?.cd ?? 8) * 20 * 1.5);
 }
 
-// One decision: cast something if a move is ready and in range. Returns the move used (for tests).
 export function act(e) {
   const who = whoIs(e);
   const c = CAST[who];
   if (!c) return undefined;
   const st = casting.get(e.id) ?? { next: 0, cds: {} };
   casting.set(e.id, st);
-  if (c.infinity) effect(e, "resistance", 30, 1); // Gojo: Infinity
+  if (c.infinity) effect(e, "resistance", 30, 1);
   const t = targetOf(e);
   if (!t) {
     if (c.side === "ally") {
@@ -314,7 +274,7 @@ export function act(e) {
   const options = c.moves.filter(([id, range]) => {
     if ((st.cds[id] ?? 0) > now() || d > range) return false;
     if (!isDomain(id)) return true;
-    if (sparPartner(e)) return false; // no domains in a spar
+    if (sparPartner(e)) return false;
     return c.side === "villain" ? hpFrac <= (c.domainBelow ?? 0.5) : crowd() >= 3 || sideOf(t) === "villain" || t.typeId === "jjk:finger_bearer";
   });
   if (!options.length) return undefined;
@@ -338,9 +298,6 @@ function say(e, to) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Sparring
-// ---------------------------------------------------------------------------
 export function sparReadyIn(p, who) {
   const last = getProp(p, `spar_${who}`, 0);
   return Math.max(0, last + SPAR_COOLDOWN - Date.now());
@@ -358,10 +315,8 @@ export function startSpar(npc, p) {
   sparring.set(npc.id, { pid: p.id, start: now(), who });
   try {
     p.addTag("jjk_spar");
-  } catch {
-    /* ignore */
-  }
-  effect(npc, "weakness", 3000, 255); // its fists are pulled; its techniques are scaled down (and can't kill)
+  } catch {}
+  effect(npc, "weakness", 3000, 255);
   title(p, "§6§lSPAR", `${c.c}${nameOfCast(who)}`, 30);
   tell(p, `${c.c}${nameOfCast(who)}: §fAlright — show me what you've got! §7(Bring them to half health to win. A spar can't kill you.)`);
   sound(p.dimension, "random.orb", p.location, 1, 0.6);
@@ -378,9 +333,7 @@ export function endSpar(npcId, result) {
   if (p) {
     try {
       p.removeTag("jjk_spar");
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   if (npc) {
     clearEffect(npc, "weakness");
@@ -420,9 +373,6 @@ function sparTick() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Talking
-// ---------------------------------------------------------------------------
 async function show(p, form) {
   try {
     return await form.show(p);
@@ -478,9 +428,6 @@ async function todoQuestion(p, npc) {
   if (sparReadyIn(p, "todo") <= 0) startSpar(npc, p);
 }
 
-// ---------------------------------------------------------------------------
-// Encounters, rewards
-// ---------------------------------------------------------------------------
 function isNight() {
   try {
     const t = world.getTimeOfDay();
@@ -505,9 +452,9 @@ function count(dim, loc, r, test) {
 export function villainNight(force) {
   if (!force && (!worldProp("villains", true) || !isNight())) return undefined;
   const dim = world.getDimension("minecraft:overworld");
-  if (count(dim, { x: 0, y: 0, z: 0 }, 1e9, (e) => getProp(e, "side") === "villain")) return undefined; // one at a time
+  if (count(dim, { x: 0, y: 0, z: 0 }, 1e9, (e) => getProp(e, "side") === "villain")) return undefined;
   for (const p of world.getAllPlayers()) {
-    if (!alive(p) || p.dimension?.id !== "minecraft:overworld" || gradeOf(p) < G.ONE || isSafe(p) || isCurse(p)) continue; // (never at the sanctuary; curses get hunters)
+    if (!alive(p) || p.dimension?.id !== "minecraft:overworld" || gradeOf(p) < G.ONE || isSafe(p) || isCurse(p)) continue;
     if (!force && Math.random() >= 0.02) continue;
     const pool = VILLAINS.filter((v) => v !== "sukuna" || gradeOf(p) >= G.SPECIAL || fingersOf(p) >= 15);
     const who = pool[Math.floor(Math.random() * pool.length)];
@@ -516,15 +463,12 @@ export function villainNight(force) {
     const c = CAST[who];
     try {
       world.sendMessage(`§4✦ ${c.c}${nameOfCast(who)}§f, ${c.title}, has appeared near ${p.name}...`);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     return e;
   }
   return undefined;
 }
 
-// At night Jujutsu High may come for a Cursed Spirit player: one hunter at a time, as strong as the curse is.
 const HUNTERS = ["yuji", "megumi", "nobara", "panda", "maki", "inumaki"];
 const STRONG_HUNTERS = [...HUNTERS, "nanami", "todo", "mei_mei", "hakari", "yuta"];
 export function hunterNight(force) {
@@ -532,7 +476,7 @@ export function hunterNight(force) {
   for (const p of world.getAllPlayers()) {
     if (!alive(p) || !isCurse(p) || !getProp(p, "technique") || p.dimension?.id !== "minecraft:overworld" || isSafe(p)) continue;
     if (!force && Math.random() >= 0.06) continue;
-    if (count(p.dimension, p.location, 64, (e) => getProp(e, "side") === "ally")) continue; // (one at a time)
+    if (count(p.dimension, p.location, 64, (e) => getProp(e, "side") === "ally")) continue;
     const g = gradeOf(p);
     const pool = g >= G.SPECIAL ? [...STRONG_HUNTERS, "gojo"] : g >= G.TWO ? STRONG_HUNTERS : HUNTERS;
     const who = pool[Math.floor(Math.random() * pool.length)];
@@ -554,12 +498,9 @@ export function allyNight(force) {
     let curses = 0;
     try {
       curses = p.dimension.getEntities({ location: p.location, maxDistance: 24, families: ["curse"] }).length;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (!force && curses < 2) continue;
     if (count(p.dimension, p.location, 64, (e) => getProp(e, "side") === "ally") >= 2) continue;
-    // the stronger ones are rarer
     const pool = ALLIES.flatMap((a) => Array(a === "gojo" ? 1 : a === "yuta" ? 2 : 6).fill(a));
     const who = pool[Math.floor(Math.random() * pool.length)];
     const e = spawnSorcerer(p.dimension, who, around(p, 8, 12), { wanderer: true });
@@ -579,14 +520,12 @@ function onDeath(dead, src) {
   let k = src?.damagingEntity;
   if (k && !isPlayer(k) && getProp(k, "owner")) k = byId(getProp(k, "owner"));
   if (c.side !== "villain") {
-    if (isPlayer(k) && isCurse(k)) { // a Cursed Spirit beat a sorcerer of Jujutsu High
+    if (isPlayer(k) && isCurse(k)) {
       addXp(k, (c.spar ?? 100) * 2, `defeated ${nameOfCast(who)}`);
       bump(k, "sorcerers_beaten");
       try {
         world.sendMessage(`§4✦ §f${k.name}§7, a Cursed Spirit, has defeated ${c.c}${nameOfCast(who)}§7.`);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       return;
     }
     for (const p of world.getAllPlayers()) {
@@ -599,17 +538,13 @@ function onDeath(dead, src) {
     if (Math.random() < chance) {
       try {
         dead.dimension.spawnItem(new ItemStack(item, n), at);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
   fx(dead.dimension, "jjk:smoke", at, COLOR.dark, 3);
   try {
     world.sendMessage(`§6✦ ${c.c}${nameOfCast(who)}§f has been defeated${isPlayer(k) ? ` by ${k.name}` : ""}!`);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   if (isPlayer(k)) {
     addXp(k, c.xp, `defeated ${nameOfCast(who)}`);
     bump(k, "villains_beaten");
@@ -622,9 +557,7 @@ function villainsLinger() {
     let anyone = false;
     try {
       anyone = e.dimension.getEntities({ location: e.location, maxDistance: 64, type: "minecraft:player" }).some((q) => alive(q));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     const t = anyone ? 0 : (idle.get(e.id) ?? 0) + 20;
     idle.set(e.id, t);
     if (t >= 1200) {
@@ -632,9 +565,7 @@ function villainsLinger() {
       fx(e.dimension, "jjk:smoke", e.location, COLOR.dark, 2.5);
       try {
         e.remove();
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
   }
 }
@@ -650,9 +581,7 @@ export function initSorcerers() {
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     try {
       onDeath(deadEntity, damageSource);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     casting.delete(deadEntity?.id);
     idle.delete(deadEntity?.id);
   });
@@ -668,9 +597,7 @@ export function initSorcerers() {
         try {
           setupSorcerer(e);
           act(e);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
     sparTick();
@@ -678,18 +605,14 @@ export function initSorcerers() {
   system.runInterval(() => {
     try {
       villainsLinger();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 20);
   system.runInterval(() => {
     try {
       allyNight();
       villainNight();
       hunterNight();
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }, 600);
   world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => {
     for (const [npcId, s] of [...sparring]) if (s.pid === playerId) endSpar(npcId, "over");

@@ -1,4 +1,3 @@
-// A mock of @minecraft/server 1.16.0 — just enough of the world for Jujutsu Legacy's scripts.
 const subs = {};
 const ev = (n) => ({ subscribe: (f) => { (subs[n] ||= []).push(f); return f; }, unsubscribe() {} });
 const proxy = (pre) => new Proxy({}, { get: (_, k) => ev(pre + String(k)) });
@@ -14,7 +13,6 @@ export const world = {
   getDimension: (id) => globalThis.H?.dim(id),
   getTimeOfDay: () => globalThis.H?.time ?? 1000,
   gameRules: { pvp: true },
-  // (the world spawn is far from where the tests stand, unless a test moves it)
   getDefaultSpawnLocation: () => ({ ...(globalThis.H?.spawnPoint ?? { x: 5000, y: 64, z: 5000 }) }),
   scoreboard: {
     _objs: new Map(), _slots: {},

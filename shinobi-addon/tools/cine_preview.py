@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Offline storyboard renderer for cinematics: a small perspective software renderer that draws the real models
-(humanoid skins, any .geo.json with its texture) posed by the real animations, from the camera positions the script
-uses — so a shot list can be checked frame by frame without starting the game.
-
-  python3 tools/cine_preview.py edo -o storyboard.png            # contact sheet of the Edo Tensei cinematic
-  python3 tools/cine_preview.py edo -o shot.png --tick 96        # one frame, large
-  python3 tools/cine_preview.py edo -o cine.gif --gif            # animated preview
-
-Scene space is the cinematic's own frame: f = blocks in front of the caster, r = blocks to the caster's right,
-h = blocks above the caster's feet — the same (f, r, h) triples the script's shot list uses.
-"""
 import argparse
 import json
 import math
@@ -28,12 +17,9 @@ NPC = RP / "textures" / "entity" / "aegis" / "npc"
 PX = 1 / 16
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
 class Model:
     def __init__(self, bones, texture, scale=1.0):
-        self.bones = bones  # [{name, parent, pivot, rotation?, cubes:[{origin,size,uv}]}] parents first
+        self.bones = bones
         self.tex = texture.convert("RGBA")
         self.px = self.tex.load()
         self.scale = scale
@@ -54,7 +40,6 @@ def load_geo(path, texture):
 
 
 def bone_xforms(model, anim, t):
-    """point(model px) -> point(model px) for every bone at time t (same conventions as anim_preview)."""
     ab = (anim or {}).get("bones", {})
     xf = {}
     for b in model.bones:
@@ -76,10 +61,9 @@ def bone_xforms(model, anim, t):
 
 
 def cube_faces(c):
-    """Yields (face, corner(u01, v01) -> model point, (tex u, tex v, tex w, tex h))."""
     (ox, oy, oz), (w, h, d) = c["origin"], c["size"]
     inf = c.get("inflate", 0)
-    w0, h0, d0 = w, h, d   # box UV is laid out from the cube's own size; inflating only stretches it (as in the game)
+    w0, h0, d0 = w, h, d
     ox, oy, oz, w, h, d = ox - inf, oy - inf, oz - inf, w + 2 * inf, h + 2 * inf, d + 2 * inf
     uv = c["uv"]
     geo = {
@@ -90,7 +74,7 @@ def cube_faces(c):
         "up": lambda a, b: (ox + a * w, oy + h, oz + d - b * d),
         "down": lambda a, b: (ox + a * w, oy, oz + d - b * d),
     }
-    if c.get("rotation"):   # a cube turned about its own pivot
+    if c.get("rotation"):
         M, piv = AP.rot_matrix(*c["rotation"]), c.get("pivot", [ox + w / 2, oy + h / 2, oz + d / 2])
         for k, fn in list(geo.items()):
             def turned(a, b, fn=fn):
@@ -104,7 +88,7 @@ def cube_faces(c):
             yield face, geo[face], (u, v, uw, vh)
     else:
         u, v = uv
-        bw, bh, bd = w0, h0, d0   # (not w, h, d: the face lambdas above read those when called)
+        bw, bh, bd = w0, h0, d0
         box = {"north": (u + bd, v + bd, bw, bh), "south": (u + 2 * bd + bw, v + bd, bw, bh), "west": (u, v + bd, bd, bh),
                "east": (u + bd + bw, v + bd, bd, bh), "up": (u + bd, v, bw, bd), "down": (u + bd + bw, v, bw, bd)}
         for face, rect in box.items():
@@ -113,7 +97,6 @@ def cube_faces(c):
 
 
 def model_quads(model, anim, t, place, tint=None):
-    """Every visible texel as a world-space quad: [(4 points, rgb)]."""
     xf = bone_xforms(model, anim, t)
     out = []
     tw, th = model.tex.size
@@ -139,7 +122,6 @@ def model_quads(model, anim, t, place, tint=None):
 
 
 def placer(f, r, h, facing_caster=False):
-    """Model px -> scene blocks for an entity standing at (f, r, h). Models face -Z; the caster looks along -Z."""
     def place(q, scale):
         x, y, z = q[0] * PX * scale, q[1] * PX * scale, q[2] * PX * scale
         if facing_caster:
@@ -152,9 +134,6 @@ def scene_pt(f, r, h):
     return (-r, h, -f)
 
 
-# ---------------------------------------------------------------------------
-# Camera
-# ---------------------------------------------------------------------------
 def sub(a, b):
     return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
@@ -176,7 +155,7 @@ class Camera:
     def __init__(self, pos, look, w=480, h=270, fov=60):
         self.pos, self.w, self.h = pos, w, h
         self.fwd = norm(sub(look, pos))
-        self.right = norm(cross((0, 1, 0), self.fwd))  # mirrored (left-handed) frame, like the game
+        self.right = norm(cross((0, 1, 0), self.fwd))
         self.up = cross(self.fwd, self.right)
         self.focal = (h / 2) / math.tan(math.radians(fov) / 2)
 
@@ -192,13 +171,11 @@ LIGHT = norm((0.35, 0.85, -0.4))
 
 
 def render(cam, layers, sky=((16, 14, 22), (46, 40, 50)), ground=(58, 62, 52), dark=0.0):
-    """layers: list of quad lists; earlier layers are always behind later ones (ground decals), the rest depth-sorted."""
     img = Image.new("RGB", (cam.w, cam.h))
     dr = ImageDraw.Draw(img, "RGBA")
     for y in range(cam.h):
         u = y / cam.h
         dr.line([(0, y), (cam.w, y)], fill=tuple(int(sky[0][i] + (sky[1][i] - sky[0][i]) * u) for i in range(3)))
-    # ground: 1-block tiles around the action
     tiles = []
     for gx in range(-12, 12):
         for gz in range(-14, 10):
@@ -220,7 +197,7 @@ def render(cam, layers, sky=((16, 14, 22), (46, 40, 50)), ground=(58, 62, 52), d
             c = tuple(int((ch * shade) * (1 - dark) * (1 - fogk) + sky[1][i] * fogk) for i, ch in enumerate(col))
             if alpha >= 250:
                 drawn.append((depth, [(p[0], p[1]) for p in pp], c + (255,)))
-            else:   # glowing translucent things ignore the lighting
+            else:
                 drawn.append((depth, [(p[0], p[1]) for p in pp], tuple(col) + (alpha,)))
         drawn.sort(key=lambda d: -d[0])
         for _, pp, c in drawn:
@@ -228,9 +205,6 @@ def render(cam, layers, sky=((16, 14, 22), (46, 40, 50)), ground=(58, 62, 52), d
     return img
 
 
-# ---------------------------------------------------------------------------
-# The Edo Tensei cinematic (reads the real shot list from behavior_pack/scripts/edo_shots.js)
-# ---------------------------------------------------------------------------
 def load_shots(name="edo_shots.js"):
     src = (ROOT / "behavior_pack" / "scripts" / name).read_text()
     with tempfile.TemporaryDirectory() as tmp:
@@ -244,7 +218,6 @@ def ease_io(u):
 
 
 def camera_at(shots, tick):
-    """Replays the /camera commands: a cut jumps, an eased move glides from wherever the camera was."""
     pos = look = None
     name = ""
     cmds = [s for s in shots if s["t"] <= tick]
@@ -275,7 +248,6 @@ def edo_frame(E, tick, assets, w=480, h=270):
         solid += q
     if tick >= E["T"]["body"]:
         solid += model_quads(body, anims["animation.aegis.edo_awaken"], (tick - E["T"]["body"]) / 20, placer(spot, 0, 0, True))
-    # anything below the ground is hidden by it; flat things lying on it are drawn right after the ground
     solid = [q for q in solid if max(p[1] for p in q[0]) > 0.0]
     decals += [q for q in solid if max(p[1] for p in q[0]) < 0.05]
     solid = [q for q in solid if max(p[1] for p in q[0]) >= 0.05]
@@ -298,14 +270,10 @@ def edo_assets(skin="naruto", fig="madara"):
             load_geo(RP / "models" / "entity" / "edo_seal.geo.json", ent / "edo_seal.png"))
 
 
-# ---------------------------------------------------------------------------
-# The Jutsu Clash cinematic (reads behavior_pack/scripts/clash_shots.js)
-# ---------------------------------------------------------------------------
 EASES = {"lin": lambda u: u, "in": lambda u: u * u, "out": lambda u: 1 - (1 - u) ** 2, "io": ease_io}
 
 
 def path_at(E, tick, start, H):
-    """(distance from the middle, height) of a fighter — the same interpolation clash.js does."""
     S = E["STAGE"]
     val = lambda v: {"start": start, "H": H, "air": S["air"], "back": S["back"]}.get(v, v)
     P = E["PATH"]
@@ -347,7 +315,6 @@ def clash_frame(E, tick, assets, w=480, h=270, start=3.0, even=False):
         return scene_pt(sign * (-d + f + off[0]), p + off[1], fh + hh + off[2])
 
     shots = [dict(s, **s["even"]) if even and s.get("even") else s for s in E["SHOTS"]]
-    # camera: replay the commands (tracked shots follow their anchor every tick)
     pos = look = None
     name = ""
     cmds = [s for s in shots if s["t"] <= tick]
@@ -381,7 +348,7 @@ def clash_frame(E, tick, assets, w=480, h=270, start=3.0, even=False):
     cam = Camera(pos, look, w, h)
     img = render(cam, [[], solid])
     d = ImageDraw.Draw(img, "RGBA")
-    for pt_, col in glow:   # where the jutsu burns in each hand
+    for pt_, col in glow:
         pp = cam.project(pt_)
         if pp:
             r = max(3, cam.focal * 0.22 / pp[2])
@@ -402,7 +369,6 @@ def clash_assets():
 
 
 def anim_sheet(names, out, frames=10, cell=170, skin="naruto", view=(2.7, 1.6, 1.5)):
-    """One row per animation: `frames` evenly spaced poses, textured, from a 3/4 front view."""
     anims = json.loads((RP / "animations" / "aegis.animation.json").read_text())["animations"]
     model = humanoid(NPC / f"{skin}.png")
     sheet = Image.new("RGB", (cell * frames, (cell + 14) * len(names)), (0, 0, 0))

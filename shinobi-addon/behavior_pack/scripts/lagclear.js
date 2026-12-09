@@ -1,31 +1,18 @@
-// Lag clear — keeps the server light (v1.54).
-//   every 5 minutes: every dropped item lying on the ground is removed (chat warns 30 s and 10 s before)
-//   after 20 minutes alive: hostile mobs are removed — rogue / Sound / Anbu ninja, Akatsuki, legends, Tailed Beasts
-//     (the Ten-Tails too) and vanilla monsters. Spawners send theirs back after their delay, and a Tailed Beast that's
-//     sent home frees the world for the next one.
-// Never touched: players, villagers and animals, pets and anything tamed or name-tagged, shop NPCs, companions,
-// summons and clones, reanimated shinobi, a legend waiting for a challenger, a Jinchūriki's trial — and anything that
-// was hit in the last 2 minutes (a fight in progress is never cut short).
-//   /scriptevent aegis:lag            — when the next item clear is due
-//   /scriptevent aegis:lag items      — clear dropped items now
-//   /scriptevent aegis:lag mobs       — clear every hostile mob now (any age)
-//   /scriptevent aegis:lag off | on   — stop / resume the automatic clears
-
 import { world, system } from "@minecraft/server";
 import { TAILED_BEASTS, releaseRampage } from "./rampage.js";
 
-const ITEMS_EVERY = 6000; // 5 min
-const MOB_AGE = 24000; // 20 min
-const SCAN_EVERY = 1200; // look for old mobs once a minute
-const FIGHTING = 2400; // hit in the last 2 min = still fighting
-const WARN = [600, 200]; // ticks before an item clear
+const ITEMS_EVERY = 6000;
+const MOB_AGE = 24000;
+const SCAN_EVERY = 1200;
+const FIGHTING = 2400;
+const WARN = [600, 200];
 const OFF = "aegis:lag_off";
 const DIMENSIONS = ["overworld", "nether", "the_end"];
 const BOSSES = new Set(["aegis:akatsuki", "aegis:legend", ...TAILED_BEASTS]);
 
 let nextItems = ITEMS_EVERY;
-const born = new Map(); // entity id -> tick it was first seen
-const lastHit = new Map(); // entity id -> tick it was last hurt
+const born = new Map();
+const lastHit = new Map();
 const say = (text) => world.sendMessage(`§8[§bLag Clear§8] §7${text}`);
 
 function each(query, fn) {
@@ -40,9 +27,7 @@ function each(query, fn) {
     for (const e of list) {
       try {
         if (fn(e)) n++;
-      } catch {
-        /* unloaded or already gone */
-      }
+      } catch {}
     }
   }
   return n;
@@ -65,18 +50,17 @@ const prop = (e, k) => {
   }
 };
 
-// A hostile mob nobody owns, that isn't busy fighting or waiting for a challenger.
 function disposable(e, now) {
   if (e.typeId === "minecraft:player") return false;
   if (now - (lastHit.get(e.id) ?? -1e9) < FIGHTING) return false;
   if (BOSSES.has(e.typeId)) {
     if (prop(e, "aegis:trial_of") || prop(e, "aegis:owner")) return false;
-    if (e.typeId === "aegis:legend" && e.hasTag?.("aegis_calm")) return false; // waiting by its spawner for a challenger
+    if (e.typeId === "aegis:legend" && e.hasTag?.("aegis_calm")) return false;
     return true;
   }
   if (e.typeId.startsWith("aegis:") && e.typeId !== "aegis:hostile_ninja") return false;
-  if (e.nameTag && !e.typeId.startsWith("aegis:")) return false; // name-tagged by a player
-  if (e.getTags().some((t) => t.startsWith("aegis_lclone_") || t.startsWith("aegis_exam"))) return false; // a legend's clones, an exam
+  if (e.nameTag && !e.typeId.startsWith("aegis:")) return false;
+  if (e.getTags().some((t) => t.startsWith("aegis_lclone_") || t.startsWith("aegis_exam"))) return false;
   if (prop(e, "aegis:owner")) return false;
   if (e.getComponent("minecraft:is_tamed") || e.getComponent("minecraft:tameable")?.isTamed) return false;
   return true;
@@ -93,15 +77,12 @@ function remove(e) {
         p.sendMessage(`§8[§bLag Clear§8] §7${e.nameTag || e.typeId.replace("aegis:", "")}§7 has moved on.`);
       }
     }
-  } catch {
-    /* ignore */
-  }
+  } catch {}
   e.remove();
 }
 
 const hostiles = (fn) => each({ families: ["monster"] }, fn) + each({ families: ["tailed_beast"], excludeFamilies: ["monster"] }, fn);
 
-// Removes hostile mobs older than 20 minutes (or every one, with all = true).
 export function clearMobs(all = false) {
   const now = system.currentTick;
   const n = hostiles((e) => {
@@ -148,7 +129,7 @@ export function initLagClear() {
       clearItems();
     }
     if (now % SCAN_EVERY < 20) clearMobs(false);
-    if (now % 72000 < 20) for (const [id, t] of born) if (now - t > MOB_AGE * 4) born.delete(id); // forget long-gone ones
+    if (now % 72000 < 20) for (const [id, t] of born) if (now - t > MOB_AGE * 4) born.delete(id);
   }, 20);
 
   system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceEntity: p }) => {

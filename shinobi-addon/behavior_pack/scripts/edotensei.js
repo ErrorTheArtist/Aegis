@@ -1,8 +1,3 @@
-// Reanimation Jutsu: Edo Tensei — a forbidden scroll. Choose a fallen shinobi; a coffin rises from the earth and they
-// fight beside you for 60 seconds with their own signature jutsu, then their soul returns to the afterlife.
-// The body is an allied Genin wearing their skin; every jutsu it uses is cast in your name (it never hits you or your
-// companions, and kills count for you).
-
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { showTitle } from "./hud.js";
@@ -13,8 +8,8 @@ import { growWood } from "./releases.js";
 
 export const EDO_ITEM = "aegis:edo_tensei_scroll";
 const COST = 100;
-const COOLDOWN = 6000; // 5 min
-const LIFETIME = 1200; // 60 s
+const COOLDOWN = 6000;
+const LIFETIME = 1200;
 const MIN_LEVEL = 40;
 
 const FIGURES = {
@@ -31,9 +26,9 @@ const FIGURES = {
 const IDS = Object.keys(FIGURES);
 
 let api;
-const bodies = new Map(); // entity id -> { owner, fig, end, next }
-const marked = new Map(); // owner id -> { id, until }: whoever the summoner is fighting right now
-const pending = new Set(); // bodies still inside their coffin (mid-cinematic)
+const bodies = new Map();
+const marked = new Map();
+const pending = new Set();
 
 const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 const up = (a, h) => ({ x: a.x, y: a.y + h, z: a.z });
@@ -43,12 +38,9 @@ const flat = (a, b) => api.norm({ x: b.location.x - a.location.x, y: 0, z: b.loc
 function eff(e, id, ticks, amp = 0) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: false });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// Is this something a reanimated shinobi should hit? Monsters always; anything else only if the summoner is fighting it.
 function foe(e, owner, body) {
   if (!api.isValid(e) || e.id === body.id || e.id === owner.id || bodies.has(e.id) || !api.canBeHit(e, owner)) return false;
   if (marked.get(owner.id)?.id === e.id) return true;
@@ -60,7 +52,6 @@ function foe(e, owner, body) {
 }
 const foesNear = (body, owner, at, r) => body.dimension.getEntities({ location: at, maxDistance: r }).filter((e) => foe(e, owner, body));
 
-// The summoner's own target first (players and bosses included), otherwise the nearest monster.
 function enemyNear(body, owner) {
   const m = marked.get(owner.id);
   if (m) {
@@ -83,7 +74,6 @@ function enemyNear(body, owner) {
   return best;
 }
 
-// Every move is cast in the owner's name.
 const MOVES = {
   fireball(b, o, t, c) {
     api.anim(b, "animation.aegis.fireball_jutsu");
@@ -105,9 +95,7 @@ const MOVES = {
     try {
       const d = flat(t, b);
       b.teleport(add(t.location, api.scale(d, -1.5)), { facingLocation: t.location });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(b.dimension, "aegis:cine_ring", b.location, c);
     system.runTimeout(() => {
       if (!api.isValid(t)) return;
@@ -120,9 +108,7 @@ const MOVES = {
     api.anim(b, "animation.aegis.rasengan_form");
     try {
       b.teleport(add(t.location, api.scale(flat(t, b), 1.6)), { facingLocation: t.location });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     system.runTimeout(() => {
       if (!api.isValid(b) || !api.isValid(t)) return;
       api.anim(b, "animation.aegis.ram_strike");
@@ -142,9 +128,7 @@ const MOVES = {
         api.hurt(t, 3, o, "fire");
         try {
           t.setOnFire(4, true);
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }, i * 20);
     }
   },
@@ -183,7 +167,6 @@ const MOVES = {
       }, k * 2);
     }
   },
-  // Wood Release: trunks and roots burst out of the ground under the target, binding everything caught in them
   wood(b, o, t) {
     api.anim(b, "animation.aegis.earth_slam");
     const dim = b.dimension;
@@ -203,7 +186,6 @@ const MOVES = {
       api.particle(dim, "aegis:dust", at);
     }, 8);
   },
-  // Wood Release: a lance of living wood
   woodSpear(b, o, t) {
     api.anim(b, "animation.aegis.palm_thrust");
     system.runTimeout(() => {
@@ -213,19 +195,15 @@ const MOVES = {
         trail: "aegis:wood_burst", burst: "aegis:dust", color: [0.45, 0.32, 0.18], hitRadius: 1.4, sound: "aegis.earth_break" });
     }, 4);
   },
-  // Hashirama's healing: patches up the summoner
   heal(b, o, t, c) {
     api.anim(b, "animation.aegis.heal_palms");
     api.particle(o.dimension, "aegis:heal", o.location);
     try {
       const h = o.getComponent("minecraft:health");
       h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + 6));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     MOVES.wood(b, o, t, c);
   },
-  // Water Release: Water Dragon Bullet
   waterDragon(b, o, t) {
     api.anim(b, "animation.aegis.hand_signs");
     system.runTimeout(() => {
@@ -276,27 +254,13 @@ async function chooseAndReanimate(player) {
   reanimate(player, fig);
 }
 
-// ---------------------------------------------------------------------------
-// The summoning cinematic. The shot list (camera, timing, text) lives in edo_shots.js and is storyboarded offline
-// with tools/cine_preview.py; this function plays it and drives everything that happens in the world:
-//
-//   hand seals Tiger → Serpent → Dog → Dragon, one cut per seal → the clap → both palms hit the ground and the
-//   summoning formula races across it (aegis:edo_seal) → the earth cracks and the coffin heaves out in three jerks,
-//   rubble flying (aegis:edo_coffin) → stillness → the lid creaks, falls and crashes down → cut to black → the
-//   reanimated shinobi, head bowed in the dark of the coffin, twitches, lifts their head → pull back.
-//
-// Everyone nearby sees and hears all of it; only the caster's camera is taken over (and only if no other cinematic
-// already has it). The caster can't move and can't be hurt until it ends.
-// ---------------------------------------------------------------------------
 const PAPER = [0.86, 0.82, 0.72];
 const SEAL_PITCH = [1.0, 0.9, 1.1, 0.8];
 
 function cmd(p, c) {
   try {
     p.runCommand(c);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const f3 = (v) => `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.z.toFixed(2)}`;
 
@@ -312,7 +276,7 @@ function endFilm(player) {
 
 function reanimate(player, fig) {
   const F = FIGURES[fig];
-  for (const [id, st] of [...bodies]) if (st.owner === player.id) crumble(id); // one at a time
+  for (const [id, st] of [...bodies]) if (st.owner === player.id) crumble(id);
   const dim = player.dimension;
   const base = { ...player.location };
   const d = player.getViewDirection();
@@ -320,15 +284,14 @@ function reanimate(player, fig) {
   const right = { x: -fwd.z, y: 0, z: fwd.x };
   const at = (f, r, h) => ({ x: base.x + fwd.x * f + right.x * r, y: base.y + h, z: base.z + fwd.z * f + right.z * r });
   const spot = at(SPOT, 0, 0);
-  const film = !inCinematic(player); // never fight another cinematic over the camera
+  const film = !inCinematic(player);
   const run = (fn, t) => system.runTimeout(() => api.isValid(player) && fn(), Math.max(1, t));
-  const world_ = (fn, t) => system.runTimeout(fn, Math.max(1, t)); // world effects finish even if the caster leaves
+  const world_ = (fn, t) => system.runTimeout(fn, Math.max(1, t));
   let coffin;
   let body;
 
-  // ---- the caster ----
   api.anim(player, "animation.aegis.edo_tensei");
-  eff(player, "resistance", T.release + 10, 4); // untouchable while the jutsu is woven
+  eff(player, "resistance", T.release + 10, 4);
   if (film) {
     setCinematicBusy(player.id, true);
     cmd(player, "inputpermission set @s movement disabled");
@@ -337,9 +300,7 @@ function reanimate(player, fig) {
     cmd(player, "fog @s push aegis:fog_dark aegis_edo");
     try {
       player.playSound("aegis.edo_drone", { volume: 0.9 });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     for (const s of SHOTS) {
       const go = () => cmd(player, `camera @s set minecraft:free${s.ease ? ` ease ${s.ease} in_out_sine` : ""} pos ${f3(at(...s.pos))} facing ${f3(at(...s.look))}`);
       if (s.t === 0) go();
@@ -348,13 +309,12 @@ function reanimate(player, fig) {
     for (const x of TEXT) {
       run(() => showTitle(player, x.title, { subtitle: x.subtitle.replace("{name}", F.name), fadeInDuration: x.t < T.seal ? 0 : 3, stayDuration: x.stay, fadeOutDuration: x.t < T.seal ? 2 : 10 }), x.t);
     }
-    run(() => cmd(player, "camera @s fade time 0.05 0.1 0.25 color 0 0 0"), T.thud); // cut to black as the lid lands
+    run(() => cmd(player, "camera @s fade time 0.05 0.1 0.25 color 0 0 0"), T.thud);
     system.runTimeout(() => endFilm(player), T.release);
   } else {
     showTitle(player, "§8Reanimation Jutsu", { subtitle: `§7Edo Tensei — ${F.name}`, fadeInDuration: 4, stayDuration: 50, fadeOutDuration: 10 });
   }
 
-  // ---- hand seals + clap ----
   T.seals.forEach((t, i) =>
     run(() => {
       sfx(dim, "aegis.edo_seal", base, 1.1, SEAL_PITCH[i]);
@@ -365,15 +325,12 @@ function reanimate(player, fig) {
     api.particle(dim, "aegis:chakra_burst", at(0.5, 0, 1.3), [0.75, 0.7, 0.85]);
   }, T.clap);
 
-  // ---- palms hit the ground: the formula spreads ----
   world_(() => {
     try {
       const seal = dim.spawnEntity("aegis:edo_seal", { x: base.x, y: base.y, z: base.z });
       seal.teleport(base, { facingLocation: { x: spot.x, y: base.y, z: spot.z } });
       world_(() => api.isValid(seal) && seal.remove(), 176);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     sfx(dim, "aegis.edo_gong", base, 1.6, 1);
     sfx(dim, "aegis.impact", base, 1, 0.7);
     shake(dim, base, 0.5, 0.7, 20);
@@ -382,7 +339,6 @@ function reanimate(player, fig) {
     for (let k = 1; k <= 8; k++) world_(() => api.particle(dim, "aegis:slash", at((SPOT * k) / 8, (Math.random() - 0.5) * 0.8, 0.15), PAPER), k);
   }, T.seal);
 
-  // ---- the coffin heaves out of the earth (three jerks, then it settles) ----
   world_(() => {
     try {
       coffin = dim.spawnEntity("aegis:edo_coffin", spot);
@@ -405,7 +361,6 @@ function reanimate(player, fig) {
       shake(dim, spot, 0.4, 0.3, 20);
       for (const [f, r] of [[0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]]) api.particle(dim, "aegis:dust", { x: spot.x + fwd.x * f + right.x * r, y: spot.y, z: spot.z + fwd.z * f + right.z * r });
     }, T.risen - T.coffin);
-    // much later it sinks back into the ground
     world_(() => {
       sfx(dim, "aegis.edo_rumble", spot, 1.2, 1.25);
       for (let t = 0; t < 28; t += 4) world_(() => api.particle(dim, "aegis:dust", spot), t);
@@ -413,17 +368,13 @@ function reanimate(player, fig) {
     world_(() => {
       try {
         if (coffin && api.isValid(coffin)) coffin.remove();
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 210);
   }, T.coffin);
 
-  // ---- the lid ----
   world_(() => sfx(dim, "aegis.edo_creak", spot, 1.6, 0.9), T.creak);
   world_(() => sfx(dim, "aegis.edo_creak", spot, 1.3, 1.15), T.creak + 7);
 
-  // the reanimated body appears behind the lid just before it falls, dead still
   run(() => {
     try {
       body = dim.spawnEntity("aegis:genin", spot);
@@ -440,18 +391,14 @@ function reanimate(player, fig) {
     b.setDynamicProperty("aegis:mode", "follow");
     try {
       b.getComponent("minecraft:tameable")?.tame(player);
-    } catch {
-      /* fall back to the follow catch-up */
-    }
+    } catch {}
     try {
       b.triggerEvent("aegis:tamed");
       b.triggerEvent("aegis:wander");
       b.triggerEvent("aegis:vulnerable");
       b.setProperty("aegis:skin", F.skin);
-    } catch {
-      /* ignore */
-    }
-    eff(b, "slowness", T.release - T.body + 12, 255); // stands in the coffin until the cinematic ends
+    } catch {}
+    eff(b, "slowness", T.release - T.body + 12, 255);
     eff(b, "resistance", T.release - T.body + 12, 4);
     eff(b, "health_boost", LIFETIME + 100, 4);
     eff(b, "regeneration", LIFETIME + 100, 1);
@@ -460,9 +407,7 @@ function reanimate(player, fig) {
     try {
       const hc = b.getComponent("minecraft:health");
       hc.setCurrentValue(hc.effectiveMax);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     system.runTimeout(() => api.isValid(b) && api.anim(b, "animation.aegis.edo_awaken"), 2);
   }, T.body - 2);
 
@@ -476,12 +421,11 @@ function reanimate(player, fig) {
     api.particle(dim, "aegis:smoke_puff", at(SPOT - 2, 0, 0.2));
   }, T.thud);
 
-  // ---- the reveal ----
   world_(() => {
     const b = body;
     if (!b || !api.isValid(b)) return;
     pending.delete(b.id);
-    if (!api.isValid(player)) return b.remove(); // the summoner is gone: so is the soul
+    if (!api.isValid(player)) return b.remove();
     b.nameTag = `§8[Edo Tensei] §f${F.name}`;
     eff(b, "resistance", LIFETIME, 1);
     sfx(dim, "aegis.edo_gong", spot, 1.3, 1.5);
@@ -532,14 +476,11 @@ export function initEdoTensei(helpers) {
       const move = F.moves[Math.floor(Math.random() * F.moves.length)];
       try {
         MOVES[move](b, o, t, F.color);
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       st.next = now + 50 + Math.floor(Math.random() * 30);
     }
   }, 10);
 
-  // a reanimated body nobody is holding here any more (server restarted, summoner vanished mid-jutsu) turns to dust
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       let list = [];
@@ -553,14 +494,11 @@ export function initEdoTensei(helpers) {
           if (!e.getDynamicProperty("aegis:reanimated") || bodies.has(e.id) || pending.has(e.id)) continue;
           api.particle(e.dimension, "aegis:dust", e.location);
           e.remove();
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
   }, 100);
 
-  // whoever the summoner hits, or is hit by, becomes the reanimated shinobi's target for the next 12 seconds
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damageSource }) => {
     const a = damageSource?.damagingEntity;
     if (!a || bodies.size === 0 || a.id === hurtEntity.id) return;
@@ -569,7 +507,6 @@ export function initEdoTensei(helpers) {
     else if (owners.has(hurtEntity.id) && !bodies.has(a.id)) marked.set(hurtEntity.id, { id: a.id, until: system.currentTick + 240 });
   });
 
-  // a destroyed body crumbles instead of dropping anything
   world.afterEvents.entityDie.subscribe(({ deadEntity }) => {
     if (bodies.has(deadEntity.id)) crumble(deadEntity.id, `§7The reanimated body of §f${FIGURES[bodies.get(deadEntity.id)?.fig]?.name ?? "your ally"}§7 was destroyed.`);
   });

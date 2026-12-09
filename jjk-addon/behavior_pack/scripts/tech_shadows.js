@@ -1,12 +1,3 @@
-// Ten Shadows (Megumi's technique): shikigami called out of your shadow.
-//   Divine Dogs            two wolves (white and black) fight beside you for 30 s: they go for what you attack, what
-//                          attacks you, and any curse or monster nearby.
-//   Nue                    an owl of lightning circles above you for 20 s and dives at your nearest enemy.
-//   Max Elephant           (Grade 2) drops a colossal elephant onto the spot you look at.
-//   Chimera Shadow Garden  (Grade 1) Domain Expansion.
-//   Mahoraga               (Special Grade) the exorcism ritual of the Divine General — beat it alone to tame it
-//                          (mahoraga.js). Once it's yours, the same move calls it to fight beside you for 40 s.
-
 import {
   V, eye, look, fx, sound, task, spawnFx, removeFx, tp, valid, alive, foes, mid, knock, anim, COLOR, rayEnd, ground, setProp, effect,
   byId, nameOf, aimed,
@@ -15,8 +6,8 @@ import { hurt } from "./combat.js";
 import { expand, setDogSummoner } from "./domains.js";
 import { ritual } from "./mahoraga.js";
 
-const dogs = new Map(); // owner id -> [dog ids]
-const nues = new Map(); // owner id -> { entity, until }
+const dogs = new Map();
+const nues = new Map();
 
 export function summonDogs(p, extra = false) {
   if (!extra) for (const id of dogs.get(p.id) ?? []) removeFx(byId(id));
@@ -35,14 +26,10 @@ export function summonDogs(p, extra = false) {
     setProp(dog, "owner", p.id);
     try {
       dog.nameTag = `§7${nameOf(p)}'s ${kind === "white" ? "§fWhite" : "§8Black"} Dog`;
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     try {
       dog.getComponent("minecraft:tameable")?.tame(p);
-    } catch {
-      /* not tameable by script here: they still hunt curses and monsters */
-    }
+    } catch {}
     fx(dim, "jjk:smoke", at, COLOR.dark, 1.2);
     fx(dim, "jjk:ring", at, COLOR.shadow, 0.8);
     ids.push(dog.id);
@@ -73,7 +60,7 @@ function nue(p) {
   nues.set(p.id, state);
   sound(dim, "mob.phantom.swoop", p.location, 1, 1.2);
   fx(dim, "jjk:smoke", bird.location, COLOR.dark, 1);
-  let dive = null; // { target, from, t }
+  let dive = null;
   let pos = { ...bird.location };
   task((age) => {
     if (!alive(p) || !valid(bird) || Date.now() > state.until || bird.dimension?.id !== p.dimension?.id) {
@@ -127,7 +114,7 @@ function nue(p) {
 function maxElephant(p) {
   anim(p, "summon");
   const dim = p.dimension;
-  const target = aimed(p, 20); // it falls on the enemy you aim at — or wherever you're looking
+  const target = aimed(p, 20);
   const spot = ground(dim, target ? target.location : rayEnd(dim, eye(p), look(p), 20).at);
   const top = V.add(spot, { x: 0, y: 14, z: 0 });
   const ele = spawnFx(dim, "jjk:max_elephant", top);

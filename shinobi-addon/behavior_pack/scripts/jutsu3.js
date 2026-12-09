@@ -1,14 +1,3 @@
-// Third wave of jutsu scrolls — none of them clan-bound. Sold by the Jutsu Sensei (and now and then the Travelling Merchant).
-//   Fire:      Dragon Flame Bullet · Ash Pile Burning
-//   Water:     Water Shark Bomb · Hiding in Mist · Exploding Water Shockwave
-//   Wind:      Sickle Weasel · Pressure Damage
-//   Lightning: Lightning Hound · Lightning Release Armour
-//   Earth:     Earth Dragon Bullet · Headhunter Jutsu · Swamp of the Underworld
-//   Ninjutsu:  Big Ball Rasengan · Explosive Tag Barrage
-//   Taijutsu:  Leaf Hurricane · Dynamic Entry · Front Lotus   (melee: they scale with the Taijutsu stat)
-//   Medical:   Chakra Scalpel          Genjutsu: Demonic Illusion — Hell Viewing
-// main.js merges these into its JUTSU table (cost, cooldown, chakra and affinity all work like every scroll).
-
 import { world, system, BlockPermutation } from "@minecraft/server";
 import { impactFx, sfx, shake, chargeFx } from "./cinematic.js";
 import { showTitle } from "./hud.js";
@@ -20,15 +9,10 @@ const COL = {
   chakra: [0.45, 0.8, 1], scalpel: [0.45, 1, 0.75], genjutsu: [0.6, 0.2, 0.8], paper: [0.95, 0.9, 0.75], mist: [0.86, 0.9, 0.95],
 };
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 function eff(e, id, ticks, amp = 0, show = false) {
   try {
     e.addEffect(id, ticks, { amplifier: amp, showParticles: show });
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 const up = (p, h) => ({ x: p.x, y: p.y + h, z: p.z });
 const flat = (d) => api.norm({ x: d.x, y: 0, z: d.z });
@@ -53,7 +37,6 @@ function foes(player, pos, r) {
   }
 }
 
-// Room for a body (feet and head) at pos?
 function open(dim, pos) {
   try {
     const a = dim.getBlock(pos);
@@ -67,23 +50,15 @@ function open(dim, pos) {
 function setFire(e, s) {
   try {
     e.setOnFire(s, true);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
 function cmd(p, c) {
   try {
     p.runCommand(c);
-  } catch {
-    /* ignore */
-  }
+  } catch {}
 }
 
-// ===========================================================================
-// FIRE
-// ===========================================================================
-// Dragon Flame Bullet: a dragon of fire pours from the mouth, hunts the target, and scorches everything along the way.
 function castDragonFlame(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 30);
@@ -114,7 +89,6 @@ function castDragonFlame(player) {
   return true;
 }
 
-// Ash Pile Burning: a cone of choking ash, then a click of the teeth — and it all goes up.
 function castAshBurning(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.jutsu_breath");
@@ -143,7 +117,6 @@ function castAshBurning(player) {
         }
       }, t);
     }
-    // the click of the teeth: everything in the ash ignites
     system.runTimeout(() => {
       if (!api.isValid(player)) return;
       api.sound(dim, "fire.ignite", player.location, 1.6, 0.8);
@@ -160,10 +133,6 @@ function castAshBurning(player) {
   return true;
 }
 
-// ===========================================================================
-// WATER
-// ===========================================================================
-// Water Shark Bomb: a shark of chakra-water swims at the target and bites.
 function castWaterShark(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 32);
@@ -200,8 +169,7 @@ function castWaterShark(player) {
   return true;
 }
 
-// Hiding in Mist: a thick mist rolls out around you. Enemies inside see nothing; you vanish into it.
-const mists = []; // { dim, center, until, owner, fogged }
+const mists = [];
 const MIST_R = 9;
 function castHidingMist(player) {
   api.anim(player, "animation.aegis.hand_signs");
@@ -260,7 +228,6 @@ function tickMists() {
   }
 }
 
-// Exploding Water Shockwave: a flood erupts from the mouth and rolls outward as a wall of water.
 function castWaterShockwave(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.jutsu_breath");
@@ -300,10 +267,6 @@ function castWaterShockwave(player) {
   return true;
 }
 
-// ===========================================================================
-// WIND
-// ===========================================================================
-// Sickle Weasel: a sweeping crescent of wind blades that cuts and throws everything in front of you.
 function castSickleWeasel(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.wind_palm");
@@ -340,7 +303,6 @@ function castSickleWeasel(player) {
   return true;
 }
 
-// Pressure Damage: a huge ball of compressed wind, slow and heavy, that bursts across a wide area.
 function castPressureDamage(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.both_palms");
@@ -375,10 +337,6 @@ function castPressureDamage(player) {
   return true;
 }
 
-// ===========================================================================
-// LIGHTNING
-// ===========================================================================
-// Lightning Hound: a hound of lightning leaps from the hand and runs the target down; its bite arcs to the next foes.
 function castLightningHound(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.chidori_charge");
@@ -406,7 +364,6 @@ function castLightningHound(player) {
           eff(first, "slowness", 30, 4, true);
           if (first.typeId === "minecraft:player") first.onScreenDisplay?.setActionBar("§bParalysed!");
         }
-        // the current jumps to the next two foes
         let from = first ?? { location: pr.pos };
         const done = new Set([first?.id]);
         for (let j = 0; j < 2; j++) {
@@ -426,8 +383,7 @@ function castLightningHound(player) {
   return true;
 }
 
-// Lightning Release Armour: lightning wraps the body — faster, stronger, tougher; strikers get shocked back.
-const armored = new Map(); // player id -> tick it ends
+const armored = new Map();
 function castLightningArmor(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.lightning_burst");
@@ -455,10 +411,6 @@ function tickArmor() {
   }
 }
 
-// ===========================================================================
-// EARTH
-// ===========================================================================
-// Earth Dragon Bullet: a dragon of rock rises from the ground and spits three mud bullets.
 function castEarthDragon(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 30);
@@ -498,15 +450,12 @@ function castEarthDragon(player) {
     system.runTimeout(() => {
       try {
         if (dragon && api.isValid(dragon)) dragon.remove();
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }, 74);
   }, 7);
   return true;
 }
 
-// Headhunter Jutsu: you sink into the earth, drag your target in up to the knees from below, and come up behind them.
 function castHeadhunter(player) {
   const target = lookTarget(player, 16);
   if (!target) {
@@ -532,7 +481,6 @@ function castHeadhunter(player) {
     eff(t, "mining_fatigue", 60, 2, true);
     if (t.typeId === "minecraft:player") t.onScreenDisplay?.setActionBar("§6You've been dragged into the earth!");
     for (let k = 0; k < 60; k += 10) system.runTimeout(() => api.isValid(t) && api.particle(dim, "aegis:dust", t.location), k);
-    // come up behind them (or in front, if there's a wall behind)
     try {
       const look = flat(t.getViewDirection());
       let spot = { x: t.location.x - look.x * 1.6, y: t.location.y, z: t.location.z - look.z * 1.6 };
@@ -541,9 +489,7 @@ function castHeadhunter(player) {
         spot = { x: t.location.x + back.x * 1.4, y: t.location.y, z: t.location.z + back.z * 1.4 };
       }
       player.teleport(spot, { facingLocation: up(t.location, 1.2) });
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     api.particle(dim, "aegis:dust", player.location);
     api.anim(player, "animation.aegis.m1_finisher");
   }, 14);
@@ -556,18 +502,15 @@ function castHeadhunter(player) {
   return true;
 }
 
-// Swamp of the Underworld: the ground turns to a sucking swamp of mud for 8 seconds. The blocks are put back after.
 const SWAMP_OK = /^minecraft:(grass_block|dirt|coarse_dirt|rooted_dirt|podzol|mycelium|sand|red_sand|gravel|stone|andesite|diorite|granite|moss_block|clay|dirt_path|grass_path|snow)$/;
 const RESTORE_PROP = "aegis:swamp_restore";
-const swamps = []; // { dim, center, until, owner, blocks }
+const swamps = [];
 
 function saveRestore() {
   const all = swamps.flatMap((s) => s.blocks.map((b) => ({ ...b, d: s.dim.id })));
   try {
     world.setDynamicProperty(RESTORE_PROP, all.length ? JSON.stringify(all) : undefined);
-  } catch {
-    /* too big — the in-memory restore still runs */
-  }
+  } catch {}
 }
 
 function restore(list) {
@@ -576,9 +519,7 @@ function restore(list) {
       const dim = world.getDimension(b.d);
       const blk = dim.getBlock(b);
       if (blk?.typeId === "minecraft:mud") blk.setPermutation(BlockPermutation.resolve(b.t, b.s ?? {}));
-    } catch {
-      /* chunk unloaded — try again on the next start */
-    }
+    } catch {}
   }
 }
 
@@ -607,9 +548,7 @@ function castSwamp(player) {
           if (!blk || !SWAMP_OK.test(blk.typeId)) continue;
           blocks.push({ x: p.x, y: gy - 1, z: p.z, t: blk.typeId, s: blk.permutation.getAllStates() });
           blk.setType("minecraft:mud");
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       }
     }
     const sw = { dim, center, until: system.currentTick + 160, owner: player.id, blocks };
@@ -656,17 +595,12 @@ function tickSwamps() {
   }
 }
 
-// ===========================================================================
-// NINJUTSU
-// ===========================================================================
-// Big Ball Rasengan: a Rasengan several times the size — slower to form, and it craters the ground.
 function castBigRasengan(player) {
   const dim = player.dimension;
   const CHARGE = 18;
   api.anim(player, "animation.aegis.rasengan_form");
   chargeFx(player, COL.chakra, CHARGE, "aegis.charge");
   sfx(dim, "aegis.rasengan", player.location, 1.6, 0.7);
-  // the big orb (2.4x the Rasengan model, centred 0.6 above its origin) sits just in front of the hand
   const ballAt = () => api.add(api.handPos(player), api.scale(fwdOf(player), 0.35));
   const orb = api.spawnFx(dim, "aegis:jutsu_orb", "aegis:as_big_rasengan", ballAt());
   api.follow(orb, () => (api.isValid(player) ? api.sub(ballAt(), { x: 0, y: 0.6, z: 0 }) : undefined), CHARGE + 16);
@@ -710,7 +644,6 @@ function castBigRasengan(player) {
   return true;
 }
 
-// Explosive Tag Barrage: three tags fly out, stick to whatever they hit, hiss — and go off one after another.
 function castExplosiveTags(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 24);
@@ -724,7 +657,7 @@ function castExplosiveTags(player) {
       const dir = rotate(aim, a);
       api.launchProjectile(player, api.add(from, api.scale(dir, 0.6)), dir, {
         noOrb: true, custom: true, speed: 1.5, maxAge: 16, hitRadius: 1.4, trail: "aegis:slash", color: COL.paper,
-        onHit: (pr) => stickTag(player, pr.pos, pr.hitEntity, 24 + i * 10), // staggered so every blast lands
+        onHit: (pr) => stickTag(player, pr.pos, pr.hitEntity, 24 + i * 10),
       });
     });
   }, 3);
@@ -756,10 +689,6 @@ function stickTag(player, pos, stuckTo, fuse) {
   }, fuse);
 }
 
-// ===========================================================================
-// TAIJUTSU (melee techniques: they scale with the Taijutsu stat instead of Ninjutsu)
-// ===========================================================================
-// Leaf Hurricane: a leaping spin kick that hits everything around you.
 function castLeafHurricane(player) {
   const dim = player.dimension;
   api.anim(player, "animation.aegis.leaf_hurricane");
@@ -785,7 +714,6 @@ function castLeafHurricane(player) {
   return true;
 }
 
-// Dynamic Entry: a flying kick across the battlefield into whoever you're looking at.
 function castDynamicEntry(player) {
   const dim = player.dimension;
   const target = lookTarget(player, 16);
@@ -820,8 +748,6 @@ function castDynamicEntry(player) {
   return true;
 }
 
-// Front Lotus: kick them into the air, follow them up, wrap them and drive them head-first into the ground.
-// Your own body takes a beating too.
 function castFrontLotus(player) {
   const target = lookTarget(player, 4.5);
   if (!target) {
@@ -830,12 +756,10 @@ function castFrontLotus(player) {
   }
   const dim = player.dimension;
   const big = isBig(target);
-  // where they'll be driven into — taken now, while they still stand on it (they fly ~10 blocks up)
   const ground = api.surfaceY(dim, target.location) ?? Math.floor(target.location.y);
   api.anim(player, "animation.aegis.front_lotus");
   eff(player, "slow_falling", 50);
   eff(player, "resistance", 50, 1);
-  // the launching kick
   system.runTimeout(() => {
     if (!api.isValid(player) || !api.isValid(target)) return;
     api.hurt(target, 4, player, "entityAttack", "fist");
@@ -844,7 +768,6 @@ function castFrontLotus(player) {
     api.sound(dim, "aegis.hit", target.location, 1.2, 0.9);
     api.knockback(player, 0, 0, 0, 1.2);
   }, 3);
-  // wrapped up and spinning down
   for (let t = 12; t <= 20; t++) {
     system.runTimeout(() => {
       if (!api.isValid(player) || !api.isValid(target)) return;
@@ -854,14 +777,11 @@ function castFrontLotus(player) {
       try {
         if (!big) target.teleport({ x: tl.x, y, z: tl.z }, { keepVelocity: false });
         player.teleport({ x: tl.x + 0.3, y: y + (big ? 2 : 1.2), z: tl.z }, { facingLocation: up({ x: tl.x, y, z: tl.z }, 0.5), keepVelocity: false });
-      } catch {
-        /* ignore */
-      }
+      } catch {}
       api.particle(dim, "aegis:wind_gust", { x: tl.x, y: y + 1, z: tl.z });
       if (t % 2 === 0) api.particle(dim, "aegis:slash", { x: tl.x, y: y + 1, z: tl.z }, [0.98, 0.95, 0.88]);
     }, t);
   }
-  // SLAM
   system.runTimeout(() => {
     if (!api.isValid(player) || !api.isValid(target)) return;
     const c = target.location;
@@ -874,20 +794,14 @@ function castFrontLotus(player) {
     shake(dim, c, 0.9, 0.8, 24);
     try {
       player.teleport({ x: c.x + 1.2, y: c.y, z: c.z }, { facingLocation: up(c, 0.5), keepVelocity: false });
-    } catch {
-      /* ignore */
-    }
-    drain(player, 3); // the strain on your own body
+    } catch {}
+    drain(player, 3);
     player.onScreenDisplay.setActionBar("§aFront Lotus! §7(your body aches)");
   }, 21);
   return true;
 }
 
-// ===========================================================================
-// MEDICAL & GENJUTSU
-// ===========================================================================
-// Chakra Scalpel: blades of chakra on the hands. For 10s your punches also cut muscle and tendon.
-const scalpels = new Map(); // player id -> tick it ends
+const scalpels = new Map();
 function castChakraScalpel(player) {
   api.anim(player, "animation.aegis.ice_seal");
   sfx(player.dimension, "aegis.heal", player.location, 1.2, 1.6);
@@ -909,8 +823,6 @@ function tickScalpels() {
   }
 }
 
-// Demonic Illusion — Hell Viewing: the target sees their worst fear. Reeling, half-blind and weak for 6s
-// (bosses shake it off in 3s).
 function castHellViewing(player) {
   const target = lookTarget(player, 18);
   if (!target) {
@@ -938,7 +850,6 @@ function castHellViewing(player) {
   return true;
 }
 
-// ===========================================================================
 export function makeJutsu3(helpers) {
   api = helpers;
   system.runInterval(() => {
@@ -948,7 +859,6 @@ export function makeJutsu3(helpers) {
     tickSwamps();
   }, 1);
 
-  // swamps left half-made by a restart are put back
   system.run(() => {
     try {
       const left = JSON.parse(world.getDynamicProperty(RESTORE_PROP) ?? "[]");
@@ -956,18 +866,15 @@ export function makeJutsu3(helpers) {
         restore(left);
         world.setDynamicProperty(RESTORE_PROP, undefined);
       }
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
 
   world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage, damageSource }) => {
     if (damageSource?.cause !== "entityAttack" || isEcho(hurtEntity, damage)) return;
     const scripted = scriptedHit(hurtEntity, damageSource);
-    if (scripted && scripted.kind !== "fist") return; // only real swings and taijutsu are melee
+    if (scripted && scripted.kind !== "fist") return;
     const a = damageSource.damagingEntity;
     const now = system.currentTick;
-    // Lightning Armour: strikers get shocked, and your own blows crackle after impact
     if ((armored.get(hurtEntity.id) ?? 0) > now && a && a.id !== hurtEntity.id && api.canBeHit(a, hurtEntity)) {
       api.hurt(a, 5, hurtEntity, "lightning");
       eff(a, "slowness", 30, 2, true);
@@ -977,7 +884,6 @@ export function makeJutsu3(helpers) {
       system.runTimeout(() => api.isValid(hurtEntity) && api.hurt(hurtEntity, 4, a, "lightning"), 11);
       api.particle(a.dimension, "aegis:chidori", up(hurtEntity.location, 1));
     }
-    // Chakra Scalpel: cut muscle and tendon
     if (a?.typeId === "minecraft:player" && (scalpels.get(a.id) ?? 0) > now && api.canBeHit(hurtEntity, a)) {
       eff(hurtEntity, "slowness", 100, 2, true);
       eff(hurtEntity, "weakness", 100, 1, true);

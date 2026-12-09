@@ -1,14 +1,3 @@
-// Miracles (Haruta Shigemo's technique) — of no clan. Little strokes of luck in your everyday life are stored up, and
-// spent when your life is on the line.
-//   Passive              you store a miracle every 60 s (3 at most). When a blow leaves you at a quarter of your
-//                        health or less, a stored miracle saves you: back to half health and a moment untouchable.
-//   Stroke of Luck       a coincidence strikes who you aim at (16 blocks): 8 to 14 damage — with a miracle in store,
-//                        always the best roll, and they're stunned.
-//   Counting Blessings   store a miracle right now, and heal 4.
-//   Small Miracle        (Grade 2) spend a miracle: cleansed, healed 40%, and nothing touches you for 3 s.
-//   Maximum: Grand Miracle (Grade 1) spend every stored miracle at once: each one strikes everyone within 12 blocks
-//                        for 12, and heals you a quarter of your health.
-
 import { world, system } from "@minecraft/server";
 import { V, fx, fxMust, sound, mid, anim, COLOR, aimed, foes, effect, alive, health, getProp, setProp, bar, isPlayer, shake, title, now } from "./core.js";
 import { hurt, stun } from "./combat.js";
@@ -56,16 +45,13 @@ function blessings(p) {
   return true;
 }
 
-// A miracle happens to p (spent): the danger simply misses.
 export function miracle(p, healTo = 0.5) {
   const h = health(p);
   if (h) h.setCurrentValue(Math.max(h.currentValue, h.effectiveMax * healTo));
   for (const d of DEBUFFS) {
     try {
       p.removeEffect(d);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   effect(p, "resistance", 60, 4);
   fxMust(p.dimension, "jjk:stars", mid(p), LUCK, 1.3, { radius: 2 });
@@ -121,8 +107,7 @@ export const MIRACLES = {
     info: "Spend every miracle: each hits everyone within 12 blocks for 12 and heals you 25%." },
 };
 
-// The passive: a miracle stored every 60 s, and spent by itself to save your life.
-const saved = new Map(); // player id -> tick of the last save (one save every 2 s at most)
+const saved = new Map();
 export function initMiracles() {
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
@@ -143,9 +128,7 @@ export function initMiracles() {
       setMiracles(hurtEntity, miraclesOf(hurtEntity) - 1);
       miracle(hurtEntity);
       title(hurtEntity, "§e§lA MIRACLE!", `§7${miraclesOf(hurtEntity)} left in store`, 20);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   });
   statusHooks.push((p) => (getProp(p, "technique") === "miracles" ? `§e✦${miraclesOf(p)}` : ""));
   world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => saved.delete(playerId));

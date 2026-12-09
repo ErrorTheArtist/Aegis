@@ -1,9 +1,5 @@
-// Moving things: projectiles (Red, Fuga, the Finger Bearer's spikes) and effect entities that follow a path.
-
 import { task, valid, V, solidAt, foes, mid, tp, removeFx } from "./core.js";
 
-// Flies from `from` along `dir` at `speed` blocks a tick until it hits a wall, an enemy of `owner` (within `radius` of
-// its centre) or runs `range` blocks. trail(pos, age) runs every tick; onHit(pos, target?) once at the end.
 export function projectile(owner, { from, dir, speed, range, radius = 1.2, entity, trail, onHit, filter }) {
   const dim = owner.dimension;
   let pos = { ...from };
@@ -12,9 +8,7 @@ export function projectile(owner, { from, dir, speed, range, radius = 1.2, entit
     removeFx(entity);
     try {
       onHit?.(at, target);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   };
   task((age) => {
     if (!valid(owner)) {
@@ -39,9 +33,7 @@ export function projectile(owner, { from, dir, speed, range, radius = 1.2, entit
     if (entity) tp(entity, pos);
     try {
       trail?.(pos, age);
-    } catch {
-      /* ignore */
-    }
+    } catch {}
     if (travelled >= range - 1e-6) {
       finish(pos);
       return false;
@@ -64,7 +56,6 @@ export function closestFoe(owner, pos, radius, filter) {
   return best;
 }
 
-// Everyone of owner's enemies within `width` of the segment a→b (measured to their middle).
 export function alongLine(owner, a, b, width) {
   const len = V.dist(a, b);
   const c = V.mul(V.add(a, b), 0.5);

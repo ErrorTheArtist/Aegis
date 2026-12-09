@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Items and icons for the kekkei genkai releases (clan-bound scrolls) and the Yuki / Terumi / Hōzuki clan items.
-Clan-bound scrolls are not craftable: the Clan Elder of that clan sells them to its members.
-Run from the shinobi-addon folder:  python3 tools/gen_releases.py
-"""
 import json
 import math
 import sys
@@ -23,9 +19,6 @@ def w(path, obj):
         f.write("\n")
 
 
-# ---------------------------------------------------------------------------
-# Emblems
-# ---------------------------------------------------------------------------
 def emblem_forest(img):
     lay = G.new()
     for x, h in ((38, 46), (64, 60), (90, 42)):
@@ -124,11 +117,7 @@ def emblem_drop(img):
     G.glow(img, lay, (60, 150, 255), 6, 1.8)
 
 
-# ---------------------------------------------------------------------------
-# Items
-# ---------------------------------------------------------------------------
 RELEASES = {
-    # id: (display name, rod, emblem)
     "wood_forest_scroll": ("Wood Release: Deep Forest Emergence (Senju)", "gold", emblem_forest),
     "wood_dragon_scroll": ("Wood Release: Wood Dragon (Senju)", "gold", emblem_wood_dragon),
     "blaze_spears_scroll": ("Blaze Release: Kagutsuchi Spears (Uchiha)", "black", emblem_blaze_spears),
@@ -155,6 +144,5 @@ for sid, (name, rod, emblem) in {**RELEASES, **CLAN_ITEMS}.items():
     atlas["texture_data"][f"aegis_{sid}"] = {"textures": f"textures/items/aegis/{sid}"}
 w(atlas_p, atlas)
 
-# Thousand Needles of Death became a Yuki-only Ice Release: no crafting recipe any more.
 (BP / "recipes" / "ice_needles_scroll.json").unlink(missing_ok=True)
 print("Releases generated:", len(RELEASES), "scrolls,", len(CLAN_ITEMS), "clan items.")

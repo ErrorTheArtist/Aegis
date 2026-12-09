@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Edo Tensei cinematic props (models, textures, animations, entities):
-
-  aegis:edo_coffin — a planked wooden coffin with iron bands and a sealing talisman. It bursts out of the ground in
-                     jerks (rubble flies, the earth cracks), stands, the lid creaks and crashes forward, and at the
-                     end the whole thing sinks back into the earth.
-  aegis:edo_seal   — the summoning formula: ink script that races out across the ground from the caster's palms to the
-                     spot where the coffin rises.
-
-Key times (seconds after each entity spawns) are exported in TIMES and mirrored in behavior_pack/scripts/edo_shots.js.
-Preview with tools/cine_preview.py.   Run from the shinobi-addon folder:  python3 tools/gen_edo_coffin.py
-"""
 import json
 import math
 import random
@@ -28,12 +17,9 @@ def w(path, obj):
     path.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n")
 
 
-# ---------------------------------------------------------------------------
-# Texture atlas with per-face painting
-# ---------------------------------------------------------------------------
 AT = 256
 atlas = Image.new("RGBA", (AT, AT), (0, 0, 0, 0))
-_cur = [0, 0, 0]  # x, y, shelf height
+_cur = [0, 0, 0]
 
 
 def alloc(wd, ht):
@@ -61,7 +47,6 @@ IRON = (62, 62, 68)
 
 
 def planks(wd, ht, base=WOOD, vertical=True, plank=6, seams=True, nails=True, ao=True):
-    """A wooden face: planks with their own tone, grain streaks, knots, dark seams, nail heads and darkened edges."""
     im = Image.new("RGBA", (wd, ht))
     px = im.load()
     n_long, n_across = (ht, wd) if vertical else (wd, ht)
@@ -103,7 +88,7 @@ def planks(wd, ht, base=WOOD, vertical=True, plank=6, seams=True, nails=True, ao
 def inside(wd, ht):
     im = planks(wd, ht, INSIDE, plank=6, nails=False, ao=False)
     px = im.load()
-    for x in range(wd):          # darker toward the bottom and the corners: it reads as depth
+    for x in range(wd):
         for y in range(ht):
             k = 1.0 - 0.35 * (y / max(1, ht - 1)) - 0.25 * (abs(x - (wd - 1) / 2) / max(1, wd / 2)) ** 2
             px[x, y] = tint(px[x, y][:3], k) + (255,)
@@ -113,18 +98,18 @@ def inside(wd, ht):
 def lid_front(wd, ht):
     im = planks(wd, ht, tint(WOOD, 1.06), plank=5)
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, wd - 1, ht - 1], outline=tint(BEAM, 0.75) + (255,))          # frame beam
+    d.rectangle([0, 0, wd - 1, ht - 1], outline=tint(BEAM, 0.75) + (255,))
     d.rectangle([1, 1, wd - 2, ht - 2], outline=BEAM + (255,))
     d.rectangle([2, 2, wd - 3, ht - 3], outline=tint(WOOD, 0.7) + (255,))
-    for by in (8, ht - 11):                                                         # iron bands with rivets
+    for by in (8, ht - 11):
         d.rectangle([0, by, wd - 1, by + 2], fill=IRON + (255,))
         d.line([0, by, wd - 1, by], fill=tint(IRON, 1.45) + (255,))
         d.line([0, by + 2, wd - 1, by + 2], fill=tint(IRON, 0.6) + (255,))
         for x in range(2, wd - 1, 4):
             d.point((x, by + 1), fill=(150, 150, 158, 255))
-    tx, ty, tw, th_ = wd // 2 - 3, 13, 6, ht - 28                                    # the sealing talisman
+    tx, ty, tw, th_ = wd // 2 - 3, 13, 6, ht - 28
     d.rectangle([tx, ty, tx + tw - 1, ty + th_ - 1], fill=(232, 222, 192, 255), outline=(176, 160, 128, 255))
-    d.line([tx + tw, ty + 1, tx + tw, ty + th_], fill=tint(WOOD, 0.55) + (255,))    # its shadow
+    d.line([tx + tw, ty + 1, tx + tw, ty + th_], fill=tint(WOOD, 0.55) + (255,))
     red = (158, 28, 26, 255)
     d.line([tx + 2, ty + 2, tx + 2, ty + th_ - 3], fill=red)
     d.line([tx + 3, ty + 2, tx + 3, ty + th_ - 3], fill=red)
@@ -155,7 +140,6 @@ def paint(im):
 
 
 def cube(origin, size, painters):
-    """painters: {face: fn(w, h) -> image}; faces left out are not drawn."""
     wd, ht, dp = size
     dims = {"north": (wd, ht), "south": (wd, ht), "east": (dp, ht), "west": (dp, ht), "up": (wd, dp), "down": (wd, dp)}
     uv = {}
@@ -169,22 +153,19 @@ def all_faces(fn, **over):
     return {**{f: fn for f in ("north", "south", "east", "west", "up", "down")}, **over}
 
 
-# ---------------------------------------------------------------------------
-# Coffin geometry (front = -Z, the side that faces the summoner). 16 px = 1 block.
-# ---------------------------------------------------------------------------
 H = 46
 box_cubes = [
-    cube([-13, 0, -7], [26, 2, 16], all_faces(beam)),                                                    # plinth
-    cube([-13, H, -9], [26, 3, 18], all_faces(beam)),                                                    # roof cap
-    cube([-11, 2, -7], [2, H - 2, 16], {"west": planks, "east": inside, "north": beam, "south": planks}),  # left wall
-    cube([9, 2, -7], [2, H - 2, 16], {"east": planks, "west": inside, "north": beam, "south": planks}),    # right wall
-    cube([-9, 2, 7], [18, H - 2, 2], {"north": inside, "south": planks}),                                # back
-    cube([-9, 2, -7], [18, 0, 14], {"up": inside}),                                                      # floor
-    cube([-9, H, -7], [18, 0, 14], {"down": inside}),                                                    # ceiling
+    cube([-13, 0, -7], [26, 2, 16], all_faces(beam)),
+    cube([-13, H, -9], [26, 3, 18], all_faces(beam)),
+    cube([-11, 2, -7], [2, H - 2, 16], {"west": planks, "east": inside, "north": beam, "south": planks}),
+    cube([9, 2, -7], [2, H - 2, 16], {"east": planks, "west": inside, "north": beam, "south": planks}),
+    cube([-9, 2, 7], [18, H - 2, 2], {"north": inside, "south": planks}),
+    cube([-9, 2, -7], [18, 0, 14], {"up": inside}),
+    cube([-9, H, -7], [18, 0, 14], {"down": inside}),
 ]
 lid_cubes = [cube([-11, 0, -9], [22, H, 2], {"north": lid_front, "south": inside, "east": beam, "west": beam, "up": beam, "down": beam})]
 
-RUBBLE = []  # (bone, size, direction angle, distance, apex, start time)
+RUBBLE = []
 bones = [
     {"name": "root", "pivot": [0, 0, 0]},
     {"name": "coffin", "parent": "root", "pivot": [0, 0, 0]},
@@ -200,12 +181,11 @@ for i in range(10):
                   "cubes": [cube([-s / 2, 0, -s / 2], [s, s, s], all_faces(rock))]})
 
 
-# cracked earth around the hole (flat decal)
 def cracks(size=64):
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = size / 2
-    d.ellipse([c - 16, c - 12, c + 16, c + 12], fill=(24, 18, 14, 255))             # the broken earth under the coffin
+    d.ellipse([c - 16, c - 12, c + 16, c + 12], fill=(24, 18, 14, 255))
     for i in range(11):
         a = i / 11 * math.tau + random.uniform(-0.2, 0.2)
         x, y, r = c + math.cos(a) * 12, c + math.sin(a) * 9, 0
@@ -216,7 +196,7 @@ def cracks(size=64):
             step = random.uniform(2, 4)
             nx, ny = x + math.cos(a) * step, y + math.sin(a) * step
             d.line([x, y, nx, ny], fill=(20, 15, 12, 255), width=max(1, int(width)))
-            if random.random() < 0.3 and r > 4:                                      # a side branch
+            if random.random() < 0.3 and r > 4:
                 b = a + random.choice([-1, 1]) * random.uniform(0.6, 1.1)
                 d.line([nx, ny, nx + math.cos(b) * 5, ny + math.sin(b) * 5], fill=(20, 15, 12, 255))
             x, y, r, width = nx, ny, r + step, width - 0.45
@@ -235,11 +215,7 @@ w(RP / "models" / "entity" / "edo_coffin.geo.json", {"format_version": "1.12.0",
 atlas.save(RP / "textures" / "entity" / "aegis" / "edo_coffin.png")
 
 
-# ---------------------------------------------------------------------------
-# Coffin animation — sampled at 20 fps from eased segments (plain numbers, no Molang)
-# ---------------------------------------------------------------------------
 def seg(keys, t):
-    """keys: [(time, value, ease)] — value at t, easing INTO each key."""
     if t <= keys[0][0]:
         return keys[0][1]
     for (t0, a, _), (t1, b, e) in zip(keys, keys[1:]):
@@ -257,8 +233,8 @@ def track(fn, t0, t1, fps=20):
 
 T = TIMES
 DEPTH = -(H + 6)
-RISE = [(0, DEPTH, "lin"), (T["rise_start"], DEPTH, "lin"), (0.55, -37, "out"), (0.8, -36, "lin"),      # first heave, stall
-        (1.2, -21, "out"), (1.45, -20, "lin"), (1.95, -3, "out"), (2.12, 1.4, "out"), (T["risen"], 0, "in"),   # heave, heave, settle
+RISE = [(0, DEPTH, "lin"), (T["rise_start"], DEPTH, "lin"), (0.55, -37, "out"), (0.8, -36, "lin"),
+        (1.2, -21, "out"), (1.45, -20, "lin"), (1.95, -3, "out"), (2.12, 1.4, "out"), (T["risen"], 0, "in"),
         (T["sink"], 0, "lin"), (T["gone"], DEPTH - 4, "in")]
 
 
@@ -269,7 +245,7 @@ def coffin_pos(t):
 def coffin_rot(t):
     moving = (T["rise_start"] < t < T["risen"]) or (T["sink"] < t < T["gone"])
     k = 1.0 if moving else 0.0
-    if T["risen"] <= t < T["risen"] + 0.3:                 # the settle wobble
+    if T["risen"] <= t < T["risen"] + 0.3:
         k = 0.5 * (1 - (t - T["risen"]) / 0.3)
     return [math.sin(t * 61) * 0.7 * k, 0, math.sin(t * 47) * 1.5 * k]
 
@@ -292,12 +268,12 @@ for name, s, ang, dist, apex, t0 in RUBBLE:
     def rpos(t, dx=dx, dz=dz, apex=apex, t0=t0, air=air):
         if t <= t0:
             return [0, -8, 0]
-        if t >= T["gone"] - 0.6:                                                    # swallowed again at the end
+        if t >= T["gone"] - 0.6:
             u = min(1, (t - (T["gone"] - 0.6)) / 0.5)
             return [dx, -8 * u, dz]
         u = min(1, (t - t0) / air)
         y = 4 * apex * u * (1 - u) + (-8) * (1 - u) ** 3
-        if u >= 1:                                                                  # one small bounce
+        if u >= 1:
             b = (t - t0 - air) / 0.16
             y = 1.6 * 4 * b * (1 - b) if b < 1 else 0
         return [dx * (1 - (1 - u) ** 2), y, dz * (1 - (1 - u) ** 2)]
@@ -311,19 +287,15 @@ for name, s, ang, dist, apex, t0 in RUBBLE:
     anim_bones[name] = {"position": {**track(rpos, 0, t0 + air + 0.2, 30), **track(rpos, T["gone"] - 0.6, T["gone"])},
                         "rotation": track(rrot, t0, t0 + air + 0.2, 30)}
 
-# ---------------------------------------------------------------------------
-# Ground seal: the summoning formula
-# ---------------------------------------------------------------------------
-SPOT_PX = 67  # the coffin stands 4.2 blocks in front of the caster
+SPOT_PX = 67
 SEAL = 160
 seal = Image.new("RGBA", (SEAL, SEAL), (0, 0, 0, 0))
 sp = seal.load()
-CX, CY = SEAL // 2, 56  # the caster's palms (image bottom = forward)
+CX, CY = SEAL // 2, 56
 INK = (16, 12, 16, 255)
 
 
 def glyph(x, y, size=3):
-    """A tiny block of ink that reads as a written character."""
     pat = [[random.random() < 0.62 for _ in range(size)] for _ in range(size)]
     pat[size // 2][random.randrange(size)] = True
     for i in range(size):
@@ -357,7 +329,7 @@ for i in range(16):
         continue
     spoke(CX, CY, a, 16, 23)
     spoke(CX, CY, a, 31, 38 + (i % 3) * 7)
-for off in (-5, 0, 5):                               # three lines of script race forward to the coffin's spot
+for off in (-5, 0, 5):
     y = CY + 14
     while y < CY + SPOT_PX - 15:
         glyph(CX + off, y)
@@ -368,7 +340,6 @@ for a in (0, math.pi / 2, math.pi, -math.pi / 2, math.pi / 4, 3 * math.pi / 4, -
     spoke(CX, CY + SPOT_PX, a, 25, 33, step=4)
 seal.save(RP / "textures" / "entity" / "aegis" / "edo_seal.png")
 
-# rows map back(+Z) → front(-Z): row CY is the caster (z = 0)
 seal_cube = {"origin": [-SEAL / 2, 0.3, -(SEAL - CY)], "size": [SEAL, 0, SEAL], "uv": {"up": {"uv": [0, 0], "uv_size": [SEAL, SEAL]}}}
 w(RP / "models" / "entity" / "edo_seal.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
     "description": {"identifier": "geometry.aegis.edo_seal", "texture_width": SEAL, "texture_height": SEAL,
@@ -393,9 +364,6 @@ w(RP / "animations" / "edo.animation.json", {"format_version": "1.8.0", "animati
         "seal": {"scale": {**track(seal_scale, 0, SEAL_T["spread"], 30), **track(seal_scale, SEAL_T["fade"], SEAL_T["gone"])}}}},
 }})
 
-# ---------------------------------------------------------------------------
-# Entities
-# ---------------------------------------------------------------------------
 w(RP / "render_controllers" / "edo.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
     "controller.render.aegis.coffin": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
                                        "textures": ["Texture.default"]}}})

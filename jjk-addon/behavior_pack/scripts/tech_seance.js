@@ -1,12 +1,3 @@
-// Séance (Granny Ogami's technique) — the Abe clan's. You call the dead and let them borrow a body.
-//   Possession           a dead sorcerer's body over yours for 15 s: Strength, Speed, and your blows land 20% harder.
-//   Spirit Hand          the dead reach up from the ground under whoever you aim at: 10 damage, and they're held
-//                        (Slowness IV for 3 s).
-//   Heavenly Descent     (Grade 2) the body of a man with no cursed energy at all, for 15 s: Strength II, Speed II,
-//                        Resistance, and — like Heavenly Restriction — no domain's sure-hit can find you.
-//   Maximum: Army of the Dead (Grade 1) three dead sorcerers rise and fight for you for 30 s; everyone within 8
-//                        blocks of you is chilled by the grave (Wither, 10 damage).
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, aimed, foes, effect, alive, ground, rayEnd, isPlayer, shake, bar } from "./core.js";
 import { hurt, dmgHooks } from "./combat.js";
 import { sureShields } from "./domains.js";
@@ -31,7 +22,6 @@ function possession(p) {
   bar(p, "§3Séance: §fa dead sorcerer's body is yours for 15 s", 40);
   return true;
 }
-// a borrowed body hits harder
 dmgHooks.push((caster) => (marked(caster, "seance_body") ? 1.2 : 1));
 
 function spiritHand(p) {
@@ -68,7 +58,6 @@ function descent(p) {
   bar(p, "§eHeavenly Descent: §fno cursed energy — no sure-hit can find you (15 s)", 50);
   return true;
 }
-// (a body with no cursed energy: domains can't lock on to it)
 sureShields.push((e) => marked(e, "heavenly_body"));
 
 function deadArmy(p) {
@@ -84,9 +73,7 @@ function deadArmy(p) {
       n++;
       try {
         e.triggerEvent("jjk:as_dead");
-      } catch {
-        /* ignore */
-      }
+      } catch {}
     }
     fx(dim, "jjk:wisp", V.add(at, { x: 0, y: 1, z: 0 }), GHOST, 1.2);
   }

@@ -1,35 +1,14 @@
-// Cinematics: Hollow Purple and each of the seven Domain Expansions has its own. What happens when (the camera, the
-// titles, fades, shakes, particles and sounds) is data in cine_shots.js, storyboarded offline by tools/cine_board.py;
-// this module plays it. The camera is Minecraft's free camera moved by commands from script (/camera,
-// /camerashake, /fog, /inputpermission, /hud — no cheats needed).
-//
-//   Who watches: the caster (a player) from the start, and every other player it's done to from its `victim` tick:
-//   those caught inside a domain as it's revealed around them, those near Hollow Purple as Blue and Red close in —
-//   whoever casts it, a player or a character NPC. Anyone who walks into a domain while it opens joins part-way, and
-//   Hollow Purple's onlookers get their camera back as it fires (`victimEnd`), in time to dodge. Nobody is pulled out
-//   of another cinematic, and spectators are left alone.
-//   The camera gets one command a tick (a fade and a cut in the same tick go one after the other: several /camera
-//   commands in one tick can drop all but one), and a glide always ends before the next shot starts.
-//   The world's side of it (particles, sounds, shakes) plays once for everyone near, watched or not.
-//   While watching you can't walk, turn or use moves, the HUD is hidden, and a caster takes 60% less damage.
-//   Death, leaving and respawning hand the camera back at once; a watchdog frees anyone a broken cinematic would
-//   have left stuck (and anyone who left the game in the middle of one gets their camera back when they return).
-//   Off switches: Record -> Settings (your own) and Admin Panel -> Server settings (everyone's).
-
 import { world, system } from "@minecraft/server";
 import { CINE } from "./cine_shots.js";
 import { now, V, valid, isPlayer, getProp, setProp, worldProp, gameMode, title, effect, fxMust, sound, task, look, cmd, shake } from "./core.js";
 
-const TAG = "jjk_cine"; // (the fog stack id of a cinematic's fog)
-const busy = new Map(); // player id -> { film (token of the cinematic they watch), until (tick) }
+const TAG = "jjk_cine";
+const busy = new Map();
 export const inCinematic = (p) => busy.has(p?.id);
 export const cinematicsOn = (p) => worldProp("cinematics", true) !== false && !getProp(p, "cine_off", false);
 const f3 = (v) => `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.z.toFixed(2)}`;
 const rgb = (c) => c.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255)).join(" ");
 
-// [f, r, h] -> a world position: blocks in front of the subject, to its right and above its feet, at the start.
-// Shots are framed on a player (eyes 1.62 blocks up); a character NPC is drawn at its own scale with its eyes 1.72
-// blocks up at scale 1, so its heights are raised to match.
 export function framer(subject, dir) {
   const base = { ...subject.location };
   const fwd = V.flat(dir ?? look(subject));
@@ -38,15 +17,11 @@ export function framer(subject, dir) {
   if (!isPlayer(subject)) {
     try {
       k = Math.max(0.8, Math.min(1.6, (1.72 * (subject.getComponent("minecraft:scale")?.value ?? 1)) / 1.62));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
   }
   return (f, r, h) => ({ x: base.x + fwd.x * f + right.x * r, y: base.y + h * k, z: base.z + fwd.z * f + right.z * r });
 }
 
-// Every beat of a cinematic, by tick (built once per cinematic). A glide is cut short to end a tick before the next
-// shot (or the end): a new /camera set in the middle of a glide can jump.
 const timelines = {};
 function timeline(kind) {
   if (timelines[kind]) return timelines[kind];
@@ -72,7 +47,6 @@ function lock(p, film, until) {
   cmd(p, "inputpermission set @s camera disabled");
   cmd(p, "hud @s hide all");
 }
-// Hands the camera, movement and HUD back.
 export function release(p) {
   busy.delete(p?.id);
   if (!valid(p)) return;
@@ -87,13 +61,6 @@ const shotLine = (s, at, cut) =>
   `camera @s set minecraft:free${!cut && s.ease > 0 ? ` ease ${s.ease} in_out_sine` : ""} pos ${f3(at(...s.pos))} facing ${f3(at(...s.look))}`;
 const fadeLine = (f, color) => `camera @s fade time ${f.in} ${f.hold} ${f.out} color ${rgb(color)}`;
 
-// Plays cinematic `kind` around `subject` (the caster). opts:
-//   dir      the direction it's framed on (default: where the subject looks)
-//   victims  () => the players it's done to: they join at the cinematic's `victim` tick, and anyone new among them
-//            joins part-way every 4 ticks after (until 12 ticks before their part ends)
-//   until    () => false ends it early (its domain collapsed, its caster died)
-//   radius   how far its camera shakes reach (default 16)
-// Returns true when the caster is watching it.
 export function play(kind, subject, opts = {}) {
   const c = CINE[kind];
   if (!c || !valid(subject)) return false;
@@ -102,8 +69,8 @@ export function play(kind, subject, opts = {}) {
   const at = framer(subject, opts.dir);
   const center = at(0, 0, 1);
   const film = {};
-  const viewers = new Map(); // player id -> { p, end (the tick their part ends), q (camera commands waiting their tick) }
-  const seen = new Set(); // (everyone who watched once: nobody is pulled back in)
+  const viewers = new Map();
+  const seen = new Set();
   const victimEnd = Math.min(c.length, c.victimEnd ?? c.length);
   const join = (p, age, cast) => {
     if (!isPlayer(p) || !valid(p) || seen.has(p.id) || busy.has(p.id) || !cinematicsOn(p)) return;
@@ -114,7 +81,7 @@ export function play(kind, subject, opts = {}) {
     lock(p, film, now() + (end - age) + 20);
     const v = { p, end, q: [] };
     viewers.set(p.id, v);
-    if (age > 0) { // joining part-way: a flash of its colour, and behind it a cut straight to the shot that's running
+    if (age > 0) {
       let s;
       for (const x of c.shots) if (x.t < age) s = x;
       let fade;
@@ -147,7 +114,7 @@ export function play(kind, subject, opts = {}) {
           viewers.delete(id);
           continue;
         }
-        if (age >= v.end && v.end < c.length) { // (their part is over: Hollow Purple's onlookers, as it fires)
+        if (age >= v.end && v.end < c.length) {
           release(p);
           viewers.delete(id);
           continue;
@@ -159,7 +126,6 @@ export function play(kind, subject, opts = {}) {
         for (const x of b.text) title(p, x.title, x.sub ?? "", x.stay ?? 30);
         if (c.fog && age === (c.fogAt ?? 0)) cmd(p, `fog @s push jjk:fog_${c.fog} ${TAG}`);
       }
-      // the world's side: everyone near sees and hears it
       for (const x of b.fx) fxMust(dim, `jjk:${x.id}`, at(...x.at), x.color ?? c.color, x.size ?? 1, x.vars);
       for (const x of b.sounds) sound(dim, x.id, center, x.volume ?? 1, x.pitch ?? 1);
       for (const x of b.shakes) shake(dim, center, x.power, x.secs, opts.radius ?? 16);
@@ -182,12 +148,10 @@ export function initCinematics() {
   });
   world.afterEvents.playerSpawn.subscribe(({ player }) => fresh(player));
   world.afterEvents.playerLeave?.subscribe?.(({ playerId }) => busy.delete(playerId));
-  // the watchdog
   system.runInterval(() => {
     if (!busy.size) return;
     for (const p of world.getAllPlayers()) if ((busy.get(p.id)?.until ?? Infinity) < now()) release(p);
   }, 20);
-  // (after /reload, nobody is still watching anything)
   system.runTimeout(() => {
     for (const p of world.getAllPlayers()) if (!busy.has(p.id) && getProp(p, "cine", false)) release(p);
   }, 20);

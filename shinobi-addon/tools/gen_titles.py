@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""Title gear (v1.54, v1.62): the creative-only scrolls, eyes and tools of the titles of legend
-(behavior_pack/scripts/titles.js) — items and hand-drawn icons. The weapons are made by gen_swords.py, Tobi's mask
-and the Orange Sage Coat by gen_armor.py (their icons are drawn here).  Run:  python3 tools/gen_titles.py
-"""
 import json
 import math
 import sys
@@ -29,12 +25,12 @@ def layer(fn):
     return lay
 
 
-def ripples(img, col=(170, 110, 240)):        # Shinra Tensei: a shockwave of rings
+def ripples(img, col=(170, 110, 240)):
     lay = layer(lambda l, d: [d.ellipse([64 - r, 64 - r, 64 + r, 64 + r], outline=col + (255,), width=4) for r in (8, 17, 26, 35)])
     G.glow(img, lay, col, 5, 1.5)
 
 
-def sphere(img, rock=True):                    # Chibaku Tensei: a black sphere wrapped in rock
+def sphere(img, rock=True):
     G.shape(img, lambda d: d.ellipse([30, 30, 98, 98], fill=255), (90, 70, 110), (20, 14, 26), "radial", center=(52, 52), radius=50)
     d = ImageDraw.Draw(img)
     if rock:
@@ -42,7 +38,7 @@ def sphere(img, rock=True):                    # Chibaku Tensei: a black sphere 
             d.polygon([(x - s, y), (x - s * 0.3, y - s), (x + s, y - s * 0.4), (x + s * 0.6, y + s)], fill=(110, 96, 84, 255))
 
 
-def red_moon(img):                             # Tsukuyomi: a red moon with the Sharingan's tomoe
+def red_moon(img):
     G.shape(img, lambda d: d.ellipse([28, 28, 100, 100], fill=255), (240, 50, 50), (120, 0, 0), "radial", center=(56, 54), radius=48)
     d = ImageDraw.Draw(img)
     for k in range(3):
@@ -59,15 +55,15 @@ def flame(img, outer, inner, glow, s=36):
     G.glow(img, lay, glow, 6, 1.6)
 
 
-def black_flame(img):                          # Amaterasu: black flames with a red edge
+def black_flame(img):
     flame(img, (36, 26, 40), (90, 40, 70), (200, 30, 40))
 
 
-def chakra_flame(img, col):                    # Susanoo (purple) / Perfect Susanoo (blue)
+def chakra_flame(img, col):
     flame(img, col, tuple(min(255, c + 100) for c in col), col)
 
 
-def kamui(img):                                 # Kamui Shuriken: a purple spiral round a shuriken
+def kamui(img):
     G.emblem_spiral(img, color=(150, 80, 230), light=(230, 200, 255))
     d = ImageDraw.Draw(img)
     for k in range(4):
@@ -77,7 +73,7 @@ def kamui(img):                                 # Kamui Shuriken: a purple spira
     d.ellipse([60, 60, 68, 68], fill=(200, 200, 210, 255))
 
 
-def arrow(img):                                 # Indra's Arrow: a lightning arrow
+def arrow(img):
     lay = layer(lambda l, d: (d.line([(26, 100), (92, 34)], fill=(200, 160, 255, 255), width=7),
                                d.polygon([(100, 26), (78, 32), (94, 48)], fill=(230, 210, 255, 255)),
                                d.line([(40, 64), (52, 74), (46, 84), (60, 92)], fill=(160, 200, 255, 255), width=4),
@@ -85,7 +81,7 @@ def arrow(img):                                 # Indra's Arrow: a lightning arr
     G.glow(img, lay, (170, 110, 255), 6, 1.6)
 
 
-def lightning_ring(img):                        # Chidori Nagashi
+def lightning_ring(img):
     def draw(l, d):
         pts = []
         for i in range(25):
@@ -97,7 +93,7 @@ def lightning_ring(img):                        # Chidori Nagashi
     G.glow(img, layer(draw), (120, 190, 255), 6, 1.6)
 
 
-def rasenshuriken(img):                         # Rasenshuriken V2
+def rasenshuriken(img):
     def draw(l, d):
         for k in range(4):
             a = k * math.pi / 2 + 0.4
@@ -108,13 +104,13 @@ def rasenshuriken(img):                         # Rasenshuriken V2
     G.glow(img, layer(draw), (120, 200, 255), 6, 1.5)
 
 
-def beast_bomb(img):                            # Tailed Beast Bomb V2
+def beast_bomb(img):
     G.shape(img, lambda d: d.ellipse([30, 30, 98, 98], fill=255), (110, 50, 140), (20, 10, 30), "radial", center=(54, 52), radius=50)
     lay = layer(lambda l, d: d.ellipse([28, 28, 100, 100], outline=(255, 140, 40, 255), width=4))
     G.glow(img, lay, (255, 140, 40), 6, 1.4)
 
 
-def six_paths(img):                             # Six Paths Sage Mode: a golden ring of truth-seeking orbs
+def six_paths(img):
     def draw(l, d):
         d.ellipse([30, 30, 98, 98], outline=(255, 210, 90, 255), width=5)
         for k in range(9):
@@ -125,7 +121,6 @@ def six_paths(img):                             # Six Paths Sage Mode: a golden 
     G.glow(img, layer(draw), (255, 200, 80), 6, 1.4)
 
 
-# id → (display name, title, rod colour, emblem)
 SCROLLS = {
     "adv_shinra_tensei_scroll": ("Advanced Shinra Tensei", "Pain", "purple", ripples),
     "adv_chibaku_tensei_scroll": ("Advanced Chibaku Tensei", "Pain", "purple", sphere),
@@ -184,25 +179,23 @@ def sage_coat():
     return img
 
 
-# ---- v1.62: the Toad Sage, the Slug Princess, the White Snake, the Yellow Flash, the Green Beast, the Copy Ninja,
-# the Sage of Six Paths and Madara's Heir ----
 G.RODS.setdefault("green", ((80, 170, 80), (30, 90, 40)))
 G.RODS.setdefault("white", ((230, 230, 238), (150, 150, 165)))
 
 
-def gamabunta(img):                            # Summoning: Gamabunta — the toad boss and his dosu
+def gamabunta(img):
     lay = layer(lambda l, d: (d.polygon([(90, 98), (104, 40), (108, 42), (96, 100)], fill=(210, 215, 225, 255)),
                                d.rectangle([86, 96, 98, 104], fill=(60, 40, 30, 255))))
     img.alpha_composite(lay)
     G.emblem_toad(img)
 
 
-def goemon(img):                               # Sage Art: Goemon — toad oil, fire and wind in one burning stream
+def goemon(img):
     G.emblem_wind(img, color=(255, 150, 40))
     flame(img, (255, 110, 20), (255, 230, 90), (255, 140, 40), s=26)
 
 
-def hundred_seal(img):                         # Strength of a Hundred Seal — the diamond on the brow and its spreading marks
+def hundred_seal(img):
     def draw(l, d):
         for k in range(8):
             a = k * math.pi / 4
@@ -212,7 +205,7 @@ def hundred_seal(img):                         # Strength of a Hundred Seal — 
     G.glow(img, layer(draw), (160, 90, 240), 6, 1.6)
 
 
-def eight_heads(img):                          # Eight Branches — eight serpents fanning out
+def eight_heads(img):
     def draw(l, d):
         for k in range(8):
             a = math.pi + 0.35 + k / 7 * (math.pi - 0.7)
@@ -224,7 +217,7 @@ def eight_heads(img):                          # Eight Branches — eight serpen
     G.glow(img, layer(draw), (140, 80, 200), 4, 1.3)
 
 
-def white_snake(img):                          # White Snake Rebirth — a coiled white serpent
+def white_snake(img):
     G.emblem_spiral(img, color=(215, 215, 232), light=(255, 255, 255), turns=2.2, r0=28)
     d = ImageDraw.Draw(img)
     d.ellipse([84, 56, 98, 72], fill=(235, 235, 245, 255), outline=(150, 140, 180, 255), width=2)
@@ -239,7 +232,7 @@ def three_prong(d, cx, cy, s, col):
         d.polygon([(cx + sg * 15 * s, cy - 18 * s), (cx + sg * 10 * s, cy + 2 * s), (cx + sg * 4 * s, cy - 2 * s)], fill=col)
 
 
-def raijin_strike(img):                        # Flying Thunder God: Strike — the yellow flash and the marked kunai
+def raijin_strike(img):
     def draw(l, d):
         for i, y in enumerate((44, 58, 72, 86)):
             d.line([28 + i * 3, y, 60 + i * 3, y], fill=(255, 230, 120, 255), width=4)
@@ -247,7 +240,7 @@ def raijin_strike(img):                        # Flying Thunder God: Strike — 
     G.glow(img, layer(draw), (255, 210, 80), 5, 1.8)
 
 
-def rasengan_barrage(img):                     # Rasengan Barrage — five spinning spheres
+def rasengan_barrage(img):
     def draw(l, d):
         for k in range(5):
             a = k / 5 * math.pi * 2 - math.pi / 2
@@ -258,7 +251,7 @@ def rasengan_barrage(img):                     # Rasengan Barrage — five spinn
     G.glow(img, layer(draw), (110, 180, 255), 5, 1.6)
 
 
-def night_guy(img):                            # Night Guy — the red dragon of the Eighth Gate
+def night_guy(img):
     flame(img, (230, 30, 30), (255, 140, 110), (255, 50, 40))
     d = ImageDraw.Draw(img)
     for sg in (-1, 1):
@@ -266,7 +259,7 @@ def night_guy(img):                            # Night Guy — the red dragon of
         d.ellipse([64 + sg * 8 - 4, 54, 64 + sg * 8 + 4, 60], fill=(255, 240, 200, 255))
 
 
-def evening_elephant(img):                     # Evening Elephant — five pillars of struck air
+def evening_elephant(img):
     def draw(l, d):
         for k in range(5):
             x = 32 + k * 16
@@ -276,12 +269,12 @@ def evening_elephant(img):                     # Evening Elephant — five pilla
     G.glow(img, layer(draw), (150, 230, 170), 5, 1.4)
 
 
-def kamui_raikiri(img):                        # Kamui Raikiri — a bolt through a purple warp
+def kamui_raikiri(img):
     G.emblem_spiral(img, color=(150, 80, 230), light=(230, 200, 255), turns=2.0, r0=30)
     G.emblem_bolt(img, color=(140, 220, 255))
 
 
-def hounds(img):                               # Lightning Hound V2 — three hounds of lightning
+def hounds(img):
     def draw(l, d):
         for y in (42, 64, 86):
             pts = [(26, y), (44, y - 8), (56, y + 6), (70, y - 6), (84, y + 4), (98, y - 2)]
@@ -291,7 +284,7 @@ def hounds(img):                               # Lightning Hound V2 — three ho
     G.glow(img, layer(draw), (120, 190, 255), 6, 1.8)
 
 
-def truth_orbs(img):                           # Truth-Seeking Orbs — six black orbs in a golden ring
+def truth_orbs(img):
     def draw(l, d):
         d.ellipse([30, 30, 98, 98], outline=(255, 210, 90, 255), width=3)
         for k in range(6):
@@ -302,7 +295,7 @@ def truth_orbs(img):                           # Truth-Seeking Orbs — six blac
     G.glow(img, layer(draw), (200, 170, 255), 6, 1.2)
 
 
-def six_paths_full(img):                       # Six Paths Sage Mode — a golden aura and six magatama
+def six_paths_full(img):
     def draw(l, d):
         d.ellipse([28, 28, 100, 100], outline=(255, 210, 90, 255), width=5)
         for k in range(6):
@@ -314,7 +307,7 @@ def six_paths_full(img):                       # Six Paths Sage Mode — a golde
     G.glow(img, layer(draw), (255, 200, 80), 7, 1.6)
 
 
-def meteor(img):                               # Tengai Shinsei — a meteor falling out of the sky
+def meteor(img):
     def trail(l, d):
         for k in range(5):
             d.line([(26 + k * 3, 24 + k * 2), (72, 66)], fill=(255, 140 + k * 20, 40, 220), width=10 - k)
@@ -347,7 +340,7 @@ COLORS.update({"The Toad Sage": "§a", "The Slug Princess": "§2", "The White Sn
                "The Green Beast": "§a", "The Copy Ninja": "§7", "The Sage of Six Paths": "§6", "Madara's Heir": "§4"})
 
 
-def contract():                                # the Toad Summoning Contract, unrolled, signed in blood
+def contract():
     img = G.new()
     G.shape(img, lambda d: d.rectangle([14, 38, 114, 90], fill=255), (248, 236, 205), (210, 185, 140))
     for x0 in (4, 110):
@@ -355,12 +348,12 @@ def contract():                                # the Toad Summoning Contract, un
     d = ImageDraw.Draw(img)
     d.rectangle([18, 40, 108, 43], fill=(175, 145, 105, 255))
     for x in range(26, 104, 12):
-        d.line([x, 48, x, 70], fill=(30, 25, 25, 255), width=3)          # the names
-        d.ellipse([x - 4, 74, x + 4, 84], fill=(190, 30, 30, 255))       # the fingerprints in blood
+        d.line([x, 48, x, 70], fill=(30, 25, 25, 255), width=3)
+        d.ellipse([x - 4, 74, x + 4, 84], fill=(190, 30, 30, 255))
     return img
 
 
-def necklace():                                # Tsunade's necklace — the First Hokage's green crystal on its cord
+def necklace():
     img = G.new()
     d = ImageDraw.Draw(img)
     d.line([(18, 6), (34, 30), (54, 48), (62, 54)], fill=(70, 56, 44, 255), width=5, joint="curve")
@@ -373,7 +366,7 @@ def necklace():                                # Tsunade's necklace — the Firs
     return img
 
 
-def icha_icha():                               # Icha Icha Tactics — Kakashi's green book
+def icha_icha():
     img = G.new()
     G.shape(img, lambda d: d.polygon([(30, 20), (98, 14), (104, 106), (36, 112)], fill=255), (115, 205, 95), (40, 120, 40))
     d = ImageDraw.Draw(img)
@@ -386,7 +379,7 @@ def icha_icha():                               # Icha Icha Tactics — Kakashi's
     return img
 
 
-def kakashi_mask_icon():                       # Kakashi's mask: the cloth over nose and mouth, the headband slanted over one eye
+def kakashi_mask_icon():
     img = G.new()
     G.shape(img, lambda d: d.polygon([(26, 60), (64, 52), (102, 60), (100, 96), (82, 116), (46, 116), (28, 96)], fill=255), (74, 84, 118), (34, 38, 58))
     d = ImageDraw.Draw(img)
@@ -432,7 +425,6 @@ for tid, (name, title, draw) in TOOLS.items():
                        "minecraft:display_name": {"value": f"{COLORS[title]}{name}§r\n§7{title} title"},
                        "minecraft:max_stack_size": 1, "minecraft:glint": True}}})
     atlas["texture_data"][f"aegis_{tid}"] = {"textures": f"textures/items/aegis/{tid}"}
-# icons for the armour pieces gen_armor.py makes
 G.finish(tobi_mask(), "tobi_mask")
 G.finish(kakashi_mask_icon(), "kakashi_mask")
 G.finish(sage_coat(), "orange_sage_coat")

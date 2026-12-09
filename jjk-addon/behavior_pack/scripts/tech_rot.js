@@ -1,12 +1,3 @@
-// Rot Technique (Eso's and Kechizu's, the Death Paintings) — of no clan, and a disaster a Cursed Spirit can awaken.
-// Your blood rots whatever it touches: everyone it marks keeps rotting for 8 s.
-//   Rotting Blood       a spray of blood in front of you (7 blocks): 6 damage, and they rot.
-//   Wing King           blood darts from your wings at whoever you aim at: five of 5, and they rot.
-//   Decay               (Grade 2) everything rotting within 20 blocks decays at once: 14 damage and Wither II; anyone
-//                       near you who wasn't rotting takes 8.
-//   Maximum: Corrosion  (Grade 1) a pool of rot (radius 8) for 8 s: everyone in it rots, and its bite grows every
-//                       second (2, 3, 4…).
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, aimed, foes, inCone, effect, alive, valid, shake } from "./core.js";
 import { hurt } from "./combat.js";
 import { projectile } from "./projectile.js";

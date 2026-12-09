@@ -1,10 +1,3 @@
-// Tool Manipulation (Momo Nishimiya's technique) — of no clan. Cursed energy through a tool: her broom.
-//   Broom Flight          ride your broom for 8 s, wherever you look (sneak to get off).
-//   Wind Scythe           a crescent of wind flies out: 10 damage and a push.
-//   Gale Burst            (Grade 2) a blast of wind in front of you: 14 damage, thrown far and lifted.
-//   Maximum: Tempest      (Grade 1) a tornado where you look for 8 s: it drags everyone in, 3 damage every half
-//                         second, and throws them all out for 18 at the end.
-
 import { V, eye, look, fx, fxMust, sound, task, mid, anim, COLOR, ground, rayEnd, foes, inCone, knock, effect, alive, isPlayer, aimed, shake } from "./core.js";
 import { hurt } from "./combat.js";
 import { projectile } from "./projectile.js";
@@ -12,7 +5,7 @@ import { projectile } from "./projectile.js";
 const WIND = [0.8, 0.95, 0.9];
 
 function broom(p) {
-  if (!isPlayer(p)) return false; // (the cast don't ride brooms)
+  if (!isPlayer(p)) return false;
   anim(p, "stance");
   const dim = p.dimension;
   sound(dim, "mob.phantom.flap", p.location, 1, 1.4);

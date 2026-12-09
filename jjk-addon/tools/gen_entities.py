@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""Jujutsu Legacy creatures: the cursed spirits (Grade 4 to Special Grade), the Ten Shadows' shikigami and their
-effect models — geometry, painted textures, idle/walk animations, BP + RP entities, spawn rules and names.
-
-  Grade 4   jjk:fly_head        a floating head of eyes and teeth on buzzing bug wings
-  Grade 3   jjk:lanky_curse     a tall, starved thing with arms to its knees and a mouth down its belly
-  Grade 2   jjk:mouth_curse     a squat blob that is mostly jaw
-  Grade 1   jjk:eye_curse       a hunched brute whose head is covered in eyes
-  Special   jjk:finger_bearer   the boss that swallowed one of Sukuna's fingers (it drops it)
-  Shikigami jjk:divine_dog_white / jjk:divine_dog_black   (Ten Shadows: Divine Dogs — they fight curses for 30 s)
-  Shikigami jjk:mahoraga   the Eight-Handled Sword Divergent Sila Divine General: a boss you exorcise to tame
-            (scripts/mahoraga.js: adaptation, the wheel, its attacks). Property jjk:turn turns the wheel.
-  Effects   jjk:nue (the owl that strikes from above), jjk:max_elephant (falls from the sky) — moved by script
-
-Front is −Z, 16 px = 1 block, feet at y 0. Run from the jjk-addon folder:  python3 tools/gen_entities.py
-"""
 import json
 import math
 import random
@@ -30,7 +15,6 @@ def w(path, obj):
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
 
 
-# 128×128 atlas of 32×32 painted tiles
 TILES = {"skin": (0, 0), "dark": (32, 0), "light": (64, 0), "accent": (96, 0),
          "mouth": (0, 32), "teeth": (32, 32), "eye": (64, 32), "pupil": (96, 32),
          "wing": (0, 64), "bone": (32, 64), "mark": (64, 64), "under": (96, 64),
@@ -73,7 +57,6 @@ class Kit:
         self.idx[bone]["cubes"].append(c)
 
     def eye(self, bone, x, y, z, size=2.0, pupil=1.0):
-        """An eye on a front (−Z) face whose surface is at depth z."""
         self.box(bone, (x - size / 2, y - size / 2, z - 0.3), (size, size, 0.4), "eye")
         self.box(bone, (x - pupil / 2, y - pupil / 2, z - 0.5), (pupil, pupil, 0.3), "pupil")
 
@@ -84,15 +67,11 @@ class Kit:
             "bones": [{k: v for k, v in b.items() if k != "cubes" or v} for b in self.bones]}]}
 
 
-# ---------------------------------------------------------------------------
-# Textures
-# ---------------------------------------------------------------------------
 def clamp(v):
     return max(0, min(255, int(v)))
 
 
 def value_noise(rnd, n=32, cells=5):
-    """Smooth noise 0..1 (a coarse random grid, bilinearly stretched)."""
     g = [[rnd.random() for _ in range(cells + 1)] for _ in range(cells + 1)]
     out = [[0.0] * n for _ in range(n)]
     for x in range(n):
@@ -107,7 +86,6 @@ def value_noise(rnd, n=32, cells=5):
 
 
 def veins(rnd, count, length, n=32, from_edge=True):
-    """Branching lines (random walks), as a set of pixels."""
     pts = set()
     for _ in range(count):
         if from_edge:
@@ -125,8 +103,6 @@ def veins(rnd, count, length, n=32, from_edge=True):
 
 
 def paint(pal, seed, curse=True):
-    """Each 32x32 tile painted in its own style: mottled skin with veins, bloodshot eyes, wet mouths, cracked bone...
-    (shikigami and the elephant get the clean version: no veins, clear eyes)."""
     rnd = random.Random(seed)
     img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     px = img.load()
@@ -161,22 +137,22 @@ def paint(pal, seed, curse=True):
                 elif name == "mouth":
                     k = 0.45 + (y / 32) * 0.55 + n_ * 0.04
                     if (x + y * 3) % 11 == 0 and y < 20:
-                        k *= 1.45                                   # wet highlights
+                        k *= 1.45
                 elif name == "teeth":
                     col = mix(base, (210, 190, 120), max(0, y - 18) / 30)
                     k = 1.04 - y * 0.006 + n_ * 0.03
                     if x % 5 == 4:
-                        k *= 0.62                                   # gaps between the teeth
+                        k *= 0.62
                 elif name == "eye":
                     d = ((x - 16) ** 2 + (y - 16) ** 2) ** 0.5
                     k = 1.08 - d * 0.012 + n_ * 0.025
                     if (x, y) in vein and d > 5:
-                        col = (190, 40, 46)                         # bloodshot
+                        col = (190, 40, 46)
                         k = 1.0
                 elif name == "pupil":
                     k = 0.9 + n_ * 0.05
                     if 6 <= x <= 9 and 6 <= y <= 9:
-                        col, k = (255, 255, 255), 0.95              # a glint
+                        col, k = (255, 255, 255), 0.95
                 elif name == "wing":
                     k = 0.92 + noise[x][y] * 0.2 + n_ * 0.03
                     if (x, y) in vein:
@@ -189,7 +165,7 @@ def paint(pal, seed, curse=True):
                     k = 0.7 + (1 - y / 32) * 0.5 + n_ * 0.04
                 elif name == "mark":
                     k = 1.0 + (0.18 if (x + y) % 6 < 2 else 0) + n_ * 0.04
-                elif name == "steel":                               # polished: a cool gradient, a bright edge
+                elif name == "steel":
                     k = 0.82 + (x / 32) * 0.3 + noise[x][y] * 0.06 + n_ * 0.015
                     if x % 16 in (0, 1):
                         k = 1.32
@@ -203,9 +179,6 @@ def mix(a, b, u):
     return tuple(int(round(a[i] + (b[i] - a[i]) * u)) for i in range(3))
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
 def m_fly_head(k):
     k.bone("root")
     k.bone("body", "root", (0, 9, 0))
@@ -222,13 +195,13 @@ def m_fly_head(k):
     k.eye("body", -2.6, 8.8, -5, 1.1, 0.6)
     k.box("body", (-3, 14, -1), (1, 3, 1), "bone")
     k.box("body", (2, 14, -1), (1, 3, 1), "bone")
-    for x in (-1.4, 1.0):                                        # antennae with bulbs
+    for x in (-1.4, 1.0):
         k.box("body", (x, 14, 1.2), (0.4, 4.2, 0.4), "dark", rot=[-25, 0, x * 8], pivot=[x + 0.2, 14, 1.4])
     k.box("body", (-2.6, 17.4, 2.6), (1.0, 1.0, 1.0), "eye", rot=[-25, 0, -11], pivot=[-1.2, 14, 1.4])
     k.box("body", (1.4, 17.4, 2.6), (1.0, 1.0, 1.0), "eye", rot=[-25, 0, 8], pivot=[1.2, 14, 1.4])
-    for x, ln in ((-2.2, 2.4), (1.4, 1.6), (-0.4, 3.0)):          # drool
+    for x, ln in ((-2.2, 2.4), (1.4, 1.6), (-0.4, 3.0)):
         k.box("body", (x, 5 - ln, -5.0), (0.4, ln, 0.4), "light")
-    for x in (-5.4, 4.8):                                          # small eyes on the sides
+    for x in (-5.4, 4.8):
         k.box("body", (x, 10, -1.5), (0.6, 1.4, 1.4), "eye")
     for i, (x, side, z0) in enumerate(((5, 1, -2.2), (5, 1, 1.6), (-5, -1, -2.2), (-5, -1, 1.6))):
         k.bone(f"wing{i}", "body", (x, 12, z0))
@@ -242,7 +215,7 @@ def m_lanky(k):
     k.bone("root")
     k.bone("leg0", "root", (-2, 17, 0))
     k.box("leg0", (-3.5, 0, -1.5), (3, 17, 3), "skin")
-    k.box("leg0", (-3.7, 8, -1.7), (3.4, 2, 3.4), "dark")          # knobbly knees
+    k.box("leg0", (-3.7, 8, -1.7), (3.4, 2, 3.4), "dark")
     k.box("leg0", (-3.8, 0, -2.6), (3.6, 1.2, 4), "claw")
     k.bone("leg1", "root", (2, 17, 0))
     k.box("leg1", (0.5, 0, -1.5), (3, 17, 3), "skin")
@@ -262,10 +235,10 @@ def m_lanky(k):
     k.bone("arm1", "body", (5.5, 29, 0))
     k.box("arm1", (4.5, 6, -1.25), (2.5, 23, 2.5), "skin")
     k.box("arm1", (4.2, 3.4, -1.6), (3.1, 2.8, 3.2), "claw")
-    k.box("body", (-1.2, 29.5, -1.2), (2.4, 1.6, 2.4), "skin")                        # a thin neck
+    k.box("body", (-1.2, 29.5, -1.2), (2.4, 1.6, 2.4), "skin")
     for side, name in ((-1, "arm0"), (1, "arm1")):
         x0 = -7 if side < 0 else 4.5
-        for f in range(3):                                                             # long, thin fingers
+        for f in range(3):
             k.box(name, (x0 + 0.2 + f * 0.85, 0.4, -0.6 + (f % 2) * 0.4), (0.5, 3.4, 0.5), "claw")
     k.bone("head", "body", (0, 30, 0))
     k.box("head", (-3, 30, -3), (6, 8, 6), "skin")
@@ -294,10 +267,10 @@ def m_mouth(k):
         k.box("body", (-7.6 + i * 2, 11.6, -8.65), (1.2, 2.4, 0.5), "teeth")
     for i in range(4):
         k.box("body", (-1 + (i % 2) * 2 - 3 + i * 1.4, 20.5, -4 + i * 2.6), (2, 3, 2), "bone")
-    for x, rz in ((-5, -18), (4, 18)):                                                  # eyes on stalks
+    for x, rz in ((-5, -18), (4, 18)):
         k.box("body", (x, 19.5, -3), (1, 4.5, 1), "skin", rot=[10, 0, rz], pivot=[x + 0.5, 19.5, -2.5])
         k.box("body", (x - 0.7 + rz * 0.06, 23.4, -3.7), (2.4, 2.4, 2.4), "eye", rot=[10, 0, rz], pivot=[x + 0.5, 19.5, -2.5])
-    for side in (-1, 1):                                                                 # stubby arms
+    for side in (-1, 1):
         k.box("body", (side * 9.2 - (2 if side < 0 else 0), 8, -3), (2, 4, 3), "skin")
         k.box("body", (side * 9.2 - (2.4 if side < 0 else -0.2), 6.6, -3.6), (2.2, 1.6, 1.4), "claw")
     k.bone("jaw", "body", (0, 8, -6))
@@ -305,9 +278,9 @@ def m_mouth(k):
     for i in range(7):
         k.box("jaw", (-7 + i * 2, 8, -8.85), (1.2, 2.2, 0.5), "teeth")
     k.box("jaw", (-2, 7.6, -7.6), (4, 1, 5), "accent")
-    k.box("jaw", (-1.6, 6.4, -10.6), (3.2, 1.2, 3.4), "accent", rot=[24, 0, 0], pivot=[0, 7.6, -7.6])   # the tongue lolls out
+    k.box("jaw", (-1.6, 6.4, -10.6), (3.2, 1.2, 3.4), "accent", rot=[24, 0, 0], pivot=[0, 7.6, -7.6])
     for i in range(6):
-        k.box("jaw", (-6 + i * 2.1, 8, -7.2), (1.0, 1.6, 0.5), "teeth")                              # a second row
+        k.box("jaw", (-6 + i * 2.1, 8, -7.2), (1.0, 1.6, 0.5), "teeth")
 
 
 def m_eye_curse(k):
@@ -324,10 +297,10 @@ def m_eye_curse(k):
     for i in range(4):
         k.box("body", (-0.8, 27, -1.5 + i * 2.6), (1.6, 3 - i * 0.4, 1.6), "bone")
     k.box("body", (-5, 13, -4.4), (10, 8, 0.5), "light")
-    for x in (-6.2, 4.6):                                                                  # eyes on the shoulders
+    for x in (-6.2, 4.6):
         k.box("body", (x, 23.2, -3.4), (1.6, 1.6, 0.4), "eye")
         k.box("body", (x + 0.4, 23.6, -3.6), (0.8, 0.8, 0.3), "pupil")
-    for i in range(5):                                                                     # spines down the back
+    for i in range(5):
         k.box("body", (-0.6, 15 + i * 2.4, 5.6), (1.2, 2.2, 1.6), "bone", rot=[-30, 0, 0], pivot=[0, 15 + i * 2.4, 6])
     k.box("body", (-6.5, 21, -4.6), (13, 0.6, 0.4), "dark")
     k.bone("head", "body", (0, 24, -3))
@@ -336,7 +309,7 @@ def m_eye_curse(k):
                     (4.7, 31, 1.1), (-0.2, 27.6, 1.0)):
         k.eye("head", x, y, -12, s, s * 0.48)
     k.box("head", (-4.5, 23.2, -12.3), (9, 2, 0.4), "mouth")
-    for side in (-1, 1):                                                                  # curled horns
+    for side in (-1, 1):
         k.box("head", (side * 4.2 - 0.8, 31, -8), (1.6, 3.4, 1.6), "bone", rot=[-20, 0, side * 30], pivot=[side * 4.2, 31, -7.2])
         k.box("head", (side * 5.6 - 0.6, 33.6, -7.0), (1.2, 2.4, 1.2), "bone", rot=[-50, 0, side * 50], pivot=[side * 5.6, 33.6, -6.4])
     for i in range(6):
@@ -364,12 +337,12 @@ def m_finger_bearer(k):
     k.box("body", (-9, 21, -6.4), (18, 0.6, 0.5), "dark")
     k.box("body", (-8, 25, -6.4), (16, 0.6, 0.5), "dark")
     k.box("body", (-0.4, 18.5, -6.5), (0.8, 14, 0.5), "dark")
-    for i in range(4):                                                                     # ribs
+    for i in range(4):
         y = 22 + i * 2.6
         for x0 in (-8, 2):
             k.box("body", (x0, y, -6.7), (6, 0.8, 0.5), "bone")
     k.box("body", (-5, 33, -4), (10, 3, 8), "skin")
-    for i in range(5):    # fingers growing out of its back
+    for i in range(5):
         x = -6 + i * 3
         k.box("body", (x, 30, 4.5), (2, 9, 2), "light", rot=[-35, 0, (i - 2) * 8], pivot=[x + 1, 30, 5.5])
         k.box("body", (x + 0.2, 38.4, 4.6), (1.6, 1.4, 1.8), "bone", rot=[-35, 0, (i - 2) * 8], pivot=[x + 1, 30, 5.5])
@@ -381,7 +354,7 @@ def m_finger_bearer(k):
     for i in range(6):
         k.box("head", (-5.4 + i * 2, 36.2, -9.6), (1.2, 1.8, 0.6), "teeth")
     k.box("head", (-6.5, 46.8, -5), (13, 1.6, 8), "bone")
-    for i, x in enumerate((-4, -1, 2)):                                                    # a crown of fingers
+    for i, x in enumerate((-4, -1, 2)):
         k.box("head", (x, 48.2, -3 + i % 2), (1.6, 4.2 + (i % 2), 1.6), "light", rot=[-10, 0, (i - 1) * 14], pivot=[x + 0.8, 48.2, -2.2])
         k.box("head", (x + 0.1, 52.2 + (i % 2), -2.9 + i % 2), (1.4, 1.0, 1.4), "claw", rot=[-10, 0, (i - 1) * 14], pivot=[x + 0.8, 48.2, -2.2])
     k.bone("jaw", "head", (0, 37, -4))
@@ -401,70 +374,66 @@ def m_finger_bearer(k):
 
 
 def m_mahoraga(k):
-    """The Divine General: a pale giant like a temple statue, four little wings where its eyes should be, the
-    Sword of Extermination grown out of its right arm, and the eight-handled wheel floating over its head."""
     k.bone("root")
     for name, x in (("leg0", -6), ("leg1", 6)):
         k.bone(name, "root", (x, 26, 0))
-        k.box(name, (x - 4.5, 14, -4.5), (9, 12, 9), "skin")                      # thigh
-        k.box(name, (x - 4, 4, -4), (8, 10.5, 8), "skin")                          # shin
-        k.box(name, (x - 4.3, 12.5, -4.6), (8.6, 2.6, 0.6), "light")              # kneecap
-        k.box(name, (x - 4.5, 0, -7), (9, 4, 11), "skin", top="light")            # a bare foot
+        k.box(name, (x - 4.5, 14, -4.5), (9, 12, 9), "skin")
+        k.box(name, (x - 4, 4, -4), (8, 10.5, 8), "skin")
+        k.box(name, (x - 4.3, 12.5, -4.6), (8.6, 2.6, 0.6), "light")
+        k.box(name, (x - 4.5, 0, -7), (9, 4, 11), "skin", top="light")
         for t in range(4):
             k.box(name, (x - 4.2 + t * 2.2, 0, -7.8), (1.8, 1.8, 1.0), "light")
-        k.box(name, (x - 4.6, 4, -4.6), (9.2, 1.4, 9.2), "dark")                   # ankle wrap
+        k.box(name, (x - 4.6, 4, -4.6), (9.2, 1.4, 9.2), "dark")
     k.bone("body", "root", (0, 26, 0))
-    k.box("body", (-12, 22, -6.5), (24, 8, 13), "dark")                             # the loincloth's band
-    k.box("body", (-6.5, 13, -7.0), (13, 9, 0.6), "dark")                           # front flap
-    k.box("body", (-6.5, 13, 6.4), (13, 9, 0.6), "dark")                            # back flap
-    k.box("body", (-12.4, 27.6, -6.9), (24.8, 2.2, 13.8), "mark")                   # sash
-    k.box("body", (-12, 30, -6), (24, 13, 12), "skin")                              # torso
-    k.box("body", (-15, 42, -6.5), (30, 6, 13), "skin")                             # shoulders
-    k.box("body", (-11, 37.5, -6.7), (10.5, 6, 1), "light")                         # chest
+    k.box("body", (-12, 22, -6.5), (24, 8, 13), "dark")
+    k.box("body", (-6.5, 13, -7.0), (13, 9, 0.6), "dark")
+    k.box("body", (-6.5, 13, 6.4), (13, 9, 0.6), "dark")
+    k.box("body", (-12.4, 27.6, -6.9), (24.8, 2.2, 13.8), "mark")
+    k.box("body", (-12, 30, -6), (24, 13, 12), "skin")
+    k.box("body", (-15, 42, -6.5), (30, 6, 13), "skin")
+    k.box("body", (-11, 37.5, -6.7), (10.5, 6, 1), "light")
     k.box("body", (0.5, 37.5, -6.7), (10.5, 6, 1), "light")
-    for row in range(3):                                                             # abdomen
+    for row in range(3):
         for col in (-1, 1):
             k.box("body", (col * 2.4 - (3.2 if col < 0 else 0) + (0 if col < 0 else 0.8), 30.8 + row * 2.2, -6.5), (2.4, 1.8, 0.6), "light")
-    k.box("body", (-4, 47, -4), (8, 3, 8), "skin")                                  # neck
-    for side in (-1, 1):                                                             # back muscles
+    k.box("body", (-4, 47, -4), (8, 3, 8), "skin")
+    for side in (-1, 1):
         k.box("body", (side * 9 - (3 if side < 0 else 0) + (0 if side < 0 else -3), 33, 5.6), (6, 12, 1), "under")
     k.bone("head", "body", (0, 49, 0))
     k.box("head", (-5, 49, -5.5), (10, 11, 10), "skin")
-    k.box("head", (-4.5, 49.4, -6.0), (9, 4.6, 0.6), "light")                       # the lower face
-    k.box("head", (-2.6, 50.8, -6.4), (5.2, 0.6, 0.4), "mouth")                     # a closed mouth
-    k.box("head", (-4.6, 54.2, -5.95), (9.2, 3.6, 0.5), "dark")                     # the band of shadow where its eyes would be
-    for side in (-1, 1):                                                             # two wings on each side of its face
+    k.box("head", (-4.5, 49.4, -6.0), (9, 4.6, 0.6), "light")
+    k.box("head", (-2.6, 50.8, -6.4), (5.2, 0.6, 0.4), "mouth")
+    k.box("head", (-4.6, 54.2, -5.95), (9.2, 3.6, 0.5), "dark")
+    for side in (-1, 1):
         for (y, ln, ht, rz, ry) in ((55.4, 12, 3.4, 30, -22), (52.6, 8.5, 2.6, 10, -14)):
             x0 = 4.4 if side > 0 else -4.4 - ln
             piv = [side * 4.4, y + ht / 2, -5.6]
             k.box("head", (x0, y, -6.6), (ln, ht, 1.0), "wing", rot=[0, side * ry, side * rz], pivot=piv)
             k.box("head", (x0 + (0 if side > 0 else 1.5), y + ht, -6.3), (ln - 1.5, 1.2, 0.6), "light", rot=[0, side * ry, side * rz], pivot=piv)
-            for f in range(4):                                                       # feather tips
+            for f in range(4):
                 fx_ = (4.4 + ln - 1.8 - f * 2.4) if side > 0 else (-4.4 - ln + f * 2.4)
                 k.box("head", (fx_, y - 1.4 - (f % 2) * 0.6, -6.4), (1.8, 1.6 + (f % 2) * 0.6, 0.7), "wing", rot=[0, side * ry, side * rz], pivot=piv)
-    k.box("head", (-5.4, 59.6, -5.9), (10.8, 1.2, 10.8), "under")                   # the brow of the skull
-    # the wheel: eight spokes, eight handles, turning one notch each time it adapts
+    k.box("head", (-5.4, 59.6, -5.9), (10.8, 1.2, 10.8), "under")
     WY = 70
     k.bone("wheel", "body", (0, WY, 1))
-    k.box("wheel", (-2.2, WY - 2.2, -0.2), (4.4, 4.4, 2.4), "accent")              # hub
+    k.box("wheel", (-2.2, WY - 2.2, -0.2), (4.4, 4.4, 2.4), "accent")
     for i in range(8):
         a = i * 45
-        k.box("wheel", (-3.5, WY + 7.4, 0), (7, 1.8, 2), "accent", rot=[0, 0, a + 22.5], pivot=[0, WY, 1])   # the rim
-        k.box("wheel", (-0.6, WY + 2.2, 0.3), (1.2, 5.4, 1.4), "mark", rot=[0, 0, a], pivot=[0, WY, 1])       # a spoke
-        k.box("wheel", (-0.7, WY + 9.2, 0.25), (1.4, 2.6, 1.5), "mark", rot=[0, 0, a], pivot=[0, WY, 1])      # a handle
-        k.box("wheel", (-1.1, WY + 11.6, 0.0), (2.2, 1.6, 2.0), "accent", rot=[0, 0, a], pivot=[0, WY, 1])    # its knob
+        k.box("wheel", (-3.5, WY + 7.4, 0), (7, 1.8, 2), "accent", rot=[0, 0, a + 22.5], pivot=[0, WY, 1])
+        k.box("wheel", (-0.6, WY + 2.2, 0.3), (1.2, 5.4, 1.4), "mark", rot=[0, 0, a], pivot=[0, WY, 1])
+        k.box("wheel", (-0.7, WY + 9.2, 0.25), (1.4, 2.6, 1.5), "mark", rot=[0, 0, a], pivot=[0, WY, 1])
+        k.box("wheel", (-1.1, WY + 11.6, 0.0), (2.2, 1.6, 2.0), "accent", rot=[0, 0, a], pivot=[0, WY, 1])
     for name, x, side in (("arm0", -15, -1), ("arm1", 15, 1)):
         k.bone(name, "body", (x, 46, 0))
-        k.box(name, (x - 4.5, 35, -4.5), (9, 13, 9), "skin")                       # upper arm
-        k.box(name, (x - 4, 22, -4), (8, 13, 8), "skin")                            # forearm
-        k.box(name, (x - 4.4, 22, -4.4), (8.8, 2.4, 8.8), "dark")                  # wrist wrap
-        k.box(name, (x - 4, 16.5, -4.5), (8, 5.5, 8.5), "skin", under="light")     # fist
-        k.box(name, (x - 4.2, 18.6, -4.9), (8.4, 1.2, 0.6), "light")               # knuckles
-    # the Sword of Extermination: a broad blade grown out of the right forearm, hanging past the fist
+        k.box(name, (x - 4.5, 35, -4.5), (9, 13, 9), "skin")
+        k.box(name, (x - 4, 22, -4), (8, 13, 8), "skin")
+        k.box(name, (x - 4.4, 22, -4.4), (8.8, 2.4, 8.8), "dark")
+        k.box(name, (x - 4, 16.5, -4.5), (8, 5.5, 8.5), "skin", under="light")
+        k.box(name, (x - 4.2, 18.6, -4.9), (8.4, 1.2, 0.6), "light")
     k.box("arm0", (-21.2, 4, -3), (1.8, 26, 6), "steel")
     k.box("arm0", (-21.0, 1.5, -2.2), (1.4, 2.5, 4.4), "steel")
     k.box("arm0", (-20.8, -0.5, -1.2), (1.0, 2.0, 2.4), "steel")
-    k.box("arm0", (-21.6, 28, -3.6), (2.6, 3, 7.2), "mark")                         # where it meets the arm
+    k.box("arm0", (-21.6, 28, -3.6), (2.6, 3, 7.2), "mark")
 
 
 def m_dog(k):
@@ -542,31 +511,29 @@ def m_elephant(k):
 
 
 def m_rika(k):
-    """Rika Orimoto, the Queen of Curses: a towering pale curse, hunched forward, with long arms that end in huge clawed
-    hands, a crown of horns, two great round eyes and a mouth full of teeth splitting her face."""
     k.bone("root")
     for name, x in (("leg0", -6), ("leg1", 6)):
         k.bone(name, "root", (x, 16, 1))
-        k.box(name, (x - 3.5, 6, -2.5), (7, 10, 7), "skin")                       # thigh
-        k.box(name, (x - 3, 0, -3.5), (6, 6, 7), "skin", top="dark")              # shin and foot
+        k.box(name, (x - 3.5, 6, -2.5), (7, 10, 7), "skin")
+        k.box(name, (x - 3, 0, -3.5), (6, 6, 7), "skin", top="dark")
         for t in range(3):
             k.box(name, (x - 2.8 + t * 2, 0, -5), (1.4, 1.6, 1.6), "claw")
     k.bone("body", "root", (0, 16, 1))
-    k.box("body", (-9, 16, -5), (18, 10, 12), "skin")                              # hips and belly
-    k.box("body", (-11, 26, -6), (22, 12, 14), "skin")                             # chest
-    k.box("body", (-7, 18, -5.6), (14, 8, 0.8), "light")                           # belly
+    k.box("body", (-9, 16, -5), (18, 10, 12), "skin")
+    k.box("body", (-11, 26, -6), (22, 12, 14), "skin")
+    k.box("body", (-7, 18, -5.6), (14, 8, 0.8), "light")
     for i in range(4):
-        k.box("body", (-8, 27.5 + i * 2.4, -6.6), (16, 1, 0.8), "bone")            # ribs
-    k.box("body", (-13, 36, -5), (26, 6, 12), "skin")                              # shoulders
+        k.box("body", (-8, 27.5 + i * 2.4, -6.6), (16, 1, 0.8), "bone")
+    k.box("body", (-13, 36, -5), (26, 6, 12), "skin")
     for i in range(5):
-        k.box("body", (-1, 22 + i * 4, 7), (2, 2.5, 1.6), "bone")                  # the ridge of her spine
+        k.box("body", (-1, 22 + i * 4, 7), (2, 2.5, 1.6), "bone")
     k.bone("head", "body", (0, 40, -2))
     k.box("head", (-8, 38, -14), (16, 14, 14), "skin")
-    for x, h in ((-5, 4), (0, 6), (5, 4)):                                         # spines down the back of her skull
+    for x, h in ((-5, 4), (0, 6), (5, 4)):
         k.box("head", (x - 1, 46, -2.5), (2, h, 2), "bone")
     k.eye("head", -3.6, 47, -14.0, 4.2, 2.4)
     k.eye("head", 3.6, 47, -14.0, 4.2, 2.4)
-    for x, h in ((-6, 5), (-3, 7), (0, 9), (3, 7), (6, 5)):                       # the crown of horns
+    for x, h in ((-6, 5), (-3, 7), (0, 9), (3, 7), (6, 5)):
         k.box("head", (x - 1, 52, -9 + abs(x) * 0.3), (2, h, 2), "bone")
     for i in range(6):
         k.box("head", (-6 + i * 2.2, 40.2, -14.9), (1.2, 1.6, 1), "teeth")
@@ -577,15 +544,14 @@ def m_rika(k):
         k.box("jaw", (-6 + i * 2.2, 39.6, -14.8), (1.2, 1.6, 1), "teeth")
     for name, x in (("arm0", -13), ("arm1", 13)):
         k.bone(name, "body", (x, 39, 0))
-        k.box(name, (x - 3, 22, -3), (6, 17, 6), "skin")                            # upper arm
-        k.box(name, (x - 2.5, 10, -3), (5, 12, 5), "skin")                         # forearm
-        k.box(name, (x - 4.5, 3, -5.5), (9, 7, 9), "skin", under="dark")           # the hand
+        k.box(name, (x - 3, 22, -3), (6, 17, 6), "skin")
+        k.box(name, (x - 2.5, 10, -3), (5, 12, 5), "skin")
+        k.box(name, (x - 4.5, 3, -5.5), (9, 7, 9), "skin", under="dark")
         for f in range(4):
             k.box(name, (x - 4.2 + f * 2.2, 0, -6.6), (1.4, 3.4, 1.6), "claw")
 
 
 def m_corpse(k):
-    """A cursed corpse: a stitched, stuffed fighter like a big plush doll — round ears, button eyes, a sewn mouth."""
     k.bone("root")
     for name, x in (("leg0", -2.5), ("leg1", 2.5)):
         k.bone(name, "root", (x, 9, 0))
@@ -593,38 +559,37 @@ def m_corpse(k):
         k.box(name, (x - 2.2, 0, -2.6), (4.4, 2, 1), "dark")
     k.bone("body", "root", (0, 9, 0))
     k.box("body", (-5, 9, -3), (10, 11, 6), "skin")
-    k.box("body", (-3.5, 10, -3.4), (7, 7, 0.5), "light")                         # a patch on the belly
-    k.box("body", (-0.3, 9.5, -3.6), (0.6, 10, 0.3), "mark")                       # the seam down the front
+    k.box("body", (-3.5, 10, -3.4), (7, 7, 0.5), "light")
+    k.box("body", (-0.3, 9.5, -3.6), (0.6, 10, 0.3), "mark")
     for i in range(5):
-        k.box("body", (-1.0, 10.4 + i * 2, -3.7), (2, 0.4, 0.3), "mark")           # its cross stitches
+        k.box("body", (-1.0, 10.4 + i * 2, -3.7), (2, 0.4, 0.3), "mark")
     k.bone("head", "body", (0, 20, 0))
     k.box("head", (-5, 20, -5), (10, 9, 9), "skin")
-    k.box("head", (-3, 20.5, -5.6), (6, 3.5, 1), "light")                          # muzzle
-    k.box("head", (-0.8, 23, -6.0), (1.6, 1, 0.5), "dark")                         # nose
-    k.eye("head", -2.4, 25.8, -5, 1.8, 1.2)                                         # button eyes
+    k.box("head", (-3, 20.5, -5.6), (6, 3.5, 1), "light")
+    k.box("head", (-0.8, 23, -6.0), (1.6, 1, 0.5), "dark")
+    k.eye("head", -2.4, 25.8, -5, 1.8, 1.2)
     k.eye("head", 2.4, 25.8, -5, 1.8, 1.2)
-    k.box("head", (-2, 21.2, -6.1), (4, 0.4, 0.3), "mark")                         # a sewn mouth
-    for x in (-5.5, 3.5):                                                           # round ears
+    k.box("head", (-2, 21.2, -6.1), (4, 0.4, 0.3), "mark")
+    for x in (-5.5, 3.5):
         k.box("head", (x, 27.5, -1.5), (2, 2.5, 2), "skin")
         k.box("head", (x + 0.4, 27.9, -1.7), (1.2, 1.7, 0.3), "light")
-    k.box("head", (-0.3, 28.95, -4), (0.6, 0.4, 8), "mark")                        # the seam over its head
+    k.box("head", (-0.3, 28.95, -4), (0.6, 0.4, 8), "mark")
     for name, x in (("arm0", -6.5), ("arm1", 6.5)):
         k.bone(name, "body", (x, 19, 0))
         k.box(name, (x - 1.5, 9, -1.8), (3, 10, 3.6), "skin")
-        k.box(name, (x - 2, 7, -2.3), (4, 3, 4.6), "dark")                         # mitten fists
+        k.box(name, (x - 2, 7, -2.3), (4, 3, 4.6), "dark")
 
 
 def m_crow(k):
-    """One of Mei Mei's crows, wings spread."""
     k.bone("root")
     k.bone("body", "root", (0, 4, 0))
     k.box("body", (-1.5, 3, -3), (3, 3, 6), "skin")
-    k.box("body", (-1.2, 3.4, 2.6), (2.4, 0.8, 4), "dark")                         # tail feathers
-    k.box("body", (-1.1, 1.4, -0.5), (0.6, 1.6, 0.6), "claw")                      # legs
+    k.box("body", (-1.2, 3.4, 2.6), (2.4, 0.8, 4), "dark")
+    k.box("body", (-1.1, 1.4, -0.5), (0.6, 1.6, 0.6), "claw")
     k.box("body", (0.5, 1.4, -0.5), (0.6, 1.6, 0.6), "claw")
     k.bone("head", "body", (0, 6, -3))
     k.box("head", (-1.3, 5.2, -5.4), (2.6, 2.6, 2.6), "skin")
-    k.box("head", (-0.5, 5.6, -7.6), (1, 1, 2.3), "claw")                          # beak
+    k.box("head", (-0.5, 5.6, -7.6), (1, 1, 2.3), "claw")
     k.eye("head", -0.8, 7.0, -5.4, 0.7, 0.4)
     k.eye("head", 0.8, 7.0, -5.4, 0.7, 0.4)
     k.bone("wing0", "body", (1.5, 5.5, -1))
@@ -635,9 +600,7 @@ def m_crow(k):
     k.box("wing1", (-10, 5.1, -3.4), (3, 0.4, 5.8), "dark")
 
 
-# The four auspicious beasts (Takuma Ino): one effect entity, jjk:beast, with a geometry and a texture per beast.
 def m_kaichi(k):
-    """Kaichi: a horned beast that charges — a lion's mane, a goat's beard and one great horn."""
     k.bone("root")
     for i, (x, z) in enumerate(((-3, -6), (3, -6), (-3, 6), (3, 6))):
         k.bone(f"leg{i}", "root", (x, 10, z))
@@ -645,15 +608,15 @@ def m_kaichi(k):
         k.box(f"leg{i}", (x - 1.7, 0, z - 2.2), (3.4, 1.6, 1.4), "claw")
     k.bone("body", "root", (0, 10, 0))
     k.box("body", (-4.5, 9, -8), (9, 9, 17), "skin")
-    k.box("body", (-5, 12, -10), (10, 9, 5), "wing")                                # the mane
-    k.box("body", (-1, 17.6, -5), (2, 0.6, 12), "mark")                            # a gold stripe
+    k.box("body", (-5, 12, -10), (10, 9, 5), "wing")
+    k.box("body", (-1, 17.6, -5), (2, 0.6, 12), "mark")
     k.bone("head", "body", (0, 16, -10))
     k.box("head", (-3.5, 13, -16), (7, 7, 7), "skin")
-    k.box("head", (-2.5, 13, -18.5), (5, 4, 3), "light")                           # muzzle
-    k.box("head", (-1, 10.5, -16.5), (2, 3, 2), "wing")                            # beard
+    k.box("head", (-2.5, 13, -18.5), (5, 4, 3), "light")
+    k.box("head", (-1, 10.5, -16.5), (2, 3, 2), "wing")
     k.eye("head", -2, 17.5, -16, 1.4, 0.7)
     k.eye("head", 2, 17.5, -16, 1.4, 0.7)
-    k.box("head", (-1, 20, -14), (2, 2.5, 2), "bone")                              # the horn, rising and sweeping forward
+    k.box("head", (-1, 20, -14), (2, 2.5, 2), "bone")
     k.box("head", (-0.8, 22, -16), (1.6, 2, 2.6), "bone")
     k.box("head", (-0.6, 23.4, -19), (1.2, 1.4, 3.2), "bone")
     k.bone("tail", "body", (0, 16, 9), rot=[30, 0, 0])
@@ -662,21 +625,20 @@ def m_kaichi(k):
 
 
 def m_reiki(k):
-    """Reiki: the black tortoise — a domed shell of plates, a snake-like neck and four flippers."""
     k.bone("root")
     for i, (x, z) in enumerate(((-6, -5), (6, -5), (-6, 5), (6, 5))):
         k.bone(f"leg{i}", "root", (x, 4, z))
         k.box(f"leg{i}", (x - 2.5, 0, z - 2.5), (5, 4, 5), "skin")
     k.bone("body", "root", (0, 4, 0))
-    k.box("body", (-8, 3, -9), (16, 3, 18), "light")                               # the plastron
-    k.box("body", (-8.5, 6, -9.5), (17, 4, 19), "bone")                            # the shell, in tiers
+    k.box("body", (-8, 3, -9), (16, 3, 18), "light")
+    k.box("body", (-8.5, 6, -9.5), (17, 4, 19), "bone")
     k.box("body", (-7, 10, -8), (14, 3, 16), "bone")
     k.box("body", (-5, 13, -6), (10, 2, 12), "bone")
     for x in (-4.5, 0, 4.5):
         for z in (-4.5, 0, 4.5):
-            k.box("body", (x - 1.5, 14.6, z - 1.5), (3, 0.6, 3), "mark")           # the plates' edges
+            k.box("body", (x - 1.5, 14.6, z - 1.5), (3, 0.6, 3), "mark")
     k.bone("head", "body", (0, 8, -9))
-    k.box("head", (-2, 6, -14), (4, 4, 6), "skin")                                 # neck
+    k.box("head", (-2, 6, -14), (4, 4, 6), "skin")
     k.box("head", (-3, 7, -18), (6, 5, 5), "skin")
     k.eye("head", -1.6, 10.3, -18, 1.2, 0.6)
     k.eye("head", 1.6, 10.3, -18, 1.2, 0.6)
@@ -685,45 +647,43 @@ def m_reiki(k):
 
 
 def m_kirin(k):
-    """Kirin: a slender golden deer-dragon with antlers and a mane of flame."""
     k.bone("root")
     for i, (x, z) in enumerate(((-2.5, -5), (2.5, -5), (-2.5, 6), (2.5, 6))):
         k.bone(f"leg{i}", "root", (x, 13, z))
         k.box(f"leg{i}", (x - 1, 1, z - 1), (2, 12, 2), "skin")
-        k.box(f"leg{i}", (x - 1.3, 0, z - 1.3), (2.6, 1.5, 2.6), "dark")            # hooves
+        k.box(f"leg{i}", (x - 1.3, 0, z - 1.3), (2.6, 1.5, 2.6), "dark")
     k.bone("body", "root", (0, 13, 0))
     k.box("body", (-3.5, 12, -7), (7, 7, 15), "skin")
     for z in range(-6, 8, 3):
-        k.box("body", (-3.8, 13, z), (7.6, 5.5, 1), "mark")                        # scales across its flanks
-    k.box("body", (-1.2, 18.8, -7), (2.4, 2, 14), "wing")                           # the mane of flame along its back
+        k.box("body", (-3.8, 13, z), (7.6, 5.5, 1), "mark")
+    k.box("body", (-1.2, 18.8, -7), (2.4, 2, 14), "wing")
     k.bone("head", "body", (0, 18, -7))
-    k.box("head", (-1.8, 17, -10), (3.6, 8, 3.6), "skin")                           # the long neck
+    k.box("head", (-1.8, 17, -10), (3.6, 8, 3.6), "skin")
     k.box("head", (-2.5, 24, -14), (5, 5, 6), "skin")
-    k.box("head", (-1.8, 24, -16.5), (3.6, 3, 2.5), "light")                       # muzzle
+    k.box("head", (-1.8, 24, -16.5), (3.6, 3, 2.5), "light")
     k.eye("head", -1.4, 27.3, -14, 1.1, 0.6)
     k.eye("head", 1.4, 27.3, -14, 1.1, 0.6)
-    for x in (-2, 1):                                                               # antlers
+    for x in (-2, 1):
         k.box("head", (x, 29, -11.5), (1, 5, 1), "bone")
         k.box("head", (x + (-1.6 if x < 0 else 1), 32, -11.5), (1.6, 1, 1), "bone")
-    k.box("head", (-1, 26, -9), (2, 5, 2), "wing")                                  # its mane
+    k.box("head", (-1, 26, -9), (2, 5, 2), "wing")
     k.bone("tail", "body", (0, 17, 8), rot=[40, 0, 0])
     k.box("tail", (-1, 15.5, 8), (2, 2, 7), "wing")
 
 
 def m_ryu(k):
-    """Ryu: a long sea dragon — a horned, whiskered head and eight segments of scaled body that ripple as it flies."""
     k.bone("root")
     k.bone("head", "root", (0, 6, -4))
     k.box("head", (-4, 3, -14), (8, 7, 10), "skin")
-    k.box("head", (-3, 2, -18), (6, 4, 5), "light")                                 # the snout
-    k.box("head", (-3.2, 0.5, -17), (6.4, 2, 9), "mouth")                           # an open jaw
+    k.box("head", (-3, 2, -18), (6, 4, 5), "light")
+    k.box("head", (-3.2, 0.5, -17), (6.4, 2, 9), "mouth")
     for i in range(4):
         k.box("head", (-2.6 + i * 1.6, 2.2, -17.8), (0.8, 1.2, 0.8), "teeth")
     k.eye("head", -2.4, 8, -14, 1.6, 0.8)
     k.eye("head", 2.4, 8, -14, 1.6, 0.8)
-    for x in (-3, 2):                                                               # horns swept back
+    for x in (-3, 2):
         k.box("head", (x, 10, -9), (1, 1.6, 7), "bone")
-    for x in (-5, 4):                                                               # whiskers
+    for x in (-5, 4):
         k.box("head", (x, 3.5, -17), (1, 0.6, 9), "mark")
     prev = "head"
     for i in range(8):
@@ -732,16 +692,13 @@ def m_ryu(k):
         k.bone(name, prev, (0, 6, z0))
         wd = 7 - i * 0.55
         k.box(name, (-wd / 2, 6 - wd / 2, z0), (wd, wd, 10.5), "skin", under="light")
-        k.box(name, (-0.8, 6 + wd / 2, z0 + 2), (1.6, 1.4, 6), "wing")             # the fin along its spine
-        if i in (1, 5):                                                             # little clawed legs
+        k.box(name, (-0.8, 6 + wd / 2, z0 + 2), (1.6, 1.4, 6), "wing")
+        if i in (1, 5):
             for x in (-wd / 2 - 1.5, wd / 2 + 0.5):
                 k.box(name, (x, 6 - wd / 2 - 1, z0 + 3), (1, 3, 1), "claw")
         prev = name
 
 
-# ---------------------------------------------------------------------------
-# Animations (Molang, per model)
-# ---------------------------------------------------------------------------
 WALK = "math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2)"
 LOOK = {"rotation": ["q.target_x_rotation * 0.6", "q.target_y_rotation * 0.6", 0]}
 ATTACK = "math.sin(v.attack_time * 180)"
@@ -796,10 +753,6 @@ def anim(kind, bones):
     return {"loop": True, "bones": {k: v for k, v in b.items() if k in has}}
 
 
-# ---------------------------------------------------------------------------
-# What each creature is
-# ---------------------------------------------------------------------------
-# (players carrying jjk_curse are Cursed Spirits themselves: curses leave them alone unless attacked — hurt_by_target)
 CURSE_TARGETS = [{"filters": {"any_of": [{"all_of": [{"test": "is_family", "subject": "other", "value": "player"},
                                                      {"test": "has_tag", "subject": "other", "operator": "!=", "value": "jjk_curse"}]},
                                          {"test": "is_family", "subject": "other", "value": "shikigami"},
@@ -919,8 +872,6 @@ def entity_components(cid, c):
 
 
 def mahoraga_bp(c):
-    """Mahoraga: wild (a boss with a bar, hostile to everyone) until jjk:tamed — then it fights for its master.
-    jjk:turn is how far its wheel has turned (scripts/mahoraga.js turns it each time it adapts)."""
     fam = lambda v, op="==": {"test": "is_family", "subject": "other", "operator": op, "value": v}
     comps = {
         "minecraft:health": {"value": c["hp"], "max": c["hp"]},
@@ -993,7 +944,7 @@ for cid, c in CREATURES.items():
     paint(c["pal"], sum(map(ord, cid)) + 3, curse=curse_paint).save(RP / "textures" / "entity" / "jjk" / f"{cid}.png")
     variants = list(c.get("variants", {}))
     textures = {"default": f"textures/entity/jjk/{cid}"}
-    for vname in variants:   # a variant with its own colours gets its own texture; the others share the default one
+    for vname in variants:
         vpal = c["variants"][vname].get("pal")
         if vpal:
             paint({**c["pal"], **vpal}, sum(map(ord, cid + vname)) + 3, curse=curse_paint).save(
@@ -1006,7 +957,7 @@ for cid, c in CREATURES.items():
             "arrays": {"textures": {"Array.v": [f"Texture.{v if v in textures else 'default'}" for v in variants]}},
             "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.v[q.variant]"]}
     scripts = {"animate": ["idle"]}
-    if c.get("mahoraga"):   # the wheel eases round to the next notch instead of snapping
+    if c.get("mahoraga"):
         scripts["pre_animation"] = ["v.wheel = math.lerp(v.wheel, q.property('jjk:turn') * 45, 0.12);"]
     w(RP / "entity" / f"{cid}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"jjk:{cid}", "materials": {"default": "entity_alphatest"},
@@ -1020,7 +971,7 @@ for cid, c in CREATURES.items():
         continue
     groups = {"jjk:despawn": {"minecraft:instant_despawn": {}}}
     events = {"jjk:despawn": {"add": {"component_groups": ["jjk:despawn"]}}}
-    if c.get("grade") is not None and not c.get("boss"):   # a servant curse (Geto, Mahito): it fights for its owner (scripts/servants.js)
+    if c.get("grade") is not None and not c.get("boss"):
         fam = lambda v, op="==": {"test": "is_family", "subject": "other", "operator": op, "value": v}
         groups["jjk:servant"] = {
             "minecraft:type_family": {"family": ["shikigami", "servant", "mob"]},
@@ -1036,12 +987,12 @@ for cid, c in CREATURES.items():
             "minecraft:timer": {"time": 40, "looping": False, "time_down_event": {"event": "jjk:despawn", "target": "self"}},
         }
         events["jjk:servant"] = {"add": {"component_groups": ["jjk:servant"]}}
-    if c.get("shikigami"):   # tamed from script (summoner = owner): they attack what their summoner attacks and what attacks it
+    if c.get("shikigami"):
         groups["jjk:tamed"] = {"minecraft:is_tamed": {}, "minecraft:behavior.owner_hurt_by_target": {"priority": 1},
                                "minecraft:behavior.owner_hurt_target": {"priority": 2},
                                "minecraft:behavior.follow_owner": {"priority": 5, "speed_multiplier": 1.3, "start_distance": 8, "stop_distance": 3}}
         events["jjk:tamed"] = {"add": {"component_groups": ["jjk:tamed"]}}
-    for i, vname in enumerate(variants):   # jjk:as_<variant> (a ghost corpse from Séance, a diving crow...)
+    for i, vname in enumerate(variants):
         groups[f"jjk:v_{vname}"] = {"minecraft:variant": {"value": i}}
         if c["variants"][vname].get("scale"):
             groups[f"jjk:v_{vname}"]["minecraft:scale"] = {"value": c["variants"][vname]["scale"]}
@@ -1063,11 +1014,7 @@ for cid, c in CREATURES.items():
     lang.append(f"entity.jjk:{cid}.name={c['name']}")
     lang.append(f"item.spawn_egg.entity.jjk:{cid}.name=Spawn {c['name'].split(' (')[0]}")
 
-# ---------------------------------------------------------------------------
-# Effect models: the Limitless orbs, the domain barrier and Sukuna's shrine
-# ---------------------------------------------------------------------------
 def fx_entity_bp(eid, variants=None, scales=None, life=40):
-    """An entity that only exists to be seen: no AI, no collision, can't be hurt. Variants and sizes come from events."""
     comps = entity_components(eid, {"fx": True})
     comps["minecraft:timer"]["time"] = life
     groups = {"jjk:despawn": {"minecraft:instant_despawn": {}}}
@@ -1103,14 +1050,13 @@ def noise_img(size, fn, seed):
     return img
 
 
-# The orb: a rounded voxel ball (core + translucent shell), centred on the entity's position.
 ORBS = {"blue": ((90, 170, 255), (30, 80, 255), (170, 225, 255)), "red": ((255, 80, 70), (200, 20, 30), (255, 190, 160)),
         "purple": ((190, 90, 255), (110, 30, 220), (240, 200, 255)), "fire": ((255, 150, 40), (220, 70, 10), (255, 230, 150))}
 
 
 def orb_texture(core, deep, hot, seed):
     def fn(x, y, rnd):
-        if x < 32:   # core: hot centre swirls
+        if x < 32:
             d = ((x - 16) ** 2 + (y - 16) ** 2) ** 0.5 / 16
             k = 1 - d * 0.5 + rnd.uniform(-0.06, 0.06)
             mix = max(0.0, 1 - d * 1.4)
@@ -1138,7 +1084,6 @@ def m_orb():
     return g
 
 
-# The domain barrier: a dome of plates, radius 12 blocks, seen from inside (both faces of every plate are drawn).
 DOME_R = 192
 
 
@@ -1158,7 +1103,6 @@ def m_dome():
             ph = 360 / segs * (j + (0.5 if i % 2 else 0))
             k.box("dome", (-wd / 2, -ht / 2, -DOME_R - 1.5), (wd, ht, 3), "skin", rot=[-th, -ph, 0], pivot=[0, 0, 0])
     k.box("dome", (-30, DOME_R - 2, -30), (60, 3, 60), "skin")
-    # the floor: bands that fill the circle without overlapping
     band = 24
     for zi in range(-8, 8):
         z0, z1 = zi * band, (zi + 1) * band
@@ -1166,7 +1110,7 @@ def m_dome():
         half = math.sqrt(max(0, DOME_R ** 2 - zc ** 2))
         if half > 4:
             k.box("floor", (-half, 0.05, z0), (half * 2, 0.1, band), "light", top="light")
-    return k.geo("geometry.jjk.domain_dome", 36, 22, 8)   # (room for the Curtain, scaled up to radius 16)
+    return k.geo("geometry.jjk.domain_dome", 36, 22, 8)
 
 
 def dome_texture(kind, seed):
@@ -1176,27 +1120,27 @@ def dome_texture(kind, seed):
     for x in range(128):
         for y in range(128):
             n = rnd.uniform(-1, 1)
-            if kind == "void":     # the inside of infinity: deep blue-black, streams of light, stars
+            if kind == "void":
                 band = 0.5 + 0.5 * math.sin(x * 0.11 + math.sin(y * 0.07) * 2.2)
                 base = (8 + 14 * band + n * 3, 10 + 16 * band + n * 3, 26 + 40 * band + n * 5)
                 if rnd.random() < 0.035:
                     v = rnd.uniform(180, 255)
                     base = (v, v, min(255, v + 20))
-            elif kind == "garden":  # the shadow garden: ink-black water, purple ripples
+            elif kind == "garden":
                 rip = 0.5 + 0.5 * math.sin(((x - 64) ** 2 + (y - 64) ** 2) ** 0.5 * 0.45)
                 base = (10 + 18 * rip + n * 3, 6 + 8 * rip + n * 2, 18 + 34 * rip + n * 4)
                 if rnd.random() < 0.01:
                     base = (120, 60, 170)
-            elif kind == "moon":   # Time Cell Moon Palace: a pale grey moonscape cut into film frames
+            elif kind == "moon":
                 crater = 0.5 + 0.5 * math.sin(x * 0.19 + math.cos(y * 0.13) * 1.7) * math.cos(y * 0.17 - x * 0.05)
                 v = 150 + 40 * crater + n * 6
                 base = (v * 0.96, v * 0.98, v * 1.04)
                 fx_, fy = x % 32, y % 24
-                if fx_ < 2 or fy < 2:                       # the frame lines
+                if fx_ < 2 or fy < 2:
                     base = (40, 40, 48)
-                elif fx_ < 6 and fy % 6 in (3, 4) and 4 < fy < 22:  # sprocket holes down each frame's edge
+                elif fx_ < 6 and fy % 6 in (3, 4) and 4 < fy < 22:
                     base = (230, 232, 240)
-            elif kind == "volcano":  # Coffin of the Iron Mountain: black rock split by glowing lava
+            elif kind == "volcano":
                 rock = 0.5 + 0.5 * math.sin(x * 0.23 + math.sin(y * 0.11) * 3.1) * math.sin(y * 0.19 + x * 0.04)
                 base = (34 + 22 * rock + n * 5, 20 + 12 * rock + n * 3, 16 + 8 * rock + n * 3)
                 vein = abs(math.sin(x * 0.09 + math.sin(y * 0.21) * 1.8 + y * 0.05))
@@ -1205,36 +1149,36 @@ def dome_texture(kind, seed):
                     base = (200 + 55 * hot, 60 + 120 * hot, 10 + 40 * hot)
                 elif rnd.random() < 0.012:
                     base = (255, 170, 60)
-            elif kind == "perfection":  # Self-Embodiment of Perfection: a dim blue void lined with stitches
+            elif kind == "perfection":
                 sw = 0.5 + 0.5 * math.sin(x * 0.07 - y * 0.05 + math.sin(x * 0.03) * 2)
                 base = (34 + 20 * sw + n * 4, 40 + 22 * sw + n * 4, 70 + 34 * sw + n * 5)
-                if (y + x // 3) % 21 == 0 and x % 4 < 2:     # dashed stitch lines
+                if (y + x // 3) % 21 == 0 and x % 4 < 2:
                     base = (150, 150, 170)
                 elif (y + x // 3) % 21 in (20, 1) and x % 4 == 0:
                     base = (110, 110, 130)
-            elif kind == "tides":  # Horizon of the Captivating Skandha: the sea and a summer sky, foam, fish in the deep
+            elif kind == "tides":
                 swell = 0.5 + 0.5 * math.sin(y * 0.09 + math.sin(x * 0.05) * 1.6)
                 base = (40 + 80 * swell + n * 5, 130 + 70 * swell + n * 5, 190 + 50 * swell + n * 4)
-                if math.sin(x * 0.21 + math.sin(y * 0.13) * 2.4 + y * 0.31) > 0.95:  # lines of foam
+                if math.sin(x * 0.21 + math.sin(y * 0.13) * 2.4 + y * 0.31) > 0.95:
                     base = (225, 242, 255)
                 elif rnd.random() < 0.006:
                     base = (250, 250, 255)
-            elif kind == "love":   # Authentic Mutual Love: a pale grey-rose sky over a field of swords
+            elif kind == "love":
                 haze = 0.5 + 0.5 * math.sin(y * 0.05 + math.sin(x * 0.04) * 1.2)
                 base = (150 + 40 * haze + n * 5, 136 + 34 * haze + n * 5, 150 + 36 * haze + n * 5)
                 if rnd.random() < 0.004:
                     base = (255, 236, 246)
-            elif kind == "womb":   # Womb Profusion: dark red flesh, wet and veined
+            elif kind == "womb":
                 flesh = 0.5 + 0.5 * math.sin(x * 0.17 + math.sin(y * 0.12) * 2.6) * math.cos(y * 0.15 - x * 0.03)
                 base = (70 + 50 * flesh + n * 6, 10 + 10 * flesh + n * 3, 26 + 16 * flesh + n * 4)
                 if abs(math.sin(x * 0.12 + math.sin(y * 0.3) * 1.5 + y * 0.07)) < 0.05:
                     base = (150, 30, 54)
-            elif kind == "curtain":   # a Curtain: liquid black, a faint sheen running down it
+            elif kind == "curtain":
                 sheen = max(0.0, math.sin(x * 0.21 + math.sin(y * 0.02) * 0.8))
                 base = (8 + 10 * sheen ** 6 + n * 2, 8 + 10 * sheen ** 6 + n * 2, 12 + 16 * sheen ** 6 + n * 3)
                 if (x * 7 + y) % 97 == 0:
                     base = (40, 40, 56)
-            else:                  # Idle Death Gamble: a pachinko parlour's green, with rows of lights
+            else:
                 glow = 0.5 + 0.5 * math.sin(y * 0.2 + math.sin(x * 0.09) * 1.5)
                 base = (20 + 16 * glow + n * 3, 90 + 50 * glow + n * 6, 50 + 26 * glow + n * 4)
                 if x % 8 in (3, 4) and y % 8 in (3, 4):
@@ -1242,25 +1186,24 @@ def dome_texture(kind, seed):
                 elif (x + y) % 32 == 0:
                     base = (210, 255, 160)
             px[x, y] = tuple(clamp(v) for v in base) + (255,)
-    # Moon Palace: a pale moon ring in the middle of every plate
     if kind == "moon":
         for x in range(128):
             for y in range(128):
                 r = math.hypot(x - 64, y - 60)
                 if 14 < r < 17:
                     px[x, y] = (238, 238, 246, 255)
-    if kind == "tides":   # shikigami fish in the deep: dark little shapes, all swimming one way
+    if kind == "tides":
         for _ in range(14):
             cx, cy = rnd.randint(6, 120), rnd.randint(6, 122)
             for x in range(cx - 4, cx + 4):
                 for y in range(cy - 2, cy + 3):
                     if 0 <= x < 128 and 0 <= y < 128 and (x - cx) ** 2 / 12 + (y - cy) ** 2 / 3 <= 1:
                         px[x, y] = (20, 60, 110, 255)
-            for k in range(3):                                   # the tail
+            for k in range(3):
                 for y in range(cy - k, cy + k + 1):
                     if 0 <= cx + 4 + k < 128 and 0 <= y < 128:
                         px[cx + 4 + k, y] = (20, 60, 110, 255)
-    if kind == "love":   # katanas standing in the field: dark blades with a glint and a guard
+    if kind == "love":
         for _ in range(11):
             cx, top = rnd.randint(4, 123), rnd.randint(8, 60)
             lean = rnd.choice((-1, 0, 0, 1))
@@ -1272,7 +1215,7 @@ def dome_texture(kind, seed):
             for x in range(cx - 3, cx + 5):
                 if 0 <= x < 128 and top + 12 < 128:
                     px[x, top + 12] = (120, 90, 50, 255)
-    if kind == "womb":   # eyes opening in the walls, and stitches
+    if kind == "womb":
         for _ in range(10):
             cx, cy = rnd.randint(8, 120), rnd.randint(8, 120)
             for x in range(cx - 5, cx + 6):
@@ -1288,7 +1231,7 @@ def dome_texture(kind, seed):
             if y % 8 == 0:
                 for x in range(61, 68):
                     px[x, y] = (40, 14, 20, 255)
-    if kind == "perfection":   # pale hands reaching out of the dark
+    if kind == "perfection":
         for _ in range(9):
             cx, cy = rnd.randint(10, 118), rnd.randint(14, 118)
             col = (196, 200, 214, 255)
@@ -1296,12 +1239,12 @@ def dome_texture(kind, seed):
                 for y in range(cy - 3, cy + 5):
                     if 0 <= x < 128 and 0 <= y < 128 and (x - cx) ** 2 / 16 + (y - cy - 1) ** 2 / 14 <= 1:
                         px[x, y] = col
-            for f in range(4):                                  # fingers
+            for f in range(4):
                 fxp = cx - 3 + f * 2
                 for y in range(cy - 9 + (f in (0, 3)) * 2, cy - 2):
                     if 0 <= fxp < 128 and 0 <= y < 128:
                         px[fxp, y] = col
-            for x in range(cx + 4, cx + 7):                     # thumb
+            for x in range(cx + 4, cx + 7):
                 y = cy + 1 - (x - cx - 4)
                 if 0 <= x < 128 and 0 <= y < 128:
                     px[x, y] = col
@@ -1313,31 +1256,31 @@ def m_shrine():
     k.bone("root")
     k.bone("shrine", "root", (0, 0, 0))
     b = lambda *a, **kw: k.box("shrine", *a, **kw)
-    b((-52, 0, -36), (104, 8, 72), "under", top="dark")                 # stone platform
-    b((-40, 0, -46), (80, 4, 10), "under")                              # steps
+    b((-52, 0, -36), (104, 8, 72), "under", top="dark")
+    b((-40, 0, -46), (80, 4, 10), "under")
     b((-30, 4, -40), (60, 4, 6), "under")
     for x in (-44, 36):
         for z in (-28, 20):
-            b((x, 8, z), (8, 62, 8), "skin")                            # lacquered pillars
-    b((-50, 66, -32), (100, 7, 10), "mark")                             # front lintel
+            b((x, 8, z), (8, 62, 8), "skin")
+    b((-50, 66, -32), (100, 7, 10), "mark")
     b((-50, 66, 22), (100, 7, 10), "mark")
-    b((-48, 8, -26), (96, 58, 4), "mouth")                              # the dark inside
+    b((-48, 8, -26), (96, 58, 4), "mouth")
     for i, (wd, dp, y) in enumerate(((124, 98, 73), (100, 78, 80), (76, 56, 86), (50, 34, 92))):
-        b((-wd / 2, y, -dp / 2), (wd, 7, dp), "dark", under="accent")   # stacked roof
-    b((-40, 99, -4), (80, 5, 8), "dark")                                # ridge
-    for side in (-1, 1):                                                # upturned eaves
+        b((-wd / 2, y, -dp / 2), (wd, 7, dp), "dark", under="accent")
+    b((-40, 99, -4), (80, 5, 8), "dark")
+    for side in (-1, 1):
         b((side * 62 - 4, 74, -49), (8, 6, 14), "dark", rot=[0, 0, side * 28], pivot=[side * 62, 74, -42])
         b((side * 62 - 4, 74, 35), (8, 6, 14), "dark", rot=[0, 0, side * 28], pivot=[side * 62, 74, 42])
         b((side * 40 - 3, 100, -3), (6, 6, 6), "dark", rot=[0, 0, side * 35], pivot=[side * 40, 100, 0])
-    for i in range(13):                                                 # the maw: fangs hang from the lintel...
+    for i in range(13):
         x = -42 + i * 7
         ln = 14 if i % 3 == 1 else 9
         b((x, 66 - ln, -33.5), (4, ln, 4), "teeth")
-    for i in range(10):                                                 # ...and rise from the floor
+    for i in range(10):
         x = -38 + i * 8.4
         b((x, 8, -33.5), (4, 9 if i % 2 else 13, 4), "teeth")
     rnd = random.Random(5)
-    for i in range(22):                                                 # skulls heaped around the base
+    for i in range(22):
         ang = math.radians(rnd.uniform(-160, -20) if i < 14 else rnd.uniform(20, 160))
         rad = rnd.uniform(50, 66)
         x, z = math.cos(ang) * rad, math.sin(ang) * rad * 0.8
@@ -1345,7 +1288,7 @@ def m_shrine():
         b((x - 4, y, z - 4), (8, 7, 8), "bone")
         b((x - 2.6, y + 3, z - 4.3), (2, 2, 0.5), "mouth")
         b((x + 0.6, y + 3, z - 4.3), (2, 2, 0.5), "mouth")
-    for side in (-1, 1):                                                # horns over the gate
+    for side in (-1, 1):
         b((side * 18 - 2, 73, -33), (4, 18, 4), "bone", rot=[-20, 0, side * 22], pivot=[side * 18, 73, -31])
     return k.geo("geometry.jjk.shrine", 10, 9, 3)
 
@@ -1365,8 +1308,7 @@ fx_entity_bp("orb", ["blue", "red", "purple", "fire"], [1.3, 1.0, 5.0, 3.5])
 fx_entity_rp("orb", "geometry.jjk.orb", {k_: f"orb_{k_}" for k_ in ORBS}, "entity_alphablend", {"spin": "animation.jjk.orb.spin"},
              "controller.render.jjk.variant4")
 
-# The auspicious beasts: one effect entity (jjk:beast), a geometry, texture and idle per beast, picked by q.variant
-BEASTS = {   # name: (builder, scale, bounds (w, h, y), palette)
+BEASTS = {
     "kaichi": (m_kaichi, 1.7, (4, 3, 1), dict(skin=(196, 150, 70), dark=(90, 60, 30), light=(236, 214, 160), under=(150, 110, 50),
                                               wing=(120, 60, 30), bone=(240, 232, 210), mark=(250, 214, 90), claw=(60, 44, 30),
                                               eye=(255, 236, 150), pupil=(30, 16, 10))),
@@ -1388,7 +1330,7 @@ for i, (name, (fn, _sc, (bw, bh, oy), pal)) in enumerate(BEASTS.items()):
     paint(pal, 310 + i, curse=False).save(RP / "textures" / "entity" / "jjk" / f"beast_{name}.png")
     has = {b["name"] for b in k.bones}
     bones = {}
-    for j in range(4):   # a gallop (they're flown along by the script, so the legs run on time, not on distance)
+    for j in range(4):
         if f"leg{j}" in has:
             bones[f"leg{j}"] = {"rotation": [GALLOP.format(p=" + 180" if j in (1, 2) else "") if name != "reiki"
                                              else f"math.sin(q.life_time * 300 + {j * 90}) * 30", 0, 0]}
@@ -1398,7 +1340,7 @@ for i, (name, (fn, _sc, (bw, bh, oy), pal)) in enumerate(BEASTS.items()):
         bones["tail"] = {"rotation": [0, "math.sin(q.life_time * 600) * 30", 0]}
     if "body" in has and name != "reiki":
         bones["body"] = {"position": [0, "math.abs(math.sin(q.life_time * 450)) * 1.2", 0]}
-    for j in range(8):   # Ryu ripples: each segment turns a little more than the one before it
+    for j in range(8):
         if f"seg{j}" in has:
             bones[f"seg{j}"] = {"rotation": [f"math.sin(q.life_time * 260 - {j * 45}) * 7", f"math.sin(q.life_time * 200 - {j * 55}) * 14", 0]}
     anims[f"animation.jjk.beast_{name}.idle"] = {"loop": True, "bones": bones}
@@ -1416,11 +1358,11 @@ VARIANT_CONTROLLERS["controller.render.jjk.beast"] = {
 
 w(RP / "models" / "entity" / "domain_dome.geo.json", m_dome())
 DOMES = ("void", "garden", "moon", "volcano", "perfection", "jackpot", "tides",
-         "love", "womb", "curtain")  # (new ones at the END: the index is the variant)
-DOME_SCALE = {"love": 13 / 12, "curtain": 16 / 12}   # the model's radius is 12; bigger barriers are scaled up
+         "love", "womb", "curtain")
+DOME_SCALE = {"love": 13 / 12, "curtain": 16 / 12}
 for i, kind in enumerate(DOMES):
     dome_texture(kind, 40 + i).save(RP / "textures" / "entity" / "jjk" / f"dome_{kind}.png")
-fx_entity_bp("domain_dome", list(DOMES), [round(DOME_SCALE.get(k_, 1), 3) for k_ in DOMES], life=32)   # (a Curtain stands 30 s)
+fx_entity_bp("domain_dome", list(DOMES), [round(DOME_SCALE.get(k_, 1), 3) for k_ in DOMES], life=32)
 fx_entity_rp("domain_dome", "geometry.jjk.domain_dome", {k_: f"dome_{k_}" for k_ in DOMES}, "entity_alphatest", None,
              "controller.render.jjk.dome")
 
@@ -1442,10 +1384,9 @@ for fx_id, fx_name in (("orb", "Cursed Technique"), ("domain_dome", "Domain Barr
     lang.append(f"entity.jjk:{fx_id}.name={fx_name}")
 
 w(RP / "animations" / "creatures.animation.json", {"format_version": "1.8.0", "animations": anims})
-# names: this file owns the entity lines; gen_items.py owns the rest of the file
 lang_p = RP / "texts" / "en_US.lang"
 mine = {line.split("=", 1)[0] for line in lang}
 keep = [line for line in (lang_p.read_text().splitlines() if lang_p.exists() else []) if line and line.split("=", 1)[0] not in mine
-        and not (line.startswith(("entity.jjk:", "item.spawn_egg.entity.jjk:")) and "jjk:sorcerer" not in line)]   # (the cast's lines are gen_sorcerers.py's)
+        and not (line.startswith(("entity.jjk:", "item.spawn_egg.entity.jjk:")) and "jjk:sorcerer" not in line)]
 lang_p.write_text("\n".join(sorted(keep + lang)) + "\n")
 print(f"Creatures: {len(CREATURES)} ({', '.join(CREATURES)}).")

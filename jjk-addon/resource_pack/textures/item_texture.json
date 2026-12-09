@@ -200,6 +200,156 @@
     "jjk_curse_unleash": {
       "textures": "textures/items/jjk/curse_unleash"
     },
+    "jjk_copy_rika": {
+      "textures": "textures/items/jjk/copy_rika"
+    },
+    "jjk_copy_mimic": {
+      "textures": "textures/items/jjk/copy_mimic"
+    },
+    "jjk_copy_pure_love": {
+      "textures": "textures/items/jjk/copy_pure_love"
+    },
+    "jjk_copy_mutual_love": {
+      "textures": "textures/items/jjk/copy_mutual_love"
+    },
+    "jjk_puppet_corpses": {
+      "textures": "textures/items/jjk/puppet_corpses"
+    },
+    "jjk_puppet_ultra_cannon": {
+      "textures": "textures/items/jjk/puppet_ultra_cannon"
+    },
+    "jjk_puppet_drumming": {
+      "textures": "textures/items/jjk/puppet_drumming"
+    },
+    "jjk_puppet_absolute": {
+      "textures": "textures/items/jjk/puppet_absolute"
+    },
+    "jjk_tool_broom": {
+      "textures": "textures/items/jjk/tool_broom"
+    },
+    "jjk_tool_wind_scythe": {
+      "textures": "textures/items/jjk/tool_wind_scythe"
+    },
+    "jjk_tool_gale": {
+      "textures": "textures/items/jjk/tool_gale"
+    },
+    "jjk_tool_tempest": {
+      "textures": "textures/items/jjk/tool_tempest"
+    },
+    "jjk_construct_bullet": {
+      "textures": "textures/items/jjk/construct_bullet"
+    },
+    "jjk_construct_plate": {
+      "textures": "textures/items/jjk/construct_plate"
+    },
+    "jjk_construct_barrage": {
+      "textures": "textures/items/jjk/construct_barrage"
+    },
+    "jjk_construct_last_creation": {
+      "textures": "textures/items/jjk/construct_last_creation"
+    },
+    "jjk_rot_blood": {
+      "textures": "textures/items/jjk/rot_blood"
+    },
+    "jjk_rot_wing_king": {
+      "textures": "textures/items/jjk/rot_wing_king"
+    },
+    "jjk_rot_decay": {
+      "textures": "textures/items/jjk/rot_decay"
+    },
+    "jjk_rot_corrosion": {
+      "textures": "textures/items/jjk/rot_corrosion"
+    },
+    "jjk_sound_riff": {
+      "textures": "textures/items/jjk/sound_riff"
+    },
+    "jjk_sound_feedback": {
+      "textures": "textures/items/jjk/sound_feedback"
+    },
+    "jjk_sound_resonant": {
+      "textures": "textures/items/jjk/sound_resonant"
+    },
+    "jjk_sound_encore": {
+      "textures": "textures/items/jjk/sound_encore"
+    },
+    "jjk_bird_crows": {
+      "textures": "textures/items/jjk/bird_crows"
+    },
+    "jjk_bird_eye": {
+      "textures": "textures/items/jjk/bird_eye"
+    },
+    "jjk_bird_dive": {
+      "textures": "textures/items/jjk/bird_dive"
+    },
+    "jjk_bird_murder": {
+      "textures": "textures/items/jjk/bird_murder"
+    },
+    "jjk_seance_possession": {
+      "textures": "textures/items/jjk/seance_possession"
+    },
+    "jjk_seance_spirit_hand": {
+      "textures": "textures/items/jjk/seance_spirit_hand"
+    },
+    "jjk_seance_descent": {
+      "textures": "textures/items/jjk/seance_descent"
+    },
+    "jjk_seance_dead_army": {
+      "textures": "textures/items/jjk/seance_dead_army"
+    },
+    "jjk_miracle_luck": {
+      "textures": "textures/items/jjk/miracle_luck"
+    },
+    "jjk_miracle_blessings": {
+      "textures": "textures/items/jjk/miracle_blessings"
+    },
+    "jjk_miracle_small": {
+      "textures": "textures/items/jjk/miracle_small"
+    },
+    "jjk_miracle_grand": {
+      "textures": "textures/items/jjk/miracle_grand"
+    },
+    "jjk_beast_kaichi": {
+      "textures": "textures/items/jjk/beast_kaichi"
+    },
+    "jjk_beast_reiki": {
+      "textures": "textures/items/jjk/beast_reiki"
+    },
+    "jjk_beast_kirin": {
+      "textures": "textures/items/jjk/beast_kirin"
+    },
+    "jjk_beast_ryu": {
+      "textures": "textures/items/jjk/beast_ryu"
+    },
+    "jjk_ice_frost_calm": {
+      "textures": "textures/items/jjk/ice_frost_calm"
+    },
+    "jjk_ice_fall": {
+      "textures": "textures/items/jjk/ice_fall"
+    },
+    "jjk_ice_spears": {
+      "textures": "textures/items/jjk/ice_spears"
+    },
+    "jjk_ice_absolute": {
+      "textures": "textures/items/jjk/ice_absolute"
+    },
+    "jjk_brain_anti_gravity": {
+      "textures": "textures/items/jjk/brain_anti_gravity"
+    },
+    "jjk_brain_borrowed": {
+      "textures": "textures/items/jjk/brain_borrowed"
+    },
+    "jjk_brain_gravity_crush": {
+      "textures": "textures/items/jjk/brain_gravity_crush"
+    },
+    "jjk_womb_profusion": {
+      "textures": "textures/items/jjk/womb_profusion"
+    },
+    "jjk_curtain": {
+      "textures": "textures/items/jjk/curtain"
+    },
+    "jjk_new_shadow_style": {
+      "textures": "textures/items/jjk/new_shadow_style"
+    },
     "jjk_playful_cloud": {
       "textures": "textures/items/jjk/playful_cloud"
     },

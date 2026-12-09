@@ -1,6 +1,54 @@
 {
   "format_version": "1.8.0",
   "render_controllers": {
+    "controller.render.jjk.cursed_corpse": {
+      "arrays": {
+        "textures": {
+          "Array.v": [
+            "Texture.default",
+            "Texture.dead"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.v[q.variant]"
+      ]
+    },
+    "controller.render.jjk.beast": {
+      "arrays": {
+        "textures": {
+          "Array.t": [
+            "Texture.kaichi",
+            "Texture.reiki",
+            "Texture.kirin",
+            "Texture.ryu"
+          ]
+        },
+        "geometries": {
+          "Array.g": [
+            "Geometry.kaichi",
+            "Geometry.reiki",
+            "Geometry.kirin",
+            "Geometry.ryu"
+          ]
+        }
+      },
+      "geometry": "Array.g[q.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.variant]"
+      ]
+    },
     "controller.render.jjk.variant4": {
       "arrays": {
         "textures": {
@@ -33,7 +81,10 @@
             "Texture.volcano",
             "Texture.perfection",
             "Texture.jackpot",
-            "Texture.tides"
+            "Texture.tides",
+            "Texture.love",
+            "Texture.womb",
+            "Texture.curtain"
           ]
         }
       },

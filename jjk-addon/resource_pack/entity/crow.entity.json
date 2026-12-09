@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:crow",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jjk/crow"
+      },
+      "geometry": {
+        "default": "geometry.jjk.crow"
+      },
+      "animations": {
+        "idle": "animation.jjk.crow.idle"
+      },
+      "scripts": {
+        "animate": [
+          "idle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#1a1820",
+        "overlay_color": "#fac83c"
+      }
+    }
+  }
+}

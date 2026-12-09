@@ -35,6 +35,19 @@ import { CURSED_SPIRITS } from "./tech_spirits.js";
 import { DISASTER_PLANTS } from "./tech_plants.js";
 import { DISASTER_TIDES } from "./tech_tides.js";
 import { CURSE_MOVES } from "./curse_powers.js";
+import { COPY, bindMoves, noteMove } from "./tech_copy.js";
+import { PUPPET } from "./tech_puppet.js";
+import { TOOL } from "./tech_tool.js";
+import { CONSTRUCTION } from "./tech_construction.js";
+import { ROT_TECH } from "./tech_rot.js";
+import { SOUND_AMP } from "./tech_sound.js";
+import { BLACK_BIRD } from "./tech_birds.js";
+import { SEANCE } from "./tech_seance.js";
+import { MIRACLES } from "./tech_miracles.js";
+import { AUSPICIOUS } from "./tech_beasts.js";
+import { ICE_FORMATION } from "./tech_ice.js";
+import { BRAIN_TRANSPLANT } from "./tech_brain.js";
+import { BARRIERS } from "./barriers.js";
 import { CLANS, BOUND, clanOf, ensureClan, rollTechnique, clanCooldown, rarityOf, isCurse, syncPathTag, CURSE_POOL, curseChance } from "./clans.js";
 import { creditsIntact, creditLine, tamperedLine } from "./credits.js";
 import { vowMult, vowInfo } from "./vows.js";
@@ -74,6 +87,30 @@ export const TECHNIQUES = {
     blurb: "The rage of the forests: buds that drain whoever they take root in, roots from the ground, a field of flowers — and a sea of light." },
   disaster_tides: { name: "Disaster Tides", c: "§3", moves: DISASTER_TIDES,
     blurb: "The sea and all that lives in it: swarms of shikigami fish, waves, an undertow — and a domain on a beach without end." },
+  copy: { name: "Copy", c: "§d", moves: COPY,
+    blurb: "Rika keeps whatever you've seen. Use the last technique anyone near you used — and in your domain, all of them at once." },
+  puppet: { name: "Puppet Manipulation & Cursed Corpses", c: "§7", moves: PUPPET,
+    blurb: "Stitched cursed corpses that fight for you, a puppet's cannon, Gorilla Core — and Ultimate Mechamaru's Absolute Mode." },
+  tool_manipulation: { name: "Tool Manipulation", c: "§a", moves: TOOL,
+    blurb: "Cursed energy through a tool: ride your broom through the sky, and cut with the wind." },
+  construction: { name: "Construction", c: "§6", moves: CONSTRUCTION,
+    blurb: "Make matter out of nothing — bullets, plates, and at the very end one perfect blade, paid for with your own life." },
+  rot: { name: "Rot Technique", c: "§2", moves: ROT_TECH,
+    blurb: "Blood that rots whatever it touches. Mark them, then make them all decay at once." },
+  sound_amplification: { name: "Sound Amplification", c: "§d", moves: SOUND_AMP,
+    blurb: "Your cursed energy rides on sound: a riff, a feedback loop, a note that bursts — and an encore louder than the last." },
+  black_bird: { name: "Black Bird Manipulation", c: "§8", moves: BLACK_BIRD,
+    blurb: "Crows that fight for you and see for you — and, bound by a vow, dive with everything they have." },
+  seance: { name: "Séance", c: "§3", moves: SEANCE,
+    blurb: "Call the dead and lend them a body: theirs over yours — even the body of a man with no cursed energy at all." },
+  miracles: { name: "Miracles", c: "§e", moves: MIRACLES,
+    blurb: "Little strokes of luck are stored up every day — and when your life is on the line, a miracle saves you." },
+  auspicious_beasts: { name: "Auspicious Beasts Summon", c: "§a", moves: AUSPICIOUS,
+    blurb: "Four sacred beasts called through a mask: Kaichi, Reiki, Kirin — and Ryu, the dragon." },
+  ice_formation: { name: "Ice Formation", c: "§b", moves: ICE_FORMATION,
+    blurb: "Cold that served the King of Curses a thousand years ago: frost, spikes, spears — and Absolute Zero." },
+  brain_transplant: { name: "Brain Transplant", c: "§5", moves: BRAIN_TRANSPLANT,
+    blurb: "Move from body to body and keep what each could do — anti-gravity, a spare body to cheat death — and the Womb Profusion." },
 };
 for (const [id, t] of Object.entries(TECHNIQUES)) {
   t.rarity = rarityOf(id); // from the clan tables (clans.js)
@@ -84,7 +121,10 @@ const RGB = {
   limitless: COLOR.blue, shrine: COLOR.red, ten_shadows: COLOR.shadow, heavenly: COLOR.gold, projection: COLOR.white, cursed_speech: COLOR.teal,
   blood: COLOR.blood, disaster_flames: COLOR.fire, idle_death_gamble: COLOR.green, cursed_spirit: [0.85, 0.4, 0.9],
   idle_transfiguration: [0.42, 0.5, 0.95], straw_doll: COLOR.gold, ratio: [0.42, 0.5, 0.95], boogie: COLOR.gold,
-  disaster_plants: [0.45, 0.85, 0.35], disaster_tides: COLOR.water,
+  disaster_plants: [0.45, 0.85, 0.35], disaster_tides: COLOR.water, copy: [1, 0.86, 0.95], puppet: [0.55, 0.62, 0.72],
+  tool_manipulation: [0.8, 0.95, 0.9], construction: [0.95, 0.75, 0.35], rot: [0.45, 0.62, 0.2], sound_amplification: [0.95, 0.6, 1],
+  black_bird: COLOR.dark, seance: [0.62, 0.82, 0.78], miracles: [1, 0.92, 0.45], auspicious_beasts: [0.4, 0.95, 0.75],
+  ice_formation: [0.7, 0.92, 1], brain_transplant: [0.86, 0.45, 0.62],
 };
 for (const [id, t] of Object.entries(TECHNIQUES)) t.rgb = RGB[id] ?? COLOR.ce;
 nameKinds(Object.fromEntries(Object.entries(TECHNIQUES).map(([id, t]) => [id, `${t.c}${t.name}`]))); // (what Mahoraga adapts to)
@@ -95,6 +135,7 @@ const universal = {
     info: "8 s: no domain's sure-hit can touch you (you move slowly)." },
   reverse_cursed_technique: { name: "Reverse Cursed Technique", cost: 50, cd: 20, grade: G.SEMI_ONE, universal: true, run: rct,
     info: "Heal half your health; clears poison and wither." },
+  ...BARRIERS,
 };
 function rct(p) {
   const h = health(p);
@@ -124,6 +165,7 @@ for (const [tech, t] of Object.entries(TECHNIQUES)) for (const [id, m] of Object
 for (const [id, m] of Object.entries(universal)) MOVES[id] = { ...m, tech: null };
 for (const [id, m] of Object.entries(CURSE_MOVES)) MOVES[id] = { ...m, tech: null };
 export const UNIVERSAL = universal;
+bindMoves(MOVES, TECHNIQUES); // (Copy reads them)
 export { CURSE_MOVES };
 // The rarity a player sees for their technique (a curse sees the curse odds).
 export const rarityFor = (p, id) => (isCurse(p) && TECHNIQUES[id]?.curseRarity) || TECHNIQUES[id]?.rarity || "";
@@ -268,9 +310,10 @@ export function useMove(p, id) {
   const tech = techniqueOf(p);
   // a technique belongs to whoever awakened it: no one else can use its moves
   if (m.tech && m.tech !== tech) return nag(p, `§cOnly a sorcerer born with ${TECHNIQUES[m.tech].name} can use that.`), false;
-  if (!m.tech && isHeavenly(p)) return nag(p, "§eHeavenly Restriction: you have no cursed energy to use that."), false;
+  // (which side you're on first: a curse's power is no sorcerer's, whatever their technique)
   if (m.curse && !isCurse(p)) return nag(p, "§cOnly a Cursed Spirit can do that."), false;
   if (m.universal && isCurse(p)) return nag(p, "§cThat's a sorcerer's technique — curses heal on their own."), false;
+  if (!m.tech && isHeavenly(p)) return nag(p, "§eHeavenly Restriction: you have no cursed energy to use that."), false;
   if (gradeOf(p) < m.grade) return nag(p, `§7${m.name} unlocks at ${GRADES[m.grade].c}${GRADES[m.grade].name}§7.`), false;
   if (stunned(p)) return nag(p, "§cYou can't move!"), false;
   if (inCinematic(p)) return false; // (the camera isn't yours until it ends)
@@ -297,6 +340,7 @@ export function useMove(p, id) {
   if (vow?.reveal) reveal(p, m);
   startCooldown(p, id, m.cd);
   bump(p, "moves_used");
+  noteMove(p, id); // (what Copy can copy)
   // the flare of cursed energy at your feet (domains and Hollow Purple have cinematics of their own)
   if (m.cost !== "domain" && id !== "hollow_purple") fx(p.dimension, "jjk:ring", p.location, TECHNIQUES[tech]?.rgb ?? COLOR.ce, 0.55);
   return true;

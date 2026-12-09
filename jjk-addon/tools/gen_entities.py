@@ -541,6 +541,204 @@ def m_elephant(k):
     k.box("body", (-0.6, 18, 13), (1.2, 10, 1.2), "skin")
 
 
+def m_rika(k):
+    """Rika Orimoto, the Queen of Curses: a towering pale curse, hunched forward, with long arms that end in huge clawed
+    hands, a crown of horns, two great round eyes and a mouth full of teeth splitting her face."""
+    k.bone("root")
+    for name, x in (("leg0", -6), ("leg1", 6)):
+        k.bone(name, "root", (x, 16, 1))
+        k.box(name, (x - 3.5, 6, -2.5), (7, 10, 7), "skin")                       # thigh
+        k.box(name, (x - 3, 0, -3.5), (6, 6, 7), "skin", top="dark")              # shin and foot
+        for t in range(3):
+            k.box(name, (x - 2.8 + t * 2, 0, -5), (1.4, 1.6, 1.6), "claw")
+    k.bone("body", "root", (0, 16, 1))
+    k.box("body", (-9, 16, -5), (18, 10, 12), "skin")                              # hips and belly
+    k.box("body", (-11, 26, -6), (22, 12, 14), "skin")                             # chest
+    k.box("body", (-7, 18, -5.6), (14, 8, 0.8), "light")                           # belly
+    for i in range(4):
+        k.box("body", (-8, 27.5 + i * 2.4, -6.6), (16, 1, 0.8), "bone")            # ribs
+    k.box("body", (-13, 36, -5), (26, 6, 12), "skin")                              # shoulders
+    for i in range(5):
+        k.box("body", (-1, 22 + i * 4, 7), (2, 2.5, 1.6), "bone")                  # the ridge of her spine
+    k.bone("head", "body", (0, 40, -2))
+    k.box("head", (-8, 38, -14), (16, 14, 14), "skin")
+    for x, h in ((-5, 4), (0, 6), (5, 4)):                                         # spines down the back of her skull
+        k.box("head", (x - 1, 46, -2.5), (2, h, 2), "bone")
+    k.eye("head", -3.6, 47, -14.0, 4.2, 2.4)
+    k.eye("head", 3.6, 47, -14.0, 4.2, 2.4)
+    for x, h in ((-6, 5), (-3, 7), (0, 9), (3, 7), (6, 5)):                       # the crown of horns
+        k.box("head", (x - 1, 52, -9 + abs(x) * 0.3), (2, h, 2), "bone")
+    for i in range(6):
+        k.box("head", (-6 + i * 2.2, 40.2, -14.9), (1.2, 1.6, 1), "teeth")
+    k.box("head", (-7, 41.8, -14.6), (14, 0.8, 0.8), "mouth")
+    k.bone("jaw", "head", (0, 41, -8))
+    k.box("jaw", (-7, 35, -15), (14, 5, 10), "mouth")
+    for i in range(6):
+        k.box("jaw", (-6 + i * 2.2, 39.6, -14.8), (1.2, 1.6, 1), "teeth")
+    for name, x in (("arm0", -13), ("arm1", 13)):
+        k.bone(name, "body", (x, 39, 0))
+        k.box(name, (x - 3, 22, -3), (6, 17, 6), "skin")                            # upper arm
+        k.box(name, (x - 2.5, 10, -3), (5, 12, 5), "skin")                         # forearm
+        k.box(name, (x - 4.5, 3, -5.5), (9, 7, 9), "skin", under="dark")           # the hand
+        for f in range(4):
+            k.box(name, (x - 4.2 + f * 2.2, 0, -6.6), (1.4, 3.4, 1.6), "claw")
+
+
+def m_corpse(k):
+    """A cursed corpse: a stitched, stuffed fighter like a big plush doll — round ears, button eyes, a sewn mouth."""
+    k.bone("root")
+    for name, x in (("leg0", -2.5), ("leg1", 2.5)):
+        k.bone(name, "root", (x, 9, 0))
+        k.box(name, (x - 2, 0, -2), (4, 9, 4), "skin")
+        k.box(name, (x - 2.2, 0, -2.6), (4.4, 2, 1), "dark")
+    k.bone("body", "root", (0, 9, 0))
+    k.box("body", (-5, 9, -3), (10, 11, 6), "skin")
+    k.box("body", (-3.5, 10, -3.4), (7, 7, 0.5), "light")                         # a patch on the belly
+    k.box("body", (-0.3, 9.5, -3.6), (0.6, 10, 0.3), "mark")                       # the seam down the front
+    for i in range(5):
+        k.box("body", (-1.0, 10.4 + i * 2, -3.7), (2, 0.4, 0.3), "mark")           # its cross stitches
+    k.bone("head", "body", (0, 20, 0))
+    k.box("head", (-5, 20, -5), (10, 9, 9), "skin")
+    k.box("head", (-3, 20.5, -5.6), (6, 3.5, 1), "light")                          # muzzle
+    k.box("head", (-0.8, 23, -6.0), (1.6, 1, 0.5), "dark")                         # nose
+    k.eye("head", -2.4, 25.8, -5, 1.8, 1.2)                                         # button eyes
+    k.eye("head", 2.4, 25.8, -5, 1.8, 1.2)
+    k.box("head", (-2, 21.2, -6.1), (4, 0.4, 0.3), "mark")                         # a sewn mouth
+    for x in (-5.5, 3.5):                                                           # round ears
+        k.box("head", (x, 27.5, -1.5), (2, 2.5, 2), "skin")
+        k.box("head", (x + 0.4, 27.9, -1.7), (1.2, 1.7, 0.3), "light")
+    k.box("head", (-0.3, 28.95, -4), (0.6, 0.4, 8), "mark")                        # the seam over its head
+    for name, x in (("arm0", -6.5), ("arm1", 6.5)):
+        k.bone(name, "body", (x, 19, 0))
+        k.box(name, (x - 1.5, 9, -1.8), (3, 10, 3.6), "skin")
+        k.box(name, (x - 2, 7, -2.3), (4, 3, 4.6), "dark")                         # mitten fists
+
+
+def m_crow(k):
+    """One of Mei Mei's crows, wings spread."""
+    k.bone("root")
+    k.bone("body", "root", (0, 4, 0))
+    k.box("body", (-1.5, 3, -3), (3, 3, 6), "skin")
+    k.box("body", (-1.2, 3.4, 2.6), (2.4, 0.8, 4), "dark")                         # tail feathers
+    k.box("body", (-1.1, 1.4, -0.5), (0.6, 1.6, 0.6), "claw")                      # legs
+    k.box("body", (0.5, 1.4, -0.5), (0.6, 1.6, 0.6), "claw")
+    k.bone("head", "body", (0, 6, -3))
+    k.box("head", (-1.3, 5.2, -5.4), (2.6, 2.6, 2.6), "skin")
+    k.box("head", (-0.5, 5.6, -7.6), (1, 1, 2.3), "claw")                          # beak
+    k.eye("head", -0.8, 7.0, -5.4, 0.7, 0.4)
+    k.eye("head", 0.8, 7.0, -5.4, 0.7, 0.4)
+    k.bone("wing0", "body", (1.5, 5.5, -1))
+    k.box("wing0", (1.5, 5.2, -3), (7.5, 0.5, 5), "wing")
+    k.box("wing0", (7, 5.1, -3.4), (3, 0.4, 5.8), "dark")
+    k.bone("wing1", "body", (-1.5, 5.5, -1))
+    k.box("wing1", (-9, 5.2, -3), (7.5, 0.5, 5), "wing")
+    k.box("wing1", (-10, 5.1, -3.4), (3, 0.4, 5.8), "dark")
+
+
+# The four auspicious beasts (Takuma Ino): one effect entity, jjk:beast, with a geometry and a texture per beast.
+def m_kaichi(k):
+    """Kaichi: a horned beast that charges — a lion's mane, a goat's beard and one great horn."""
+    k.bone("root")
+    for i, (x, z) in enumerate(((-3, -6), (3, -6), (-3, 6), (3, 6))):
+        k.bone(f"leg{i}", "root", (x, 10, z))
+        k.box(f"leg{i}", (x - 1.5, 0, z - 1.5), (3, 10, 3), "skin")
+        k.box(f"leg{i}", (x - 1.7, 0, z - 2.2), (3.4, 1.6, 1.4), "claw")
+    k.bone("body", "root", (0, 10, 0))
+    k.box("body", (-4.5, 9, -8), (9, 9, 17), "skin")
+    k.box("body", (-5, 12, -10), (10, 9, 5), "wing")                                # the mane
+    k.box("body", (-1, 17.6, -5), (2, 0.6, 12), "mark")                            # a gold stripe
+    k.bone("head", "body", (0, 16, -10))
+    k.box("head", (-3.5, 13, -16), (7, 7, 7), "skin")
+    k.box("head", (-2.5, 13, -18.5), (5, 4, 3), "light")                           # muzzle
+    k.box("head", (-1, 10.5, -16.5), (2, 3, 2), "wing")                            # beard
+    k.eye("head", -2, 17.5, -16, 1.4, 0.7)
+    k.eye("head", 2, 17.5, -16, 1.4, 0.7)
+    k.box("head", (-1, 20, -14), (2, 2.5, 2), "bone")                              # the horn, rising and sweeping forward
+    k.box("head", (-0.8, 22, -16), (1.6, 2, 2.6), "bone")
+    k.box("head", (-0.6, 23.4, -19), (1.2, 1.4, 3.2), "bone")
+    k.bone("tail", "body", (0, 16, 9), rot=[30, 0, 0])
+    k.box("tail", (-1, 14.5, 9), (2, 2, 6), "skin")
+    k.box("tail", (-1.6, 14, 14.5), (3.2, 3, 3), "wing")
+
+
+def m_reiki(k):
+    """Reiki: the black tortoise — a domed shell of plates, a snake-like neck and four flippers."""
+    k.bone("root")
+    for i, (x, z) in enumerate(((-6, -5), (6, -5), (-6, 5), (6, 5))):
+        k.bone(f"leg{i}", "root", (x, 4, z))
+        k.box(f"leg{i}", (x - 2.5, 0, z - 2.5), (5, 4, 5), "skin")
+    k.bone("body", "root", (0, 4, 0))
+    k.box("body", (-8, 3, -9), (16, 3, 18), "light")                               # the plastron
+    k.box("body", (-8.5, 6, -9.5), (17, 4, 19), "bone")                            # the shell, in tiers
+    k.box("body", (-7, 10, -8), (14, 3, 16), "bone")
+    k.box("body", (-5, 13, -6), (10, 2, 12), "bone")
+    for x in (-4.5, 0, 4.5):
+        for z in (-4.5, 0, 4.5):
+            k.box("body", (x - 1.5, 14.6, z - 1.5), (3, 0.6, 3), "mark")           # the plates' edges
+    k.bone("head", "body", (0, 8, -9))
+    k.box("head", (-2, 6, -14), (4, 4, 6), "skin")                                 # neck
+    k.box("head", (-3, 7, -18), (6, 5, 5), "skin")
+    k.eye("head", -1.6, 10.3, -18, 1.2, 0.6)
+    k.eye("head", 1.6, 10.3, -18, 1.2, 0.6)
+    k.bone("tail", "body", (0, 6, 9))
+    k.box("tail", (-1, 5, 9), (2, 2, 4), "skin")
+
+
+def m_kirin(k):
+    """Kirin: a slender golden deer-dragon with antlers and a mane of flame."""
+    k.bone("root")
+    for i, (x, z) in enumerate(((-2.5, -5), (2.5, -5), (-2.5, 6), (2.5, 6))):
+        k.bone(f"leg{i}", "root", (x, 13, z))
+        k.box(f"leg{i}", (x - 1, 1, z - 1), (2, 12, 2), "skin")
+        k.box(f"leg{i}", (x - 1.3, 0, z - 1.3), (2.6, 1.5, 2.6), "dark")            # hooves
+    k.bone("body", "root", (0, 13, 0))
+    k.box("body", (-3.5, 12, -7), (7, 7, 15), "skin")
+    for z in range(-6, 8, 3):
+        k.box("body", (-3.8, 13, z), (7.6, 5.5, 1), "mark")                        # scales across its flanks
+    k.box("body", (-1.2, 18.8, -7), (2.4, 2, 14), "wing")                           # the mane of flame along its back
+    k.bone("head", "body", (0, 18, -7))
+    k.box("head", (-1.8, 17, -10), (3.6, 8, 3.6), "skin")                           # the long neck
+    k.box("head", (-2.5, 24, -14), (5, 5, 6), "skin")
+    k.box("head", (-1.8, 24, -16.5), (3.6, 3, 2.5), "light")                       # muzzle
+    k.eye("head", -1.4, 27.3, -14, 1.1, 0.6)
+    k.eye("head", 1.4, 27.3, -14, 1.1, 0.6)
+    for x in (-2, 1):                                                               # antlers
+        k.box("head", (x, 29, -11.5), (1, 5, 1), "bone")
+        k.box("head", (x + (-1.6 if x < 0 else 1), 32, -11.5), (1.6, 1, 1), "bone")
+    k.box("head", (-1, 26, -9), (2, 5, 2), "wing")                                  # its mane
+    k.bone("tail", "body", (0, 17, 8), rot=[40, 0, 0])
+    k.box("tail", (-1, 15.5, 8), (2, 2, 7), "wing")
+
+
+def m_ryu(k):
+    """Ryu: a long sea dragon — a horned, whiskered head and eight segments of scaled body that ripple as it flies."""
+    k.bone("root")
+    k.bone("head", "root", (0, 6, -4))
+    k.box("head", (-4, 3, -14), (8, 7, 10), "skin")
+    k.box("head", (-3, 2, -18), (6, 4, 5), "light")                                 # the snout
+    k.box("head", (-3.2, 0.5, -17), (6.4, 2, 9), "mouth")                           # an open jaw
+    for i in range(4):
+        k.box("head", (-2.6 + i * 1.6, 2.2, -17.8), (0.8, 1.2, 0.8), "teeth")
+    k.eye("head", -2.4, 8, -14, 1.6, 0.8)
+    k.eye("head", 2.4, 8, -14, 1.6, 0.8)
+    for x in (-3, 2):                                                               # horns swept back
+        k.box("head", (x, 10, -9), (1, 1.6, 7), "bone")
+    for x in (-5, 4):                                                               # whiskers
+        k.box("head", (x, 3.5, -17), (1, 0.6, 9), "mark")
+    prev = "head"
+    for i in range(8):
+        name = f"seg{i}"
+        z0 = -4 + i * 10
+        k.bone(name, prev, (0, 6, z0))
+        wd = 7 - i * 0.55
+        k.box(name, (-wd / 2, 6 - wd / 2, z0), (wd, wd, 10.5), "skin", under="light")
+        k.box(name, (-0.8, 6 + wd / 2, z0 + 2), (1.6, 1.4, 6), "wing")             # the fin along its spine
+        if i in (1, 5):                                                             # little clawed legs
+            for x in (-wd / 2 - 1.5, wd / 2 + 0.5):
+                k.box(name, (x, 6 - wd / 2 - 1, z0 + 3), (1, 3, 1), "claw")
+        prev = name
+
+
 # ---------------------------------------------------------------------------
 # Animations (Molang, per model)
 # ---------------------------------------------------------------------------
@@ -585,6 +783,14 @@ def anim(kind, bones):
         b["wheel"] = {"rotation": [0, 0, "v.wheel"], "position": [0, "math.sin(q.life_time * 80) * 0.8", 0]}
         b["arm0"] = {"rotation": [f"-{WALK} * 0.6 - {ATTACK} * 110 + math.sin(q.life_time * 70) * 3", 0, f"{ATTACK} * 20"]}
         b["body"] = {"rotation": [f"{ATTACK} * 10", f"{ATTACK} * -14", 0], "position": [0, "math.sin(q.life_time * 70) * 0.3", 0]}
+    if kind == "rika":
+        b["body"] = {"rotation": [f"10 + {ATTACK} * 14", 0, 0], "position": [0, "math.sin(q.life_time * 90) * 0.5", 0]}
+    if kind == "cursed_corpse":
+        b["body"] = {"rotation": [0, 0, "math.sin(q.life_time * 160) * 3"]}
+    if kind == "crow":
+        b["wing0"] = {"rotation": [0, 0, "math.sin(q.life_time * 1500) * 40"]}
+        b["wing1"] = {"rotation": [0, 0, "-math.sin(q.life_time * 1500) * 40"]}
+        b["body"] = {"position": [0, "math.sin(q.life_time * 700) * 0.6", 0]}
     if kind in ("mouth_curse", "finger_bearer", "eye_curse"):
         b["body"] = {"rotation": [f"{ATTACK} * 12", 0, 0], "position": [0, "math.sin(q.life_time * 90) * 0.4", 0]}
     return {"loop": True, "bones": {k: v for k, v in b.items() if k in has}}
@@ -632,6 +838,19 @@ CREATURES = {
                               teeth=(240, 236, 220), eye=(30, 30, 36), pupil=(240, 240, 240), wing=(240, 240, 244), bone=(220, 214, 196),
                               mark=(150, 122, 70), accent=(196, 170, 104), claw=(60, 60, 70), steel=(196, 204, 218)),
                      egg=("#d4d2ca", "#aa8a46")),
+    "rika": dict(name="Rika", model=m_rika, shikigami=True, veins=True, hp=220, dmg=16, speed=0.33, box=(1.6, 3.6), bounds=(5, 4.5, 1.8),
+                 pal=dict(skin=(206, 202, 212), dark=(40, 30, 46), light=(232, 228, 236), under=(150, 144, 158), mouth=(42, 6, 16),
+                          teeth=(242, 238, 224), eye=(252, 252, 252), pupil=(24, 10, 22), bone=(228, 222, 206), claw=(64, 42, 64),
+                          mark=(140, 30, 64), accent=(170, 60, 90)), egg=("#cecad4", "#2a1e2e")),
+    "cursed_corpse": dict(name="Cursed Corpse", model=m_corpse, shikigami=True, hp=60, dmg=8, speed=0.32, box=(0.8, 1.8), bounds=(2, 2.5, 1),
+                          pal=dict(skin=(150, 110, 80), dark=(72, 52, 40), light=(214, 186, 146), under=(120, 88, 64), eye=(24, 22, 26),
+                                   pupil=(176, 170, 184), mark=(44, 32, 30)), egg=("#966e50", "#2c201e"),
+                          variants={"plain": {}, "dead": {"pal": dict(skin=(150, 196, 188), dark=(52, 80, 84), light=(206, 236, 230),
+                                                                       under=(110, 150, 146), eye=(250, 250, 250), pupil=(40, 90, 96),
+                                                                       mark=(30, 60, 64))}}),
+    "crow": dict(name="Crow", model=m_crow, fx=True, bounds=(2, 1.5, 0.3), variants={"plain": {}, "strike": {"scale": 1.6}},
+                 pal=dict(skin=(26, 24, 32), dark=(12, 12, 16), light=(70, 70, 84), under=(20, 20, 26), eye=(250, 200, 60), pupil=(20, 10, 10),
+                          wing=(34, 32, 44), claw=(70, 66, 60)), egg=("#1a1820", "#fac83c")),
     "nue": dict(name="Nue", model=m_nue, fx=True, bounds=(4, 2.5, 0.8),
                 pal=dict(skin=(62, 70, 96), dark=(34, 38, 56), light=(230, 230, 236), under=(50, 56, 80), eye=(250, 220, 80), pupil=(20, 20, 20),
                          wing=(80, 90, 120), claw=(230, 200, 90)), egg=("#3e4660", "#e6e6ec")),
@@ -761,6 +980,7 @@ def mahoraga_bp(c):
 
 anims = {}
 lang = []
+VARIANT_CONTROLLERS = {}
 for cid, c in CREATURES.items():
     k = Kit(sum(map(ord, cid)))
     c["model"](k)
@@ -769,15 +989,30 @@ for cid, c in CREATURES.items():
     if not cid.endswith("_black"):
         w(RP / "models" / "entity" / f"{geo_id.split('.')[-1]}.geo.json", k.geo(geo_id, bw, bh, oy))
         anims[f"animation.jjk.{geo_id.split('.')[-1]}.idle"] = anim(cid if not cid.startswith("divine_dog") else "dog", [b["name"] for b in k.bones])
-    paint(c["pal"], sum(map(ord, cid)) + 3, curse="grade" in c).save(RP / "textures" / "entity" / "jjk" / f"{cid}.png")
+    curse_paint = "grade" in c or c.get("veins", False)
+    paint(c["pal"], sum(map(ord, cid)) + 3, curse=curse_paint).save(RP / "textures" / "entity" / "jjk" / f"{cid}.png")
+    variants = list(c.get("variants", {}))
+    textures = {"default": f"textures/entity/jjk/{cid}"}
+    for vname in variants:   # a variant with its own colours gets its own texture; the others share the default one
+        vpal = c["variants"][vname].get("pal")
+        if vpal:
+            paint({**c["pal"], **vpal}, sum(map(ord, cid + vname)) + 3, curse=curse_paint).save(
+                RP / "textures" / "entity" / "jjk" / f"{cid}_{vname}.png")
+            textures[vname] = f"textures/entity/jjk/{cid}_{vname}"
+    controller = "controller.render.default"
+    if len(textures) > 1:
+        controller = f"controller.render.jjk.{cid}"
+        VARIANT_CONTROLLERS[controller] = {
+            "arrays": {"textures": {"Array.v": [f"Texture.{v if v in textures else 'default'}" for v in variants]}},
+            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.v[q.variant]"]}
     scripts = {"animate": ["idle"]}
     if c.get("mahoraga"):   # the wheel eases round to the next notch instead of snapping
         scripts["pre_animation"] = ["v.wheel = math.lerp(v.wheel, q.property('jjk:turn') * 45, 0.12);"]
     w(RP / "entity" / f"{cid}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"jjk:{cid}", "materials": {"default": "entity_alphatest"},
-        "textures": {"default": f"textures/entity/jjk/{cid}"}, "geometry": {"default": geo_id},
+        "textures": textures, "geometry": {"default": geo_id},
         "animations": {"idle": f"animation.jjk.{geo_id.split('.')[-1]}.idle"}, "scripts": scripts,
-        "render_controllers": ["controller.render.default"], "spawn_egg": {"base_color": c["egg"][0], "overlay_color": c["egg"][1]}}}})
+        "render_controllers": [controller], "spawn_egg": {"base_color": c["egg"][0], "overlay_color": c["egg"][1]}}}})
     if c.get("mahoraga"):
         w(BP / "entities" / f"{cid}.json", mahoraga_bp(c))
         lang.append(f"entity.jjk:{cid}.name={c['name']}")
@@ -806,6 +1041,12 @@ for cid, c in CREATURES.items():
                                "minecraft:behavior.owner_hurt_target": {"priority": 2},
                                "minecraft:behavior.follow_owner": {"priority": 5, "speed_multiplier": 1.3, "start_distance": 8, "stop_distance": 3}}
         events["jjk:tamed"] = {"add": {"component_groups": ["jjk:tamed"]}}
+    for i, vname in enumerate(variants):   # jjk:as_<variant> (a ghost corpse from Séance, a diving crow...)
+        groups[f"jjk:v_{vname}"] = {"minecraft:variant": {"value": i}}
+        if c["variants"][vname].get("scale"):
+            groups[f"jjk:v_{vname}"]["minecraft:scale"] = {"value": c["variants"][vname]["scale"]}
+        events[f"jjk:as_{vname}"] = {"add": {"component_groups": [f"jjk:v_{vname}"]},
+                                     "remove": {"component_groups": [f"jjk:v_{o}" for o in variants if o != vname]}}
     w(BP / "entities" / f"{cid}.json", {"format_version": "1.21.0", "minecraft:entity": {
         "description": {"identifier": f"jjk:{cid}", "is_spawnable": not c.get("fx"), "is_summonable": True, "is_experimental": False},
         "component_groups": groups, "components": entity_components(cid, c), "events": events}})
@@ -925,7 +1166,7 @@ def m_dome():
         half = math.sqrt(max(0, DOME_R ** 2 - zc ** 2))
         if half > 4:
             k.box("floor", (-half, 0.05, z0), (half * 2, 0.1, band), "light", top="light")
-    return k.geo("geometry.jjk.domain_dome", 28, 16, 6)
+    return k.geo("geometry.jjk.domain_dome", 36, 22, 8)   # (room for the Curtain, scaled up to radius 16)
 
 
 def dome_texture(kind, seed):
@@ -978,6 +1219,21 @@ def dome_texture(kind, seed):
                     base = (225, 242, 255)
                 elif rnd.random() < 0.006:
                     base = (250, 250, 255)
+            elif kind == "love":   # Authentic Mutual Love: a pale grey-rose sky over a field of swords
+                haze = 0.5 + 0.5 * math.sin(y * 0.05 + math.sin(x * 0.04) * 1.2)
+                base = (150 + 40 * haze + n * 5, 136 + 34 * haze + n * 5, 150 + 36 * haze + n * 5)
+                if rnd.random() < 0.004:
+                    base = (255, 236, 246)
+            elif kind == "womb":   # Womb Profusion: dark red flesh, wet and veined
+                flesh = 0.5 + 0.5 * math.sin(x * 0.17 + math.sin(y * 0.12) * 2.6) * math.cos(y * 0.15 - x * 0.03)
+                base = (70 + 50 * flesh + n * 6, 10 + 10 * flesh + n * 3, 26 + 16 * flesh + n * 4)
+                if abs(math.sin(x * 0.12 + math.sin(y * 0.3) * 1.5 + y * 0.07)) < 0.05:
+                    base = (150, 30, 54)
+            elif kind == "curtain":   # a Curtain: liquid black, a faint sheen running down it
+                sheen = max(0.0, math.sin(x * 0.21 + math.sin(y * 0.02) * 0.8))
+                base = (8 + 10 * sheen ** 6 + n * 2, 8 + 10 * sheen ** 6 + n * 2, 12 + 16 * sheen ** 6 + n * 3)
+                if (x * 7 + y) % 97 == 0:
+                    base = (40, 40, 56)
             else:                  # Idle Death Gamble: a pachinko parlour's green, with rows of lights
                 glow = 0.5 + 0.5 * math.sin(y * 0.2 + math.sin(x * 0.09) * 1.5)
                 base = (20 + 16 * glow + n * 3, 90 + 50 * glow + n * 6, 50 + 26 * glow + n * 4)
@@ -1004,6 +1260,34 @@ def dome_texture(kind, seed):
                 for y in range(cy - k, cy + k + 1):
                     if 0 <= cx + 4 + k < 128 and 0 <= y < 128:
                         px[cx + 4 + k, y] = (20, 60, 110, 255)
+    if kind == "love":   # katanas standing in the field: dark blades with a glint and a guard
+        for _ in range(11):
+            cx, top = rnd.randint(4, 123), rnd.randint(8, 60)
+            lean = rnd.choice((-1, 0, 0, 1))
+            for y in range(top, 128):
+                x = cx + (lean * (y - top)) // 24
+                if 0 <= x < 127:
+                    px[x, y] = (46, 40, 52, 255)
+                    px[x + 1, y] = (196, 190, 206, 255) if y % 9 else (250, 250, 255, 255)
+            for x in range(cx - 3, cx + 5):
+                if 0 <= x < 128 and top + 12 < 128:
+                    px[x, top + 12] = (120, 90, 50, 255)
+    if kind == "womb":   # eyes opening in the walls, and stitches
+        for _ in range(10):
+            cx, cy = rnd.randint(8, 120), rnd.randint(8, 120)
+            for x in range(cx - 5, cx + 6):
+                for y in range(cy - 3, cy + 4):
+                    if 0 <= x < 128 and 0 <= y < 128 and (x - cx) ** 2 / 25 + (y - cy) ** 2 / 9 <= 1:
+                        px[x, y] = (226, 214, 200, 255)
+            for x in range(cx - 1, cx + 2):
+                for y in range(cy - 2, cy + 3):
+                    if 0 <= x < 128 and 0 <= y < 128:
+                        px[x, y] = (30, 4, 10, 255)
+        for y in range(0, 128, 2):
+            px[64, y] = (40, 14, 20, 255)
+            if y % 8 == 0:
+                for x in range(61, 68):
+                    px[x, y] = (40, 14, 20, 255)
     if kind == "perfection":   # pale hands reaching out of the dark
         for _ in range(9):
             cx, cy = rnd.randint(10, 118), rnd.randint(14, 118)
@@ -1081,11 +1365,62 @@ fx_entity_bp("orb", ["blue", "red", "purple", "fire"], [1.3, 1.0, 5.0, 3.5])
 fx_entity_rp("orb", "geometry.jjk.orb", {k_: f"orb_{k_}" for k_ in ORBS}, "entity_alphablend", {"spin": "animation.jjk.orb.spin"},
              "controller.render.jjk.variant4")
 
+# The auspicious beasts: one effect entity (jjk:beast), a geometry, texture and idle per beast, picked by q.variant
+BEASTS = {   # name: (builder, scale, bounds (w, h, y), palette)
+    "kaichi": (m_kaichi, 1.7, (4, 3, 1), dict(skin=(196, 150, 70), dark=(90, 60, 30), light=(236, 214, 160), under=(150, 110, 50),
+                                              wing=(120, 60, 30), bone=(240, 232, 210), mark=(250, 214, 90), claw=(60, 44, 30),
+                                              eye=(255, 236, 150), pupil=(30, 16, 10))),
+    "reiki": (m_reiki, 1.9, (4, 3, 0.8), dict(skin=(70, 110, 96), dark=(30, 50, 44), light=(200, 210, 170), under=(50, 80, 70),
+                                              bone=(40, 64, 58), mark=(150, 220, 200), eye=(255, 220, 120), pupil=(20, 20, 20))),
+    "kirin": (m_kirin, 1.5, (4, 4, 1.4), dict(skin=(238, 196, 90), dark=(120, 80, 30), light=(252, 236, 190), under=(200, 150, 60),
+                                              wing=(255, 120, 50), bone=(250, 244, 220), mark=(200, 120, 40), eye=(120, 220, 255),
+                                              pupil=(10, 20, 40))),
+    "ryu": (m_ryu, 1.8, (20, 8, 0.5), dict(skin=(60, 140, 170), dark=(20, 50, 70), light=(220, 236, 230), under=(150, 200, 200),
+                                           wing=(230, 90, 60), bone=(240, 230, 200), mark=(250, 220, 120), mouth=(90, 20, 30),
+                                           teeth=(250, 248, 236), claw=(230, 200, 120), eye=(255, 230, 90), pupil=(20, 10, 10))),
+}
+GALLOP = "math.sin(q.life_time * 900{p}) * 38"
+beast_geo, beast_tex, beast_anim = {}, {}, {}
+for i, (name, (fn, _sc, (bw, bh, oy), pal)) in enumerate(BEASTS.items()):
+    k = Kit(300 + i)
+    fn(k)
+    w(RP / "models" / "entity" / f"beast_{name}.geo.json", k.geo(f"geometry.jjk.beast_{name}", bw, bh, oy))
+    paint(pal, 310 + i, curse=False).save(RP / "textures" / "entity" / "jjk" / f"beast_{name}.png")
+    has = {b["name"] for b in k.bones}
+    bones = {}
+    for j in range(4):   # a gallop (they're flown along by the script, so the legs run on time, not on distance)
+        if f"leg{j}" in has:
+            bones[f"leg{j}"] = {"rotation": [GALLOP.format(p=" + 180" if j in (1, 2) else "") if name != "reiki"
+                                             else f"math.sin(q.life_time * 300 + {j * 90}) * 30", 0, 0]}
+    if "head" in has:
+        bones["head"] = {"rotation": ["math.sin(q.life_time * 450) * 6", 0, 0]}
+    if "tail" in has:
+        bones["tail"] = {"rotation": [0, "math.sin(q.life_time * 600) * 30", 0]}
+    if "body" in has and name != "reiki":
+        bones["body"] = {"position": [0, "math.abs(math.sin(q.life_time * 450)) * 1.2", 0]}
+    for j in range(8):   # Ryu ripples: each segment turns a little more than the one before it
+        if f"seg{j}" in has:
+            bones[f"seg{j}"] = {"rotation": [f"math.sin(q.life_time * 260 - {j * 45}) * 7", f"math.sin(q.life_time * 200 - {j * 55}) * 14", 0]}
+    anims[f"animation.jjk.beast_{name}.idle"] = {"loop": True, "bones": bones}
+    beast_geo[name] = f"geometry.jjk.beast_{name}"
+    beast_tex[name] = f"textures/entity/jjk/beast_{name}"
+    beast_anim[name] = f"animation.jjk.beast_{name}.idle"
+fx_entity_bp("beast", list(BEASTS), [b[1] for b in BEASTS.values()], life=30)
+w(RP / "entity" / "beast.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
+    "identifier": "jjk:beast", "materials": {"default": "entity_alphatest"}, "textures": beast_tex, "geometry": beast_geo,
+    "animations": beast_anim, "scripts": {"animate": [{n: f"q.variant == {i}"} for i, n in enumerate(BEASTS)]},
+    "render_controllers": ["controller.render.jjk.beast"]}}})
+VARIANT_CONTROLLERS["controller.render.jjk.beast"] = {
+    "arrays": {"textures": {"Array.t": [f"Texture.{n}" for n in BEASTS]}, "geometries": {"Array.g": [f"Geometry.{n}" for n in BEASTS]}},
+    "geometry": "Array.g[q.variant]", "materials": [{"*": "Material.default"}], "textures": ["Array.t[q.variant]"]}
+
 w(RP / "models" / "entity" / "domain_dome.geo.json", m_dome())
-DOMES = ("void", "garden", "moon", "volcano", "perfection", "jackpot", "tides")  # (new ones at the END: the index is the variant)
+DOMES = ("void", "garden", "moon", "volcano", "perfection", "jackpot", "tides",
+         "love", "womb", "curtain")  # (new ones at the END: the index is the variant)
+DOME_SCALE = {"love": 13 / 12, "curtain": 16 / 12}   # the model's radius is 12; bigger barriers are scaled up
 for i, kind in enumerate(DOMES):
     dome_texture(kind, 40 + i).save(RP / "textures" / "entity" / "jjk" / f"dome_{kind}.png")
-fx_entity_bp("domain_dome", list(DOMES), life=20)
+fx_entity_bp("domain_dome", list(DOMES), [round(DOME_SCALE.get(k_, 1), 3) for k_ in DOMES], life=32)   # (a Curtain stands 30 s)
 fx_entity_rp("domain_dome", "geometry.jjk.domain_dome", {k_: f"dome_{k_}" for k_ in DOMES}, "entity_alphatest", None,
              "controller.render.jjk.dome")
 
@@ -1095,13 +1430,15 @@ fx_entity_bp("shrine", life=20)
 fx_entity_rp("shrine", "geometry.jjk.shrine", {"default": "shrine"})
 
 w(RP / "render_controllers" / "jjk.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
+    **VARIANT_CONTROLLERS,
     "controller.render.jjk.variant4": {"arrays": {"textures": {"Array.v": ["Texture.blue", "Texture.red", "Texture.purple", "Texture.fire"]}},
                                        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
                                        "textures": ["Array.v[q.variant]"], "ignore_lighting": True},
     "controller.render.jjk.dome": {"arrays": {"textures": {"Array.v": [f"Texture.{k_}" for k_ in DOMES]}},
                                        "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
                                        "textures": ["Array.v[q.variant]"], "ignore_lighting": True}}})
-for fx_id, fx_name in (("orb", "Cursed Technique"), ("domain_dome", "Domain Barrier"), ("shrine", "Malevolent Shrine")):
+for fx_id, fx_name in (("orb", "Cursed Technique"), ("domain_dome", "Domain Barrier"), ("shrine", "Malevolent Shrine"),
+                       ("beast", "Auspicious Beast")):
     lang.append(f"entity.jjk:{fx_id}.name={fx_name}")
 
 w(RP / "animations" / "creatures.animation.json", {"format_version": "1.8.0", "animations": anims})

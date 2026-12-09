@@ -26,6 +26,7 @@ import {
 import { hurt, dmgHooks, dmgCaps } from "./combat.js";
 import { MOVES, TECHNIQUES } from "./techniques.js";
 import { NPC_MOVES } from "./npc_moves.js";
+import { noteMove } from "./tech_copy.js";
 import { addXp, gradeOf, fingersOf, G } from "./grades.js";
 import { CLANS, isCurse } from "./clans.js";
 
@@ -62,14 +63,14 @@ export const CAST = {
   nanami: { title: "Ratio", c: "§9", side: "ally", clan: "clanless", tech: "ratio", grade: 4, power: 1.3, spar: 300,
     moves: [["ratio_seven_three", 6], ["ratio_flurry", 4], ["ratio_collapse", 7]],
     lines: ["I hate overtime.", "Strike the 7:3 point. Precisely there.", "Jujutsu is a job. Do it properly and go home."] },
-  mei_mei: { title: "Black Bird Manipulation", c: "§8", side: "ally", clan: "clanless", tech: null, grade: 4, power: 1.3, spar: 300,
-    moves: [["bird_strike", 30], ["axe_cleave", 4.5]],
+  mei_mei: { title: "Black Bird Manipulation", c: "§8", side: "ally", clan: "clanless", tech: "black_bird", grade: 4, power: 1.3, spar: 300,
+    moves: [["bird_crows", 18], ["bird_dive", 30], ["axe_cleave", 4.5], ["bird_murder", 10]],
     lines: ["Money is everything. This spar's free — this time.", "My crows see the whole town.", "Grade 1 is where the real money is."] },
   todo: { title: "Boogie Woogie", c: "§6", side: "ally", clan: "clanless", tech: "boogie", grade: 4, power: 1.3, spar: 350,
     moves: [["boogie_swap", 20], ["clap_barrage", 12], ["black_flash_swap", 20]],
     lines: ["What kind of women are you into?"] },
-  yuta: { title: "Special Grade Sorcerer", c: "§f", side: "ally", clan: "clanless", tech: null, grade: 5, power: 1.5, spar: 800,
-    moves: [["rika", 8], ["speech_blast_away", 10], ["black_flash_strike", 4.5]],
+  yuta: { title: "Special Grade Sorcerer", c: "§f", side: "ally", clan: "sugawara", tech: "copy", grade: 5, power: 1.5, spar: 800,
+    moves: [["rika", 8], ["copy_rika", 16], ["copy_pure_love", 24], ["speech_blast_away", 10], ["black_flash_strike", 4.5], ["copy_mutual_love", 10]],
     lines: ["Rika, don't!", "I'll love you forever, Rika.", "Copying a technique takes a lot of cursed energy. Rika has plenty."] },
   hakari: { title: "Idle Death Gamble", c: "§a", side: "ally", clan: "clanless", tech: "idle_death_gamble", grade: 4, power: 1.3, spar: 400,
     moves: [["gamble_rough", 10], ["gamble_shutter", 10], ["gamble_pachinko", 16], ["idle_death_gamble_domain", 10]],
@@ -267,7 +268,9 @@ export function runMove(e, id, t) {
   const m = MOVES[id];
   if (!m) return false;
   try {
-    return m.run(e) !== false;
+    const ok = m.run(e) !== false;
+    if (ok) noteMove(e, id); // (a player with Copy can copy the cast too)
+    return ok;
   } catch {
     return false;
   }

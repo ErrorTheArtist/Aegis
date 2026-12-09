@@ -229,6 +229,63 @@ export const CINE = {
       { t: 21, id: "ambient.underwater.enter", pitch: 0.8, volume: 1.4 }, { t: 26, id: "random.splash", pitch: 0.5 }, { t: 34, id: "mob.fish.flop" }],
   },
 
+  // Yuta — Authentic Mutual Love: the sign with Rika's ring, Rika rising behind him, a pink-white flash, then from
+  // high above a field of katanas planted in the ground under a grey sky, and a last look at the ring.
+  love: {
+    name: "Authentic Mutual Love", length: 62, victim: 24, fog: "love", fogAt: 22, color: [1, 0.86, 0.95],
+    shots: [
+      { t: 0, name: "1 the sign", pos: [1.3, 0.9, 1.25], look: [0.1, 0, 1.6] },
+      { t: 1, pos: [1.12, 0.7, 1.36], look: [0.05, 0, 1.62], ease: 0.7 },
+      { t: 12, name: "2 Rika behind him", pos: [3.2, -1.2, 0.6], look: [-2, 0, 3] },
+      { t: 13, pos: [2.8, -0.9, 0.75], look: [-2, 0, 3.2], ease: 0.8 },
+      { t: 26, name: "3 the field of katanas", pos: [-5, -5, 6], look: [2, 0, 0.5] },
+      { t: 27, pos: [-6, -2, 7.5], look: [2, 0, 0.3], ease: 1.3 },
+      { t: 46, name: "4 the ring", pos: [1.4, -0.5, 1.4], look: [0, 0, 1.45] },
+      { t: 47, pos: [1.15, -0.4, 1.42], look: [0, 0, 1.45], ease: 0.8 },
+    ],
+    text: [SIGN("§d", "§d領域展開"), { t: 40, title: "§d§lAUTHENTIC MUTUAL LOVE", sub: "§f真贋相愛", stay: 22 }],
+    fades: [{ t: 21, in: 0.1, hold: 0.2, out: 0.6, color: [1, 0.9, 0.96] }],
+    shakes: [{ t: 14, power: 0.25, secs: 0.6 }, { t: 24, power: 0.35, secs: 0.6 }],
+    fx: [
+      { t: 0, id: "glyph", at: [0, 0, 0.05] }, { t: 10, id: "aura", at: [0, 0, 0], color: [1, 0.86, 0.95] },
+      { t: 12, id: "smoke", at: [-1.5, 0, 2.5], size: 2, color: [0.2, 0.18, 0.22] }, { t: 22, id: "flash", at: [1, 0, 1.6], size: 2 },
+      { t: 24, id: "pillar", at: [0, 0, 0], size: 1.4 }, { t: 24, id: "shell", at: [0, 0, 1], vars: { radius: 13 } },
+      { t: 28, id: "slash", at: [3, 2, 0.6], size: 1.2 }, { t: 30, id: "slash", at: [-2, -3, 0.6], size: 1.2 },
+      { t: 32, id: "slash", at: [5, -2, 0.6], size: 1.2 }, { t: 34, id: "slash", at: [-4, 3, 0.6], size: 1.2 },
+      { t: 44, id: "stars", at: [0, 0, 2], vars: { radius: 8 }, color: [1, 0.86, 0.95] },
+    ],
+    sounds: [{ t: 0, id: "beacon.activate", pitch: 1.3 }, { t: 12, id: "mob.warden.roar", pitch: 1.3 }, { t: 21, id: "beacon.power", pitch: 0.8, volume: 1.4 },
+      { t: 26, id: "item.trident.throw", pitch: 0.7 }, { t: 30, id: "item.trident.hit", pitch: 1.4 }],
+  },
+
+  // Kenjaku — Womb Profusion: the sign, the stitches across the forehead, a dark magenta flash, the womb opening wide
+  // round him from below, and the first curses being born at his feet.
+  womb: {
+    name: "Womb Profusion", length: 62, victim: 24, fog: "womb", fogAt: 22, color: [0.86, 0.45, 0.62],
+    shots: [
+      { t: 0, name: "1 the sign", pos: [1.25, -0.85, 1.3], look: [0.1, 0, 1.6] },
+      { t: 1, pos: [1.08, -0.68, 1.38], look: [0.05, 0, 1.62], ease: 0.7 },
+      { t: 14, name: "2 the stitches", pos: [0.9, 0.35, 1.75], look: [0, 0, 1.78] },
+      { t: 15, pos: [0.8, 0.28, 1.76], look: [0, 0, 1.78], ease: 0.5 },
+      { t: 26, name: "3 the womb opens", pos: [-5.5, -4.5, 4.5], look: [1, 0, 1] },
+      { t: 27, pos: [-4, -6, 3.2], look: [1, 0, 1.2], ease: 1.3 },
+      { t: 46, name: "4 curses are born", pos: [2.2, 1.6, 0.9], look: [0, 0, 1.3] },
+      { t: 47, pos: [1.9, 1.3, 1.0], look: [0, 0, 1.35], ease: 0.8 },
+    ],
+    text: [SIGN("§5", "§d領域展開"), { t: 40, title: "§5§lWOMB PROFUSION", sub: "§d胎蔵遍野", stay: 22 }],
+    fades: [{ t: 21, in: 0.08, hold: 0.2, out: 0.6, color: [0.35, 0.05, 0.2] }],
+    shakes: [{ t: 24, power: 0.4, secs: 0.7 }],
+    fx: [
+      { t: 0, id: "glyph", at: [0, 0, 0.05] }, { t: 8, id: "vortex", at: [0, 0, 1], vars: { radius: 2.5 }, color: [0.86, 0.45, 0.62] },
+      { t: 22, id: "flash", at: [1, 0, 1.6], size: 2 }, { t: 24, id: "shell", at: [0, 0, 1], vars: { radius: 12 } },
+      { t: 26, id: "implode", at: [0, 0, 1.5], vars: { radius: 6 } }, { t: 30, id: "smoke", at: [3, 2, 0.4], size: 1.4, color: [0.5, 0.2, 0.35] },
+      { t: 34, id: "blood", at: [-2, -2, 0.6], size: 1.2 }, { t: 46, id: "smoke", at: [1.5, 1, 0.3], size: 1.2, color: [0.3, 0.1, 0.2] },
+      { t: 50, id: "blood", at: [1, 0.5, 0.5] },
+    ],
+    sounds: [{ t: 0, id: "mob.wither.ambient", pitch: 0.7 }, { t: 14, id: "mob.zombie.unfect", pitch: 0.6 }, { t: 21, id: "beacon.power", pitch: 0.5, volume: 1.4 },
+      { t: 26, id: "mob.warden.heartbeat", pitch: 0.8 }, { t: 46, id: "mob.zombie.say", pitch: 0.5 }],
+  },
+
   // Gojo — Hollow Purple: from behind as Blue and Red close in, face to face between them, from the side as they merge
   // in front of him, a purple flash, alongside it as it tears away, and back behind him down the empty path.
   purple: {

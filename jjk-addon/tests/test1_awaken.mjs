@@ -26,12 +26,13 @@ const counts = {};
 for (let i = 0; i < 40000; i++) { const t = Cl.rollTechnique(Cl.rollClan()); counts[t] = (counts[t] || 0) + 1; }
 const pct = (k) => (counts[k] / 400).toFixed(1);
 check("Limitless ~1.5%", Math.abs(counts.limitless / 400 - 1.5) < 0.5, pct("limitless"));
-check("Shrine ~2.4%", Math.abs(counts.shrine / 400 - 2.4) < 0.5, pct("shrine"));
-check("Boogie Woogie ~17%", Math.abs(counts.boogie / 400 - 16.9) < 1.2, pct("boogie"));
-check("Projection Sorcery ~4%", Math.abs(counts.projection / 400 - 4) < 0.7, pct("projection"));
+check("Shrine ~1.2%", Math.abs(counts.shrine / 400 - 1.17) < 0.5, pct("shrine"));
+check("Boogie Woogie ~9.3%", Math.abs(counts.boogie / 400 - 9.32) < 1.2, pct("boogie"));
+check("Projection Sorcery ~3.2%", Math.abs(counts.projection / 400 - 3.24) < 0.7, pct("projection"));
 const T0 = await import("./techniques.mjs");
 const SORCERY = Object.keys(T0.TECHNIQUES).filter((t) => Cl.techChance(t) > 0); // (a curse's own two are never rolled by a sorcerer)
-check("all 14 sorcerer techniques appear", Object.keys(counts).length === 14 && SORCERY.length === 14 && Object.keys(T0.TECHNIQUES).length === 16, JSON.stringify(counts));
+check("all 26 sorcerer techniques appear", Object.keys(counts).length === 26 && SORCERY.length === 26 && Object.keys(T0.TECHNIQUES).length === 28, JSON.stringify(counts));
+check("the rarest is Brain Transplant (~0.8%)", Math.abs(Cl.techChance("brain_transplant") - 0.78) < 0.05 && counts.brain_transplant > 0, pct("brain_transplant"));
 check("techChance adds up to 100%", Math.abs(Object.keys(T0.TECHNIQUES).reduce((s, t) => s + Cl.techChance(t), 0) - 100) < 1e-6);
 for (const t of SORCERY) check(`${t}: rolled as often as techChance says`, Math.abs(counts[t] / 400 - Cl.techChance(t)) < 1.3, `${pct(t)} vs ${Cl.techChance(t).toFixed(2)}`);
 check("rarity text comes from the tables", T0.TECHNIQUES.limitless.rarity.includes("1.5%") && T0.TECHNIQUES.boogie.rarity.includes("Common"), T0.TECHNIQUES.boogie.rarity);

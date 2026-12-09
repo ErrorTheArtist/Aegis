@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:puppet_drumming",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "jjk_puppet_drumming"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§7Gorilla Core: Drumming Beat§r\n§8Puppet Manipulation & Cursed Corpses\n§7A blow that goes through any guard"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "none",
+      "minecraft:cooldown": {
+        "category": "jjk_puppet_drumming",
+        "duration": 0.1
+      }
+    }
+  }
+}

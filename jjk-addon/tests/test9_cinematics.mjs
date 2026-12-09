@@ -17,8 +17,9 @@ const ROOT = process.env.JJK_ROOT;
 // --- the data: one cinematic for each domain, and Hollow Purple's ---------------------------------------------------
 const MOVE = { void: ["limitless", "unlimited_void"], shrine: ["shrine", "malevolent_shrine"], garden: ["ten_shadows", "chimera_shadow_garden"],
   moon: ["projection", "time_cell_moon_palace"], volcano: ["disaster_flames", "iron_mountain"], perfection: ["idle_transfiguration", "self_embodiment"],
-  jackpot: ["idle_death_gamble", "idle_death_gamble_domain"], tides: ["disaster_tides", "horizon_skandha"] };
-check("eight domains, each with a cinematic of its own", Object.keys(D.KINDS).length === 8 && Object.keys(D.KINDS).every((k) => CINE[k] && MOVE[k]), Object.keys(D.KINDS));
+  jackpot: ["idle_death_gamble", "idle_death_gamble_domain"], tides: ["disaster_tides", "horizon_skandha"], love: ["copy", "copy_mutual_love"],
+  womb: ["brain_transplant", "womb_profusion"] };
+check("ten domains, each with a cinematic of its own", Object.keys(D.KINDS).length === 10 && Object.keys(D.KINDS).every((k) => CINE[k] && MOVE[k]), Object.keys(D.KINDS));
 check("…and one for Hollow Purple", !!CINE.purple);
 check("no two cinematics share a shot list", new Set(Object.values(CINE).map((c) => JSON.stringify(c.shots.map((s) => s.pos)))).size === Object.keys(CINE).length);
 const PARTICLES = new Set(["aura", "beam", "blood", "bolt", "burst", "debris", "ember", "fish", "flash", "glyph", "implode", "orb", "pillar", "ring", "shell", "slash",

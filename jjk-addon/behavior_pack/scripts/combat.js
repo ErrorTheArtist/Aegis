@@ -19,13 +19,22 @@ import {
 } from "./core.js";
 import { gradeOf, dmgMult, maxCE, addXp, fingersOf } from "./grades.js";
 import { getCE, setCE, addCE, isHeavenly, statusHooks } from "./energy.js";
-import { clanMelee } from "./clans.js";
+import { clanMelee, clanDamage, clanWard, isCurse } from "./clans.js";
 import { vowMult } from "./vows.js";
 
 export const PVP_SCALE = 0.6; // technique damage against players (fights last longer than one Hollow Purple)
 export const BOSS_CAP = 0.06; // no single hit takes more than 6% of a Special Grade curse's health
 export const BF_MULT = 2.5;
 const BOSSES = new Set(["jjk:finger_bearer", "jjk:mahoraga"]);
+const CURSE_MOBS = /^jjk:(fly_head|lanky_curse|mouth_curse|eye_curse|finger_bearer|[a-z_]*_curse)$/;
+const CURSE_CAST = new Set(["mahito", "jogo", "sukuna", "dagon", "hanami"]);
+// A curse: a curse mob, a Cursed Spirit player, or one of the cast who is a curse (the Abe clan's ward reads it).
+export function isCurseThing(e) {
+  if (!e) return false;
+  if (CURSE_MOBS.test(e.typeId ?? "")) return true;
+  if (isPlayer(e)) return isCurse(e);
+  return e.typeId === "jjk:sorcerer" && CURSE_CAST.has(getProp(e, "who"));
+}
 
 const scripted = new Map(); // target id -> tick of the last technique hit
 const echoes = new Map(); // target id -> { tick, bonus, total }
@@ -50,7 +59,7 @@ export function capBoss(target, amount) {
 // (ignores Infinity); opts.pierce also ignores it (Inverted Spear).
 export function hurt(caster, target, base, opts = {}) {
   if (!canHit(caster, target)) return false;
-  let dmg = base * (opts.flat || !isPlayer(caster) ? 1 : dmgMult(caster));
+  let dmg = base * (opts.flat || !isPlayer(caster) ? 1 : dmgMult(caster) * clanDamage(caster)); // (Fujiwara: +10%)
   for (const f of dmgHooks) {
     try {
       dmg *= f(caster, target) ?? 1;
@@ -59,6 +68,7 @@ export function hurt(caster, target, base, opts = {}) {
     }
   }
   dmg *= vowMult(caster, "dmg") * vowMult(target, "taken"); // Binding Vows
+  if (isCurseThing(caster)) dmg *= clanWard(target); // (Abe: curses hurt you 15% less)
   if (isPlayer(target) && isPlayer(caster)) dmg *= PVP_SCALE;
   if (opts.sure || opts.pierce) suppressInfinity(target, opts.pierce ? 120 : 25);
   dmg = capBoss(target, dmg);
@@ -245,6 +255,11 @@ export function initCombat() {
         fx(hurtEntity.dimension, "jjk:ring", mid(hurtEntity), COLOR.blue, 0.4);
       }
       const atk = damageSource?.damagingEntity;
+      // the Abe clan's ward: a curse's own blow (not a technique: hurt() has already taken it off) hurts 15% less
+      if (isPlayer(hurtEntity) && damage > 0 && atk && !isPlayer(atk) && clanWard(hurtEntity) < 1 && !wasScripted(hurtEntity) && isCurseThing(atk)) {
+        const h = health(hurtEntity);
+        if (h && h.currentValue > 0) h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + damage * (1 - clanWard(hurtEntity))));
+      }
       if (!isPlayer(atk) || damageSource.cause !== "entityAttack") return;
       if (wasScripted(hurtEntity) || isEcho(hurtEntity, damage) || !alive(atk)) return;
       onMelee(atk, hurtEntity, damage);

@@ -13,7 +13,10 @@
         "volcano": "textures/entity/jjk/dome_volcano",
         "perfection": "textures/entity/jjk/dome_perfection",
         "jackpot": "textures/entity/jjk/dome_jackpot",
-        "tides": "textures/entity/jjk/dome_tides"
+        "tides": "textures/entity/jjk/dome_tides",
+        "love": "textures/entity/jjk/dome_love",
+        "womb": "textures/entity/jjk/dome_womb",
+        "curtain": "textures/entity/jjk/dome_curtain"
       },
       "geometry": {
         "default": "geometry.jjk.domain_dome"

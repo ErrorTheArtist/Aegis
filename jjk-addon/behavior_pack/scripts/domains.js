@@ -68,9 +68,18 @@ export const shielded = (d, e) => protectedFrom(d, e); // (sure-hits never touch
 function inside(d, e) {
   return e.dimension?.id === d.dim.id && V.dist(e.location, d.center) <= d.def.radius;
 }
-// Immune to a sure-hit: Heavenly Restriction, a Simple Domain, or standing in your own domain.
+// Immune to a sure-hit: Heavenly Restriction, a Simple Domain, or standing in your own domain (and sureShields:
+// Séance's Heavenly Descent, New Shadow Style's circle).
+export const sureShields = []; // (entity) => true when no sure-hit can find them
 function protectedFrom(d, e) {
   if (isPlayer(e) && (isHeavenly(e) || inSimpleDomain(e))) return true;
+  if (sureShields.some((f) => {
+    try {
+      return f(e) === true;
+    } catch {
+      return false;
+    }
+  })) return true;
   return active.some((o) => o !== d && o.caster.id === e.id && inside(o, e));
 }
 function power(p) {

@@ -86,7 +86,11 @@ TECH_RIM = {"limitless": (90, 200, 255), "shrine": (200, 30, 40), "ten_shadows":
             "blood": (150, 14, 28), "boogie": (240, 160, 40), "universal": (235, 225, 190), "straw_doll": (200, 128, 60),
             "ratio": (206, 186, 128), "projection": (196, 222, 240), "disaster_flames": (236, 104, 30),
             "idle_transfiguration": (96, 130, 200), "idle_death_gamble": (60, 196, 104), "cursed_spirit": (150, 100, 170),
-            "disaster_plants": (96, 176, 72), "disaster_tides": (40, 140, 210), "curse": (150, 30, 60)}
+            "disaster_plants": (96, 176, 72), "disaster_tides": (40, 140, 210), "curse": (150, 30, 60),
+            "copy": (236, 120, 190), "puppet": (156, 162, 176), "tool_manipulation": (120, 204, 120), "construction": (222, 172, 60),
+            "rot": (120, 150, 50), "sound_amplification": (206, 110, 230), "black_bird": (120, 112, 150), "seance": (70, 176, 196),
+            "miracles": (250, 222, 90), "auspicious_beasts": (90, 200, 140), "ice_formation": (150, 222, 250),
+            "brain_transplant": (166, 74, 176)}
 
 
 def i_blue():
@@ -934,19 +938,565 @@ def i_unleash():
     return img
 
 
+
+# --- Copy (Yuta Okkotsu) -------------------------------------------------------
+def i_copy_rika():
+    img, d = badge(TECH_RIM["copy"], (30, 16, 30))
+    d.rectangle((8, 6, 23, 25), fill=(214, 210, 222, 255))                         # Rika's pale head
+    for x in (9, 13, 17, 21):                                                      # her crown of horns
+        poly(d, [(x - 1, 7), (x + 1, 7), (x, 3)], (236, 230, 214))
+    d.rectangle((10, 10, 14, 14), fill=(250, 250, 250, 255))                        # two great eyes
+    d.rectangle((17, 10, 21, 14), fill=(250, 250, 250, 255))
+    d.rectangle((12, 12, 13, 13), fill=(24, 10, 22, 255))
+    d.rectangle((18, 12, 19, 13), fill=(24, 10, 22, 255))
+    d.rectangle((9, 17, 22, 23), fill=(50, 8, 20, 255))                             # the grin
+    for x in range(9, 22, 2):
+        d.rectangle((x, 17, x, 18), fill=(244, 240, 226, 255))
+        d.rectangle((x + 1, 22, x + 1, 23), fill=(244, 240, 226, 255))
+    return img
+
+
+def i_copy_mimic():
+    img, d = badge(TECH_RIM["copy"])
+    d.ellipse((7, 9, 25, 27), outline=(214, 220, 232, 255), width=3)              # the ring
+    d.ellipse((13, 5, 19, 11), fill=(255, 150, 210, 255))                           # its stone
+    d.point((14, 6), fill=(255, 255, 255, 255))
+    poly(d, [(11, 17), (15, 14), (15, 20)], (255, 190, 230))                        # mirrored arrows: what you saw, used back
+    poly(d, [(21, 17), (17, 14), (17, 20)], (255, 190, 230))
+    return img
+
+
+def i_copy_pure_love():
+    img, d = badge(TECH_RIM["copy"], (30, 10, 26))
+    poly(d, [(6, 22), (26, 5), (29, 9), (10, 26)], (255, 150, 210))                  # the beam
+    poly(d, [(8, 22), (26, 7), (27, 8), (10, 24)], (255, 240, 250))
+    for cx, cy in ((9, 21), (12, 21)):                                             # a heart where it starts
+        d.ellipse((cx - 3, cy - 3, cx + 2, cy + 2), fill=(250, 90, 160, 255))
+    poly(d, [(6, 21), (15, 21), (10, 27)], (250, 90, 160))
+    return img
+
+
+def i_mutual_love():
+    img, d = badge(TECH_RIM["copy"], (150, 136, 150))
+    d.chord((3, 3, 29, 29), 0, 180, fill=(96, 84, 96, 255))                        # the field
+    for x, top in ((8, 9), (13, 6), (19, 8), (24, 11)):                            # katanas standing in it
+        line(d, [(x, top), (x, 23)], (220, 216, 230))
+        line(d, [(x - 2, top + 4), (x + 2, top + 4)], (150, 110, 60))
+        d.point((x, top), fill=(255, 255, 255, 255))
+    d.ellipse((14, 16, 18, 20), fill=(255, 150, 210, 255))                          # the ring at its heart
+    return img
+
+
+# --- Puppet Manipulation & Cursed Corpses ---------------------------------------
+def i_puppet_corpses():
+    img, d = badge(TECH_RIM["puppet"], (30, 26, 30))
+    for x in (7, 22):                                                              # round ears
+        d.ellipse((x, 5, x + 5, 10), fill=(160, 118, 84, 255))
+    d.ellipse((7, 7, 26, 26), fill=(160, 118, 84, 255))                            # a stitched plush head
+    d.ellipse((11, 17, 21, 25), fill=(220, 190, 150, 255))
+    d.rectangle((11, 12, 13, 14), fill=(20, 18, 22, 255))                           # button eyes
+    d.rectangle((19, 12, 21, 14), fill=(20, 18, 22, 255))
+    d.rectangle((15, 18, 17, 19), fill=(70, 50, 40, 255))
+    line(d, [(13, 22), (19, 22)], (60, 40, 34))
+    for x in (14, 16, 18):
+        line(d, [(x, 21), (x, 23)], (60, 40, 34))
+    return img
+
+
+def i_ultra_cannon():
+    img, d = badge(TECH_RIM["puppet"], (20, 22, 30))
+    poly(d, [(5, 18), (13, 13), (16, 18), (8, 23)], (150, 156, 170))                # the arm cannon
+    d.ellipse((11, 12, 18, 19), fill=(90, 96, 110, 255))
+    d.ellipse((13, 14, 16, 17), fill=(120, 220, 255, 255))
+    poly(d, [(15, 13), (28, 6), (29, 10), (17, 18)], (120, 220, 255))               # its beam
+    poly(d, [(16, 14), (28, 8), (28, 9), (17, 16)], (240, 252, 255))
+    return img
+
+
+def i_drumming():
+    img, d = badge(TECH_RIM["puppet"], (30, 24, 20))
+    d.rounded_rectangle((8, 10, 22, 22), 3, fill=(120, 110, 104, 255))             # a gorilla's fist
+    for y in (12, 16, 20):
+        line(d, [(9, y), (17, y)], (80, 72, 70))
+    d.rectangle((19, 12, 22, 20), fill=(140, 130, 124, 255))
+    for r in (3, 6):                                                               # the beat landing
+        d.arc((22 - r, 16 - r * 2, 26 + r, 16 + r * 2), -70, 70, fill=(255, 230, 160, 255))
+    return img
+
+
+def i_absolute_mode():
+    img, d = badge(TECH_RIM["puppet"], (14, 16, 24))
+    d.rectangle((8, 7, 24, 23), fill=(176, 182, 196, 255))                         # Mechamaru's armoured head
+    d.rectangle((8, 7, 24, 9), fill=(210, 214, 226, 255))
+    d.rectangle((10, 13, 22, 16), fill=(30, 30, 40, 255))                           # the visor
+    d.rectangle((14, 13, 18, 16), fill=(255, 60, 60, 255))                          # one red eye
+    d.point((15, 14), fill=(255, 220, 220, 255))
+    for x in (11, 16, 21):
+        line(d, [(x, 19), (x, 22)], (110, 116, 130))
+    poly(d, [(6, 25), (26, 25), (24, 28), (8, 28)], (120, 220, 255))                # hovering on its jets
+    return img
+
+
+# --- Tool Manipulation ---------------------------------------------------------
+def i_broom():
+    img, d = badge(TECH_RIM["tool_manipulation"])
+    line(d, [(7, 25), (24, 8)], (150, 104, 60), 2)                                  # the handle
+    poly(d, [(19, 13), (26, 6), (29, 9), (23, 16)], (230, 200, 100))                # the bristles... flying handle-first
+    line(d, [(4, 20), (9, 18)], (200, 255, 200))                                    # speed lines
+    line(d, [(6, 24), (11, 22)], (200, 255, 200))
+    line(d, [(4, 15), (8, 14)], (200, 255, 200))
+    return img
+
+
+def i_wind_scythe():
+    img, d = badge(TECH_RIM["tool_manipulation"], (16, 30, 20))
+    d.arc((5, 5, 27, 27), 200, 340, fill=(220, 255, 220, 255), width=3)            # a crescent of wind
+    d.arc((8, 8, 24, 24), 210, 330, fill=(150, 230, 150, 255), width=1)
+    line(d, [(8, 22), (14, 19)], (180, 240, 180))
+    line(d, [(18, 22), (24, 19)], (180, 240, 180))
+    return img
+
+
+def i_gale():
+    img, d = badge(TECH_RIM["tool_manipulation"], (16, 30, 20))
+    for y, r in ((10, 5), (16, 7), (22, 5)):                                       # gusts curling off
+        line(d, [(5, y), (20, y)], (220, 255, 220))
+        d.arc((20 - r, y - r * 2 + r, 20 + r, y + r), 270, 90, fill=(220, 255, 220, 255))
+    return img
+
+
+def i_tempest():
+    img, d = badge(TECH_RIM["tool_manipulation"], (20, 30, 24))
+    for i, (wd, y) in enumerate(((18, 7), (14, 11), (11, 15), (8, 19), (5, 23))):   # the funnel of a tornado
+        line(d, [(16 - wd // 2 + i, y), (16 + wd // 2 + i, y)], (220, 255, 220) if i % 2 == 0 else (150, 220, 150), 2)
+    d.point((22, 26), fill=(220, 255, 220, 255))
+    return img
+
+
+# --- Construction --------------------------------------------------------------
+def bullet(d, x, y, col=(250, 210, 100)):
+    d.rectangle((x, y, x + 6, y + 3), fill=(190, 140, 50, 255))
+    d.ellipse((x + 4, y, x + 9, y + 3), fill=col + (255,))
+
+
+def i_construct_bullet():
+    img, d = badge(TECH_RIM["construction"])
+    bullet(d, 11, 14)
+    for y in (13, 16, 19):
+        line(d, [(4, y), (9, y)], (255, 240, 190))
+    return img
+
+
+def i_barrier_plate():
+    img, d = badge(TECH_RIM["construction"], (30, 24, 14))
+    pts = [(16 + 10 * math.cos(a * math.pi / 3 + math.pi / 6), 16 + 10 * math.sin(a * math.pi / 3 + math.pi / 6)) for a in range(6)]
+    poly(d, pts, (222, 172, 60))                                                   # a hexagonal plate
+    pts2 = [(16 + 7 * math.cos(a * math.pi / 3 + math.pi / 6), 16 + 7 * math.sin(a * math.pi / 3 + math.pi / 6)) for a in range(6)]
+    poly(d, pts2, (255, 226, 140))
+    line(d, [(12, 12), (15, 10)], (255, 255, 230))
+    return img
+
+
+def i_six_shot():
+    img, d = badge(TECH_RIM["construction"])
+    for k, (x, y) in enumerate(((6, 7), (12, 10), (7, 15), (13, 18), (8, 22), (17, 14))):   # six rounds in flight
+        bullet(d, x, y)
+    return img
+
+
+def i_last_construction():
+    img, d = badge(TECH_RIM["construction"], (24, 18, 10))
+    poly(d, [(6, 26), (24, 8), (27, 5), (25, 10), (8, 28)], (240, 244, 255))        # a perfect blade
+    line(d, [(8, 26), (25, 8)], (200, 206, 220))
+    line(d, [(5, 22), (11, 28)], (222, 172, 60), 2)                                 # its guard
+    for x, y in ((22, 20), (11, 9), (26, 14)):                                     # gleams
+        line(d, [(x - 2, y), (x + 2, y)], (255, 250, 200))
+        line(d, [(x, y - 2), (x, y + 2)], (255, 250, 200))
+    return img
+
+
+# --- Rot Technique -------------------------------------------------------------
+def i_rot_blood():
+    img, d = badge(TECH_RIM["rot"], (20, 24, 10))
+    drop(d, 14, 16, 8, (70, 90, 20))
+    d.ellipse((12, 14, 15, 17), fill=(150, 180, 60, 255))
+    for x, y in ((22, 10), (24, 19), (20, 24)):                                    # bubbles of rot
+        d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(170, 200, 80, 255))
+    return img
+
+
+def i_wing_king():
+    img, d = badge(TECH_RIM["rot"], (20, 22, 14))
+    d.ellipse((5, 8, 15, 15), fill=(190, 210, 170, 200))                            # wings
+    d.ellipse((17, 8, 27, 15), fill=(190, 210, 170, 200))
+    d.ellipse((13, 10, 19, 24), fill=(60, 74, 30, 255))                             # a blood insect
+    d.ellipse((14, 7, 18, 11), fill=(90, 20, 24, 255))
+    d.point((15, 8), fill=(255, 80, 80, 255))
+    d.point((17, 8), fill=(255, 80, 80, 255))
+    for y in (15, 18, 21):
+        line(d, [(14, y), (18, y)], (100, 120, 40))
+    return img
+
+
+def i_decay():
+    img, d = badge(TECH_RIM["rot"], (16, 20, 10))
+    d.ellipse((8, 5, 24, 20), fill=(200, 206, 160, 255))                            # a rotting skull
+    d.rectangle((11, 17, 21, 23), fill=(200, 206, 160, 255))
+    d.ellipse((10, 10, 15, 15), fill=(30, 40, 10, 255))
+    d.ellipse((17, 10, 22, 15), fill=(30, 40, 10, 255))
+    for x in (12, 15, 18):
+        line(d, [(x, 20), (x, 23)], (60, 70, 30))
+    for x, ln in ((9, 5), (20, 7), (23, 4)):                                       # and it drips
+        line(d, [(x, 16), (x, 16 + ln)], (110, 140, 40), 2)
+    return img
+
+
+def i_corrosion():
+    img, d = badge(TECH_RIM["rot"], (14, 18, 8))
+    d.ellipse((5, 16, 27, 27), fill=(70, 96, 20, 255))                              # a pool of rot
+    for cx, cy, r in ((10, 13, 4), (17, 10, 5), (23, 14, 3), (14, 19, 3)):         # boiling up
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(130, 170, 50, 255))
+        d.point((cx - r // 2, cy - r // 2), fill=(220, 240, 160, 255))
+    return img
+
+
+# --- Sound Amplification -------------------------------------------------------
+def i_riff():
+    img, d = badge(TECH_RIM["sound_amplification"], (24, 12, 30))
+    pts = [(4 + x, 16 + math.sin(x * 0.8) * (2 + x * 0.25)) for x in range(25)]     # a rising sound wave
+    line(d, pts, (240, 190, 255), 2)
+    return img
+
+
+def i_feedback():
+    img, d = badge(TECH_RIM["sound_amplification"], (24, 12, 30))
+    d.rectangle((6, 12, 10, 20), fill=(200, 200, 210, 255))                         # a speaker
+    poly(d, [(10, 12), (15, 7), (15, 25), (10, 20)], (170, 170, 186))
+    for r in (4, 8, 12):                                                           # and what comes out
+        d.arc((15 - r, 16 - r, 15 + r, 16 + r), -50, 50, fill=(240, 190, 255, 255), width=1)
+    return img
+
+
+def i_resonant():
+    img, d = badge(TECH_RIM["sound_amplification"], (20, 8, 26))
+    for r, c in ((11, (140, 60, 170)), (8, (200, 110, 230)), (5, (240, 190, 255)), (2, (255, 255, 255))):
+        d.ellipse((16 - r, 16 - r, 16 + r, 16 + r), outline=c + (255,), width=2)
+    return img
+
+
+def i_encore():
+    img, d = badge(TECH_RIM["sound_amplification"], (20, 8, 26))
+    d.ellipse((7, 18, 14, 24), fill=(250, 220, 255, 255))                           # a music note
+    d.ellipse((17, 15, 24, 21), fill=(250, 220, 255, 255))
+    line(d, [(13, 21), (13, 7)], (250, 220, 255), 2)
+    line(d, [(23, 18), (23, 5)], (250, 220, 255), 2)
+    poly(d, [(13, 7), (24, 4), (24, 8), (13, 11)], (250, 220, 255))
+    for x, y in ((5, 9), (27, 12), (27, 24)):                                      # bursting
+        line(d, [(x - 1, y), (x + 1, y)], (255, 255, 160))
+        line(d, [(x, y - 1), (x, y + 1)], (255, 255, 160))
+    return img
+
+
+# --- Black Bird Manipulation (Mei Mei) -----------------------------------------
+def crow_shape(d, cx, cy, s, col=(16, 14, 22)):
+    poly(d, [(cx - 5 * s, cy - 1 * s), (cx, cy + 1 * s), (cx + 5 * s, cy - 1 * s), (cx + 2 * s, cy + 2 * s), (cx, cy + 3 * s),
+             (cx - 2 * s, cy + 2 * s)], col)
+    d.ellipse((cx - 1.4 * s, cy - 0.2 * s, cx + 1.4 * s, cy + 2.6 * s), fill=col + (255,))
+
+
+def i_crows():
+    img, d = badge(TECH_RIM["black_bird"], (170, 170, 190))
+    crow_shape(d, 11, 10, 1.1)
+    crow_shape(d, 21, 13, 1.3)
+    crow_shape(d, 13, 21, 1.0)
+    return img
+
+
+def i_crows_eye():
+    img, d = badge(TECH_RIM["black_bird"], (40, 36, 52))
+    d.ellipse((6, 7, 26, 25), fill=(16, 14, 22, 255))                               # a crow's head
+    poly(d, [(6, 17), (1, 19), (7, 20)], (70, 66, 60))                              # its beak
+    d.ellipse((12, 11, 20, 19), fill=(250, 200, 60, 255))                           # the eye that sees for you
+    d.ellipse((15, 13, 18, 17), fill=(20, 10, 10, 255))
+    d.point((14, 12), fill=(255, 255, 255, 255))
+    return img
+
+
+def i_bird_strike():
+    img, d = badge(TECH_RIM["black_bird"], (170, 170, 190))
+    for k in range(3):                                                             # its trail
+        line(d, [(5 + k * 3, 5 + k * 2), (13 + k * 3, 13 + k * 2)], (255, 240, 200))
+    poly(d, [(14, 12), (27, 25), (18, 23), (24, 27), (12, 21), (10, 15)], (16, 14, 22))   # a crow diving
+    d.point((24, 24), fill=(250, 200, 60, 255))
+    return img
+
+
+def i_murder():
+    img, d = badge(TECH_RIM["black_bird"], (110, 20, 30))
+    d.ellipse((12, 12, 20, 20), fill=(200, 40, 40, 255))
+    for a in range(7):                                                             # a whole flock wheeling round
+        ang = a * 2 * math.pi / 7
+        crow_shape(d, 16 + math.cos(ang) * 9, 15 + math.sin(ang) * 9, 0.7)
+    return img
+
+
+# --- Séance --------------------------------------------------------------------
+def ghost(d, cx, cy, s, col):
+    d.ellipse((cx - 4 * s, cy - 5 * s, cx + 4 * s, cy + 3 * s), fill=col + (255,))
+    poly(d, [(cx - 4 * s, cy), (cx + 4 * s, cy), (cx + 3 * s, cy + 6 * s), (cx + 1 * s, cy + 4 * s), (cx - 1 * s, cy + 6 * s),
+             (cx - 3 * s, cy + 4 * s)], col)
+    d.rectangle((cx - 2 * s, cy - 2 * s, cx - 1 * s, cy - 1 * s), fill=(20, 40, 50, 255))
+    d.rectangle((cx + 1 * s, cy - 2 * s, cx + 2 * s, cy - 1 * s), fill=(20, 40, 50, 255))
+
+
+def i_possession():
+    img, d = badge(TECH_RIM["seance"], (14, 30, 36))
+    d.ellipse((12, 14, 20, 22), fill=(220, 180, 150, 255))                          # a body...
+    d.rectangle((11, 21, 21, 28), fill=(60, 60, 80, 255))
+    ghost(d, 18, 11, 1.1, (170, 240, 250))                                         # ...and the spirit sinking into it
+    return img
+
+
+def i_spirit_hand():
+    img, d = badge(TECH_RIM["seance"], (10, 26, 32))
+    col = (170, 240, 250)
+    d.rounded_rectangle((10, 15, 22, 26), 3, fill=col + (255,))                     # a grasping hand of the dead
+    for k, x in enumerate((10, 13, 16, 19)):
+        d.rectangle((x, 6 + (k in (0, 3)) * 2, x + 2, 16), fill=col + (255,))
+    poly(d, [(22, 18), (27, 13), (28, 15), (22, 22)], col)
+    line(d, [(12, 27), (12, 30)], (90, 170, 190))
+    line(d, [(20, 27), (20, 30)], (90, 170, 190))
+    return img
+
+
+def i_descent():
+    img, d = badge(TECH_RIM["seance"], (20, 30, 40))
+    poly(d, [(12, 3), (20, 3), (25, 28), (7, 28)], (255, 240, 180, 120))            # light falling from heaven
+    d.ellipse((12, 6, 20, 9), outline=(255, 230, 120, 255))                         # a halo
+    d.ellipse((13, 10, 19, 16), fill=(230, 220, 200, 255))
+    d.rectangle((12, 16, 20, 26), fill=(240, 236, 226, 255))
+    return img
+
+
+def i_dead_army():
+    img, d = badge(TECH_RIM["seance"], (10, 22, 28))
+    ghost(d, 9, 12, 0.9, (120, 200, 210))
+    ghost(d, 23, 12, 0.9, (120, 200, 210))
+    ghost(d, 16, 16, 1.2, (180, 245, 250))
+    return img
+
+
+# --- Miracles ------------------------------------------------------------------
+def star(d, cx, cy, r, col, points=5):
+    pts = []
+    for k in range(points * 2):
+        rr = r if k % 2 == 0 else r * 0.45
+        a = -math.pi / 2 + k * math.pi / points
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    poly(d, pts, col)
+
+
+def i_luck():
+    img, d = badge(TECH_RIM["miracles"], (16, 30, 16))
+    for dx, dy in ((-4, -4), (4, -4), (-4, 4), (4, 4)):                            # a four-leaf clover
+        d.ellipse((16 + dx - 4, 15 + dy - 4, 16 + dx + 4, 15 + dy + 4), fill=(90, 200, 80, 255))
+    d.ellipse((13, 12, 19, 18), fill=(120, 230, 100, 255))
+    line(d, [(17, 19), (21, 27)], (70, 150, 60), 2)
+    return img
+
+
+def i_blessings():
+    img, d = badge(TECH_RIM["miracles"], (40, 34, 14))
+    for k, x in enumerate((8, 16, 24)):                                            # blessings counted, one by one
+        star(d, x, 16, 4.5, (255, 236, 120) if k < 2 else (130, 120, 70))
+    return img
+
+
+def i_small_miracle():
+    img, d = badge(TECH_RIM["miracles"], (40, 34, 14))
+    star(d, 16, 16, 9, (255, 236, 120), points=4)
+    star(d, 16, 16, 4, (255, 255, 230), points=4)
+    return img
+
+
+def i_grand_miracle():
+    img, d = badge(TECH_RIM["miracles"], (60, 50, 16))
+    for a in range(12):                                                            # rays
+        ang = a * math.pi / 6
+        line(d, [(16 + math.cos(ang) * 7, 16 + math.sin(ang) * 7), (16 + math.cos(ang) * 12, 16 + math.sin(ang) * 12)], (255, 250, 200))
+    star(d, 16, 16, 9, (255, 220, 90))
+    star(d, 16, 16, 4, (255, 255, 240))
+    return img
+
+
+# --- Auspicious Beasts Summon --------------------------------------------------
+def i_kaichi():
+    img, d = badge(TECH_RIM["auspicious_beasts"], (24, 30, 20))
+    d.ellipse((5, 8, 22, 25), fill=(120, 60, 30, 255))                              # the mane
+    d.ellipse((9, 11, 21, 24), fill=(196, 150, 70, 255))                            # the head
+    d.rectangle((17, 17, 25, 22), fill=(236, 214, 160, 255))                        # its muzzle
+    d.point((14, 15), fill=(30, 16, 10, 255))
+    poly(d, [(14, 10), (17, 9), (27, 3), (19, 11)], (240, 232, 210))                 # one great horn
+    return img
+
+
+def i_reiki():
+    img, d = badge(TECH_RIM["auspicious_beasts"], (14, 26, 22))
+    d.ellipse((6, 8, 24, 24), fill=(40, 64, 58, 255))                               # a tortoise, from above
+    for cx, cy in ((15, 16), (11, 12), (19, 12), (11, 20), (19, 20)):
+        d.rectangle((cx - 2, cy - 2, cx + 2, cy + 2), outline=(150, 220, 200, 255))
+    d.ellipse((22, 13, 28, 19), fill=(70, 110, 96, 255))                            # its head
+    for x, y in ((7, 8), (21, 7), (7, 22), (21, 23)):
+        d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(70, 110, 96, 255))
+    return img
+
+
+def i_kirin():
+    img, d = badge(TECH_RIM["auspicious_beasts"], (30, 24, 10))
+    d.ellipse((10, 12, 22, 24), fill=(238, 196, 90, 255))                           # a golden head
+    d.rectangle((13, 20, 19, 27), fill=(252, 236, 190, 255))
+    for side in (-1, 1):                                                           # antlers
+        x0 = 16 + side * 4
+        line(d, [(x0, 13), (x0 + side * 2, 5)], (250, 244, 220), 2)
+        line(d, [(x0 + side * 1, 9), (x0 + side * 5, 7)], (250, 244, 220))
+    d.point((13, 17), fill=(10, 20, 40, 255))
+    d.point((19, 17), fill=(10, 20, 40, 255))
+    poly(d, [(9, 15), (5, 12), (8, 19)], (255, 120, 50))                              # a flame for a mane
+    return img
+
+
+def i_ryu():
+    img, d = badge(TECH_RIM["auspicious_beasts"], (10, 24, 30))
+    pts = [(6 + k, 22 - math.sin(k * 0.35) * 7) for k in range(18)]                 # the dragon's coiling body
+    line(d, pts, (60, 140, 170), 4)
+    line(d, [(p[0], p[1] - 2) for p in pts[::2]], (230, 90, 60))                     # its spine fin
+    d.ellipse((21, 10, 28, 17), fill=(60, 140, 170, 255))                           # its head
+    line(d, [(26, 11), (29, 7)], (240, 230, 200))
+    d.point((25, 13), fill=(255, 230, 90, 255))
+    return img
+
+
+# --- Ice Formation -------------------------------------------------------------
+def i_frost_calm():
+    img, d = badge(TECH_RIM["ice_formation"], (14, 26, 40))
+    for a in range(3):                                                             # a snowflake
+        ang = a * math.pi / 3
+        dx, dy = math.cos(ang) * 10, math.sin(ang) * 10
+        line(d, [(16 - dx, 16 - dy), (16 + dx, 16 + dy)], (230, 248, 255), 2)
+    for a in range(6):
+        ang = a * math.pi / 3
+        x, y = 16 + math.cos(ang) * 6, 16 + math.sin(ang) * 6
+        line(d, [(x, y), (x + math.cos(ang + 0.8) * 3, y + math.sin(ang + 0.8) * 3)], (180, 230, 255))
+    return img
+
+
+def i_ice_fall():
+    img, d = badge(TECH_RIM["ice_formation"], (14, 26, 40))
+    for x0, h in ((6, 9), (12, 15), (19, 18), (25, 11)):                           # spikes bursting up in a line
+        poly(d, [(x0 - 3, 26), (x0 + 3, 26), (x0 + 1, 26 - h)], (180, 230, 255))
+        line(d, [(x0, 26), (x0 + 1, 26 - h + 2)], (240, 252, 255))
+    return img
+
+
+def i_ice_spears():
+    img, d = badge(TECH_RIM["ice_formation"], (14, 26, 40))
+    for k, (x, y) in enumerate(((5, 12), (8, 19), (12, 8))):                       # spears flying at the target
+        poly(d, [(x, y), (x + 14, y + 6), (x + 15, y + 8), (x + 1, y + 2)], (200, 240, 255))
+        line(d, [(x + 14, y + 6), (x + 17, y + 8)], (255, 255, 255))
+    return img
+
+
+def i_absolute_zero():
+    img, d = badge(TECH_RIM["ice_formation"], (200, 236, 255))
+    poly(d, [(16, 3), (25, 12), (22, 27), (10, 27), (7, 12)], (120, 200, 240))      # a block of ice
+    poly(d, [(16, 6), (22, 13), (16, 24)], (220, 246, 255))
+    line(d, [(16, 3), (16, 27)], (90, 170, 220))
+    return img
+
+
+# --- Brain Transplant (Kenjaku) ------------------------------------------------
+def i_anti_gravity():
+    img, d = badge(TECH_RIM["brain_transplant"], (24, 10, 30))
+    d.rounded_rectangle((9, 16, 23, 24), 2, fill=(130, 120, 110, 255))             # a stone, floating
+    d.rectangle((10, 17, 22, 18), fill=(170, 160, 150, 255))
+    for x in (8, 16, 24):                                                          # and falling upward
+        poly(d, [(x - 3, 10), (x + 3, 10), (x, 5)], (230, 180, 255))
+        line(d, [(x, 10), (x, 13)], (230, 180, 255))
+    return img
+
+
+def i_borrowed_body():
+    img, d = badge(TECH_RIM["brain_transplant"], (30, 16, 30))
+    d.ellipse((7, 5, 25, 27), fill=(226, 196, 170, 255))                            # a borrowed face...
+    line(d, [(7, 12), (25, 12)], (90, 30, 40), 1)                                   # ...stitched across the brow
+    for x in range(9, 25, 3):
+        line(d, [(x, 10), (x + 1, 14)], (90, 30, 40))
+    d.rectangle((11, 16, 13, 17), fill=(40, 30, 30, 255))
+    d.rectangle((19, 16, 21, 17), fill=(40, 30, 30, 255))
+    line(d, [(13, 22), (19, 22)], (120, 60, 60))
+    return img
+
+
+def i_gravity_crush():
+    img, d = badge(TECH_RIM["brain_transplant"], (20, 8, 26))
+    poly(d, [(10, 4), (22, 4), (22, 12), (26, 12), (16, 21), (6, 12), (10, 12)], (200, 130, 230))   # gravity, pressing down
+    line(d, [(4, 24), (28, 24)], (130, 110, 100), 2)
+    for x0 in (9, 16, 23):                                                         # the ground giving way
+        line(d, [(x0, 24), (x0 - 2, 28)], (60, 40, 50))
+    return img
+
+
+def i_womb_profusion():
+    img, d = badge(TECH_RIM["brain_transplant"], (80, 12, 30))
+    for k in range(40):                                                            # veins of the womb
+        a = k * 0.5
+        d.point((int(16 + math.cos(a) * (3 + k * 0.28)), int(16 + math.sin(a) * (3 + k * 0.28))), fill=(140, 30, 54, 255))
+    for cx, cy in ((10, 11), (22, 12), (16, 22)):                                  # curses opening their eyes
+        d.ellipse((cx - 3, cy - 2, cx + 3, cy + 2), fill=(226, 214, 200, 255))
+        d.rectangle((cx - 1, cy - 1, cx, cy + 1), fill=(30, 4, 10, 255))
+    return img
+
+
+# --- Barrier techniques anyone can learn ---------------------------------------
+def i_curtain():
+    img, d = badge(TECH_RIM["universal"], (120, 140, 170))
+    d.pieslice((4, 6, 28, 34), 180, 360, fill=(10, 10, 14, 255))                    # the black dome coming down
+    d.arc((4, 6, 28, 34), 200, 340, fill=(70, 70, 96, 255))
+    for x in (9, 16, 23):                                                          # still pouring from the sky
+        line(d, [(x, 3), (x, 9)], (10, 10, 14), 2)
+    line(d, [(4, 20), (28, 20)], (60, 70, 60))
+    return img
+
+
+def i_new_shadow_style():
+    img, d = badge(TECH_RIM["universal"], (24, 22, 30))
+    d.ellipse((4, 18, 28, 28), outline=(200, 220, 255, 255))                        # the circle drawn round you
+    line(d, [(5, 16), (18, 12)], (150, 44, 44), 3)                                 # a sheathed sword...
+    line(d, [(19, 11), (28, 8)], (236, 240, 250), 2)                               # ...its blade just leaving the scabbard
+    line(d, [(17, 9), (18, 14)], (230, 196, 90), 2)                                # the guard
+    line(d, [(20, 13), (27, 15)], (200, 220, 255))                                 # the cut it's about to make
+    return img
+
+
 # ---------------------------------------------------------------------------
 # What every item is
 # ---------------------------------------------------------------------------
 TECH_COL = {"limitless": "§b", "shrine": "§c", "ten_shadows": "§5", "cursed_speech": "§3", "blood": "§4", "boogie": "§6",
             "heavenly": "§e", "universal": "§f", "straw_doll": "§6", "ratio": "§9", "projection": "§f", "disaster_flames": "§6",
             "idle_transfiguration": "§9", "idle_death_gamble": "§a", "cursed_spirit": "§d", "disaster_plants": "§2", "disaster_tides": "§3",
-            "curse": "§4"}
+            "curse": "§4", "barrier": "§f", "copy": "§d", "puppet": "§7", "tool_manipulation": "§a", "construction": "§6", "rot": "§2",
+            "sound_amplification": "§d", "black_bird": "§8", "seance": "§3", "miracles": "§e", "auspicious_beasts": "§a",
+            "ice_formation": "§b", "brain_transplant": "§5"}
 TECH_NAME = {"limitless": "Limitless", "shrine": "Shrine", "ten_shadows": "Ten Shadows", "cursed_speech": "Cursed Speech",
              "blood": "Blood Manipulation", "boogie": "Boogie Woogie", "heavenly": "Heavenly Restriction", "universal": "Jujutsu",
              "straw_doll": "Straw Doll", "ratio": "Ratio", "projection": "Projection Sorcery", "disaster_flames": "Disaster Flames",
              "idle_transfiguration": "Idle Transfiguration", "idle_death_gamble": "Idle Death Gamble",
              "cursed_spirit": "Cursed Spirit Manipulation", "disaster_plants": "Disaster Plants", "disaster_tides": "Disaster Tides",
-             "curse": "Cursed Spirit"}
+             "curse": "Cursed Spirit", "copy": "Copy", "puppet": "Puppet Manipulation & Cursed Corpses",
+             "tool_manipulation": "Tool Manipulation", "construction": "Construction", "rot": "Rot Technique",
+             "sound_amplification": "Sound Amplification", "black_bird": "Black Bird Manipulation", "seance": "Séance",
+             "miracles": "Miracles", "auspicious_beasts": "Auspicious Beasts Summon", "ice_formation": "Ice Formation",
+             "brain_transplant": "Brain Transplant", "barrier": "Barrier Technique"}
 MOVES = {  # id: (name, technique, line of lore, icon)
     "blue": ("Blue", "limitless", "Pulls everything to a point ahead and crushes it", i_blue),
     "red": ("Red", "limitless", "A blast of repulsion that hurls enemies away", i_red),
@@ -1019,6 +1569,57 @@ MOVES = {  # id: (name, technique, line of lore, icon)
     "curse_devour": ("Devour", "curse", "Eat a weakened curse and grow", i_devour),
     "curse_terror": ("Terror", "curse", "Let loose the fear you're made of", i_terror),
     "curse_unleash": ("Curse Unleashed", "curse", "Strength, speed and a body of cursed energy", i_unleash),
+    "copy_rika": ("Rika", "copy", "The Queen of Curses fights beside you", i_copy_rika),
+    "copy_mimic": ("Copy", "copy", "Use the last technique you saw nearby", i_copy_mimic),
+    "copy_pure_love": ("Pure Love Beam", "copy", "Rika's love as a beam that pierces Infinity", i_copy_pure_love),
+    "copy_mutual_love": ("Domain Expansion: Authentic Mutual Love", "copy", "A field of swords: Rika strikes with what you copied",
+                         i_mutual_love),
+    "puppet_corpses": ("Cursed Corpses", "puppet", "Two stitched fighters for 30 s", i_puppet_corpses),
+    "puppet_ultra_cannon": ("Ultra Cannon", "puppet", "A cannon beam down a long line", i_ultra_cannon),
+    "puppet_drumming": ("Gorilla Core: Drumming Beat", "puppet", "A blow that goes through any guard", i_drumming),
+    "puppet_absolute": ("Ultimate Mechamaru: Absolute Mode", "puppet", "Hover, armoured, raining cannon fire", i_absolute_mode),
+    "tool_broom": ("Broom Flight", "tool_manipulation", "Fly wherever you look for 8 s", i_broom),
+    "tool_wind_scythe": ("Wind Scythe", "tool_manipulation", "A crescent of wind that cuts and pushes", i_wind_scythe),
+    "tool_gale": ("Gale Burst", "tool_manipulation", "A blast of wind that throws them far", i_gale),
+    "tool_tempest": ("Maximum: Tempest", "tool_manipulation", "A tornado that drags them in and spits them out", i_tempest),
+    "construct_bullet": ("Constructed Bullet", "construction", "A round made from nothing, where you aim", i_construct_bullet),
+    "construct_plate": ("Barrier Plate", "construction", "Constructed armour: extra health", i_barrier_plate),
+    "construct_barrage": ("Six-Shot Barrage", "construction", "Six rounds in a second", i_six_shot),
+    "construct_last_creation": ("Last Construction", "construction", "A third of your life for a perfect blade", i_last_construction),
+    "rot_blood": ("Rotting Blood", "rot", "A spray of blood that makes them rot", i_rot_blood),
+    "rot_wing_king": ("Wing King", "rot", "Five blood darts that rot and wither", i_wing_king),
+    "rot_decay": ("Decay", "rot", "Everyone rotting decays at once", i_decay),
+    "rot_corrosion": ("Maximum: Corrosion", "rot", "A pool of rot whose bite grows", i_corrosion),
+    "sound_riff": ("Sonic Riff", "sound_amplification", "A wave of sound that pushes and dizzies", i_riff),
+    "sound_feedback": ("Feedback Loop", "sound_amplification", "A ring of noise that stuns", i_feedback),
+    "sound_resonant": ("Resonant Burst", "sound_amplification", "A note that bursts where you look", i_resonant),
+    "sound_encore": ("Maximum: Encore", "sound_amplification", "Four pulses, each louder than the last", i_encore),
+    "bird_crows": ("Crows", "black_bird", "Three crows peck your nearest enemies", i_crows),
+    "bird_eye": ("Crow's Eye", "black_bird", "Mark everyone near: they take more from you", i_crows_eye),
+    "bird_dive": ("Bird Strike", "black_bird", "A crow dives with its life: pierces Infinity", i_bird_strike),
+    "bird_murder": ("Maximum: Murder of Crows", "black_bird", "A flock blinds them, then dives", i_murder),
+    "seance_possession": ("Séance: Possession", "seance", "A spirit's strength in your body", i_possession),
+    "seance_spirit_hand": ("Spirit Hand", "seance", "The dead grab and hold who you aim at", i_spirit_hand),
+    "seance_descent": ("Heavenly Descent", "seance", "Untouchable by a domain's sure-hit", i_descent),
+    "seance_dead_army": ("Maximum: Army of the Dead", "seance", "Three dead sorcerers rise to fight", i_dead_army),
+    "miracle_luck": ("Stroke of Luck", "miracles", "A coincidence strikes who you aim at", i_luck),
+    "miracle_blessings": ("Counting Blessings", "miracles", "Store a miracle (3 at most)", i_blessings),
+    "miracle_small": ("Small Miracle", "miracles", "Spend one: healed and untouchable for 3 s", i_small_miracle),
+    "miracle_grand": ("Maximum: Grand Miracle", "miracles", "Spend them all in one blast", i_grand_miracle),
+    "beast_kaichi": ("Kaichi", "auspicious_beasts", "The horned beast charges", i_kaichi),
+    "beast_reiki": ("Reiki", "auspicious_beasts", "The tortoise shields you", i_reiki),
+    "beast_kirin": ("Kirin", "auspicious_beasts", "Strength, speed and regeneration", i_kirin),
+    "beast_ryu": ("Maximum: Ryu", "auspicious_beasts", "The dragon falls along your gaze", i_ryu),
+    "ice_frost_calm": ("Frost Calm", "ice_formation", "A freezing breath that slows to a crawl", i_frost_calm),
+    "ice_fall": ("Ice Fall", "ice_formation", "Ice spikes burst up in a line", i_ice_fall),
+    "ice_spears": ("Icefall Spears", "ice_formation", "Five spears; the last one freezes", i_ice_spears),
+    "ice_absolute": ("Maximum: Absolute Zero", "ice_formation", "Everything near freezes, then shatters", i_absolute_zero),
+    "brain_anti_gravity": ("Anti-Gravity System", "brain_transplant", "Throw everything in front of you away", i_anti_gravity),
+    "brain_borrowed": ("Borrowed Body", "brain_transplant", "Cheat death once: move into a spare body", i_borrowed_body),
+    "brain_gravity_crush": ("Gravity Crush", "brain_transplant", "Gravity pins them where you look", i_gravity_crush),
+    "womb_profusion": ("Domain Expansion: Womb Profusion", "brain_transplant", "Curses are born inside and strike", i_womb_profusion),
+    "curtain": ("Curtain", "barrier", "A black barrier no enemy can leave", i_curtain),
+    "new_shadow_style": ("New Shadow Style: Battō", "barrier", "A sword-drawing circle no sure-hit enters", i_new_shadow_style),
 }
 TOOLS = {  # Heavenly Restriction: cursed tools (real melee weapons) — id: (name, damage, lore, icon)
     "playful_cloud": ("Playful Cloud", 9, "A three-section staff: pure physical force", i_playful_cloud),

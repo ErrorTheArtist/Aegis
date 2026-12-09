@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:rika",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jjk/rika"
+      },
+      "geometry": {
+        "default": "geometry.jjk.rika"
+      },
+      "animations": {
+        "idle": "animation.jjk.rika.idle"
+      },
+      "scripts": {
+        "animate": [
+          "idle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#cecad4",
+        "overlay_color": "#2a1e2e"
+      }
+    }
+  }
+}

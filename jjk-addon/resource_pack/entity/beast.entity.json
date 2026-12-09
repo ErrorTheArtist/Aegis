@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:beast",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "kaichi": "textures/entity/jjk/beast_kaichi",
+        "reiki": "textures/entity/jjk/beast_reiki",
+        "kirin": "textures/entity/jjk/beast_kirin",
+        "ryu": "textures/entity/jjk/beast_ryu"
+      },
+      "geometry": {
+        "kaichi": "geometry.jjk.beast_kaichi",
+        "reiki": "geometry.jjk.beast_reiki",
+        "kirin": "geometry.jjk.beast_kirin",
+        "ryu": "geometry.jjk.beast_ryu"
+      },
+      "animations": {
+        "kaichi": "animation.jjk.beast_kaichi.idle",
+        "reiki": "animation.jjk.beast_reiki.idle",
+        "kirin": "animation.jjk.beast_kirin.idle",
+        "ryu": "animation.jjk.beast_ryu.idle"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "kaichi": "q.variant == 0"
+          },
+          {
+            "reiki": "q.variant == 1"
+          },
+          {
+            "kirin": "q.variant == 2"
+          },
+          {
+            "ryu": "q.variant == 3"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.beast"
+      ]
+    }
+  }
+}

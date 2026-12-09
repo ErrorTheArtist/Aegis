@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:new_shadow_style",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "jjk_new_shadow_style"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§fNew Shadow Style: Battō§r\n§8Barrier Technique\n§7A sword-drawing circle no sure-hit enters"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "none",
+      "minecraft:cooldown": {
+        "category": "jjk_new_shadow_style",
+        "duration": 0.1
+      }
+    }
+  }
+}

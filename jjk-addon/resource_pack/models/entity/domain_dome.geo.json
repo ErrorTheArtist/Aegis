@@ -6,11 +6,11 @@
         "identifier": "geometry.jjk.domain_dome",
         "texture_width": 128,
         "texture_height": 128,
-        "visible_bounds_width": 28,
-        "visible_bounds_height": 16,
+        "visible_bounds_width": 36,
+        "visible_bounds_height": 22,
         "visible_bounds_offset": [
           0,
-          6,
+          8,
           0
         ]
       },

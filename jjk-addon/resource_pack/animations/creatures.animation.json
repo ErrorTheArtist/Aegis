@@ -360,6 +360,145 @@
         }
       }
     },
+    "animation.jjk.rika.idle": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "q.target_x_rotation * 0.6",
+            "q.target_y_rotation * 0.6",
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            "math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2)",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2) * 0.8 - math.sin(v.attack_time * 180) * 80 + math.sin(q.life_time * 90) * 4",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2) * 0.8 - math.sin(v.attack_time * 180) * 80 - math.sin(q.life_time * 90) * 4",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "6 + math.sin(q.life_time * 120) * 4 + math.sin(v.attack_time * 180) * 30",
+            0,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            "10 + math.sin(v.attack_time * 180) * 14",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(q.life_time * 90) * 0.5",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.cursed_corpse.idle": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "q.target_x_rotation * 0.6",
+            "q.target_y_rotation * 0.6",
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            "math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "-math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2)",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2) * 0.8 - math.sin(v.attack_time * 180) * 80 + math.sin(q.life_time * 90) * 4",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "math.cos(q.modified_distance_moved * 32) * 30 * math.min(1, q.modified_move_speed * 2) * 0.8 - math.sin(v.attack_time * 180) * 80 - math.sin(q.life_time * 90) * 4",
+            0,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 160) * 3"
+          ]
+        }
+      }
+    },
+    "animation.jjk.crow.idle": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "q.target_x_rotation * 0.6",
+            "q.target_y_rotation * 0.6",
+            0
+          ]
+        },
+        "wing0": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 1500) * 40"
+          ]
+        },
+        "wing1": {
+          "rotation": [
+            0,
+            0,
+            "-math.sin(q.life_time * 1500) * 40"
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.sin(q.life_time * 700) * 0.6",
+            0
+          ]
+        }
+      }
+    },
     "animation.jjk.nue.idle": {
       "loop": true,
       "bones": {
@@ -472,6 +611,229 @@
             0
           ],
           "scale": "1.05 + math.sin(q.life_time * 600) * 0.08"
+        }
+      }
+    },
+    "animation.jjk.beast_kaichi.idle": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.sin(q.life_time * 900) * 38",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "math.sin(q.life_time * 900 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "math.sin(q.life_time * 900 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "math.sin(q.life_time * 900) * 38",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(q.life_time * 450) * 6",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 600) * 30",
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.sin(q.life_time * 450)) * 1.2",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.beast_reiki.idle": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.sin(q.life_time * 300 + 0) * 30",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "math.sin(q.life_time * 300 + 90) * 30",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "math.sin(q.life_time * 300 + 180) * 30",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "math.sin(q.life_time * 300 + 270) * 30",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(q.life_time * 450) * 6",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 600) * 30",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.beast_kirin.idle": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.sin(q.life_time * 900) * 38",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "math.sin(q.life_time * 900 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            "math.sin(q.life_time * 900 + 180) * 38",
+            0,
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            "math.sin(q.life_time * 900) * 38",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(q.life_time * 450) * 6",
+            0,
+            0
+          ]
+        },
+        "tail": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 600) * 30",
+            0
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.sin(q.life_time * 450)) * 1.2",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jjk.beast_ryu.idle": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "math.sin(q.life_time * 450) * 6",
+            0,
+            0
+          ]
+        },
+        "seg0": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 0) * 7",
+            "math.sin(q.life_time * 200 - 0) * 14",
+            0
+          ]
+        },
+        "seg1": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 45) * 7",
+            "math.sin(q.life_time * 200 - 55) * 14",
+            0
+          ]
+        },
+        "seg2": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 90) * 7",
+            "math.sin(q.life_time * 200 - 110) * 14",
+            0
+          ]
+        },
+        "seg3": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 135) * 7",
+            "math.sin(q.life_time * 200 - 165) * 14",
+            0
+          ]
+        },
+        "seg4": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 180) * 7",
+            "math.sin(q.life_time * 200 - 220) * 14",
+            0
+          ]
+        },
+        "seg5": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 225) * 7",
+            "math.sin(q.life_time * 200 - 275) * 14",
+            0
+          ]
+        },
+        "seg6": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 270) * 7",
+            "math.sin(q.life_time * 200 - 330) * 14",
+            0
+          ]
+        },
+        "seg7": {
+          "rotation": [
+            "math.sin(q.life_time * 260 - 315) * 7",
+            "math.sin(q.life_time * 200 - 385) * 14",
+            0
+          ]
         }
       }
     }

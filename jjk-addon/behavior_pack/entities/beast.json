@@ -1,0 +1,152 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jjk:beast",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "jjk:despawn": {
+        "minecraft:instant_despawn": {}
+      },
+      "jjk:v_kaichi": {
+        "minecraft:variant": {
+          "value": 0
+        },
+        "minecraft:scale": {
+          "value": 1.7
+        }
+      },
+      "jjk:v_reiki": {
+        "minecraft:variant": {
+          "value": 1
+        },
+        "minecraft:scale": {
+          "value": 1.9
+        }
+      },
+      "jjk:v_kirin": {
+        "minecraft:variant": {
+          "value": 2
+        },
+        "minecraft:scale": {
+          "value": 1.5
+        }
+      },
+      "jjk:v_ryu": {
+        "minecraft:variant": {
+          "value": 3
+        },
+        "minecraft:scale": {
+          "value": 1.8
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "jjk_fx"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:health": {
+        "value": 100,
+        "max": 100
+      },
+      "minecraft:timer": {
+        "time": 30,
+        "looping": false,
+        "time_down_event": {
+          "event": "jjk:despawn",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "jjk:despawn": {
+        "add": {
+          "component_groups": [
+            "jjk:despawn"
+          ]
+        }
+      },
+      "jjk:as_kaichi": {
+        "add": {
+          "component_groups": [
+            "jjk:v_kaichi"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:v_reiki",
+            "jjk:v_kirin",
+            "jjk:v_ryu"
+          ]
+        }
+      },
+      "jjk:as_reiki": {
+        "add": {
+          "component_groups": [
+            "jjk:v_reiki"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:v_kaichi",
+            "jjk:v_kirin",
+            "jjk:v_ryu"
+          ]
+        }
+      },
+      "jjk:as_kirin": {
+        "add": {
+          "component_groups": [
+            "jjk:v_kirin"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:v_kaichi",
+            "jjk:v_reiki",
+            "jjk:v_ryu"
+          ]
+        }
+      },
+      "jjk:as_ryu": {
+        "add": {
+          "component_groups": [
+            "jjk:v_ryu"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "jjk:v_kaichi",
+            "jjk:v_reiki",
+            "jjk:v_kirin"
+          ]
+        }
+      }
+    }
+  }
+}

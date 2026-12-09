@@ -125,7 +125,7 @@ function clansPage(p) {
   for (const [id, c] of Object.entries(CLANS)) {
     if (c.curse) continue; // (the cursed aren't a clan: below)
     const techs = Object.entries(c.techniques).map(([t, pct]) => `${TECHNIQUES[t].c}${TECHNIQUES[t].name} §7${pct}%`).join("§7, ");
-    lines.push(`${id === mine ? "§l» " : ""}${c.c}${c.name}§r §8— born into: ${c.weight}%`);
+    lines.push(`${id === mine ? "§l» " : ""}${c.c}${c.name}§r${c.big ? " §6★ one of the Big Three" : ""} §8— born into: ${c.weight}%`);
     lines.push(`§7  ${techs || "§7no clan technique"} · §fperk: §7${c.perk}`);
   }
   const open = Object.entries(OPEN).map(([t, w]) => `${TECHNIQUES[t].c}${TECHNIQUES[t].name}§7 ${w}`).join("§7, ");

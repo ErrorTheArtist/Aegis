@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jjk:cursed_corpse",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jjk/cursed_corpse",
+        "dead": "textures/entity/jjk/cursed_corpse_dead"
+      },
+      "geometry": {
+        "default": "geometry.jjk.cursed_corpse"
+      },
+      "animations": {
+        "idle": "animation.jjk.cursed_corpse.idle"
+      },
+      "scripts": {
+        "animate": [
+          "idle"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jjk.cursed_corpse"
+      ],
+      "spawn_egg": {
+        "base_color": "#966e50",
+        "overlay_color": "#2c201e"
+      }
+    }
+  }
+}

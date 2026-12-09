@@ -335,7 +335,7 @@ export function pvpOn() {
 // ---------------------------------------------------------------------------
 // Effect entities (orbs, the domain barrier, shikigami models): spawned, moved by script, removed when done
 // ---------------------------------------------------------------------------
-export const FX_IDS = new Set(["jjk:orb", "jjk:domain_dome", "jjk:shrine", "jjk:nue", "jjk:max_elephant"]);
+export const FX_IDS = new Set(["jjk:orb", "jjk:domain_dome", "jjk:shrine", "jjk:nue", "jjk:max_elephant", "jjk:crow", "jjk:beast"]);
 export function spawnFx(dim, id, loc, event) {
   try {
     const e = dim.spawnEntity(id, loc);

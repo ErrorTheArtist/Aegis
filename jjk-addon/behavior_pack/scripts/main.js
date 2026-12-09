@@ -42,6 +42,11 @@ import { initCursePowers } from "./curse_powers.js";
 import { initBans } from "./bans.js";
 import { initServer, joined, dailyBlessing } from "./server.js";
 import { initUpkeep } from "./upkeep.js";
+import { initMiracles } from "./tech_miracles.js";
+import { initBeasts } from "./tech_beasts.js";
+import { initBrain } from "./tech_brain.js";
+import { initBarriers } from "./barriers.js";
+import { initMarks } from "./summon.js";
 
 initTasks();
 initEnergy();
@@ -58,6 +63,11 @@ initCursePowers();
 initBans();
 initServer();
 initUpkeep();
+initMarks();
+initMiracles();
+initBeasts();
+initBrain();
+initBarriers();
 
 function ready(p, respawn) {
   if (!valid(p)) return;

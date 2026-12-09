@@ -12,6 +12,8 @@ Line and sphere effects also read:
   jjk:stars       variable.radius: twinkling stars inside a sphere (the Unlimited Void)
   jjk:streak      variable.dx / dy / dz: speed lines trailing behind a dash
   jjk:fish        shikigami fish circling a point (Disaster Tides)
+  jjk:wave        variable.radius: water thrown out over the ground (Auspicious Beasts)
+  jjk:feather / frost / shard / wisp   crows, ice and spirits (the 1.7 techniques)
 Every effect is ONE emitter with a capped number of particles (cheap to spawn); scripts budget how many they spawn a
 tick (core.js fx()).
 It also writes the fogs (resource_pack/fogs/jjk_<name>.json, ids jjk:fog_<name>): each domain's atmosphere and the
@@ -277,6 +279,80 @@ effect("fish", "fish", 16, "particles_alpha", {
         f"math.sin(v.particle_random_1 * 360 + v.particle_age * 420) * (0.6 + v.particle_random_2 * 0.9) * {SIZE}"]},
     **billboard([f"0.26 * {SIZE}", f"0.26 * {SIZE}"], 16), **tint("math.min(1, (1 - v.particle_age / v.particle_lifetime) * 3)")})
 
+# --- added in 1.7 for the new techniques ----------------------------------------------------------------------------
+
+
+def feather(x, y):  # a feather, tip up: a vane either side of a spine
+    if abs(x) > 0.9 or abs(y) > 0.95:
+        return 0
+    half = 0.42 * math.sqrt(max(0.0, 1 - (y / 0.95) ** 2)) * (0.75 + 0.25 * math.sin((y + 1) * 9) ** 2)
+    vane = 1 - (abs(x) - half) * 14 if abs(x) < half + 0.07 else 0
+    spine = 1 - abs(x) * 30 if y > -0.95 else 0
+    return max(vane * (0.75 if abs(x) > 0.05 else 1), spine, 0)
+
+
+save_tex("feather", 16, feather)
+
+
+def flake(x, y):  # a six-armed snowflake
+    r = math.hypot(x, y)
+    a = math.atan2(y, x)
+    arm = min(abs(math.sin(a * 3)), 1) * r
+    return max(0.0, 1 - arm * 9) * (1 - r) * 2.2
+
+
+save_tex("flake", 16, flake)
+save_tex("shard", 16, lambda x, y: (1 - abs(x) / max(0.02, 0.38 * (1 - (y + 1) / 2))) * 1.6 if -1 < y < 1 else 0)
+save_tex("wisp", 32, lambda x, y: max(0.0, 1 - math.hypot(x * 1.6, (y + 0.2) * 0.9)) ** 1.3 * 1.4)
+
+# black feathers drifting down (Black Bird Manipulation)
+effect("feather", "feather", 16, "particles_alpha", {
+    "minecraft:emitter_rate_instant": {"num_particles": f"math.min(20, 7 * {SIZE})"},
+    "minecraft:emitter_shape_sphere": {"radius": f"0.5 * {SIZE}", "direction": "outwards"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.9, 1.6)"},
+    "minecraft:particle_initial_speed": "math.random(1, 2.5)",
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": ["math.sin(v.particle_age * 400) * 2", -2.2, "math.cos(v.particle_age * 330) * 2"],
+                                          "linear_drag_coefficient": 2.5},
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-180, 180)"},
+    **billboard([f"math.random(0.12, 0.22) * {SIZE}"] * 2, 16), **tint("math.min(1, (1 - v.particle_age / v.particle_lifetime) * 2.5)")})
+# frost: snowflakes and cold glints in a slow cloud (Ice Formation)
+effect("frost", "flake", 16, "particles_add", {
+    "minecraft:emitter_rate_instant": {"num_particles": f"math.min(28, 10 * {SIZE})"},
+    "minecraft:emitter_shape_sphere": {"radius": f"0.7 * {SIZE}", "direction": "outwards"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.7, 1.3)"},
+    "minecraft:particle_initial_speed": "math.random(0.4, 1.6)",
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -0.8, 0], "linear_drag_coefficient": 1.6},
+    "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-90, 90)"},
+    **billboard([f"math.random(0.08, 0.2) * {SIZE}"] * 2, 16), **tint()})
+# shards of ice bursting out of the ground (Ice Fall, a frozen body shattering)
+effect("shard", "shard", 16, "particles_alpha", {
+    "minecraft:emitter_rate_instant": {"num_particles": f"math.min(18, 9 * {SIZE})"},
+    "minecraft:emitter_shape_disc": {"radius": f"0.5 * {SIZE}", "plane_normal": "y",
+                                     "direction": ["math.random(-0.6, 0.6)", "math.random(1.5, 3)", "math.random(-0.6, 0.6)"]},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.6, 1.0)"},
+    "minecraft:particle_initial_speed": f"math.random(4, 7) * {SIZE}", "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -20, 0]},
+    "minecraft:particle_motion_collision": {"collision_radius": 0.06, "coefficient_of_restitution": 0.1, "collision_drag": 8},
+    **billboard([f"math.random(0.1, 0.18) * {SIZE}", f"math.random(0.3, 0.55) * {SIZE}"], 16, "lookat_direction",
+                {"direction": {"mode": "derive_from_velocity"}}), **tint("1")})
+# a wave of water spreading over the ground (Reiki, Ryu)
+effect("wave", "drop", 8, "particles_alpha", {
+    "minecraft:emitter_rate_instant": {"num_particles": "math.clamp(variable.radius * 10, 16, 70)"},
+    "minecraft:emitter_shape_disc": {"radius": "math.max(0.5, variable.radius * 0.35)", "plane_normal": "y", "surface_only": True,
+                                     "direction": "outwards"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.5, 0.85)"},
+    "minecraft:particle_initial_speed": "math.max(2, variable.radius * 1.4)",
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -14, 0], "linear_drag_coefficient": 1.2},
+    **billboard([f"math.random(0.12, 0.24) * {SIZE}"] * 2, 8), **tint("math.min(1, (1 - v.particle_age / v.particle_lifetime) * 2)")})
+# spirit wisps curling upwards (Séance)
+effect("wisp", "wisp", 32, "particles_add", {
+    "minecraft:emitter_rate_instant": {"num_particles": f"math.min(16, 6 * {SIZE})"},
+    "minecraft:emitter_shape_disc": {"radius": f"0.5 * {SIZE}", "plane_normal": "y"},
+    "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.9, 1.5)"}, "minecraft:particle_initial_speed": 0,
+    "minecraft:particle_motion_dynamic": {"linear_acceleration": ["math.sin(v.particle_age * 500 + v.particle_random_1 * 360) * 3", 2.4,
+                                                                  "math.cos(v.particle_age * 500 + v.particle_random_1 * 360) * 3"],
+                                          "linear_drag_coefficient": 2},
+    **billboard([f"math.random(0.14, 0.3) * {SIZE}"] * 2, 32), **tint(f"0.8 * ({FADE})")})
+
 # --- fogs: each domain's atmosphere (everyone inside sees it from the reveal) and Hollow Purple's cinematic ----------
 # name: (colour, where the fog starts, where it is total), in blocks
 FOGS = {
@@ -288,6 +364,8 @@ FOGS = {
     "perfection": ("#181440", 4, 28),   # the Self-Embodiment of Perfection: indigo dark
     "jackpot": ("#1C5A2C", 8, 42),      # Idle Death Gamble: the parlour's green glow
     "tides": ("#6FBEE0", 10, 54),       # Horizon of the Captivating Skandha: sea haze over a beach without end
+    "love": ("#B6A9B8", 7, 44),         # Authentic Mutual Love: a grey-pink sky over a field of katanas
+    "womb": ("#3C0A26", 4, 28),         # Womb Profusion: the dark red inside of a womb
     "purple": ("#2C0C50", 10, 64),      # Hollow Purple's cinematic
 }
 FOG_DIR = RP / "fogs"

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:copy_mutual_love",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "jjk_copy_mutual_love"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§dDomain Expansion: Authentic Mutual Love§r\n§8Copy\n§7A field of swords: Rika strikes with what you copied"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "none",
+      "minecraft:cooldown": {
+        "category": "jjk_copy_mutual_love",
+        "duration": 0.1
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ const E = await import("./energy.mjs");
 const Gr = await import("./grades.mjs");
 const D = await import("./domains.mjs");
 const C = await import("./combat.mjs");
+const CopyMod = await import("./tech_copy.mjs");
 
 const p = mkPlayer("Gojo");
 await fire("w.playerSpawn", { player: p, initialSpawn: true });
@@ -24,9 +25,16 @@ const DAMAGING = new Set(["blue", "red", "hollow_purple", "unlimited_void", "dis
   "black_flash_swap", "playful_cloud", "dragon_bone", "straw_hairpin", "straw_nail_barrage", "ratio_seven_three", "ratio_flurry", "ratio_collapse", "inverted_spear_of_heaven", "split_soul_katana",
   "projection_rush", "projection_freeze", "disaster_ember", "disaster_stream", "disaster_meteor", "iron_mountain", "idle_soul_touch", "idle_body_repel",
   "self_embodiment", "gamble_rough", "gamble_shutter", "gamble_pachinko", "uzumaki", "plant_buds", "plant_roots", "sea_of_light", "tide_swarm",
-  "tide_wave", "tide_undertow", "horizon_skandha"]);
+  "tide_wave", "tide_undertow", "horizon_skandha",
+  // (1.7)
+  "copy_mimic", "copy_pure_love", "copy_mutual_love", "puppet_ultra_cannon", "puppet_drumming", "puppet_absolute", "tool_wind_scythe", "tool_gale",
+  "tool_tempest", "construct_bullet", "construct_barrage", "construct_last_creation", "rot_blood", "rot_wing_king", "rot_decay", "rot_corrosion",
+  "sound_riff", "sound_feedback", "sound_resonant", "sound_encore", "bird_crows", "bird_dive", "bird_murder", "seance_spirit_hand",
+  "seance_dead_army", "miracle_luck", "miracle_grand", "beast_kaichi", "beast_ryu", "ice_frost_calm", "ice_fall", "ice_spears", "ice_absolute",
+  "brain_anti_gravity", "brain_gravity_crush", "womb_profusion"]);
 const WAIT = { straw_hairpin: 30, ratio_flurry: 40, hollow_purple: 70, fuga: 60, unlimited_void: 60, malevolent_shrine: 60, chimera_shadow_garden: 60, summon_nue: 60, summon_max_elephant: 40, clap_barrage: 50, playful_cloud: 40,
-  disaster_meteor: 30, iron_mountain: 50, self_embodiment: 50, uzumaki: 20, gamble_pachinko: 20 };
+  disaster_meteor: 30, iron_mountain: 50, self_embodiment: 50, uzumaki: 20, gamble_pachinko: 20, copy_mutual_love: 60, womb_profusion: 60,
+  tool_tempest: 40, beast_ryu: 30, bird_murder: 30, copy_mimic: 40 };
 const CLOSE = new Set(["projection_freeze", "idle_soul_touch"]); // touch range: bring the first one in close
 for (const [techId, t] of Object.entries(T.TECHNIQUES)) {
   T.setTechnique(p, techId);
@@ -41,6 +49,8 @@ for (const [techId, t] of Object.entries(T.TECHNIQUES)) {
     if (id === "straw_resonance" || id === "straw_cursed_doll") C.hurt(p, foes[0], 1); // they need a piece of someone
     if (CLOSE.has(id)) foes[0].location = { x: 0, y: 64, z: 3 };
     if (techId === "cursed_spirit") p._props["jjk:spirits"] = "jjk:eye_curse,jjk:mouth_curse,jjk:lanky_curse"; // curses to release
+    if (id === "copy_mimic") CopyMod.noteMove({ id: "someone", dimension: p.dimension, location: { x: 3, y: 64, z: 0 } }, "dismantle"); // something to copy
+    if (id === "miracle_grand" || id === "miracle_small") p._props["jjk:miracles"] = 3; // miracles in store
     if (id === "spirit_absorb") { foes[0]._valid = false; foes[0] = spawn("jjk:mouth_curse", { x: 0, y: 64, z: 3 }); foes[0]._max = 100; foes[0]._hp = 30; }
     const ce0 = E.getCE(p);
     const before = foes.map(hp);

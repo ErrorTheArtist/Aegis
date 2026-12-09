@@ -229,12 +229,35 @@ A gambler's technique. Its domain hurts no one — it spins for a JACKPOT, and a
 
 No cursed energy at all — instead a monstrous body, cursed tools, and immunity to every domain's sure-hit.
 
-| Move | Unlocks | Cost | Cooldown | What it does |
-|---|---|---|---|---|
-| Playful Cloud | Grade 4 | — | 12 s | Whirlwind: 3 blows of 7 damage in front of you. |
-| Dragon-Bone | Grade 4 | — | 10 s | Impact Release: lunge for 8 + half the damage you took in the last 10 s (up to +20). |
-| Inverted Spear of Heaven | Grade 2 | — | 20 s | Nullify: 10 damage through Infinity; breaks their domain and strips their buffs. |
-| Split Soul Katana | Grade 1 | — | 16 s | Soul Split: 12 + 10% of their max health (up to +25). |
+Every cursed tool is a real 3D weapon with a moveset of its own: **right-click** for its art, **sneak + right-click**
+for its second art (on a cooldown of its own), and hit with it for a three-blow combo.
+
+| Tool | Unlocks | Right-click | Sneak + right-click |
+|---|---|---|---|
+| Playful Cloud | Grade 4 | **Whirlwind** · 12 s — 3 blows of 7 damage in front of you. | **Sky Splitter** · 16 s — An overhead smash: 14 damage around where it lands, and they're stunned. |
+| Dragon-Bone | Grade 4 | **Impact Release** · 10 s — Lunge for 8 + half the damage you took in the last 10 s (up to +20). | **Jet Slash** · 14 s — Dash 7 blocks: 9 damage (+ a quarter of your stored impact) to everyone you pass. |
+| Slaughter Demon | Grade 4 | **Flurry** · 9 s — Four stabs for 16 damage; they bleed. | **Demon Step** · 14 s — Appear behind who you aim at (8 blocks) and stab them for 14; they bleed. |
+| Chain of a Thousand Miles | Grade 3 | **Endless Chain** · 12 s — 9 damage from up to 16 blocks, and they're dragged to you. Carrying the Inverted Spear, it pierces Infinity. | **Chain Sweep** · 15 s — Everyone within 6 blocks: 7 damage, thrown back and slowed. |
+| Inverted Spear of Heaven | Grade 2 | **Nullify** · 20 s — 10 damage through Infinity; breaks their domain and strips their buffs. | **Heaven's Lunge** · 14 s — Lunge: 12 damage through Infinity to everyone in a 5-block line. |
+| Split Soul Katana | Grade 1 | **Soul Split** · 16 s — 12 + 10% of their max health (up to +25). | **Soul Iai** · 20 s — One cut across everyone in front of you (6 blocks): 10 + 6% of their max health. |
+
+**Tool combos.** Blows that land within 1.2 s of each other chain into a combo, with each kind of tool's own swings
+(the staff spins, the blades slash, the spear thrusts, the chain lashes, the knife stabs): ×1, ×1.1, then a
+**finisher** at ×1.6 with its weapon's trick:
+
+| Tool | Finisher |
+|---|---|
+| Playful Cloud | They're sent flying and stunned. |
+| Dragon-Bone, Split Soul Katana | A deep cut: Slowness II. |
+| Inverted Spear of Heaven | Their Infinity is off for 2 s. |
+| Chain of a Thousand Miles | They're dragged in and slowed. |
+| Slaughter Demon | They bleed (Wither). |
+
+Heavenly Restriction is a master of them all: **+15% damage** with any cursed tool in hand.
+
+**Carrying a tool.** Stand still for a second and you rest the tool the way Toji does: the spear, the staff, the
+katana and Dragon-Bone over your shoulder, the chain hanging and swaying from your fist, the knife low in a reverse
+grip. Moving, sneaking or swinging takes it back up.
 
 ### Disaster Flames — Rare · 6.6% · any clan (and 30% of Cursed Spirits)
 
@@ -322,8 +345,9 @@ burnout and gives 20 s of endless cursed energy, Regeneration IV and +25% damage
 A domain's sure-hit, the Inverted Spear of Heaven and burnout switch it off.
 
 **Heavenly Restriction** has no cursed energy at all. Instead it has:
-- a monstrous body: Strength (II from Grade 1), Speed, Resistance, Jump Boost, and Regeneration from Semi-Grade 1
-- cursed tools that are real weapons: hit with them, or right-click for their art
+- a monstrous body that grows with your grade: Strength I (II from Semi-Grade 1, III at Special Grade), Speed I
+  (II from Grade 1), Resistance, Jump Boost II, and Regeneration from Grade 3 (II from Grade 1)
+- cursed tools that are real weapons: three-blow combos, a right-click art and a sneak art each, +15% damage in its hands
 - immunity to every domain's sure-hit
 
 It can't land a Black Flash.

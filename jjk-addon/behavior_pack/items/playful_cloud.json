@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§ePlayful Cloud§r\n§8Cursed Tool\n§7A three-section staff: pure physical force"
+        "value": "§ePlayful Cloud§r\n§8Cursed Tool\n§7A three-section staff: pure physical force\n§8Right-click: its art · Sneak + right-click: its second art"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:can_destroy_in_creative": false,

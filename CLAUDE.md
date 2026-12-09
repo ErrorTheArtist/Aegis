@@ -246,6 +246,8 @@ tools.
 | `gen_particles.py` | `jjk:` particles + their white textures, and the fogs (`resource_pack/fogs/jjk_<name>.json`, ids `jjk:fog_<name>`) |
 | `cine_board.py` | Not a generator: storyboards of the cinematics, rendered from `cine_shots.js` (see Cinematics below) |
 | `gen_anims.py` | Player animations `animation.jjk.*` (the same pose-to-pose rig as `gen_player_anims.py`) |
+| `gen_tools.py` | Heavenly Restriction's six cursed tools: 3D models, textures, attachables, icons, item JSON, and the carrying poses `animation.jjk.carry.<tool>` (see Cursed tools below) |
+| `tool_preview.py` | Not a generator: renders Toji with each tool carried, gripped and mid-strike (`python3 tools/gen_tools.py --preview out.png`) |
 
 ## Models (`gen_entities.py`)
 
@@ -329,13 +331,38 @@ tools.
 
 - **Kinds:**
   - `MOVES`: technique moves. These are round seal badges in the technique's colour.
-  - `TOOLS`: Heavenly Restriction's cursed tools. Real weapons with `minecraft:damage`.
+  - The cursed tools are made by `gen_tools.py` (`TOOLS` there); `gen_items.py` imports it only to add their icons
+    to the atlas.
   - `MISC`: the Record, Sukuna's Finger, the Cursed Womb.
 - **Behaviour:** every item has `minecraft:use_modifiers`, so right-click fires `itemUse`. Moves also get a
   `minecraft:cooldown` category `jjk_<id>`, which the script starts for the hotbar overlay.
 - **Item ids** must match the script move tables: `tech_<technique>.js` exports `{ <item id>: { name, cost, hp?, cd,
   grade, run, info } }`. `cost: "domain"` means 70% of max CE. `run(p)` returning `false` refunds the move and skips
   its cooldown. An item id must not be the same as a technique id.
+
+## Cursed tools (`gen_tools.py`, `tools.js`, `tech_heavenly.js`)
+
+- **Models:** each tool is a list of cubes in a design space (pixels from the grip, the business end −Z, the width
+  +Y), on a 128×128 texture of painted 32×32 tiles. `held()` turns it into the vanilla trident's pole space, gripped at
+  y 13.5, and the attachable holds it with the trident's pose (`HOLD_ROT`/`HOLD_POS`; the chain hangs, `hold_of()`).
+  The icon is rendered from the same cubes.
+- **Carrying pose at rest** is a *player* animation, not an attachable one: `animation.jjk.carry.<tool>` raises the arm
+  (`CARRY` per style: `shoulder`, `chain`, `low`) and tilts the player's `rightItem` bone, which carries the
+  attachable, by `rest − HOLD_ROT` around the grip (`GRIP_AT`), so the fist stays on the handle. Its blend weight
+  fades it out while swinging (`v.attack_time`) and in first person. `tools.js` plays it on controller
+  `jjk_tool_pose` after a second standing still, and `animation.jjk.carry.clear` on that controller ends it (moving,
+  sneaking, a strike, an art).
+- **Strikes:** the combo and art animations live in `gen_anims.py`; their `ri` key tilts `rightItem` too, so blades
+  point along the swing (`RI(t)`: t = 115 lays the tool along the forearm, lower tips it up, negative back over the
+  shoulder). Preview them with `tool_preview.py` (its `STRIKES`).
+- **Script:** `tools.js` adds a `meleeMods` hook (`combat.js`): blows within `COMBO_WINDOW` chain ×1, ×1.1, ×1.6 with
+  the kind's animation `<kind>_<n>` and a finisher on the third (`FINISH`: staff, blade, spear, chain, dagger);
+  Heavenly Restriction gets `MASTERY` (+15%). The arts are `HEAVENLY` in `tech_heavenly.js`; each has a second art
+  under `alt`.
+- **Second arts:** any move may have `alt: { name, cd, run, info }`. Sneak + right-click runs it (`useMove(p, id,
+  true)`) with its own cooldown key `<id>~alt` (no item-cooldown overlay); NPCs use it as the move id `"<id>~alt"` in
+  `CAST[...].moves`; the Record lists it under the move.
+- **The body:** `heavenlyBody(grade)` (Strength, Speed, Jump Boost, Regeneration by grade) is refreshed every 2 s.
 
 ## Scripts (`jjk-addon/behavior_pack/scripts/`)
 

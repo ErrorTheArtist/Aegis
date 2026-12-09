@@ -248,6 +248,7 @@ check("the barrier arts are universal", ["curtain", "new_shadow_style"].every((i
 const cast = S.CAST;
 check("Yuta fights with Copy and Rika", cast.yuta.tech === "copy" && cast.yuta.clan === "sugawara" && cast.yuta.moves.some(([m]) => m === "copy_pure_love"));
 check("Mei Mei fights with her crows", cast.mei_mei.tech === "black_bird" && cast.mei_mei.moves.some(([m]) => m === "bird_dive"));
-const unknown = Object.values(cast).flatMap((c) => c.moves.map(([m]) => m)).filter((m) => !T.MOVES[m] && !N.NPC_MOVES[m]);
+const unknown = Object.values(cast).flatMap((c) => c.moves.map(([m]) => m))
+  .filter((m) => !T.MOVES[m] && !N.NPC_MOVES[m] && !(m.endsWith("~alt") && T.MOVES[m.slice(0, -4)]?.alt)); // (~alt: a tool's second art)
 check("every move the cast uses exists", unknown.length === 0, unknown.join(","));
 done();

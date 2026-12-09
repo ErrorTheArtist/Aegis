@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Jujutsu Legacy items: every technique move (right-click to use), the Heavenly Restriction cursed tools, the
-Jujutsu Record, Sukuna's Finger and the Cursed Womb — 32×32 pixel-art icons drawn in code, item JSON,
-item_texture.json and both pack icons.
+"""Jujutsu Legacy items: every technique move (right-click to use), the Jujutsu Record, Sukuna's Finger and the
+Cursed Womb — 32×32 pixel-art icons drawn in code, item JSON, item_texture.json and both pack icons. (Heavenly
+Restriction's cursed tools are 3D models: gen_tools.py makes them, their items and icons; they join the atlas here.)
 
 Moves are round "seal" badges in their technique's colour; tools and keepsakes are drawn as objects.
 The scripts own what each item does (costs, cooldowns, damage); this file only owns how it looks and its name.
@@ -729,55 +729,6 @@ def i_simple_domain():
     line(d, [(13, 9), (19, 9)], (200, 170, 80))
     d.rectangle((15, 5, 16, 8), fill=(40, 40, 50, 255))
     return img
-
-
-def i_playful_cloud():
-    img, d = canvas()
-    segs = [((4, 28), (11, 21)), ((12, 20), (19, 13)), ((20, 12), (27, 5))]
-    for a, b in segs:
-        line(d, [a, b], (200, 30, 40), 3)
-        line(d, [(a[0] + 1, a[1] - 1), (b[0], b[1] - 1)], (250, 90, 90))
-    for x, y in ((11, 21), (19, 13), (4, 28), (27, 5)):
-        d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=(230, 190, 70, 255))
-    line(d, [(11, 20), (12, 20)], (60, 60, 60))
-    return outline(img)
-
-
-def i_inverted_spear():
-    img, d = canvas()
-    line(d, [(5, 27), (16, 16)], (40, 34, 44), 2)
-    line(d, [(6, 25), (14, 17)], (90, 80, 100))
-    poly(d, [(15, 15), (27, 4), (22, 15), (19, 15)], (200, 206, 220))     # the blade, wide and hooked
-    poly(d, [(19, 15), (22, 15), (25, 19), (21, 18)], (170, 176, 196))
-    line(d, [(16, 15), (26, 5)], (250, 252, 255))
-    d.rectangle((13, 16, 16, 19), fill=(150, 40, 50, 255))
-    for x, y in ((4, 28), (3, 29)):
-        d.point((x, y), fill=(150, 150, 160, 255))
-    return outline(img)
-
-
-def i_split_soul():
-    img, d = canvas()
-    line(d, [(7, 25), (27, 5)], (200, 214, 236), 3)
-    line(d, [(8, 25), (27, 6)], (250, 252, 255))
-    line(d, [(6, 24), (26, 4)], (120, 150, 210))
-    poly(d, [(5, 21), (9, 21), (11, 23), (11, 27), (7, 25)], (60, 50, 70))   # wide square guard
-    line(d, [(2, 30), (7, 25)], (40, 30, 40), 3)
-    line(d, [(3, 30), (7, 26)], (180, 40, 50))
-    return outline(img)
-
-
-def i_dragon_bone():
-    img, d = canvas()
-    poly(d, [(9, 22), (24, 5), (28, 4), (27, 8), (12, 25)], (70, 66, 76))          # a broad dark blade
-    line(d, [(11, 23), (26, 6)], (150, 146, 160))
-    for k in range(5):                                                               # bone serrations on its back
-        x, y = 13 + k * 3, 20 - k * 3
-        d.point([(x - 1, y - 2), (x, y - 3)], fill=(236, 228, 206, 255))
-    poly(d, [(6, 20), (10, 18), (14, 22), (12, 26)], (226, 214, 186))               # bone guard
-    line(d, [(3, 29), (9, 23)], (90, 60, 40), 3)
-    line(d, [(4, 29), (9, 24)], (160, 120, 80))
-    return outline(img)
 
 
 def i_record():
@@ -1621,12 +1572,9 @@ MOVES = {  # id: (name, technique, line of lore, icon)
     "curtain": ("Curtain", "barrier", "A black barrier no enemy can leave", i_curtain),
     "new_shadow_style": ("New Shadow Style: Battō", "barrier", "A sword-drawing circle no sure-hit enters", i_new_shadow_style),
 }
-TOOLS = {  # Heavenly Restriction: cursed tools (real melee weapons) — id: (name, damage, lore, icon)
-    "playful_cloud": ("Playful Cloud", 9, "A three-section staff: pure physical force", i_playful_cloud),
-    "dragon_bone": ("Dragon-Bone", 8, "Stores the impact of every blow you take", i_dragon_bone),
-    "inverted_spear_of_heaven": ("Inverted Spear of Heaven", 8, "Forcibly nullifies any cursed technique it touches", i_inverted_spear),
-    "split_soul_katana": ("Split Soul Katana", 11, "Cuts the soul directly, ignoring the body's toughness", i_split_soul),
-}
+# Heavenly Restriction's cursed tools are 3D models: gen_tools.py writes their items and icons (from the models);
+# here they only join the item atlas.
+from gen_tools import TOOLS as CURSED_TOOLS
 MISC = {  # id: (display name, icon, extra components)
     "jujutsu_record": ("§dJujutsu Record§r\n§7Your clan, technique, grade and moves\n§8Jujutsu Legacy by errorlegend", i_record, {"minecraft:glint": True}),
     "sukuna_finger": ("§4Sukuna's Finger§r\n§7Eat it: more cursed energy, more power", i_finger,
@@ -1652,12 +1600,8 @@ USE = {"minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.
 for iid, (name, tech, lore, fn) in MOVES.items():
     item(iid, f"{TECH_COL[tech]}{name}§r\n§8{TECH_NAME[tech]}\n§7{lore}", {**USE, "minecraft:cooldown": {"category": f"jjk_{iid}", "duration": 0.1}},
          icon_fn=fn)
-for iid, (name, dmg, lore, fn) in TOOLS.items():
-    item(iid, f"§e{name}§r\n§8Cursed Tool\n§7{lore}", {**USE, "minecraft:hand_equipped": True, "minecraft:damage": dmg,
-                                                        "minecraft:durability": {"max_durability": 9999},
-                                                        "minecraft:enchantable": {"slot": "sword", "value": 14},
-                                                        "minecraft:cooldown": {"category": f"jjk_{iid}", "duration": 0.1}},
-         icon_fn=fn)
+for iid in CURSED_TOOLS:
+    textures[f"jjk_{iid}"] = {"textures": f"textures/items/jjk/{iid}"}
 for iid, (name, fn, extra) in MISC.items():
     item(iid, name, {**USE, **extra}, category="items" if iid != "jujutsu_record" else "equipment", icon_fn=fn)
 
@@ -1700,4 +1644,4 @@ def pack_icon():
 icon = pack_icon()
 icon.save(BP / "pack_icon.png")
 icon.save(RP / "pack_icon.png")
-print(f"Items: {len(MOVES)} moves, {len(TOOLS)} cursed tools, {len(MISC)} others.")
+print(f"Items: {len(MOVES)} moves, {len(CURSED_TOOLS)} cursed tools (gen_tools.py), {len(MISC)} others.")

@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§eSplit Soul Katana§r\n§8Cursed Tool\n§7Cuts the soul directly, ignoring the body's toughness"
+        "value": "§eSplit Soul Katana§r\n§8Cursed Tool\n§7Cuts the soul directly, ignoring the body's toughness\n§8Right-click: its art · Sneak + right-click: its second art"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:can_destroy_in_creative": false,

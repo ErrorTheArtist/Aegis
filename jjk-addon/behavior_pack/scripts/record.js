@@ -87,7 +87,12 @@ function moveLine(p, id, m) {
   const boost = moveBoost(m);
   if (boost > 1) parts.push(`§c×${boost} damage§7`); // (a strong move hits harder than its listed numbers)
   const cd = cooldownLeft(p, id);
-  return `${g < m.grade ? "§8" : "§f"}${m.name}§7 — ${parts.join(" · ")}${lock}${cd > 0 ? ` §e(${cd.toFixed(0)}s)` : ""}\n§8  ${m.info}`;
+  let line = `${g < m.grade ? "§8" : "§f"}${m.name}§7 — ${parts.join(" · ")}${lock}${cd > 0 ? ` §e(${cd.toFixed(0)}s)` : ""}\n§8  ${m.info}`;
+  if (m.alt) { // a cursed tool's second art (sneak + right-click)
+    const acd = cooldownLeft(p, `${id}~alt`);
+    line += `\n§7  Sneak: §f${m.alt.name}§7 — ${m.alt.cd}s${acd > 0 ? ` §e(${acd.toFixed(0)}s)` : ""}\n§8  ${m.alt.info}`;
+  }
+  return line;
 }
 
 function movesPage(p) {

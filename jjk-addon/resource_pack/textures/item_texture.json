@@ -362,6 +362,12 @@
     "jjk_split_soul_katana": {
       "textures": "textures/items/jjk/split_soul_katana"
     },
+    "jjk_chain_of_a_thousand_miles": {
+      "textures": "textures/items/jjk/chain_of_a_thousand_miles"
+    },
+    "jjk_slaughter_demon": {
+      "textures": "textures/items/jjk/slaughter_demon"
+    },
     "jjk_jujutsu_record": {
       "textures": "textures/items/jjk/jujutsu_record"
     },

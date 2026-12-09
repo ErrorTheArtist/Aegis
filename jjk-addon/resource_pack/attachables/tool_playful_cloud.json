@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "jjk:playful_cloud",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/jjk/tools/playful_cloud",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.jjk.tool_playful_cloud"
+      },
+      "animations": {
+        "hold": "animation.jjk.tool.playful_cloud.hold",
+        "first": "animation.jjk.tool.first_person"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "hold": "!c.is_first_person && c.item_slot == 'main_hand'"
+          },
+          {
+            "first": "c.is_first_person && c.item_slot == 'main_hand'"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

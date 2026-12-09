@@ -289,11 +289,12 @@ export const cooldownLeft = (p, id) => Math.max(0, ((cooldowns.get(p.id) ?? {})[
 export function resetCooldowns(p) {
   cooldowns.delete(p.id);
 }
-function startCooldown(p, id, secs) {
+function startCooldown(p, id, secs, overlay = true) {
   const c = cooldowns.get(p.id) ?? {};
   secs *= clanCooldown(p) * vowMult(p, "cd") * (inOwnDomain(p) ? OWN_DOMAIN.cd : 1);
   c[id] = Date.now() + secs * 1000;
   cooldowns.set(p.id, c);
+  if (!overlay) return; // (a second art has no item of its own to grey out)
   try {
     p.startItemCooldown?.(`jjk_${id}`, Math.round(secs * 20));
   } catch {
@@ -307,9 +308,12 @@ function nag(p, text) {
   bar(p, text, 30);
 }
 
-export function useMove(p, id) {
-  const m = MOVES[id];
-  if (!m) return false;
+// A move, or (alt: sneak + right-click) its second art: a cursed tool's alt, with a cooldown of its own (key "<id>~alt").
+export function useMove(p, id, alt = false) {
+  const base = MOVES[id];
+  if (!base || (alt && !base.alt)) return false;
+  const m = alt ? { ...base, ...base.alt, grade: base.grade, cost: base.alt.cost ?? base.cost, tech: base.tech } : base;
+  const key = alt ? `${id}~alt` : id;
   if (!creditsIntact()) return nag(p, tamperedLine()), false;
   const tech = techniqueOf(p);
   // a technique belongs to whoever awakened it: no one else can use its moves
@@ -323,7 +327,7 @@ export function useMove(p, id) {
   if (inCinematic(p)) return false; // (the camera isn't yours until it ends)
   if (isSafe(p)) return nag(p, "§aThe sanctuary holds your technique back §7— step outside it to fight."), false;
   if (m.tech && m.tech !== "heavenly" && burnedOut(p)) return nag(p, `§cBurnout: your technique is spent for ${Math.ceil(burnedOut(p) / 20)}s more.`), false;
-  const left = cooldownLeft(p, id);
+  const left = cooldownLeft(p, key);
   if (left > 0) return nag(p, `§7${m.name} §8— ready in §f${left.toFixed(1)}s`), false;
   const cost = moveCost(p, m);
   if (getCE(p) + 1e-6 < cost) return nag(p, `§9Not enough cursed energy §7(${Math.floor(getCE(p))}/${cost})`), false;
@@ -333,7 +337,7 @@ export function useMove(p, id) {
   if (vow?.hp && h && h.currentValue <= vow.hp + 1) return nag(p, "§4Blood Price: §cyou haven't the blood to pay for that."), false;
   let ok = false;
   try {
-    ok = withMove({ caster: p, id, boost: moveBoost(m) }, () => m.run(p)) !== false;
+    ok = withMove({ caster: p, id: key, boost: moveBoost(m) }, () => m.run(p)) !== false;
   } catch {
     ok = false;
   }
@@ -342,9 +346,9 @@ export function useMove(p, id) {
   if (m.hp && h) h.setCurrentValue(Math.max(1, h.currentValue - m.hp));
   if (vow?.hp && h) h.setCurrentValue(Math.max(1, h.currentValue - vow.hp));
   if (vow?.reveal) reveal(p, m);
-  startCooldown(p, id, m.cd);
+  startCooldown(p, key, m.cd, !alt);
   bump(p, "moves_used");
-  noteMove(p, id); // (what Copy can copy)
+  if (!alt) noteMove(p, id); // (what Copy can copy)
   // the flare of cursed energy at your feet (domains and Hollow Purple have cinematics of their own)
   if (m.cost !== "domain" && id !== "hollow_purple") fx(p.dimension, "jjk:ring", p.location, TECHNIQUES[tech]?.rgb ?? COLOR.ce, 0.55);
   return true;

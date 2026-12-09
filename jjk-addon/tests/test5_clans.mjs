@@ -72,6 +72,7 @@ const z = spawn("minecraft:zombie", { x: 0, y: 64, z: 4 }); z._max = 300; z._hp 
 await use(p, "jjk:speech_blast_away");
 check("Inumaki: cooldowns 10% shorter (6 s -> 5.4 s)", Math.abs(T.cooldownLeft(p, "speech_blast_away") - 5.4) < 0.06, T.cooldownLeft(p, "speech_blast_away"));
 T.setTechnique(p, "heavenly"); // Zen'in
+p.selectedSlotIndex = p._inv._slots.findIndex((s) => !s); // (bare-handed: a cursed tool would add its own mastery and combo)
 const realRandom = Math.random; Math.random = () => 0.99;
 await tick(12); z._lastHurt = -99; z._dmgLog.length = 0;
 await melee(p, z, 10); await tick(1);

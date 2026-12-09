@@ -76,7 +76,9 @@ T.syncItems(p);
 await tick(40);
 check("heavenly bar", p._bars.at(-1)?.includes("Heavenly Restriction"), p._bars.at(-1));
 check("heavenly: tools only, no universal moves", !inv(p).includes("jjk:simple_domain") && inv(p).includes("jjk:split_soul_katana"), JSON.stringify(inv(p)));
-check("heavenly body: strength II at Grade 1+", p.getEffect("strength")?.amplifier === 1 && !!p.getEffect("regeneration"));
+check("heavenly body (Special Grade): Strength III, Speed II, Jump Boost II, Regeneration II, Resistance",
+  p.getEffect("strength")?.amplifier === 2 && p.getEffect("speed")?.amplifier === 1 && p.getEffect("jump_boost")?.amplifier === 1
+  && p.getEffect("regeneration")?.amplifier === 1 && !!p.getEffect("resistance"));
 check("health boost at Special Grade (+20)", p.getComponent("minecraft:health").effectiveMax === 40, p.getComponent("minecraft:health").effectiveMax);
 
 // 6. a second player joining while the first is online

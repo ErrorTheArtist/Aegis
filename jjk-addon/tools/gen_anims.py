@@ -4,7 +4,8 @@ works next to other add-ons).
 
 Pose-to-pose keys, the same rig rules as the Way of The Shinobi pack:
   A["animation.jjk.<name>"] = anim(length, [(time, ease, {bone: rot | (rot, pos)}), …], plant=True)
-  bones: rt root, w waist (HIPS(lean, twist, side, drop, fwd)), b body, h head, ra/la arms, rl/ll legs
+  bones: rt root, w waist (HIPS(lean, twist, side, drop, fwd)), b body, h head, ra/la arms, rl/ll legs,
+         ri the hand's item locator (RI(t): what's held turns in the fist; see the cursed tools below)
   easings: lin, io, in, out, snap, back; REST returns every bone to zero
   plant=True lowers the model so a foot stays on the ground. Hidden in first person (one blend weight).
 Run from the jjk-addon folder:  python3 tools/gen_anims.py
@@ -16,8 +17,9 @@ from pathlib import Path
 P = Path(__file__).resolve().parent.parent / "resource_pack" / "animations" / "player.animation.json"
 FP_WEIGHT = "v.is_first_person ? 0.0 : 1.0"
 FPS = 30
-BONES = ["root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"]
-ALIAS = {"rt": "root", "w": "waist", "b": "body", "h": "head", "ra": "rightArm", "la": "leftArm", "rl": "rightLeg", "ll": "leftLeg"}
+BONES = ["root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg", "rightItem"]
+ALIAS = {"rt": "root", "w": "waist", "b": "body", "h": "head", "ra": "rightArm", "la": "leftArm", "rl": "rightLeg", "ll": "leftLeg",
+         "ri": "rightItem"}
 Z = [0, 0, 0]
 
 
@@ -83,7 +85,7 @@ def fmt(t):
     return f"{t:.4f}".rstrip("0").rstrip(".") or "0"
 
 
-def anim(length, keys, plant=True):
+def anim(length, keys, plant=True, loop=False):
     state = {b: {"r": list(Z), "p": list(Z)} for b in BONES}
     tracks = []
     if not keys or keys[0][0] > 0:
@@ -116,6 +118,8 @@ def anim(length, keys, plant=True):
             ps["root"]["p"][1] -= lowest_foot(ps)
         samples.append((t, ps))
     out = {"animation_length": length, "blend_weight": FP_WEIGHT, "bones": {}}
+    if loop:
+        out["loop"] = True
     for bn in BONES:
         for ch, chname in (("r", "rotation"), ("p", "position")):
             seq = [(t, [round(v, 2) for v in ps[bn][ch]]) for t, ps in samples]
@@ -210,6 +214,126 @@ A["animation.jjk.tool_spin"] = anim(0.7, [
     (0.15, "out", {"ra": [-170, 0, 10], "b": [0, 20, 0], **READY}),
     (0.3, "snap", {"ra": [-40, -40, -20], "b": [0, -30, 0], "w": HIPS(16, -16, drop=1.8)}),
     (0.7, "io", REST)])
+
+# ---------------------------------------------------------------------------
+# The cursed tools (tools.js): a three-strike combo for each kind of weapon, and their arts
+# ---------------------------------------------------------------------------
+# (The carrying poses at rest are written with the tools themselves: gen_tools.py, animation.jjk.carry.<tool>.)
+STEP = {"rl": [-24, 0, 6], "ll": [20, 0, -6]}    # the right foot forward into a strike
+# RI(t) turns what's in the hand about the fist: 0 is the plain grip (the blade 115 degrees ahead of the arm), 115 lays
+# it along the arm (a thrust, a sweep), less than 0 tips it back over the shoulder. Seen from the side, a held tool
+# points 43 - ra.x - t degrees above straight ahead (the game raises a holding arm 18 degrees), so a cut can end with
+# the blade where it struck.
+RI = lambda t: [t, 0, 0]
+# Blades (Split Soul Katana, Dragon-Bone): down across the body, back up, a full sweep
+A["animation.jjk.blade_1"] = anim(0.4, [
+    (0.08, "out", {"ra": [-160, 34, 24], "ri": RI(40), "b": [0, 24, 0], "h": [0, -8, 0], **READY}),
+    (0.16, "snap", {"ra": [-36, -52, -22], "ri": RI(100), "b": [0, -22, 0], "w": HIPS(10, -8, drop=1.4), **STEP}),
+    (0.4, "io", REST)])
+A["animation.jjk.blade_2"] = anim(0.4, [
+    (0.08, "out", {"ra": [-24, -44, -16], "ri": RI(100), "b": [0, -20, 0], "w": HIPS(8, -6, drop=1.2)}),
+    (0.16, "snap", {"ra": [-158, 28, 30], "ri": RI(70), "b": [0, 24, 0], "h": [-8, 6, 0], "w": HIPS(-2, 8, drop=0.6)}),
+    (0.4, "io", REST)])
+A["animation.jjk.blade_3"] = anim(0.55, [
+    (0.12, "out", {"ra": [-94, 76, 0], "ri": RI(110), "b": [0, 48, 0], "w": HIPS(6, 30, drop=1.6), "h": [0, -20, 0], "rl": [-10, 0, 10], "ll": [14, 0, -10]}),
+    (0.22, "snap", {"ra": [-94, -86, 0], "ri": RI(120), "b": [0, -52, 0], "w": HIPS(16, -34, drop=2.2, fwd=1), "h": [0, 18, 0], **STEP}),
+    (0.55, "io", REST)])
+# The staff (Playful Cloud): a sweep, a backhand, an overhead smash
+A["animation.jjk.staff_1"] = anim(0.45, [
+    (0.1, "out", {"ra": [-92, 64, 0], "ri": RI(105), "la": [-70, 40, 0], "b": [0, 34, 0], **READY}),
+    (0.2, "snap", {"ra": [-88, -74, 0], "ri": RI(120), "la": [-60, -50, 0], "b": [0, -36, 0], "w": HIPS(10, -14, drop=1.4)}),
+    (0.45, "io", REST)])
+A["animation.jjk.staff_2"] = anim(0.45, [
+    (0.1, "out", {"ra": [-104, -66, 0], "ri": RI(105), "la": [-50, -40, 0], "b": [0, -30, 0], "w": HIPS(6, -10, drop=1)}),
+    (0.2, "snap", {"ra": [-78, 72, 0], "ri": RI(120), "la": [-30, 30, 0], "b": [0, 32, 0], "w": HIPS(10, 12, drop=1.4)}),
+    (0.45, "io", REST)])
+A["animation.jjk.staff_3"] = anim(0.6, [
+    (0.16, "out", {"ra": [-182, 0, 10], "ri": RI(20), "la": [-170, 0, -10], "b": [-8, 0, 0], "h": [-14, 0, 0], "w": HIPS(-6, drop=0.4)}),
+    (0.26, "snap", {"ra": [-36, 0, 0], "ri": RI(105), "la": [-40, 0, 0], "b": [10, 0, 0], "h": [10, 0, 0], "w": HIPS(20, drop=2.8, fwd=1), **STEP}),
+    (0.6, "io", REST)])
+# The spear (Inverted Spear of Heaven): a thrust, a cut, a driving double thrust
+A["animation.jjk.spear_1"] = anim(0.4, [
+    (0.1, "out", {"ra": [-64, 24, 0], "ri": RI(100), "b": [0, 20, 0], "w": HIPS(4, 10, drop=1), **READY}),
+    (0.17, "snap", {"ra": [-92, -6, 0], "ri": RI(125), "b": [0, -16, 0], "w": HIPS(14, -10, drop=1.8, fwd=1.5), **STEP}),
+    (0.4, "io", REST)])
+A["animation.jjk.spear_2"] = anim(0.4, [
+    (0.08, "out", {"ra": [-110, 54, 0], "ri": RI(95), "b": [0, 28, 0]}),
+    (0.16, "snap", {"ra": [-78, -64, 0], "ri": RI(110), "b": [0, -30, 0], "w": HIPS(10, -12, drop=1.4)}),
+    (0.4, "io", REST)])
+A["animation.jjk.spear_3"] = anim(0.6, [
+    (0.1, "out", {"ra": [-60, 18, 0], "ri": RI(100), "w": HIPS(6, 8, drop=1.6)}),
+    (0.17, "snap", {"ra": [-94, -4, 0], "ri": RI(125), "w": HIPS(16, -8, drop=2, fwd=1.6), **STEP}),
+    (0.27, "out", {"ra": [-62, 12, 0], "ri": RI(100), "w": HIPS(8, 6, drop=1.6)}),
+    (0.34, "snap", {"ra": [-104, -6, 0], "ri": RI(125), "b": [0, -18, 0], "w": HIPS(18, -10, drop=2.4, fwd=2), **STEP}),
+    (0.6, "io", REST)])
+# The chain (it hangs along the arm at t 0): an overhand lash, a side whip, a wide circle
+A["animation.jjk.chain_1"] = anim(0.45, [
+    (0.12, "out", {"ra": [-172, 6, 6], "ri": RI(-100), "b": [-6, 10, 0], "h": [-6, 0, 0]}),
+    (0.2, "snap", {"ra": [-58, -6, 0], "ri": RI(20), "b": [8, -10, 0], "w": HIPS(10, drop=1.2), **STEP}),
+    (0.45, "io", REST)])
+A["animation.jjk.chain_2"] = anim(0.4, [
+    (0.1, "out", {"ra": [-86, 84, 0], "ri": RI(-30), "b": [0, 34, 0]}),
+    (0.17, "snap", {"ra": [-88, -84, 0], "ri": RI(10), "b": [0, -36, 0], "w": HIPS(8, -12, drop=1)}),
+    (0.4, "io", REST)])
+A["animation.jjk.chain_3"] = anim(0.6, [
+    (0.12, "out", {"ra": [-100, 30, 70], "b": [0, 40, 0], "w": HIPS(4, 20, drop=1.2)}),
+    (0.24, "snap", {"ra": [-100, -40, 70], "b": [0, -60, 0], "w": HIPS(10, -30, drop=1.8), "h": [0, 20, 0]}),
+    (0.6, "io", REST)])
+# The knife (Slaughter Demon): a quick stab, a backhand, a low spinning cut
+A["animation.jjk.dagger_1"] = anim(0.3, [
+    (0.06, "out", {"ra": [-58, 12, 0], "ri": RI(90), "b": [0, 12, 0], **READY}),
+    (0.12, "snap", {"ra": [-96, -2, 0], "ri": RI(120), "b": [0, -12, 0], "w": HIPS(10, -6, drop=1.2, fwd=1)}),
+    (0.3, "io", REST)])
+A["animation.jjk.dagger_2"] = anim(0.32, [
+    (0.06, "out", {"ra": [-92, -64, -10], "ri": RI(100), "b": [0, -22, 0]}),
+    (0.13, "snap", {"ra": [-86, 56, 10], "ri": RI(112), "b": [0, 26, 0], "w": HIPS(8, 10, drop=1)}),
+    (0.32, "io", REST)])
+A["animation.jjk.dagger_3"] = anim(0.5, [
+    (0.1, "out", {"ra": [-80, 70, 0], "ri": RI(110), "b": [0, 44, 0], "w": HIPS(10, 26, drop=2.4), "rl": [-30, 0, 10], "ll": [24, 0, -10]}),
+    (0.2, "snap", {"ra": [-76, -92, 0], "ri": RI(118), "b": [0, -56, 0], "w": HIPS(18, -30, drop=3), "h": [0, 20, 0]}),
+    (0.5, "io", REST)])
+# The tools' arts
+A["animation.jjk.tool_slam"] = anim(0.8, [   # Sky Splitter: up and over, down with everything
+    (0.2, "out", {"ra": [-176, 0, 12], "ri": RI(20), "la": [-166, 0, -12], "b": [-10, 0, 0], "h": [-16, 0, 0], "rl": [-30, 0, 0], "ll": [-30, 0, 0]}),
+    (0.45, "lin", {"ra": [-180, 0, 12], "la": [-170, 0, -12]}),
+    (0.52, "snap", {"ra": [-30, 0, 0], "ri": RI(112), "la": [-34, 0, 0], "b": [14, 0, 0], "h": [12, 0, 0], "w": HIPS(24, drop=3.2, fwd=1), **STEP}),
+    (0.8, "io", REST)], plant=False)
+A["animation.jjk.tool_dash"] = anim(0.6, [    # Jet Slash: low and forward, the blade trailing, then across
+    (0.1, "out", {"ra": [36, 24, 24], "ri": RI(165), "b": [16, 20, 0], "w": HIPS(26, 12, drop=2.6, fwd=2), "rl": [-40, 0, 6], "ll": [40, 0, -6], "h": [-14, 0, 0]}),
+    (0.3, "lin", {"ra": [40, 24, 24]}),
+    (0.36, "snap", {"ra": [-104, -70, -12], "ri": RI(115), "b": [6, -30, 0], "w": HIPS(18, -24, drop=2.4, fwd=1.5)}),
+    (0.6, "io", REST)])
+A["animation.jjk.tool_lunge"] = anim(0.6, [   # Heaven's Lunge: coiled, then all the way out
+    (0.12, "out", {"ra": [-58, 30, 0], "ri": RI(100), "la": [-30, -20, 0], "b": [0, 30, 0], "w": HIPS(10, 20, drop=2.2), "rl": [-16, 0, 8], "ll": [28, 0, -8]}),
+    (0.22, "snap", {"ra": [-92, -6, 0], "ri": RI(125), "la": [20, 0, -20], "b": [4, -24, 0], "w": HIPS(24, -16, drop=3, fwd=3), "rl": [-50, 0, 6], "ll": [40, 0, -6]}),
+    (0.42, "lin", {"ra": [-92, -6, 0]}),
+    (0.6, "io", REST)])
+A["animation.jjk.tool_iai"] = anim(0.7, [     # Soul Iai: crouched low, the blade low and still, then one cut across everything
+    (0.18, "out", {"ra": [-34, 42, 20], "ri": RI(70), "la": [-30, 30, 0], "b": [0, 24, 0], "w": HIPS(16, 14, drop=2.6), "rl": [-30, 0, 10], "ll": [26, 0, -10], "h": [-6, -10, 0]}),
+    (0.34, "lin", {"ra": [-36, 44, 20]}),
+    (0.4, "snap", {"ra": [-92, -96, 0], "ri": RI(120), "la": [-10, 10, -30], "b": [0, -40, 0], "w": HIPS(18, -24, drop=2.8, fwd=1.5), "h": [0, 14, 0]}),
+    (0.7, "io", REST)])
+A["animation.jjk.tool_lash"] = anim(0.55, [   # Endless Chain: wound back, flung out straight at them
+    (0.14, "out", {"ra": [-168, -12, 4], "ri": RI(-90), "b": [-6, 16, 0], "w": HIPS(-4, 10, drop=0.6), "h": [-8, 0, 0]}),
+    (0.22, "snap", {"ra": [-86, 0, 0], "ri": RI(0), "b": [6, -12, 0], "w": HIPS(12, -8, drop=1.4, fwd=1), **STEP}),
+    (0.38, "lin", {"ra": [-84, 0, 0]}),
+    (0.55, "io", REST)])
+A["animation.jjk.tool_sweep"] = anim(0.8, [   # Chain Sweep: the arm out, around and around
+    (0.12, "out", {"ra": [-90, 80, 60], "b": [0, 50, 0], "w": HIPS(6, 30, drop=1.6)}),
+    (0.32, "lin", {"ra": [-90, -80, 60], "b": [0, -50, 0], "w": HIPS(8, -30, drop=1.8)}),
+    (0.52, "lin", {"ra": [-90, 80, 60], "b": [0, 50, 0], "w": HIPS(8, 30, drop=1.8)}),
+    (0.6, "out", {"ra": [-90, -20, 60], "b": [0, -10, 0]}),
+    (0.8, "io", REST)])
+A["animation.jjk.tool_flurry"] = anim(0.7, [  # Flurry: four stabs, left, right, left, right
+    (0.06, "out", {"ra": [-62, 16, 0], "ri": RI(95), **READY}), (0.11, "snap", {"ra": [-98, -8, 0], "ri": RI(120), "b": [0, -10, 0]}),
+    (0.19, "out", {"ra": [-64, 20, 0], "ri": RI(95), "b": [0, 8, 0]}), (0.24, "snap", {"ra": [-96, 6, 0], "ri": RI(120), "b": [0, -8, 0]}),
+    (0.32, "out", {"ra": [-62, 12, 0], "ri": RI(95)}), (0.37, "snap", {"ra": [-100, -10, 0], "ri": RI(120), "b": [0, -12, 0]}),
+    (0.45, "out", {"ra": [-60, 18, 0], "ri": RI(95)}), (0.5, "snap", {"ra": [-104, 0, 0], "ri": RI(122), "w": HIPS(12, drop=1.4, fwd=1)}),
+    (0.7, "io", REST)])
+A["animation.jjk.tool_backstab"] = anim(0.6, [  # Demon Step: from behind, low, up into the back
+    (0.1, "out", {"ra": [-30, 10, 10], "ri": RI(60), "w": HIPS(20, drop=3), "rl": [-40, 0, 8], "ll": [30, 0, -8], "h": [10, 0, 0]}),
+    (0.22, "snap", {"ra": [-112, -4, 0], "ri": RI(125), "b": [-4, -10, 0], "w": HIPS(10, drop=1.6, fwd=1.5), "h": [-8, 0, 0]}),
+    (0.6, "io", REST)])
 
 P.parent.mkdir(parents=True, exist_ok=True)
 P.write_text(json.dumps({"format_version": "1.8.0", "animations": A}, indent=1) + "\n")

@@ -1,0 +1,41 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jjk:chain_of_a_thousand_miles",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "jjk_chain_of_a_thousand_miles"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§eChain of a Thousand Miles§r\n§8Cursed Tool\n§7A chain with no end: it reaches as far as you need\n§8Right-click: its art · Sneak + right-click: its second art"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "none",
+      "minecraft:hand_equipped": true,
+      "minecraft:damage": 7,
+      "minecraft:durability": {
+        "max_durability": 9999
+      },
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      },
+      "minecraft:cooldown": {
+        "category": "jjk_chain_of_a_thousand_miles",
+        "duration": 0.1
+      }
+    }
+  }
+}

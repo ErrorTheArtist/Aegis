@@ -46,6 +46,7 @@ const taken = new Map(); // player id -> [{ tick, dmg }] hits taken lately (Drag
 export const dmgHooks = []; // (caster, target) => multiplier (domains: +50% inside your Unlimited Void)
 export const hitHooks = []; // (caster, target) => after any technique or melee hit lands (Straw Doll remembers who you hurt)
 export const dmgCaps = []; // (caster, target, damage) => damage (a sparring partner never takes you below 1 health)
+export const meleeMods = []; // (player, target, damage) => multiplier, asked once for each melee blow that lands (tools.js: combos)
 export const infinityBlockers = []; // (player) => true when Infinity can't run (burnout)
 export const lastHit = new Map(); // target id -> { tick, caster, how: "technique" | "sure" | "melee" } (Mahoraga adapts by kind)
 export const SURE_HIT = 1.6; // a domain's sure-hit lands this much harder than a technique's hit
@@ -199,6 +200,13 @@ function onMelee(p, target, damage) {
   for (const f of dmgHooks) {
     try {
       total *= f(p, target) ?? 1;
+    } catch {
+      /* ignore */
+    }
+  }
+  for (const f of meleeMods) {
+    try {
+      total *= f(p, target, damage) ?? 1;
     } catch {
       /* ignore */
     }

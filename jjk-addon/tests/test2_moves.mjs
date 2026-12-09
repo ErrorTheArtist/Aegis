@@ -35,7 +35,7 @@ const DAMAGING = new Set(["blue", "red", "hollow_purple", "unlimited_void", "dis
 const WAIT = { straw_hairpin: 30, ratio_flurry: 40, hollow_purple: 70, fuga: 60, unlimited_void: 60, malevolent_shrine: 60, chimera_shadow_garden: 60, summon_nue: 60, summon_max_elephant: 40, clap_barrage: 50, playful_cloud: 40,
   disaster_meteor: 30, iron_mountain: 50, self_embodiment: 50, uzumaki: 20, gamble_pachinko: 20, copy_mutual_love: 60, womb_profusion: 60,
   tool_tempest: 40, beast_ryu: 30, bird_murder: 30, copy_mimic: 40 };
-const CLOSE = new Set(["projection_freeze", "idle_soul_touch"]); // touch range: bring the first one in close
+const CLOSE = new Set(["projection_freeze", "idle_soul_touch", "slaughter_demon"]); // touch range: bring the first one in close
 for (const [techId, t] of Object.entries(T.TECHNIQUES)) {
   T.setTechnique(p, techId);
   Gr.setXp(p, 40000);

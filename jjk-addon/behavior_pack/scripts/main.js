@@ -30,6 +30,7 @@ import { initDomains } from "./domains.js";
 import { initCinematics } from "./cinematic.js";
 import { initTechniques, awaken, useMove, MOVES, syncItems, eatFinger, useWomb, techniqueOf } from "./techniques.js";
 import { initHeavenly } from "./tech_heavenly.js";
+import { initTools } from "./tools.js";
 import { initCurses } from "./curses.js";
 import { openRecord } from "./record.js";
 import { initCommands } from "./commands.js";
@@ -55,6 +56,7 @@ initDomains();
 initCinematics();
 initTechniques();
 initHeavenly();
+initTools();
 initCurses();
 initCommands();
 initSorcerers();
@@ -119,7 +121,7 @@ world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
     if (id === "jujutsu_record") openRecord(source);
     else if (id === "sukuna_finger") eatFinger(source);
     else if (id === "cursed_womb") useWomb(source);
-    else if (MOVES[id]) useMove(source, id);
+    else if (MOVES[id]) useMove(source, id, !!(source.isSneaking && MOVES[id].alt)); // (sneak: a tool's second art)
   } catch {
     /* ignore */
   }

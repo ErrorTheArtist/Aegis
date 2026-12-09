@@ -15,6 +15,8 @@ const p = mkPlayer("Yuji");
 p._props["jjk:clan"] = "clanless";
 await fire("w.playerSpawn", { player: p, initialSpawn: true });
 await tick(61);
+// (a set technique: a Miracle would heal you out of losing the spar below)
+if (p._props["jjk:technique"] === "miracles") { T.setTechnique(p, "boogie"); await tick(2); }
 
 // --- every character is set up from the real behaviour file -----------------------------------------------------
 check("19 characters", NPC_IDS.length === 19 && Object.keys(S.CAST).length === 19 && NPC_IDS.at(-2) === "hakari" && NPC_IDS.at(-1) === "naoya");

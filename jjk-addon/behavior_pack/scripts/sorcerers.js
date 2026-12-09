@@ -52,7 +52,7 @@ export const CAST = {
     moves: [["straw_hairpin", 20], ["straw_resonance", 64], ["straw_nail_barrage", 8]],
     lines: ["I'm a country girl, not a pushover.", "Hit them once and they're mine — Resonance does the rest.", "A hammer, some nails and a doll. What else do you need?"] },
   maki: { title: "Heavenly Restriction", c: "§2", side: "ally", clan: "zenin", tech: "heavenly", grade: 3, power: 1.2, spar: 160,
-    moves: [["playful_cloud", 4], ["dragon_bone", 4.5]],
+    moves: [["playful_cloud", 4], ["dragon_bone", 4.5], ["playful_cloud~alt", 4], ["dragon_bone~alt", 6]],
     lines: ["No cursed energy? Then train harder.", "I'll be head of the Zen'in clan one day. Watch me.", "A cursed tool is only as good as the arm that swings it."] },
   inumaki: { title: "Cursed Speech", c: "§3", side: "ally", clan: "inumaki", tech: "cursed_speech", grade: 2, power: 1.1, spar: 110,
     moves: [["speech_dont_move", 12], ["speech_blast_away", 10], ["speech_crush", 16]],
@@ -81,7 +81,8 @@ export const CAST = {
     lines: ["Know your place, fool.", "Stand proud. You are strong.", "How amusing."] },
   toji: { title: "Sorcerer Killer", c: "§8", side: "villain", clan: "zenin", tech: "heavenly", grade: 4, power: 1.5, xp: 1200,
     drops: [["jjk:cursed_womb", 1, 0.5]],
-    moves: [["burst", 20], ["inverted_spear_of_heaven", 5], ["playful_cloud", 4], ["split_soul_katana", 6]],
+    moves: [["burst", 20], ["inverted_spear_of_heaven", 5], ["playful_cloud", 4], ["split_soul_katana", 6], ["chain_of_a_thousand_miles", 14],
+      ["inverted_spear_of_heaven~alt", 5], ["split_soul_katana~alt", 6], ["slaughter_demon~alt", 8]],
     lines: ["I'm a monkey who broke out of his cage.", "Nothing personal. It's just a job."] },
   geto: { title: "The Worst Curse User", c: "§6", side: "villain", clan: "clanless", tech: "cursed_spirit", grade: 5, power: 1.4, xp: 1500,
     drops: [["jjk:sukuna_finger", 1, 1]], moves: [["spirit_release", 20], ["spirit_swarm", 20], ["uzumaki", 24]],
@@ -265,11 +266,12 @@ function face(e, t) {
 
 export function runMove(e, id, t) {
   if (NPC_MOVES[id]) return NPC_MOVES[id](e, t) !== false;
-  const m = MOVES[id];
+  const alt = id.endsWith("~alt"); // (a cursed tool's second art)
+  const m = alt ? MOVES[id.slice(0, -4)]?.alt : MOVES[id];
   if (!m) return false;
   try {
     const ok = m.run(e) !== false;
-    if (ok) noteMove(e, id); // (a player with Copy can copy the cast too)
+    if (ok && !alt) noteMove(e, id); // (a player with Copy can copy the cast too)
     return ok;
   } catch {
     return false;
@@ -277,7 +279,7 @@ export function runMove(e, id, t) {
 }
 
 function cooldownTicks(id) {
-  const m = MOVES[id];
+  const m = id.endsWith("~alt") ? MOVES[id.slice(0, -4)]?.alt : MOVES[id];
   if (isDomain(id)) return 20 * 120;
   return Math.round((m?.cd ?? 8) * 20 * 1.5);
 }

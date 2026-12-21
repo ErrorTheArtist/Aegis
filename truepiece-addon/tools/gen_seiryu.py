@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from tp_kit import (BP, RP, ENTITY_FORMAT, Atlas, Geo, mix, paint_fur, paint_horn, paint_plates, paint_scales,
                     paint_solid, save, shade, wjson)
 
-AZURE = (62, 140, 204)
+AZURE = (52, 128, 198)
 AZURE_LIGHT = (132, 204, 242)
 AZURE_DARK = (26, 70, 124)
 BACK = (44, 110, 176)
@@ -16,9 +16,9 @@ BELLY_LINE = (196, 166, 102)
 MANE = (244, 240, 226)
 MANE_LIGHT = (255, 253, 246)
 MANE_DARK = (206, 196, 176)
-HORN = (226, 206, 150)
-HORN_TIP = (252, 246, 220)
-HORN_RING = (180, 154, 98)
+HORN = (206, 160, 82)
+HORN_TIP = (246, 226, 168)
+HORN_RING = (150, 106, 50)
 CLAW = (232, 228, 212)
 TEETH = (250, 250, 244)
 MOUTH = (118, 30, 42)
@@ -344,6 +344,7 @@ def hybrid_horns(a):
             cx = sx * x
             g.box("head", (cx - t / 2, y - t / 2, z - t / 2), (t, t * 1.25, t * 1.1), "horn")
         g.box("head", (sx * 4.7 - 1, 25.2, -4.6), (2, 2, 0.8), "scales")
+        g.box("head", (sx * 1.2 - 0.3, 24.1, -4.45), (0.6, 0.9, 0.4), "claw", only=("north", "east", "west"))
         wx = sx * 2.6 - 0.3
         g.box("head", (wx, 24.6, -4.7), (0.6, 0.6, 0.6), "mane")
         g.box("head", (wx + sx * 0.6, 23.4, -4.9), (0.6, 1.4, 0.6), "mane")

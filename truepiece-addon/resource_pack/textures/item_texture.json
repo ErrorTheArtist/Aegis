@@ -31,6 +31,24 @@
     },
     "truepiece_seiryu_scales": {
       "textures": "textures/items/truepiece/seiryu_scales"
+    },
+    "truepiece_hybrid_ragnaraku": {
+      "textures": "textures/items/truepiece/hybrid_ragnaraku"
+    },
+    "truepiece_hybrid_kamaitachi": {
+      "textures": "textures/items/truepiece/hybrid_kamaitachi"
+    },
+    "truepiece_hybrid_tail": {
+      "textures": "textures/items/truepiece/hybrid_tail"
+    },
+    "truepiece_dragon_bolo": {
+      "textures": "textures/items/truepiece/dragon_bolo"
+    },
+    "truepiece_dragon_rajin": {
+      "textures": "textures/items/truepiece/dragon_rajin"
+    },
+    "truepiece_dragon_twister": {
+      "textures": "textures/items/truepiece/dragon_twister"
     }
   }
 }

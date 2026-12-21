@@ -21,6 +21,12 @@ MOVES = {
     "seiryu_hybrid": ("§3Hybrid Form", "Horns, scales and a dragon's tail"),
     "seiryu_tatsumaki": ("§fTatsumaki", "Raise a tornado that lifts your foes"),
     "seiryu_dragon": ("§9Dragon Form", "Become the Azure Dragon and fly"),
+    "hybrid_ragnaraku": ("§6Ragnaraku", "Hybrid · Leap and crash down in a shockwave"),
+    "hybrid_kamaitachi": ("§aKamaitachi", "Hybrid · A wide fan of wind scythes"),
+    "hybrid_tail": ("§3Dragon Tail", "Hybrid · Sweep everything around you away"),
+    "dragon_bolo": ("§cBolo Breath: Full Power", "Dragon · A burning beam of dragon fire"),
+    "dragon_rajin": ("§eKamaitachi Rajin", "Dragon · Giant wind scythes charged with thunder"),
+    "dragon_twister": ("§bDragon Twister", "Dragon · Spin into a storm that swallows your foes"),
 }
 
 WEAR = {
@@ -135,21 +141,21 @@ def horn_pts(side, cx, cy, k):
         t = i / 10
         x = side * (0.25 + 0.55 * t - 0.25 * t * t)
         y = 0.35 - 1.25 * t + 0.2 * t * t * t
-        w = 0.17 * (1 - t) + 0.02
+        w = 0.22 * (1 - t) + 0.03
         pts.append((x - side * w, y))
     for i in range(10, -1, -1):
         t = i / 10
         x = side * (0.25 + 0.55 * t - 0.25 * t * t)
         y = 0.35 - 1.25 * t + 0.2 * t * t * t
-        w = 0.17 * (1 - t) + 0.02
+        w = 0.22 * (1 - t) + 0.03
         pts.append((x + side * w, y + 0.06))
     return [(cx + x * k, cy + y * k) for x, y in pts]
 
 
 def draw_horns(d, cx, cy, k):
     for side in (-1, 1):
-        d.polygon(horn_pts(side, cx, cy, k), fill=(236, 216, 156, 255))
-        d.polygon(horn_pts(side, cx + side * 3, cy + 2, k * 0.86), fill=(252, 244, 214, 255))
+        d.polygon(horn_pts(side, cx, cy, k), fill=(206, 160, 82, 255))
+        d.polygon(horn_pts(side, cx + side * 3, cy + 2, k * 0.86), fill=(246, 226, 168, 255))
 
 
 def icon_hybrid():
@@ -189,6 +195,77 @@ def draw_dragon_head(d, cx, cy, k, face=1):
 def icon_dragon():
     img, d = badge(rim=(46, 110, 200))
     draw_dragon_head(d, 60, 70, 44)
+    return img
+
+
+def icon_ragnaraku():
+    img, d = badge(rim=(226, 150, 60))
+    for i in range(12):
+        a = i / 12 * math.pi * 2
+        d.line((64, 78, 64 + math.cos(a) * 40, 78 + math.sin(a) * 22), fill=(255, 196, 80, 255), width=4)
+    d.ellipse((30, 62, 98, 94), outline=(255, 236, 170, 255), width=5)
+    d.polygon([(52, 22), (76, 22), (72, 60), (56, 60)], fill=(120, 84, 60, 255))
+    d.polygon([(48, 18), (80, 18), (78, 30), (50, 30)], fill=(150, 110, 80, 255))
+    poly(d, BOLT, 88, 42, 16, (255, 230, 90, 255))
+    return img
+
+
+def icon_kamaitachi():
+    img, d = badge(rim=(110, 200, 130))
+    for i, (cx, cy) in enumerate(((48, 52), (64, 66), (80, 80))):
+        r = 30
+        d.arc((cx - r, cy - r, cx + r, cy + r), 200, 300, fill=(214, 255, 220, 255), width=8)
+        d.arc((cx - r + 5, cy - r + 5, cx + r - 5, cy + r - 5), 210, 290, fill=(110, 214, 140, 255), width=3)
+    return img
+
+
+def icon_tail():
+    img, d = badge(rim=(60, 170, 200))
+    pts = []
+    for i in range(30):
+        t = i / 29
+        a = math.pi * (0.15 + 1.35 * t)
+        r = 40 - 18 * t
+        pts.append((64 + math.cos(a) * r, 64 + math.sin(a) * r))
+    for i, (x, y) in enumerate(pts):
+        w = 11 - i * 0.28
+        d.ellipse((x - w, y - w, x + w, y + w), fill=(AZ if i % 2 else AZL) + (255,))
+    x, y = pts[-1]
+    d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(244, 240, 226, 255))
+    for a in range(0, 360, 45):
+        d.line((64 + math.cos(math.radians(a)) * 44, 64 + math.sin(math.radians(a)) * 44,
+                64 + math.cos(math.radians(a)) * 52, 64 + math.sin(math.radians(a)) * 52), fill=(255, 255, 255, 255), width=3)
+    return img
+
+
+def icon_dragon_bolo():
+    img, d = badge(rim=(200, 60, 40), core=(40, 20, 30))
+    d.polygon([(40, 52), (122, 40), (122, 88), (40, 76)], fill=(250, 120, 40, 255))
+    d.polygon([(40, 58), (122, 52), (122, 76), (40, 70)], fill=(255, 220, 110, 255))
+    d.polygon([(40, 62), (122, 60), (122, 68), (40, 66)], fill=(255, 252, 230, 255))
+    draw_dragon_head(d, 34, 66, 26)
+    return img
+
+
+def icon_rajin():
+    img, d = badge(rim=(240, 210, 70), core=(30, 30, 60))
+    for i, r in enumerate((44, 32)):
+        d.arc((64 - r - 8, 64 - r, 64 + r - 8, 64 + r), 210, 330, fill=((255, 255, 255) if i else (150, 220, 255)) + (255,), width=9)
+    poly(d, BOLT, 70, 70, 30, (255, 220, 60, 255))
+    poly(d, BOLT, 70, 70, 18, (255, 250, 220, 255))
+    return img
+
+
+def icon_twister():
+    img, d = badge(rim=(90, 150, 230))
+    for i in range(6):
+        w = 40 - i * 5
+        y = 36 + i * 11
+        d.arc((64 - w, y - 7, 64 + w, y + 7), 0, 360, fill=mix((255, 255, 255), (140, 200, 240), i / 5) + (255,), width=5)
+    for i in range(16):
+        a = i / 16 * math.pi * 2.2
+        x, y = 64 + math.cos(a) * (44 - i), 40 + i * 4.4
+        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(AZ if i % 2 else AZL) + (255,))
     return img
 
 
@@ -294,6 +371,8 @@ DRAW = {
     "fruit_seiryu": icon_fruit, "seiryu_bolo": icon_bolo, "seiryu_kaifu": icon_kaifu, "seiryu_clouds": icon_clouds,
     "seiryu_thunder": icon_thunder, "seiryu_hybrid": icon_hybrid, "seiryu_tatsumaki": icon_tatsumaki,
     "seiryu_dragon": icon_dragon, "seiryu_horns": icon_horns, "seiryu_scales": icon_scales,
+    "hybrid_ragnaraku": icon_ragnaraku, "hybrid_kamaitachi": icon_kamaitachi, "hybrid_tail": icon_tail,
+    "dragon_bolo": icon_dragon_bolo, "dragon_rajin": icon_rajin, "dragon_twister": icon_twister,
 }
 
 

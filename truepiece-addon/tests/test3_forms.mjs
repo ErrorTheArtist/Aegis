@@ -12,14 +12,21 @@ F.setLevel(p, 50);
 await tick(2);
 const helmet = new ItemStack("minecraft:diamond_helmet", 1);
 const plate = new ItemStack("minecraft:iron_chestplate", 1);
+const legs = new ItemStack("minecraft:iron_leggings", 1);
+const boots = new ItemStack("minecraft:iron_boots", 1);
 p._equip.Head = helmet;
 p._equip.Chest = plate;
+p._equip.Legs = legs;
+p._equip.Feet = boots;
 const base = { bolo: slotOf(p, "seiryu_bolo"), kaifu: slotOf(p, "seiryu_kaifu"), clouds: slotOf(p, "seiryu_clouds") };
 
 check("Hybrid Form starts", F.cast(p, "seiryu_hybrid") && F.formOf(p) === "hybrid");
 check("horns and scales are worn", p._equip.Head?.typeId === "truepiece:seiryu_horns" && p._equip.Chest?.typeId === "truepiece:seiryu_scales");
+check("legs and feet are bare for the scales", !p._equip.Legs && !p._equip.Feet);
+check("the change roars", H.played.some(([id, n]) => id === p.id && n === "animation.truepiece.player.roar"));
+check("a storm swirls up around you", H.particles.some((x) => x.id === "truepiece:storm" && x.v["variable.radius"] === 1.3));
 check("form pieces are locked in their slots", p._equip.Head.lockMode === ItemLockMode.slot && p._equip.Head.keepOnDeath);
-check("your own armour is kept in the inventory", p._inv._s.includes(helmet) && p._inv._s.includes(plate));
+check("your own armour is kept in the inventory", [helmet, plate, legs, boots].every((a) => p._inv._s.includes(a)));
 check("hybrid buffs", ["strength", "speed", "jump_boost", "fire_resistance"].every((e) => p.getEffect(e)));
 check("hybrid skills take the base skills' slots",
   slotOf(p, "hybrid_ragnaraku") === base.bolo && slotOf(p, "hybrid_kamaitachi") === base.kaifu && slotOf(p, "hybrid_tail") === base.clouds, items(p));
@@ -29,6 +36,11 @@ check("hybrid power is stronger", Math.abs(F.power(p) - 1.49 * 1.2) < 1e-9, F.po
 check("base skills can't be cast in hybrid form", F.cast(p, "seiryu_bolo") === false);
 await tick(70);
 check("buffs are kept up", !!p.getEffect("strength"));
+check("the roar shakes your camera", H.cmds.some(([id, c]) => id === p.id && /^camerashake add @s [\d.]+ 0\.5 positional$/.test(c)));
+const chain = new ItemStack("minecraft:chainmail_leggings", 1);
+p._equip.Legs = chain;
+await tick(40);
+check("armour put on during the form comes off", !p._equip.Legs && p._inv._s.includes(chain) && /won't fit/.test(p._bars.join("|")), p._equip.Legs?.typeId);
 
 const ring = [0, 90, 180, 270].map((a) => spawn("minecraft:zombie", { x: 0.5 + 3 * Math.sin((a * Math.PI) / 180), y: 64, z: 0.5 + 3 * Math.cos((a * Math.PI) / 180) }));
 check("Dragon Tail casts", F.cast(p, "hybrid_tail"));
@@ -37,13 +49,14 @@ ring.forEach((z) => z._valid && z.remove());
 
 const landing = spawn("minecraft:iron_golem", { x: 0.5, y: 64, z: 4 });
 const hp0 = hp(p);
+const cmd0 = H.cmds.length;
 check("Ragnaraku casts", F.cast(p, "hybrid_ragnaraku"));
 await tick(5);
 check("Ragnaraku leaps", p._loc.y > 66, p._loc.y);
 await tick(60);
 check("Ragnaraku crashes down", p._ground && landing._dmg.length === 1, [p._loc, landing._dmg]);
 check("the crash doesn't hurt you", hp(p) === hp0, [hp0, hp(p)]);
-check("the crash shakes nearby cameras", H.cmds.some(([, c]) => /^camerashake add @s/.test(c)));
+check("the crash shakes nearby cameras", H.cmds.slice(cmd0).some(([, c]) => /^camerashake add @s/.test(c)));
 landing._valid && landing.remove();
 
 check("Kamaitachi casts", F.cast(p, "hybrid_kamaitachi"));
@@ -53,7 +66,9 @@ await tick(30);
 
 await tick(20);
 check("Hybrid Form ends on the toggle", F.cast(p, "seiryu_hybrid") && F.formOf(p) === "");
-check("your armour goes back on", p._equip.Head === helmet && p._equip.Chest === plate);
+check("your armour goes back on", p._equip.Head === helmet && p._equip.Chest === plate && p._equip.Legs === legs && p._equip.Feet === boots);
+check("armour that didn't fit stays in the inventory", p._inv._s.includes(chain));
+for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === chain) p._inv.setItem(i, undefined);
 check("form pieces are gone", !p._inv._s.some((s) => s?.hasTag("truepiece:form")));
 check("buffs are removed", !p.getEffect("strength"));
 check("base skills come back to their slots",
@@ -68,7 +83,7 @@ for (let i = 0; i < 36; i++) if (!p._inv.getItem(i)) {
   p._inv.setItem(i, new ItemStack("minecraft:dirt", 64));
   keep.push(i);
 }
-check("a full inventory blocks the hybrid form while armour is worn", F.cast(p, "seiryu_hybrid") === false && /Free 2 inventory slots/.test(lastBar(p)), lastBar(p));
+check("a full inventory blocks the hybrid form while armour is worn", F.cast(p, "seiryu_hybrid") === false && /Free 4 inventory slots/.test(lastBar(p)), lastBar(p));
 check("nothing changes", p._equip.Head === helmet && F.formOf(p) === "");
 keep.forEach((i) => p._inv.setItem(i, undefined));
 
@@ -79,7 +94,8 @@ await respawn(p);
 await tick(12);
 check("after respawning the skills are back", slotOf(p, "seiryu_bolo") >= 0 && slotOf(p, "hybrid_tail") < 0, items(p));
 check("your armour is in the inventory", p._inv._s.includes(helmet));
-for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === helmet || p._inv.getItem(i) === plate) p._inv.setItem(i, undefined);
+check("and so are your leggings and boots", p._inv._s.includes(legs) && p._inv._s.includes(boots));
+for (let i = 0; i < 36; i++) if ([helmet, plate, legs, boots].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
 
 p._inv.setItem(30, new ItemStack("truepiece:seiryu_horns", 1));
 await tick(100);
@@ -113,6 +129,12 @@ check("Dragon Form starts", F.cast(d, "seiryu_dragon") && F.formOf(d) === "drago
 const dragon = H.entities.find((e) => e._valid && e.typeId === "truepiece:seiryu");
 check("a dragon appears and you ride it", !!dragon && d._ridingOn === dragon);
 check("the dragon knows its owner", dragon.getDynamicProperty("tp:owner") === d.id);
+check("the dragon starts small with its jaws open", dragon._eprops["truepiece:grow"] < 0.5 && dragon._eprops["truepiece:breath"] === true, dragon._eprops);
+check("a great storm rises with it", H.particles.some((x) => x.id === "truepiece:storm" && x.v["variable.radius"] === 6));
+await tick(40);
+check("the dragon grows to full size", dragon._eprops["truepiece:grow"] === 1, dragon._eprops["truepiece:grow"]);
+check("its jaws close after the roar", dragon._eprops["truepiece:breath"] === false);
+check("the dragon's roar shakes the rider", H.cmds.some(([id, c]) => id === d.id && /^camerashake add @s/.test(c)));
 check("dragon speed follows mastery and the setting", Math.abs(dragon._comps.flying.value - 0.07 * 1.08) < 1e-9, dragon._comps.flying.value);
 check("dragon skills replace the base ones",
   slotOf(d, "dragon_bolo") >= 0 && slotOf(d, "dragon_rajin") >= 0 && slotOf(d, "dragon_twister") >= 0 && slotOf(d, "seiryu_bolo") < 0, items(d));

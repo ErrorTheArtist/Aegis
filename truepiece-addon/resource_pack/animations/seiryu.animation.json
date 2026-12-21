@@ -8,7 +8,7 @@
           "rotation": [
             "v.pitch",
             "0",
-            "math.sin(v.ph * 0.5) * 2 - v.bend * 0.4"
+            "math.sin(v.ph * 0.5) * 3 - v.bend * 1.4"
           ]
         },
         "head": {
@@ -16,7 +16,8 @@
             "math.sin(v.ph + 40) * 2 - v.pitch * 0.25",
             "math.sin(v.ph * 0.8 + 90) * 2 + v.bend * 0.6",
             "0"
-          ]
+          ],
+          "scale": "q.distance_from_camera < 5.2 ? 0 : 1"
         },
         "jaw": {
           "rotation": [
@@ -25,227 +26,563 @@
             "0"
           ]
         },
+        "beard": {
+          "rotation": [
+            "math.sin(v.ph * 1.2) * 6 - v.jaw * 0.3",
+            "math.sin(v.ph * 0.9 + 40) * 4",
+            "0"
+          ]
+        },
         "b0": {
           "rotation": [
-            "-14 + math.sin(v.ph - 0) * 2.00",
-            "math.sin(v.ph * 0.8 - 0 + 60) * 2.50 - v.bend * 0.35",
+            "math.sin(v.ph - 0) * 2.40 * (0.75 + v.fast * 0.45) + v.f0 - v.pitch + v.hov * 0.00",
+            "math.sin(v.ph * 0.8 - 0 + 60) * 1.65 * (1.2 - v.fast * 0.5) - v.bend * 0.35 + v.hov * 0.00",
             "0"
           ]
         },
         "b1": {
           "rotation": [
-            "-6 + math.sin(v.ph - 28) * 2.35",
-            "math.sin(v.ph * 0.8 - 24 + 60) * 2.95 - v.bend * 0.37",
+            "math.sin(v.ph - 36) * 4.65 * (0.75 + v.fast * 0.45) + v.f1 - v.f0 + v.hov * 0.00",
+            "math.sin(v.ph * 0.8 - 32 + 60) * 3.22 * (1.2 - v.fast * 0.5) - v.bend * 0.37 + v.hov * 0.00",
             "0"
           ]
         },
         "b2": {
           "rotation": [
-            "6 + math.sin(v.ph - 56) * 2.70",
-            "math.sin(v.ph * 0.8 - 48 + 60) * 3.40 - v.bend * 0.39",
+            "math.sin(v.ph - 72) * 7.12 * (0.75 + v.fast * 0.45) + v.f2 - v.f1 + v.hov * -6.00",
+            "math.sin(v.ph * 0.8 - 64 + 60) * 4.96 * (1.2 - v.fast * 0.5) - v.bend * 0.39 + v.hov * 10.00",
             "0"
           ]
         },
         "b3": {
           "rotation": [
-            "6 + math.sin(v.ph - 84) * 3.05",
-            "math.sin(v.ph * 0.8 - 72 + 60) * 3.85 - v.bend * 0.41",
+            "math.sin(v.ph - 108) * 9.35 * (0.75 + v.fast * 0.45) + v.f3 - v.f2 + v.hov * -6.00",
+            "math.sin(v.ph * 0.8 - 96 + 60) * 6.55 * (1.2 - v.fast * 0.5) - v.bend * 0.41 + v.hov * 12.00",
             "0"
           ]
         },
         "b4": {
           "rotation": [
-            "5 + math.sin(v.ph - 112) * 3.40",
-            "math.sin(v.ph * 0.8 - 96 + 60) * 4.30 - v.bend * 0.43",
+            "math.sin(v.ph - 144) * 9.80 * (0.75 + v.fast * 0.45) + v.f4 - v.f3 + v.hov * -4.00",
+            "math.sin(v.ph * 0.8 - 128 + 60) * 6.90 * (1.2 - v.fast * 0.5) - v.bend * 0.43 + v.hov * 12.00",
             "0"
           ]
         },
         "b5": {
           "rotation": [
-            "3 + math.sin(v.ph - 140) * 3.75",
-            "math.sin(v.ph * 0.8 - 120 + 60) * 4.75 - v.bend * 0.45",
+            "math.sin(v.ph - 180) * 10.25 * (0.75 + v.fast * 0.45) + v.f5 - v.f4 + v.hov * 4.00",
+            "math.sin(v.ph * 0.8 - 160 + 60) * 7.25 * (1.2 - v.fast * 0.5) - v.bend * 0.45 + v.hov * 8.00",
             "0"
           ]
         },
         "b6": {
           "rotation": [
-            "0 + math.sin(v.ph - 168) * 4.10",
-            "math.sin(v.ph * 0.8 - 144 + 60) * 5.20 - v.bend * 0.47",
+            "math.sin(v.ph - 216) * 10.70 * (0.75 + v.fast * 0.45) + v.f6 - v.f5 + v.hov * 8.00",
+            "math.sin(v.ph * 0.8 - 192 + 60) * 7.60 * (1.2 - v.fast * 0.5) - v.bend * 0.47 + v.hov * -10.00",
             "0"
           ]
         },
         "b7": {
           "rotation": [
-            "0 + math.sin(v.ph - 196) * 4.45",
-            "math.sin(v.ph * 0.8 - 168 + 60) * 5.65 - v.bend * 0.49",
+            "math.sin(v.ph - 252) * 11.15 * (0.75 + v.fast * 0.45) + v.f7 - v.f6 + v.hov * 8.00",
+            "math.sin(v.ph * 0.8 - 224 + 60) * 7.95 * (1.2 - v.fast * 0.5) - v.bend * 0.49 + v.hov * -14.00",
             "0"
           ]
         },
         "b8": {
           "rotation": [
-            "0 + math.sin(v.ph - 224) * 4.80",
-            "math.sin(v.ph * 0.8 - 192 + 60) * 6.10 - v.bend * 0.51",
+            "math.sin(v.ph - 288) * 11.60 * (0.75 + v.fast * 0.45) + v.f8 - v.f7 + v.hov * 6.00",
+            "math.sin(v.ph * 0.8 - 256 + 60) * 8.30 * (1.2 - v.fast * 0.5) - v.bend * 0.51 + v.hov * -14.00",
             "0"
           ]
         },
         "b9": {
           "rotation": [
-            "0 + math.sin(v.ph - 252) * 5.15",
-            "math.sin(v.ph * 0.8 - 216 + 60) * 6.55 - v.bend * 0.53",
+            "math.sin(v.ph - 324) * 12.05 * (0.75 + v.fast * 0.45) + v.f9 - v.f8 + v.hov * 0.00",
+            "math.sin(v.ph * 0.8 - 288 + 60) * 8.65 * (1.2 - v.fast * 0.5) - v.bend * 0.53 + v.hov * -10.00",
             "0"
           ]
         },
         "b10": {
           "rotation": [
-            "2 + math.sin(v.ph - 280) * 5.50",
-            "math.sin(v.ph * 0.8 - 240 + 60) * 7.00 - v.bend * 0.55",
+            "math.sin(v.ph - 360) * 12.50 * (0.75 + v.fast * 0.45) + v.f10 - v.f9 + v.hov * -4.00",
+            "math.sin(v.ph * 0.8 - 320 + 60) * 9.00 * (1.2 - v.fast * 0.5) - v.bend * 0.55 + v.hov * 6.00",
             "0"
           ]
         },
         "b11": {
           "rotation": [
-            "3 + math.sin(v.ph - 308) * 5.85",
-            "math.sin(v.ph * 0.8 - 264 + 60) * 7.45 - v.bend * 0.57",
+            "math.sin(v.ph - 396) * 12.95 * (0.75 + v.fast * 0.45) + v.f11 - v.f10 + v.hov * -6.00",
+            "math.sin(v.ph * 0.8 - 352 + 60) * 9.35 * (1.2 - v.fast * 0.5) - v.bend * 0.57 + v.hov * 10.00",
             "0"
           ]
         },
         "b12": {
           "rotation": [
-            "4 + math.sin(v.ph - 336) * 6.20",
-            "math.sin(v.ph * 0.8 - 288 + 60) * 7.90 - v.bend * 0.59",
+            "math.sin(v.ph - 432) * 13.40 * (0.75 + v.fast * 0.45) + v.f12 - v.f11 + v.hov * -4.00",
+            "math.sin(v.ph * 0.8 - 384 + 60) * 9.70 * (1.2 - v.fast * 0.5) - v.bend * 0.59 + v.hov * 10.00",
             "0"
           ]
         },
         "b13": {
           "rotation": [
-            "5 + math.sin(v.ph - 364) * 6.55",
-            "math.sin(v.ph * 0.8 - 312 + 60) * 8.35 - v.bend * 0.61",
+            "math.sin(v.ph - 468) * 13.85 * (0.75 + v.fast * 0.45) + v.f13 - v.f12 + v.hov * 0.00",
+            "math.sin(v.ph * 0.8 - 416 + 60) * 10.05 * (1.2 - v.fast * 0.5) - v.bend * 0.61 + v.hov * 6.00",
             "0"
           ]
         },
         "leg0": {
           "rotation": [
-            "60 + math.sin(v.ph * 1.3 + 0) * 12",
+            "math.sin(v.ph * 1.3 + 0) * 12 * (1 - v.fast * 0.6) + v.fast * 35",
             "0",
-            "8"
+            "0"
           ]
         },
         "leg0k": {
           "rotation": [
-            "-55 + math.sin(v.ph * 1.3 + 50) * 10",
+            "math.sin(v.ph * 1.3 + 50) * 10 + v.fast * 20",
             "0",
             "0"
           ]
         },
         "leg1": {
           "rotation": [
-            "60 + math.sin(v.ph * 1.3 + 90) * 12",
+            "math.sin(v.ph * 1.3 + 90) * 12 * (1 - v.fast * 0.6) + v.fast * 35",
             "0",
-            "-8"
+            "0"
           ]
         },
         "leg1k": {
           "rotation": [
-            "-55 + math.sin(v.ph * 1.3 + 140) * 10",
+            "math.sin(v.ph * 1.3 + 140) * 10 + v.fast * 20",
             "0",
             "0"
           ]
         },
         "leg2": {
           "rotation": [
-            "60 + math.sin(v.ph * 1.3 + 180) * 12",
+            "math.sin(v.ph * 1.3 + 180) * 12 * (1 - v.fast * 0.6) + v.fast * 35",
             "0",
-            "8"
+            "0"
           ]
         },
         "leg2k": {
           "rotation": [
-            "-55 + math.sin(v.ph * 1.3 + 230) * 10",
+            "math.sin(v.ph * 1.3 + 230) * 10 + v.fast * 20",
             "0",
             "0"
           ]
         },
         "leg3": {
           "rotation": [
-            "60 + math.sin(v.ph * 1.3 + 270) * 12",
+            "math.sin(v.ph * 1.3 + 270) * 12 * (1 - v.fast * 0.6) + v.fast * 35",
             "0",
-            "-8"
+            "0"
           ]
         },
         "leg3k": {
           "rotation": [
-            "-55 + math.sin(v.ph * 1.3 + 320) * 10",
+            "math.sin(v.ph * 1.3 + 320) * 10 + v.fast * 20",
             "0",
             "0"
           ]
         },
         "whisker_l0": {
           "rotation": [
-            "-6 + math.sin(v.ph * 1.6 - 0) * 6",
-            "24 + math.sin(v.ph * 1.1 - 0) * 6",
+            "math.sin(v.ph * 1.6 - 0) * 4.0",
+            "math.sin(v.ph * 1.1 - 0) * 4.0 - v.fast * 14",
             "0"
           ]
         },
         "whisker_l1": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 40) * 6",
-            "5 + math.sin(v.ph * 1.1 - 30) * 6",
+            "math.sin(v.ph * 1.6 - 40) * 5.2",
+            "math.sin(v.ph * 1.1 - 30) * 5.2",
             "0"
           ]
         },
         "whisker_l2": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 80) * 6",
-            "5 + math.sin(v.ph * 1.1 - 60) * 6",
+            "math.sin(v.ph * 1.6 - 80) * 6.4",
+            "math.sin(v.ph * 1.1 - 60) * 6.4",
             "0"
           ]
         },
         "whisker_l3": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 120) * 6",
-            "5 + math.sin(v.ph * 1.1 - 90) * 6",
+            "math.sin(v.ph * 1.6 - 120) * 7.6",
+            "math.sin(v.ph * 1.1 - 90) * 7.6",
             "0"
           ]
         },
         "whisker_l4": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 160) * 6",
-            "5 + math.sin(v.ph * 1.1 - 120) * 6",
+            "math.sin(v.ph * 1.6 - 160) * 8.8",
+            "math.sin(v.ph * 1.1 - 120) * 8.8",
+            "0"
+          ]
+        },
+        "whisker_l5": {
+          "rotation": [
+            "math.sin(v.ph * 1.6 - 200) * 10.0",
+            "math.sin(v.ph * 1.1 - 150) * 10.0",
+            "0"
+          ]
+        },
+        "cheek_l": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 + 0) * 4",
+            "math.sin(v.ph * 0.9 + 0) * 5",
+            "0"
+          ]
+        },
+        "cheek_lt": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 + -60) * 8",
+            "math.sin(v.ph * 1.1 + -40) * 7",
             "0"
           ]
         },
         "whisker_r0": {
           "rotation": [
-            "-6 + math.sin(v.ph * 1.6 - 0) * 6",
-            "-24 + math.sin(v.ph * 1.1 - 0) * 6",
+            "math.sin(v.ph * 1.6 - 90) * 4.0",
+            "math.sin(v.ph * 1.1 - 90) * 4.0 - v.fast * -14",
             "0"
           ]
         },
         "whisker_r1": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 40) * 6",
-            "-5 + math.sin(v.ph * 1.1 - 30) * 6",
+            "math.sin(v.ph * 1.6 - 130) * 5.2",
+            "math.sin(v.ph * 1.1 - 120) * 5.2",
             "0"
           ]
         },
         "whisker_r2": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 80) * 6",
-            "-5 + math.sin(v.ph * 1.1 - 60) * 6",
+            "math.sin(v.ph * 1.6 - 170) * 6.4",
+            "math.sin(v.ph * 1.1 - 150) * 6.4",
             "0"
           ]
         },
         "whisker_r3": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 120) * 6",
-            "-5 + math.sin(v.ph * 1.1 - 90) * 6",
+            "math.sin(v.ph * 1.6 - 210) * 7.6",
+            "math.sin(v.ph * 1.1 - 180) * 7.6",
             "0"
           ]
         },
         "whisker_r4": {
           "rotation": [
-            "-4 + math.sin(v.ph * 1.6 - 160) * 6",
-            "-5 + math.sin(v.ph * 1.1 - 120) * 6",
+            "math.sin(v.ph * 1.6 - 250) * 8.8",
+            "math.sin(v.ph * 1.1 - 210) * 8.8",
+            "0"
+          ]
+        },
+        "whisker_r5": {
+          "rotation": [
+            "math.sin(v.ph * 1.6 - 290) * 10.0",
+            "math.sin(v.ph * 1.1 - 240) * 10.0",
+            "0"
+          ]
+        },
+        "cheek_r": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 + 90) * 4",
+            "math.sin(v.ph * 0.9 + 90) * 5",
+            "0"
+          ]
+        },
+        "cheek_rt": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 + 30) * 8",
+            "math.sin(v.ph * 1.1 + 50) * 7",
+            "0"
+          ]
+        },
+        "mane0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 0) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 0) * 3"
+          ]
+        },
+        "mane0t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 60) * 9",
+            "math.sin(v.ph * 1.1 - 0) * 5",
+            "0"
+          ]
+        },
+        "mane1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 45) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 35) * 3"
+          ]
+        },
+        "mane1t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 105) * 9",
+            "math.sin(v.ph * 1.1 - 30) * 5",
+            "0"
+          ]
+        },
+        "mane2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 90) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 70) * 3"
+          ]
+        },
+        "mane2t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 150) * 9",
+            "math.sin(v.ph * 1.1 - 60) * 5",
+            "0"
+          ]
+        },
+        "mane3": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 135) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 105) * 3"
+          ]
+        },
+        "mane3t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 195) * 9",
+            "math.sin(v.ph * 1.1 - 90) * 5",
+            "0"
+          ]
+        },
+        "mane4": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 180) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 140) * 3"
+          ]
+        },
+        "mane4t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 240) * 9",
+            "math.sin(v.ph * 1.1 - 120) * 5",
+            "0"
+          ]
+        },
+        "mane5": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 225) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 175) * 3"
+          ]
+        },
+        "mane5t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 285) * 9",
+            "math.sin(v.ph * 1.1 - 150) * 5",
+            "0"
+          ]
+        },
+        "mane6": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 270) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 210) * 3"
+          ]
+        },
+        "mane6t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 330) * 9",
+            "math.sin(v.ph * 1.1 - 180) * 5",
+            "0"
+          ]
+        },
+        "mane7": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 315) * 4 - v.fast * 10",
+            "0",
+            "math.sin(v.ph * 0.9 - 245) * 3"
+          ]
+        },
+        "mane7t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 375) * 9",
+            "math.sin(v.ph * 1.1 - 210) * 5",
+            "0"
+          ]
+        },
+        "nmane0_0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 0) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 0) * 4"
+          ]
+        },
+        "nmane0_1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 25) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 30) * 4"
+          ]
+        },
+        "nmane0_2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 50) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 60) * 4"
+          ]
+        },
+        "nmane1_0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 50) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 40) * 4"
+          ]
+        },
+        "nmane1_1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 75) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 70) * 4"
+          ]
+        },
+        "nmane1_2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 100) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 100) * 4"
+          ]
+        },
+        "nmane2_0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 100) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 80) * 4"
+          ]
+        },
+        "nmane2_1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 125) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 110) * 4"
+          ]
+        },
+        "nmane2_2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 150) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 140) * 4"
+          ]
+        },
+        "nmane3_0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 150) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 120) * 4"
+          ]
+        },
+        "nmane3_1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 175) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 150) * 4"
+          ]
+        },
+        "nmane3_2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 200) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 180) * 4"
+          ]
+        },
+        "nmane4_0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 200) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 160) * 4"
+          ]
+        },
+        "nmane4_1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 225) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 190) * 4"
+          ]
+        },
+        "nmane4_2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 250) * 7 - v.fast * 8",
+            "0",
+            "math.sin(v.ph * 0.9 - 220) * 4"
+          ]
+        },
+        "tuft0": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 0) * 6",
+            "math.sin(v.ph - 0) * 5",
+            "0"
+          ]
+        },
+        "tuft0t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 70) * 11",
+            "math.sin(v.ph * 1.2 - 50) * 7",
+            "0"
+          ]
+        },
+        "tuft1": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 40) * 6",
+            "math.sin(v.ph - 30) * 5",
+            "0"
+          ]
+        },
+        "tuft1t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 110) * 11",
+            "math.sin(v.ph * 1.2 - 80) * 7",
+            "0"
+          ]
+        },
+        "tuft2": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 80) * 6",
+            "math.sin(v.ph - 60) * 5",
+            "0"
+          ]
+        },
+        "tuft2t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 150) * 11",
+            "math.sin(v.ph * 1.2 - 110) * 7",
+            "0"
+          ]
+        },
+        "tuft3": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 120) * 6",
+            "math.sin(v.ph - 90) * 5",
+            "0"
+          ]
+        },
+        "tuft3t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 190) * 11",
+            "math.sin(v.ph * 1.2 - 140) * 7",
+            "0"
+          ]
+        },
+        "tuft4": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 160) * 6",
+            "math.sin(v.ph - 120) * 5",
+            "0"
+          ]
+        },
+        "tuft4t": {
+          "rotation": [
+            "math.sin(v.ph * 1.4 - 230) * 11",
+            "math.sin(v.ph * 1.2 - 170) * 7",
             "0"
           ]
         }

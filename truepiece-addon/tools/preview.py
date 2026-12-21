@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 import argparse
+import json
+import math
 import sys
+from functools import lru_cache
+from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -23,15 +28,6 @@ def place(off=(0, 0, 0), k=1.0):
     return f
 
 
-def dragon_frame(cam, ph, bend=0.0, pitch=0.0, jaw=0.0, w=480, h=300):
-    m = CP.load_geo(RP / "models/entity/seiryu.geo.json", RP / "textures/entity/truepiece/seiryu.png")
-    rots = GS.eval_rotations(ph, bend, pitch, jaw)
-    anim = {"bones": {b: {"rotation": r} for b, r in rots.items()}}
-    quads = CP.model_quads(m, anim, 0, place((0, 3, 0)))
-    c = CP.Camera(cam[0], cam[1], w, h, 60)
-    return CP.render(c, [quads], sky=((120, 170, 220), (200, 225, 245)), ground=(70, 110, 70))
-
-
 def sheet(frames, cols, label_h=16):
     w, h = frames[0][0].size
     rows = (len(frames) + cols - 1) // cols
@@ -44,36 +40,348 @@ def sheet(frames, cols, label_h=16):
     return out
 
 
-def dragon_sheet(path):
-    views = [
-        ("side", ((24, 6, 9), (0, 3, 9))),
-        ("front 3/4", ((-11, 7, -15), (0, 4, 3))),
-        ("rider camera", ((0, 7.6, 10.5), (0, 4.8, -6))),
-        ("top", ((0.5, 30, 10), (0, 3, 10))),
-        ("head close", ((-6.5, 5.8, -6.5), (0, 4.6, 0.3))),
-        ("behind", ((5, 10, 32), (0, 3, 6))),
+SKY = ((120, 170, 220), (200, 225, 245))
+GROUND = (70, 110, 70)
+DRAGON_UP = 3.0
+SEAT = (GS.SEAT[0], DRAGON_UP + GS.SEAT[1], -GS.SEAT[2])
+RIDE = {"rightLeg": {"rotation": [-81.0, 18.0, 0.0]}, "leftLeg": {"rotation": [-81.0, -18.0, 0.0]},
+        "rightArm": {"rotation": [-36.0, 0.0, 0.0]}, "leftArm": {"rotation": [-36.0, 0.0, 0.0]}}
+
+
+def bound_xforms(model, anim, t, bound=None):
+    bound = bound or {}
+    ab = (anim or {}).get("bones", {})
+    xf = {}
+    for b in model.bones:
+        if b["name"] in bound:
+            xf[b["name"]] = bound[b["name"]]
+            continue
+        ch = ab.get(b["name"], {})
+        r = AP.sample(ch.get("rotation"), t)
+        p = AP.sample(ch.get("position"), t)
+        bind = b.get("rotation", [0, 0, 0])
+        M = AP.rot_matrix(r[0] + bind[0], r[1] + bind[1], r[2] + bind[2])
+        piv = b.get("pivot", [0, 0, 0])
+
+        def f(q, M=M, piv=piv, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
+            loc = AP.apply(M, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+            q2 = (loc[0] + piv[0] + off[0], loc[1] + piv[1] + off[1], loc[2] + piv[2] + off[2])
+            return par(q2) if par else q2
+        xf[b["name"]] = f
+    return xf
+
+
+def fast_quads(model, xf, pl, step=1, tint=None, hide=()):
+    out = []
+    tw, th = model.tex.size
+    sc = model.scale
+    parent = {b["name"]: b.get("parent") for b in model.bones}
+
+    def hidden(n):
+        while n:
+            if n in hide:
+                return True
+            n = parent.get(n)
+        return False
+    for b in model.bones:
+        if hide and hidden(b["name"]):
+            continue
+        f = xf[b["name"]]
+        for c in b.get("cubes", []):
+            for face, at, (u, v, uw, vh) in CP.cube_faces(c):
+                c0, cu, cv = (pl(f(at(*k)), sc) for k in ((0, 0), (1, 0), (0, 1)))
+                du, dv = CP.sub(cu, c0), CP.sub(cv, c0)
+                n = CP.cross(du, dv)
+                if face == "down":
+                    n = (-n[0], -n[1], -n[2])
+                nu, nv = max(1, round(abs(uw) / step)), max(1, round(abs(vh) / step))
+                grid = [[(c0[0] + du[0] * i / nu + dv[0] * j / nv, c0[1] + du[1] * i / nu + dv[1] * j / nv,
+                          c0[2] + du[2] * i / nu + dv[2] * j / nv) for j in range(nv + 1)] for i in range(nu + 1)]
+                for i in range(nu):
+                    for j in range(nv):
+                        tx, ty = int(u + (i + 0.5) * uw / nu), int(v + (j + 0.5) * vh / nv)
+                        if not (0 <= tx < tw and 0 <= ty < th):
+                            continue
+                        r, g, bl, al = model.px[tx, ty]
+                        if al < 40:
+                            continue
+                        if tint:
+                            r, g, bl = (int(r * tint[0]), int(g * tint[1]), int(bl * tint[2]))
+                        out.append(([grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]], (r, g, bl), n, al))
+    return out
+
+
+def culled(qs, eye):
+    keep = []
+    for q in qs:
+        n, p = q[2], q[0][0]
+        if CP.dot(n, (eye[0] - p[0], eye[1] - p[1], eye[2] - p[2])) > 0 or n == (0, 0, 0):
+            keep.append(q)
+    return keep
+
+
+@lru_cache(maxsize=None)
+def dragon_model():
+    return CP.load_geo(RP / "models/entity/seiryu.geo.json", RP / "textures/entity/truepiece/seiryu.png")
+
+
+@lru_cache(maxsize=None)
+def rider_model(skin):
+    return CP.humanoid(skin)
+
+
+def dragon_quads(pose, step, hide=()):
+    m = dragon_model()
+    rots = GS.eval_rotations(**pose)
+    anim = {"bones": {b: {"rotation": r} for b, r in rots.items()}}
+    return fast_quads(m, bound_xforms(m, anim, 0), place((0, DRAGON_UP, 0), GS.DRAGON_SCALE), step, hide=hide)
+
+
+def rider_quads(skin, drop, step):
+    m = rider_model(skin)
+    return fast_quads(m, bound_xforms(m, {"bones": RIDE}, 0), place((SEAT[0], SEAT[1] - drop, SEAT[2])), step,
+                      tint=(1.0, 0.35, 0.35))
+
+
+def dragon_job(job):
+    name, cam, pose, rider, step, skin, size = job
+    pose = {"ph": 30, **pose}
+    near = math.dist(cam[0], (0, DRAGON_UP, 0)) < GS.HIDE_DIST
+    qs = dragon_quads(pose, step, ("head",) if near else ())
+    if rider is not None:
+        qs += rider_quads(skin, rider, step)
+    qs = culled(qs, cam[0])
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], cam[2] if len(cam) > 2 else 60)
+    return CP.render(c, [qs], sky=SKY, ground=GROUND), name
+
+
+def eye(drop):
+    return (SEAT[0], SEAT[1] - drop + 1.62, SEAT[2])
+
+
+def lagged(pitch, k):
+    return [pitch * max(0.0, 1 - i * k) for i in range(len(GS.SEGMENTS))]
+
+
+def dragon_sheet(path, skin, step=2):
+    S = GS.DRAGON_SCALE
+    side = ((38, 9, 14), (0, 4, 14))
+    top = ((0.5, 50, 16), (0, 4, 16))
+    head = ((-10, 8.5, -10), (0, 6.6, 0.4))
+    e0, e6 = eye(0.0), eye(0.6)
+    jobs = [
+        ("side, hovering (coiled)", side, {}, None),
+        ("side, flying fast", side, {"fast": 1}, None),
+        ("top, hovering (coiled)", top, {}, None),
+        ("top, flying fast", top, {"fast": 1}, None),
+        ("front 3/4", ((-17, 10, -22), (0, 5, 5)), {"fast": 0.5}, None),
+        ("head close", head, {}, None),
+        ("head: breath", head, {"jaw": 34}, None),
+        ("climb starts: body follows the head", side, {"fast": 1, "pitch": -28, "lag": lagged(-28, 0.16)}, None),
+        ("fast right turn (banking)", ((-14, 30, 30), (0, 4, 10)), {"fast": 1, "bend": 9}, None),
+        ("rider (red) seat +0: hidden?", ((-8.5, 7.5, -2.5), (0, 6.5, 1.0)), {}, 0.0),
+        ("rider seat -0.6, climbing: hidden?", ((8.5, 6.5, -2.5), (0, 6.0, 1.0)), {"pitch": -30}, 0.6),
+        ("rider seat +0, diving: hidden?", ((-8.5, 7.5, -2.5), (0, 6.5, 1.0)), {"pitch": 30}, 0.0),
+        ("first person (head hidden)", (e0, (0, e0[1] - 0.8, -10), 70), {"fast": 1}, None),
+        ("third person (16 back)", ((0, e0[1] + 3.5, e0[2] + 16), (0, e0[1], -6), 70), {"fast": 1}, None),
+        ("third person, hovering", ((0, e0[1] + 3.5, e0[2] + 16), (0, e0[1], -6), 70), {}, None),
     ]
-    frames = []
-    for name, cam in views:
-        frames.append((dragon_frame(cam, 30), name))
-    frames.append((dragon_frame(views[0][1], 200, bend=8, pitch=-18, jaw=34), "side: turning, climbing, breath"))
-    frames.append((dragon_frame(views[3][1], 120, bend=-9), "top: turning"))
-    frames.append((dragon_frame(views[4][1], 30, jaw=34), "head: breath"))
+    jobs = [j + (step, skin, (480, 300)) for j in jobs]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(dragon_job, jobs)
     sheet(frames, 3).save(path)
 
 
-def hybrid_sheet(path, skin):
-    body = CP.humanoid(skin)
-    horns = CP.load_geo(RP / "models/entity/hybrid_horns.geo.json", RP / "textures/models/armor/truepiece/seiryu_hybrid.png")
-    scales = CP.load_geo(RP / "models/entity/hybrid_scales.geo.json", RP / "textures/models/armor/truepiece/seiryu_hybrid.png")
-    frames = []
-    for name, cam in (("front", ((0.6, 1.4, -3.6), (0, 1.1, 0))), ("back", ((0.8, 1.6, 3.8), (0, 0.9, 0))),
-                      ("side", ((3.8, 1.3, 0.4), (0, 1.0, 0.3))), ("3/4 back", ((-2.6, 2.2, 2.8), (0, 0.9, 0.2)))):
-        layers = [CP.model_quads(body, None, 0, place()),
-                  CP.model_quads(horns, None, 0, place()),
-                  CP.model_quads(scales, None, 0, place())]
-        c = CP.Camera(cam[0], cam[1], 320, 300, 55)
-        frames.append((CP.render(c, [sum(layers, [])], sky=((120, 170, 220), (200, 225, 245)), ground=(70, 110, 70)), name))
+def gear_models():
+    tex = RP / "textures/models/armor/truepiece/seiryu_hybrid.png"
+    return (CP.load_geo(RP / "models/entity/hybrid_horns.geo.json", tex),
+            CP.load_geo(RP / "models/entity/hybrid_scales.geo.json", tex))
+
+
+POSES = {
+    "walk": {"rightLeg": {"rotation": [32, 0, 0]}, "leftLeg": {"rotation": [-32, 0, 0]},
+             "rightArm": {"rotation": [-30, 0, 0]}, "leftArm": {"rotation": [30, 0, 0]},
+             "tail0": {"rotation": [14, 0, 0]}, "tail1": {"rotation": [12, 0, 0]}, "tail2": {"rotation": [6, 0, 0]}},
+    "attack": {"rightArm": {"rotation": [-115, 12, 0]}, "body": {"rotation": [0, 18, 0]},
+               "head": {"rotation": [8, -10, 0]}},
+    "look down": {"head": {"rotation": [40, 0, 0]}, "beard": {"rotation": [-28, 0, 0]},
+                  "wh_l0": {"rotation": [-34, 0, 0]}, "wh_r0": {"rotation": [-34, 0, 0]},
+                  **{f"hs{j}": {"rotation": [-30, 0, 0]} for j in range(5)}},
+    "look up": {"head": {"rotation": [-35, 0, 0]}, "beard": {"rotation": [24.5, 0, 0]},
+                "wh_l0": {"rotation": [30, 0, 0]}, "wh_r0": {"rotation": [30, 0, 0]},
+                **{f"hs{j}": {"rotation": [26, 0, 0]} for j in range(5)}},
+    "turn head": {"head": {"rotation": [0, 55, 0]}},
+    "sneak": {"root": {"rotation": [28, 0, 0], "position": [0, 1.25, 9]}, "body": {"position": [0, -2, 0]},
+              "head": {"position": [0, -1, 0]}, "rightArm": {"rotation": [-5.7, 0, 0]},
+              "leftArm": {"rotation": [-5.7, 0, 0]}, "rightLeg": {"rotation": [-28, 0, 0]},
+              "leftLeg": {"rotation": [-28, 0, 0]}, "tail0": {"rotation": [-28, 0, 0]}},
+    "arms up": {"rightArm": {"rotation": [0, 0, 110]}, "leftArm": {"rotation": [0, 0, -110]}},
+}
+
+
+def shell_model():
+    inflate = {"head": 0.5, "body": 0.25, "rightArm": 0.25, "leftArm": 0.25, "rightLeg": 0.25, "leftLeg": 0.25}
+    bones = []
+    for name in AP.ORDER:
+        parent, piv, cubes = AP.BONES[name]
+        cs = []
+        for o, sz, uv in cubes:
+            cs.append({"origin": list(o), "size": list(sz), "uv": [0, 0]})
+            cs.append({"origin": list(o), "size": list(sz), "uv": [0, 0], "inflate": inflate[name]})
+        bones.append({"name": name, "parent": parent, "pivot": list(piv), "cubes": cs})
+    return CP.Model(bones, Image.new("RGBA", (64, 64), (255, 0, 255, 255)), scale=0.9375)
+
+
+def hybrid_job(job):
+    name, cam, t, skin, step, size = job
+    body = shell_model() if skin == "shell" else rider_model(skin)
+    anim = None
+    if isinstance(t, str):
+        anim, t = {"bones": POSES[t]}, 0
+    elif t is not None:
+        anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][
+            "animation.truepiece.player.roar"]
+    xf = bound_xforms(body, anim, t or 0)
+    pl = place()
+    fs = zfaces(body, xf, pl)
+    for g in gear_models():
+        g.scale = body.scale
+        fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
+    if name.startswith("next to"):
+        fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], 55)
+    return zrender(c, fs), name
+
+
+def zfaces(model, xf, pl):
+    tex = np.asarray(model.tex.convert("RGBA"))
+    out = []
+    for b in model.bones:
+        f = xf[b["name"]]
+        for c in b.get("cubes", []):
+            for face, at, uvr in CP.cube_faces(c):
+                pts = [pl(f(at(a, bb)), model.scale) for a, bb in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                n = CP.cross(CP.sub(pts[1], pts[0]), CP.sub(pts[3], pts[0]))
+                if face == "down":
+                    n = (-n[0], -n[1], -n[2])
+                out.append((pts, n, uvr, tex))
+    return out
+
+
+def ztri(img, zb, P, Z, A, uvr, tex, shade):
+    h, w = zb.shape
+    xs, ys = [p[0] for p in P], [p[1] for p in P]
+    x0, x1 = max(0, int(math.floor(min(xs)))), min(w - 1, int(math.ceil(max(xs))))
+    y0, y1 = max(0, int(math.floor(min(ys)))), min(h - 1, int(math.ceil(max(ys))))
+    if x0 > x1 or y0 > y1:
+        return
+    (ax, ay), (bx, by), (cx, cy) = P
+    area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    if abs(area) < 1e-9:
+        return
+    X, Y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+    w0 = ((bx - X) * (cy - Y) - (by - Y) * (cx - X)) / area
+    w1 = ((cx - X) * (ay - Y) - (cy - Y) * (ax - X)) / area
+    w2 = 1.0 - w0 - w1
+    m = (w0 >= -1e-7) & (w1 >= -1e-7) & (w2 >= -1e-7)
+    if not m.any():
+        return
+    iz = w0 / Z[0] + w1 / Z[1] + w2 / Z[2]
+    sub = zb[y0:y1 + 1, x0:x1 + 1]
+    m &= iz > sub
+    if not m.any():
+        return
+    a = np.clip((w0 * A[0][0] / Z[0] + w1 * A[1][0] / Z[1] + w2 * A[2][0] / Z[2]) / iz, 0, 0.99999)
+    b = np.clip((w0 * A[0][1] / Z[0] + w1 * A[1][1] / Z[1] + w2 * A[2][1] / Z[2]) / iz, 0, 0.99999)
+    u, v, uw, vh = uvr
+    th, tw = tex.shape[:2]
+    tx = np.clip(np.floor(u + a * uw).astype(int), 0, tw - 1)
+    ty = np.clip(np.floor(v + b * vh).astype(int), 0, th - 1)
+    col = tex[ty, tx]
+    m &= col[..., 3] >= 40
+    sub[m] = iz[m]
+    img[y0:y1 + 1, x0:x1 + 1][m] = col[..., :3][m] * shade
+
+
+def zrender(cam, faces, sky=SKY, ground=GROUND):
+    w, h = cam.w, cam.h
+    t = (np.arange(h) / h)[:, None, None]
+    img = np.repeat(np.array(sky[0], float)[None, None, :] + (np.array(sky[1], float) - np.array(sky[0], float))[None, None, :] * t, w, axis=1)
+    zb = np.zeros((h, w))
+    X, Y = np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
+    sx, sy = (X - w / 2) / cam.focal, -(Y - h / 2) / cam.focal
+    d = [cam.fwd[k] + sx * cam.right[k] + sy * cam.up[k] for k in range(3)]
+    if cam.pos[1] > 0:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            tg = np.where(d[1] < -1e-9, -cam.pos[1] / d[1], np.inf)
+        hit = np.isfinite(tg) & (tg < 60)
+        tg = np.where(hit, tg, 0.0)
+        gx, gz = cam.pos[0] + tg * d[0], cam.pos[2] + tg * d[2]
+        k = np.where((np.floor(gx) + np.floor(gz)) % 2 == 0, 0.9, 1.0)
+        img[hit] = (np.array(ground, float)[None, :] * k[hit][:, None])
+        zb[hit] = 1.0 / tg[hit]
+    for pts, n, uvr, tex in faces:
+        cen = [sum(p[k] for p in pts) / 4 for k in range(3)]
+        if CP.dot(n, CP.sub(cen, cam.pos)) >= 0:
+            continue
+        pp = [cam.project(p) for p in pts]
+        if any(p is None for p in pp):
+            continue
+        shade = 0.62 + 0.38 * abs(CP.dot(CP.norm(n), CP.LIGHT))
+        A = ((0, 0), (1, 0), (1, 1), (0, 1))
+        for i, j, k2 in ((0, 1, 2), (0, 2, 3)):
+            ztri(img, zb, [pp[i][:2], pp[j][:2], pp[k2][:2]], [pp[i][2], pp[j][2], pp[k2][2]], [A[i], A[j], A[k2]],
+                 uvr, tex, shade)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+
+
+def leak_pixels(img):
+    px = img.convert("RGB").load()
+    w, h = img.size
+    return sum(1 for x in range(w) for y in range(h) if px[x, y][0] > 120 and px[x, y][2] > 120 and px[x, y][1] < 60)
+
+
+LEAK_VIEWS = {"front": ((0.3, 1.2, -3.2), (0, 1.0, 0)), "back": ((0.3, 1.3, 3.4), (0, 1.0, 0)),
+              "left": ((3.4, 1.2, 0.2), (0, 1.0, 0)), "right": ((-3.4, 1.2, 0.2), (0, 1.0, 0)),
+              "above": ((0.4, 4.2, -1.2), (0, 1.0, 0)), "below": ((0.5, 0.15, -2.6), (0, 1.2, 0)),
+              "front 3/4": ((-2.3, 1.5, -2.3), (0, 1.0, 0)), "back 3/4": ((2.3, 1.6, 2.3), (0, 1.0, 0))}
+LEAK_POSES = [None, "walk", "attack", "look down", "look up", "turn head", "sneak", "arms up", 0.35, 0.55, 1.0]
+
+
+def leak_check(path, step=1):
+    jobs = [(f"{pose} / {view}", cam, pose, "shell", step, (220, 220)) for pose in LEAK_POSES
+            for view, cam in LEAK_VIEWS.items()]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(hybrid_job, jobs)
+    worst = []
+    for (img, name) in frames:
+        n = leak_pixels(img)
+        if n:
+            worst.append((n, name, img))
+    worst.sort(key=lambda w: -w[0])
+    for n, name, _ in worst:
+        print(f"{n:6d}  {name}")
+    print(f"views with skin showing: {len(worst)} of {len(frames)}")
+    if worst:
+        sheet([(img, f"{n} {name}") for n, name, img in worst[:16]], 4).save(path)
+
+
+def hybrid_sheet(path, skin, step=1):
+    front, back = ((0.6, 1.4, -3.6), (0, 1.1, 0)), ((0.8, 1.6, 3.8), (0, 0.9, 0))
+    side, three = ((3.8, 1.3, 0.4), (0, 1.0, 0.3)), ((-2.6, 2.2, 2.8), (0, 0.9, 0.2))
+    face = ((0.35, 1.75, -1.5), (0, 1.62, 0))
+    roar = ((1.6, 1.6, -3.4), (0, 1.0, 0))
+    jobs = [("front", front, None), ("back", back, None), ("side", side, None), ("3/4 back", three, None),
+            ("face", face, None), ("face 3/4", ((-1.0, 1.8, -1.2), (0, 1.62, 0)), None),
+            ("front 3/4", ((-2.4, 1.6, -2.6), (0, 1.0, 0)), None), ("from above", ((0.6, 4.0, -1.6), (0, 1.0, 0)), None),
+            ("roar 0.35 s crouch", roar, 0.35), ("roar 0.55 s", roar, 0.55),
+            ("roar 1.0 s hold", roar, 1.0), ("walking", ((-2.8, 1.5, -2.6), (0, 1.0, 0)), "walk"),
+            ("attacking", ((-2.4, 1.7, -3.0), (0, 1.1, 0)), "attack"), ("looking down", side, "look down"),
+            ("sneaking", ((3.6, 1.4, -1.2), (0, 0.9, 0.3)), "sneak"),
+            ("next to a player", ((0.7, 1.6, -4.6), (0.7, 1.1, 0)), None)]
+    jobs = [j + (skin, step, (320, 300)) for j in jobs]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(hybrid_job, jobs)
     sheet(frames, 4).save(path)
 
 
@@ -136,14 +444,17 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "fx", "fruit"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit"])
     ap.add_argument("-o", "--out", required=True)
+    ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
-        dragon_sheet(a.out)
+        dragon_sheet(a.out, a.skin, a.step or 2)
     elif a.what == "hybrid":
-        hybrid_sheet(a.out, a.skin)
+        hybrid_sheet(a.out, a.skin, a.step or 1)
+    elif a.what == "leaks":
+        leak_check(a.out, a.step or 1)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin)
     else:

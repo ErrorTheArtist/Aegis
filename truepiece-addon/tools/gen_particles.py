@@ -60,6 +60,7 @@ WIND = {"0.0": "#00FFFFFF", "0.15": "#D8F0FAFF", "0.7": "#90B4E6FA", "1.0": "#00
 ELEC = {"0.0": "#FFFFFFFF", "0.5": "#FFB8ECFF", "1.0": "#0060B4FF"}
 AZURE = {"0.0": "#FFBCE8FF", "0.6": "#FF5AA8E6", "1.0": "#00285C9C"}
 SMOKE = {"0.0": "#B0504040", "1.0": "#00282020"}
+STORM = {"0.0": "#00FFFFFF", "0.15": "#E8F4D8FF", "0.5": "#C8B07CF0", "0.85": "#80503CB0", "1.0": "#00302060"}
 
 
 def uv(w, h):
@@ -157,6 +158,17 @@ def particles():
             "math.sin(v.particle_random_3 * 360 + v.particle_age * 420) * variable.radius * (0.4 + v.particle_random_2 * 0.7)"]},
         "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": 400},
         **bill(["0.18", "0.18"], 16, 16), "minecraft:particle_appearance_tinting": {"color": [0.42, 0.36, 0.28, f"1 - {AGE}"]}})
+    effect("storm", "puff", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": "math.clamp(variable.radius * 12, 14, 40)"},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.3)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_parametric": {"relative_position": [
+            f"math.cos(v.particle_random_1 * 360 + v.particle_age * 320) * variable.radius * (0.55 + 0.6 * {AGE})",
+            f"(v.particle_random_2 * 0.5 + {AGE}) * variable.height",
+            f"math.sin(v.particle_random_1 * 360 + v.particle_age * 320) * variable.radius * (0.55 + 0.6 * {AGE})"]},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-120, 120)"},
+        **bill([f"(0.5 + {AGE} * 0.9) * (0.5 + variable.radius * 0.4)"] * 2, 32, 32), **grad(STORM)})
     effect("cloud", "puff", "particles_blend", {
         "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(12 * {SIZE}, 6, 30)"},
         "minecraft:emitter_shape_disc": {"radius": f"0.8 * {SIZE}", "plane_normal": "y", "direction": "outwards"},

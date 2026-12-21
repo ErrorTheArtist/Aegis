@@ -56,9 +56,13 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Hybrid Form
 
-- You gain golden horns, dragon scales and a tail, plus Strength I, Speed I, Jump Boost II and Fire Resistance.
-- The horns and scales take your helmet and chestplate slots. Your own armour waits in your inventory and goes back
-  on when you leave the form.
+- You change with a roar, in a swirl of storm and thunder.
+- You gain golden horns with purple tips, a black mane and beard, grey dragon scales on your arms, clawed dragon feet
+  and a long spiked tail, plus Strength I, Speed I, Jump Boost II and Fire Resistance.
+- The tail sways as you walk, lifts when you run and tucks in when you sneak.
+- The horns and scales take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
+  in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
+  goes to your inventory too.
 - You need free inventory slots for your armour first.
 - In this form, three skills replace your first three:
 
@@ -70,7 +74,9 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Dragon Form
 
-- You ride the Azure Dragon:
+- The Azure Dragon is a long eastern dragon, nearly 28 blocks from snout to tail. It bursts out of a storm with a
+  roar and swims through the air in waves.
+- You ride it:
   - look to steer,
   - jump to climb,
   - sneak to leave the dragon and float down (this ends the form).

@@ -14,17 +14,17 @@
       "geometry": {
         "default": "geometry.truepiece.hybrid_scales"
       },
-      "render_controllers": [
-        "controller.render.armor"
-      ],
       "animations": {
-        "tail": "animation.truepiece.hybrid.tail"
+        "sway": "animation.truepiece.hybrid.tail"
       },
       "scripts": {
         "animate": [
-          "tail"
+          "sway"
         ]
-      }
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
     }
   }
 }

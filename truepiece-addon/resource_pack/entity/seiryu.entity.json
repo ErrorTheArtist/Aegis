@@ -4,7 +4,7 @@
     "description": {
       "identifier": "truepiece:seiryu",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "default": "textures/entity/truepiece/seiryu"
@@ -26,8 +26,26 @@
           "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
           "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.06, -9, 9), math.min(1, q.delta_time * 4));",
           "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
-          "v.jaw = math.lerp(v.jaw ?? 0, q.property('truepiece:breath') ? 34 : 0, math.min(1, q.delta_time * 10));"
+          "v.jaw = math.lerp(v.jaw ?? 0, q.property('truepiece:breath') ? 34 : 0, math.min(1, q.delta_time * 10));",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
+          "v.hov = 1 - v.fast;",
+          "v.f0 = math.lerp(v.f0 ?? 0, v.pitch, math.min(1, q.delta_time * 7));",
+          "v.f1 = math.lerp(v.f1 ?? 0, v.f0, math.min(1, q.delta_time * 7));",
+          "v.f2 = math.lerp(v.f2 ?? 0, v.f1, math.min(1, q.delta_time * 7));",
+          "v.f3 = math.lerp(v.f3 ?? 0, v.f2, math.min(1, q.delta_time * 7));",
+          "v.f4 = math.lerp(v.f4 ?? 0, v.f3, math.min(1, q.delta_time * 7));",
+          "v.f5 = math.lerp(v.f5 ?? 0, v.f4, math.min(1, q.delta_time * 7));",
+          "v.f6 = math.lerp(v.f6 ?? 0, v.f5, math.min(1, q.delta_time * 7));",
+          "v.f7 = math.lerp(v.f7 ?? 0, v.f6, math.min(1, q.delta_time * 7));",
+          "v.f8 = math.lerp(v.f8 ?? 0, v.f7, math.min(1, q.delta_time * 7));",
+          "v.f9 = math.lerp(v.f9 ?? 0, v.f8, math.min(1, q.delta_time * 7));",
+          "v.f10 = math.lerp(v.f10 ?? 0, v.f9, math.min(1, q.delta_time * 7));",
+          "v.f11 = math.lerp(v.f11 ?? 0, v.f10, math.min(1, q.delta_time * 7));",
+          "v.f12 = math.lerp(v.f12 ?? 0, v.f11, math.min(1, q.delta_time * 7));",
+          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));",
+          "v.grow = math.lerp(v.grow ?? q.property('truepiece:grow'), q.property('truepiece:grow'), math.min(1, q.delta_time * 10));"
         ],
+        "scale": "v.grow * 1.6",
         "animate": [
           "fly"
         ],

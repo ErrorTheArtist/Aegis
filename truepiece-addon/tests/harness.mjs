@@ -22,6 +22,8 @@ export const H = (globalThis.H = {
   items: {},
   defs: {},
   particleVars: {},
+  animNames: new Set(),
+  played: [],
   cooldownCats: new Set(),
   errors: [],
   noRoom: false,
@@ -55,6 +57,10 @@ for (const f of readdirSync(pjoin(RP, "particles"))) {
   const txt = readFileSync(pjoin(RP, "particles", f), "utf8");
   const id = JSON.parse(txt).particle_effect.description.identifier;
   H.particleVars[id] = new Set([...txt.matchAll(/\b(?:variable|v)\.([a-z_0-9]+)/g)].map((m) => m[1]));
+}
+
+for (const f of readdirSync(pjoin(RP, "animations"))) {
+  for (const k of Object.keys(readJson(pjoin(RP, "animations", f)).animations ?? {})) H.animNames.add(k);
 }
 
 export const SOUNDS = new Set([
@@ -124,6 +130,7 @@ export class Ent {
     this._dmg = [];
     this._events = [];
     this._cmds = [];
+    this._anims = [];
     this._fire = 0;
     this._lastHurt = -99;
     this._lastDmg = 0;
@@ -372,6 +379,16 @@ export class Ent {
     this._cmds.push(c);
     H.cmds.push([this.id, c, now()]);
     return { successCount: 1 };
+  }
+  playAnimation(name, opts = {}) {
+    this._alive("playAnimation");
+    __guard("playAnimation");
+    if (!H.animNames.has(name)) fail(`unknown animation ${name}`);
+    for (const k of Object.keys(opts)) {
+      if (!["blendOutTime", "controller", "nextState", "players", "stopExpression"].includes(k)) fail(`bad playAnimation option ${k}`);
+    }
+    this._anims.push([name, now()]);
+    H.played.push([this.id, name, now()]);
   }
   getHeadLocation() {
     this._alive("getHeadLocation");

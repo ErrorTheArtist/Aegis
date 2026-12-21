@@ -501,17 +501,19 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`, Pillow only)
 
-Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_items.py`, `gen_drops.py`.
+Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `gen_items.py`, `gen_drops.py`.
 
 | File | Makes |
 |---|---|
 | `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, and a small renderer (`geo_quads`, `render_quads`) for icons |
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
+| `gen_anims.py` | Player animations `animation.truepiece.player.*` (the hybrid's roar: crouch, rear back, tremble, release), keyed pose to pose. Scripts play them on the controller `truepiece_form` |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator. `python3 preview.py {dragon,hybrid,fx,fruit} -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`) |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit} -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid` and `leaks` use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing |
+| `geo_check.py` | Not a generator. `python3 geo_check.py` proves the hybrid gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
 
 ## How the items look
 
@@ -531,6 +533,48 @@ Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_items.py`, `ge
   - it lasts 10 minutes.
   - Its int property `truepiece:kind` is the fruit's index in `DROP_KINDS`, which follows the order of `FRUITS` in
     `gen_items.py`. Drops in players' worlds store that index, so **add new fruits at the end of `FRUITS`**.
+
+## The Seiryu forms (`gen_seiryu.py`, `gen_anims.py`, `seiryu.js`)
+
+- **The hybrid form is gear worn over the player's own skin**, like armour.
+  - The horns (Head slot) and the scales (Chest slot) are attachables. Their bones have the player's bone names, so
+    the vanilla walk, attack, sneak and look animations move them. There is no `player.json`.
+  - The scales also draw the legs and feet (bones `rightLeg`/`leftLeg`). So the form empties the Legs and Feet slots
+    too (`wear()` with `null`), and `shed()` moves any armour put there mid-form to the inventory every 2 s.
+- **Every gear part must enclose the skin's outer layer on its own bone.** Since gear and skin move together, this
+  means no skin shows in any pose. The layers are:
+  - head ±4.5, y 23.5–32.5;
+  - body ±4.25, y 11.75–24.25, z ±2.25;
+  - right arm x −8.25…−3.75, y 11.75–24.25;
+  - right leg x −4.15…0.35, y −0.25…12.25, z ±2.25;
+  - the left limbs are mirrored.
+  `geo_check.py` checks it.
+- Rules that came out of the checks:
+  - Stacked sections overlap by 0.25 px. An exact seam lets the skin show through the crack.
+  - The feet sink to y −0.45, below the leg layer's bottom (−0.25).
+  - The two legs' gear overlaps in the middle, so the left leg is inset by `LEFT_INSET` (0.1) to keep their faces apart.
+  - Two faces in the same plane facing the same way z-fight. Offset or inset one of them.
+- **Hybrid animation** (`hybrid_animations()`):
+  - The tail is a chain `tail0`…`tail9` on the body, resting on the ground (`TAIL_PITCH`, `TAIL_YAW`).
+  - It lifts with `q.modified_move_speed` (`TAIL_LIFT`), wags with the walk and tucks up while sneaking.
+  - Whiskers, hair strands and the beard turn against `q.target_x_rotation`, so they keep hanging down when the
+    player looks up or down.
+- **The roar** (`gen_anims.py`, `ROAR`) keeps the waist upright. Attachables can't see a pose played by script, so an
+  arched waist pushed the body's tail into the legs and the ground.
+- **The dragon:**
+  - `DRAGON_SCALE` (1.6) scales the whole model in the client entity (`v.grow * DRAGON_SCALE`). Enlarge
+    `visible_bounds` with it.
+  - Its flight is Molang (`PRE` and `fly_bones()`):
+    - a wave runs down the body, faster with `q.ground_speed`;
+    - it bends into turns from the yaw rate (`v.bend`);
+    - it pitches as it climbs or dives, and the pitch follows down the body (`v.f<i>`);
+    - it hovers when slow and stretches out when fast (`v.fast`).
+  - Its head hides while the camera is within `HIDE_DIST` blocks, so the rider can see past it.
+  - Entity properties: `truepiece:grow` (0–1; `grow()` raises it from 0.15 as the dragon appears) and
+    `truepiece:breath` (the jaws open; `openJaw(d, ticks)`).
+  - Breath and blades start at `mouthOf(p)`, 5 blocks ahead of and 1.2 below the rider's eyes, where the jaws are.
+- **Check before shipping:** `python3 geo_check.py`, `python3 preview.py leaks -o leaks.png` and
+  `python3 preview.py hybrid -o hybrid.png`.
 
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 

@@ -33,6 +33,7 @@ const liveFx = new Set();
 const dragons = new Map();
 const dragonStart = new Map();
 const clouds = new Map();
+const jaws = new Map();
 
 const yawOf = (dir) => (Math.atan2(-dir.x, dir.z) * 180) / Math.PI;
 const feet = (e) => add(e.location, { x: 0, y: 0.1, z: 0 });
@@ -322,15 +323,122 @@ function dragonTail(p, c) {
 }
 
 function mouthOf(p) {
-  return add(p.getHeadLocation(), mul(p.getViewDirection(), 2.6));
+  return add(add(p.getHeadLocation(), { x: 0, y: -1.2, z: 0 }), mul(p.getViewDirection(), 5));
+}
+
+function openJaw(d, ticks) {
+  const id = d.id;
+  jaws.set(id, Math.max(jaws.get(id) ?? 0, system.currentTick + ticks));
+  try {
+    d.setProperty("truepiece:breath", true);
+  } catch {}
+  task(() => {
+    if (!valid(d)) {
+      jaws.delete(id);
+      return false;
+    }
+    if (system.currentTick < (jaws.get(id) ?? 0)) return;
+    jaws.delete(id);
+    try {
+      d.setProperty("truepiece:breath", false);
+    } catch {}
+    return false;
+  }, ticks + 2);
+}
+
+function shake(dim, at, power, secs, r) {
+  for (const q of dim.getPlayers({ location: at, maxDistance: r })) {
+    const k = Math.max(0.15, 1 - len(sub(q.location, at)) / r);
+    try {
+      q.runCommand(`camerashake add @s ${(power * k).toFixed(2)} ${secs} positional`);
+    } catch {}
+  }
+}
+
+function hybridRise(p) {
+  try {
+    p.playAnimation("animation.truepiece.player.roar", { blendOutTime: 0.25, controller: "truepiece_form" });
+  } catch {}
+  const dim = p.dimension;
+  const at = add(p.location, UP);
+  fx(dim, "truepiece:storm", feet(p), { radius: 1.3, height: 2.8 }, true);
+  fx(dim, "truepiece:scales", at, { size: 1.2 }, true);
+  sound(dim, "mob.enderdragon.growl", at, 0.8, 1.6);
+  sound(dim, "mob.evocation_illager.cast_spell", at, 0.8, 1.2);
+  task((t) => {
+    if (!valid(p) || formOf(p) !== "hybrid") return false;
+    const here = feet(p);
+    if (t === 7) {
+      fx(p.dimension, "truepiece:bolt", add(here, { x: 0, y: 2.6, z: 0 }), { size: 0.8 }, true);
+      fx(p.dimension, "truepiece:ring", here, { size: 1.4 }, true);
+      fx(p.dimension, "truepiece:cloud", here, { size: 1.6 }, true);
+      sound(p.dimension, "item.trident.thunder", here, 0.7, 1.4);
+      sound(p.dimension, "mob.ravager.roar", here, 0.9, 1.3);
+      shake(p.dimension, here, 0.3, 0.5, 10);
+    }
+    if (t >= 14) {
+      fx(p.dimension, "truepiece:ring", here, { size: 2 }, true);
+      fx(p.dimension, "truepiece:ember", add(here, UP), { size: 1.4 }, true);
+      sound(p.dimension, "breeze_wind_charge.burst", here, 0.6, 0.8);
+      return false;
+    }
+  }, 16);
+}
+
+function grow(d) {
+  try {
+    d.setProperty("truepiece:grow", 0.15);
+  } catch {}
+  task((t) => {
+    if (!valid(d)) return false;
+    const k = Math.min(1, (t + 1) / 16);
+    try {
+      d.setProperty("truepiece:grow", Math.min(1, 0.15 + 0.85 * (1 - (1 - k) ** 3)));
+    } catch {}
+    if (k >= 1) return false;
+  }, 20);
+}
+
+function dragonRise(d) {
+  const dim = d.dimension;
+  const l = d.location;
+  openJaw(d, 34);
+  grow(d);
+  fx(dim, "truepiece:storm", l, { radius: 6, height: 11 }, true);
+  fx(dim, "truepiece:cloud", l, { size: 5.5 }, true);
+  fx(dim, "truepiece:smoke", l, { size: 4.5 }, true);
+  fx(dim, "truepiece:ring", add(l, { x: 0, y: 0.2, z: 0 }), { size: 4.5 }, true);
+  sound(dim, "mob.enderdragon.growl", l, 3, 0.7);
+  sound(dim, "mob.ravager.roar", l, 2, 0.6);
+  sound(dim, "ambient.weather.thunder", l, 1.5, 0.9);
+  shake(dim, l, 0.6, 1, 32);
+  task((t) => {
+    if (!valid(d)) return false;
+    const at = d.location;
+    if (t === 2 || t === 8 || t === 14) {
+      for (let i = 0; i < 2; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 4 + Math.random() * 7;
+        fx(d.dimension, "truepiece:bolt", { x: at.x + Math.cos(a) * r, y: at.y + 3.5, z: at.z + Math.sin(a) * r }, { size: 1.6 }, true);
+      }
+      sound(d.dimension, "item.trident.thunder", at, 1.2, 0.8 + t * 0.02);
+    }
+    if (t === 10) {
+      fx(d.dimension, "truepiece:scales", add(at, { x: 0, y: 3, z: 0 }), { size: 4 }, true);
+      fx(d.dimension, "truepiece:ember", add(at, { x: 0, y: 1.6, z: 0 }), { size: 4 }, true);
+    }
+    if (t >= 18) {
+      fx(d.dimension, "truepiece:ring", at, { size: 6 }, true);
+      sound(d.dimension, "mob.enderdragon.growl", at, 2.5, 0.9);
+      return false;
+    }
+  }, 20);
 }
 
 function fullBreath(p, c) {
   const d = dragonOf(p);
   if (!d) return false;
-  try {
-    d.setProperty("truepiece:breath", true);
-  } catch {}
+  openJaw(d, 42);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 2, 0.8);
   sound(c.dim, "mob.blaze.shoot", c.eye, 1.5, 0.5);
   task((t) => {
@@ -340,25 +448,20 @@ function fullBreath(p, c) {
     const mouth = mouthOf(p);
     const hit = rayBlock(dd.dimension, mouth, dir, 48);
     const reach = hit ? hit.dist : 48;
-    if (t % 2 === 0) fx(dd.dimension, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 1.6 });
-    if (t % 4 === 0 && hit) fx(dd.dimension, "truepiece:blast", hit.at, { size: 1.4 });
+    if (t % 2 === 0) fx(dd.dimension, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
+    if (t % 4 === 0 && hit) fx(dd.dimension, "truepiece:blast", hit.at, { size: 1.9 });
     if (t % 10 === 0) sound(dd.dimension, "fire.fire", mouth, 1.2, 0.8);
     if (t % 10 === 0) {
       const seen = new Set();
       for (let s = 2; s <= reach; s += 3) {
-        for (const e of around(p, add(mouth, mul(dir, s)), 2.6)) {
+        for (const e of around(p, add(mouth, mul(dir, s)), 3)) {
           if (seen.has(e.id)) continue;
           seen.add(e.id);
           hurt(p, e, 10 * c.pow, { fire: 5 });
         }
       }
     }
-    if (t >= 40) {
-      try {
-        dd.setProperty("truepiece:breath", false);
-      } catch {}
-      return false;
-    }
+    if (t >= 40) return false;
   }, 42);
 }
 
@@ -407,10 +510,32 @@ function wear(p, pieces) {
       inv.setItem(at, cur);
       stash[slot] = { at, id: cur.typeId };
     }
-    eq.setEquipment(slot, formStack(id));
+    eq.setEquipment(slot, id ? formStack(id) : undefined);
   }
   pjsonSet(p, "stash", stash);
   return true;
+}
+
+function shed(p, slots) {
+  const eq = p.getComponent("minecraft:equippable");
+  const inv = p.getComponent("minecraft:inventory")?.container;
+  if (!eq || !inv) return;
+  const stash = pjson(p, "stash", {});
+  let moved = false;
+  for (const slot of slots) {
+    const it = eq.getEquipment(slot);
+    if (!it || it.hasTag(FORM_TAG)) continue;
+    const at = inv.firstEmptySlot();
+    if (at === undefined) continue;
+    inv.setItem(at, it);
+    eq.setEquipment(slot, undefined);
+    if (!stash[slot]) stash[slot] = { at, id: it.typeId };
+    moved = true;
+  }
+  if (moved) {
+    pjsonSet(p, "stash", stash);
+    say(p, "§7Armour won't fit over dragon scales.");
+  }
 }
 
 function unwear(p, restore) {
@@ -443,18 +568,18 @@ function hybridBuffs(p) {
 const hybridForm = {
   exitCooldown: 3,
   enter(p) {
-    if (!wear(p, [[EquipmentSlot.Head, "truepiece:seiryu_horns"], [EquipmentSlot.Chest, "truepiece:seiryu_scales"]])) return false;
+    if (!wear(p, [[EquipmentSlot.Head, "truepiece:seiryu_horns"], [EquipmentSlot.Chest, "truepiece:seiryu_scales"],
+      [EquipmentSlot.Legs, null], [EquipmentSlot.Feet, null]])) return false;
     hybridBuffs(p);
-    const at = add(p.location, UP);
-    fx(p.dimension, "truepiece:scales", at, { size: 1.4 }, true);
-    fx(p.dimension, "truepiece:ring", add(p.location, { x: 0, y: 0.1, z: 0 }), { size: 1 }, true);
-    sound(p.dimension, "mob.enderdragon.growl", at, 0.7, 1.7);
-    sound(p.dimension, "mob.evocation_illager.cast_spell", at, 0.8, 1.2);
+    hybridRise(p);
     say(p, "§3Hybrid Form");
     return true;
   },
   tick(p, now) {
-    if (now % 40 < 10) hybridBuffs(p);
+    if (now % 40 < 10) {
+      hybridBuffs(p);
+      shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet]);
+    }
   },
   exit(p, why) {
     unwear(p, why !== "death");
@@ -500,11 +625,7 @@ const dragonForm = {
     try {
       p.addEffect("fire_resistance", 999999, { amplifier: 0, showParticles: false });
     } catch {}
-    fx(dim, "truepiece:scales", add(l, { x: 0, y: 2, z: 0 }), { size: 3 }, true);
-    fx(dim, "truepiece:smoke", l, { size: 3 }, true);
-    fx(dim, "truepiece:cloud", l, { size: 3 }, true);
-    sound(dim, "mob.enderdragon.growl", l, 2, 0.8);
-    sound(dim, "ambient.weather.thunder", l, 1, 1);
+    dragonRise(d);
     say(p, "§9Dragon Form! §7Look to steer · jump to climb · sneak to land");
     return true;
   },
@@ -522,15 +643,15 @@ const dragonForm = {
       return;
     }
     if (limit > 0 && now % 20 < 10) say(p, `§9Dragon Form §7· ${Math.ceil(limit - age)}s`);
-    if (Math.random() < 0.35) fx(d.dimension, "truepiece:cloud", add(d.location, { x: 0, y: -0.5, z: 0 }), { size: 1.6 });
+    if (Math.random() < 0.35) fx(d.dimension, "truepiece:cloud", add(d.location, { x: 0, y: -0.5, z: 0 }), { size: 2.2 });
   },
   exit(p, why) {
     const d = dragons.get(p.id);
     dragons.delete(p.id);
     dragonStart.delete(p.id);
     if (valid(d)) {
-      fx(d.dimension, "truepiece:scales", add(d.location, { x: 0, y: 1.5, z: 0 }), { size: 2.5 }, true);
-      fx(d.dimension, "truepiece:smoke", d.location, { size: 2.5 }, true);
+      fx(d.dimension, "truepiece:scales", add(d.location, { x: 0, y: 2.4, z: 0 }), { size: 3.5 }, true);
+      fx(d.dimension, "truepiece:smoke", d.location, { size: 3.5 }, true);
       try {
         d.remove();
       } catch {}

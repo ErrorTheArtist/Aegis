@@ -1,0 +1,36 @@
+{
+  "resource_pack_name": "truepiece",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "truepiece_fruit_seiryu": {
+      "textures": "textures/items/truepiece/fruit_seiryu"
+    },
+    "truepiece_seiryu_bolo": {
+      "textures": "textures/items/truepiece/seiryu_bolo"
+    },
+    "truepiece_seiryu_kaifu": {
+      "textures": "textures/items/truepiece/seiryu_kaifu"
+    },
+    "truepiece_seiryu_clouds": {
+      "textures": "textures/items/truepiece/seiryu_clouds"
+    },
+    "truepiece_seiryu_thunder": {
+      "textures": "textures/items/truepiece/seiryu_thunder"
+    },
+    "truepiece_seiryu_hybrid": {
+      "textures": "textures/items/truepiece/seiryu_hybrid"
+    },
+    "truepiece_seiryu_tatsumaki": {
+      "textures": "textures/items/truepiece/seiryu_tatsumaki"
+    },
+    "truepiece_seiryu_dragon": {
+      "textures": "textures/items/truepiece/seiryu_dragon"
+    },
+    "truepiece_seiryu_horns": {
+      "textures": "textures/items/truepiece/seiryu_horns"
+    },
+    "truepiece_seiryu_scales": {
+      "textures": "textures/items/truepiece/seiryu_scales"
+    }
+  }
+}

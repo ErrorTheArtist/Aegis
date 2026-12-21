@@ -1,0 +1,123 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.truepiece.tatsumaki.spin": {
+      "loop": true,
+      "bones": {
+        "r0": {
+          "rotation": [
+            "0",
+            "q.life_time * 540 * 1",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 0) * 0.00",
+            "0",
+            "math.cos(q.life_time * 140 + 0) * 0.00"
+          ]
+        },
+        "r1": {
+          "rotation": [
+            "0",
+            "q.life_time * 506 * 1.15",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 47) * 0.45",
+            "0",
+            "math.cos(q.life_time * 140 + 41) * 0.45"
+          ]
+        },
+        "r2": {
+          "rotation": [
+            "0",
+            "q.life_time * 472 * 1",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 94) * 0.90",
+            "0",
+            "math.cos(q.life_time * 140 + 82) * 0.90"
+          ]
+        },
+        "r3": {
+          "rotation": [
+            "0",
+            "q.life_time * 438 * 1.15",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 141) * 1.35",
+            "0",
+            "math.cos(q.life_time * 140 + 123) * 1.35"
+          ]
+        },
+        "r4": {
+          "rotation": [
+            "0",
+            "q.life_time * 404 * 1",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 188) * 1.80",
+            "0",
+            "math.cos(q.life_time * 140 + 164) * 1.80"
+          ]
+        },
+        "r5": {
+          "rotation": [
+            "0",
+            "q.life_time * 370 * 1.15",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 235) * 2.25",
+            "0",
+            "math.cos(q.life_time * 140 + 205) * 2.25"
+          ]
+        },
+        "r6": {
+          "rotation": [
+            "0",
+            "q.life_time * 336 * 1",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 282) * 2.70",
+            "0",
+            "math.cos(q.life_time * 140 + 246) * 2.70"
+          ]
+        },
+        "r7": {
+          "rotation": [
+            "0",
+            "q.life_time * 302 * 1.15",
+            "0"
+          ],
+          "position": [
+            "math.sin(q.life_time * 160 + 329) * 3.15",
+            "0",
+            "math.cos(q.life_time * 140 + 287) * 3.15"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.kaifu.shimmer": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            "0",
+            "0",
+            "math.sin(q.life_time * 900) * 4"
+          ],
+          "scale": [
+            "1 + math.sin(q.life_time * 1300) * 0.05",
+            "1",
+            "1 + math.sin(q.life_time * 1300) * 0.05"
+          ]
+        }
+      }
+    }
+  }
+}

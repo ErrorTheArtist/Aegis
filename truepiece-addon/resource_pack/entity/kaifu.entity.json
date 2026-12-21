@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:kaifu",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/kaifu"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.kaifu"
+      },
+      "animations": {
+        "shimmer": "animation.truepiece.kaifu.shimmer"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "shimmer"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

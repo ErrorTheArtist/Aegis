@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "TruePiece",
+    "description": "An original One Piece add-on for Bedrock \u2014 made by errorlegend \u00b7 Discord: errorlegend_",
+    "uuid": "92c9d6a5-c146-450e-9c70-024ef08b9641",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "f46e16e3-ce20-4687-be6a-3bbb576ef64d",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "39302dea-5f67-43a7-8a2e-93c904a838d9",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "c5046409-7b15-4528-b86c-dbc92f5f517e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.4.0"
+    }
+  ]
+}

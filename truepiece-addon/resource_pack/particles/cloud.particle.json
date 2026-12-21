@@ -1,0 +1,70 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "truepiece:cloud",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/truepiece/puff"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "math.clamp(12 * (variable.size > 0 ? variable.size : 1), 6, 30)"
+      },
+      "minecraft:emitter_shape_disc": {
+        "radius": "0.8 * (variable.size > 0 ? variable.size : 1)",
+        "plane_normal": "y",
+        "direction": "outwards"
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.random(0.7, 1.2)"
+      },
+      "minecraft:particle_initial_speed": "math.random(0.6, 1.8)",
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -0.6,
+          0
+        ],
+        "linear_drag_coefficient": 1.5
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "math.random(0, 360)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.6 + v.particle_age / v.particle_lifetime * 0.9) * (variable.size > 0 ? variable.size : 1)",
+          "(0.6 + v.particle_age / v.particle_lifetime * 0.9) * (variable.size > 0 ? variable.size : 1)"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 32,
+          "texture_height": 32,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            32,
+            32
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": {
+          "gradient": {
+            "0.0": "#FFFFE0C8",
+            "0.4": "#E8FFA890",
+            "0.8": "#90F07858",
+            "1.0": "#00C05040"
+          },
+          "interpolant": "v.particle_age / v.particle_lifetime"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "truepiece:seiryu",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "truepiece:breath": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "truepiece:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "truepiece:vanish": {
+        "add": {
+          "component_groups": [
+            "truepiece:gone"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "truepiece_dragon"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 3.0,
+        "height": 3.0
+      },
+      "minecraft:health": {
+        "value": 1000,
+        "max": 1000
+      },
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:can_fly": {},
+      "minecraft:jump.static": {},
+      "minecraft:is_tamed": {},
+      "minecraft:fire_immune": {},
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:movement": {
+        "value": 0.07
+      },
+      "minecraft:flying_speed": {
+        "value": 0.07
+      },
+      "minecraft:navigation.float": {
+        "can_path_over_water": true,
+        "avoid_water": false
+      },
+      "minecraft:body_rotation_always_follows_head": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire_tick",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "lava",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "in_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "magma",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "freezing",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "lightning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "campfire",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "soul_campfire",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 1,
+        "crouching_skip_interact": true,
+        "pull_in_entities": false,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "",
+        "on_rider_exit_event": "truepiece:vanish",
+        "seats": {
+          "position": [
+            0.0,
+            1.15,
+            -1.0
+          ],
+          "third_person_camera_radius": 10.0,
+          "camera_relax_distance_smoothing": 6.0
+        }
+      },
+      "minecraft:free_camera_controlled": {
+        "strafe_speed_modifier": 0.8,
+        "backwards_movement_modifier": 0.5
+      },
+      "minecraft:vertical_movement_action": {
+        "vertical_velocity": 0.6
+      },
+      "minecraft:behavior.player_ride_tamed": {
+        "priority": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "TruePiece (Resources)",
+    "description": "An original One Piece add-on for Bedrock \u2014 made by errorlegend \u00b7 Discord: errorlegend_",
+    "uuid": "c5046409-7b15-4528-b86c-dbc92f5f517e",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9477ffe2-7d38-4336-bfae-119400f37165",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "92c9d6a5-c146-450e-9c70-024ef08b9641",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

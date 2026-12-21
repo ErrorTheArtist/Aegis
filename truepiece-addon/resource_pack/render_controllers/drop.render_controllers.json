@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.drop": {
+      "arrays": {
+        "geometries": {
+          "Array.geo": [
+            "Geometry.fruit_seiryu"
+          ]
+        },
+        "textures": {
+          "Array.tex": [
+            "Texture.fruit_seiryu"
+          ]
+        }
+      },
+      "geometry": "Array.geo[q.property('truepiece:kind')]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[q.property('truepiece:kind')]"
+      ]
+    }
+  }
+}

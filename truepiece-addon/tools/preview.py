@@ -8,8 +8,11 @@ from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
-import cine_preview as CP  # noqa: E402
-import gen_seiryu as GS  # noqa: E402
+import cine_preview as CP
+import anim_preview as AP
+import fruit_model as FM
+import gen_seiryu as GS
+import tp_kit as TK
 
 RP = HERE.parent / "resource_pack"
 
@@ -88,16 +91,61 @@ def fx_sheet(path):
     sheet(frames, 3).save(path)
 
 
+ITEM_PIVOT = (-6.0, 15.0, 1.0)
+
+
+def held_quads(fid, arm_xf, place, scale):
+    geo, a = FM.held_geometry(fid)
+    bones = geo.json()["minecraft:geometry"][0]["bones"]
+    hold = FM.held_animations()["animation.truepiece.held.third"]["bones"]
+    rot, pos = hold["item"]["rotation"], hold["item"]["position"]
+    m = AP.rot_matrix(*rot)
+
+    def to_world(q):
+        r = AP.apply(m, (q[0], q[1] - 24, q[2]))
+        return arm_xf((r[0] - pos[0] + ITEM_PIVOT[0], r[1] + pos[1] + ITEM_PIVOT[1], r[2] + pos[2] + ITEM_PIVOT[2]))
+    pose = {"base": {"rotation": hold["base"]["rotation"]}}
+    out = []
+    for quad, col in TK.geo_quads(bones, a.img, pose=pose, xform=to_world):
+        out.append(([place(q, scale) for q in quad], col[:3], "north", 255))
+    return out
+
+
+def fruit_sheet(path, skin, fid="fruit_seiryu"):
+    body = CP.humanoid(skin)
+    body.bones.append({"name": "rightItem", "parent": "rightArm", "pivot": list(ITEM_PIVOT), "cubes": []})
+    anim = {"bones": {"rightArm": {"rotation": [-18.0, 0.0, 0.0]}}}
+    xf = CP.bone_xforms(body, anim, 0)
+    pl = place()
+    layers = CP.model_quads(body, anim, 0, pl) + held_quads(fid, xf["rightItem"], pl, body.scale)
+    frames = []
+    for name, cam in (("front 3/4", ((-1.4, 1.5, -2.6), (-0.25, 0.85, 0))), ("right side", ((-3.0, 1.1, -0.2), (-0.3, 0.8, -0.2))),
+                      ("hand close", ((-1.1, 1.05, -1.3), (-0.38, 0.7, -0.2))), ("back 3/4", ((-1.6, 1.6, 2.4), (-0.3, 0.8, 0)))):
+        c = CP.Camera(cam[0], cam[1], 300, 300, 50)
+        frames.append((CP.render(c, [layers], sky=((120, 170, 220), (200, 225, 245)), ground=(70, 110, 70)), name))
+    geo, a = FM.drop_geometry(fid)
+    bones = geo.json()["minecraft:geometry"][0]["bones"]
+    for name, t, cam in (("drop", 0.0, ((1.2, 0.9, -1.6), (0, 0.3, 0))), ("drop, later", 0.9, ((1.2, 0.9, -1.6), (0, 0.3, 0)))):
+        fl = FM.held_animations()["animation.truepiece.drop.float"]["bones"]["obj"]
+        pose = {"obj": {"rotation": [0, t * 80, 0], "position": [0, __import__("math").sin(__import__("math").radians(t * 150)) * 0.9, 0]}}
+        dq = [([pl(q, 1.4) for q in quad], col[:3], "north", 255) for quad, col in TK.geo_quads(bones, a.img, pose=pose)]
+        c = CP.Camera(cam[0], cam[1], 300, 300, 50)
+        frames.append((CP.render(c, [dq], sky=((120, 170, 220), (200, 225, 245)), ground=(70, 110, 70)), name))
+    sheet(frames, 3).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "fx"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "fx", "fruit"])
     ap.add_argument("-o", "--out", required=True)
-    ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/kakashi.png"))
+    ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
         dragon_sheet(a.out)
     elif a.what == "hybrid":
         hybrid_sheet(a.out, a.skin)
+    elif a.what == "fruit":
+        fruit_sheet(a.out, a.skin)
     else:
         fx_sheet(a.out)
     print("wrote", a.out)

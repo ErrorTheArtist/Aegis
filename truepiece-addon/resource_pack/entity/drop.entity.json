@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:drop",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "fruit_seiryu": "textures/models/truepiece/fruit_seiryu"
+      },
+      "geometry": {
+        "fruit_seiryu": "geometry.truepiece.drop_fruit_seiryu"
+      },
+      "animations": {
+        "float": "animation.truepiece.drop.float",
+        "stem": "animation.truepiece.fruit.stem"
+      },
+      "scripts": {
+        "scale": "1.4",
+        "animate": [
+          "float",
+          "stem"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.drop"
+      ]
+    }
+  }
+}

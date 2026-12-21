@@ -1,0 +1,896 @@
+import { system, world, __subs, __guard, __checkValue, __wprops, GameMode, ItemStack } from "@minecraft/server";
+import { answers, shown } from "@minecraft/server-ui";
+import { readFileSync, readdirSync } from "node:fs";
+import { join as pjoin } from "node:path";
+
+export const ROOT = process.env.TP_ROOT;
+const BP = pjoin(ROOT, "behavior_pack");
+const RP = pjoin(ROOT, "resource_pack");
+const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
+
+export const H = (globalThis.H = {
+  players: [],
+  entities: [],
+  worldMsgs: [],
+  particles: [],
+  sounds: [],
+  cmds: [],
+  blocks: new Map(),
+  dims: {},
+  queue: [],
+  restricted: false,
+  items: {},
+  defs: {},
+  particleVars: {},
+  cooldownCats: new Set(),
+  errors: [],
+  noRoom: false,
+});
+
+for (const f of readdirSync(pjoin(BP, "items"))) {
+  const d = readJson(pjoin(BP, "items", f))["minecraft:item"];
+  const c = d.components;
+  H.items[d.description.identifier] = {
+    tags: c["minecraft:tags"]?.tags ?? [],
+    max: c["minecraft:max_stack_size"] ?? 64,
+    cooldown: c["minecraft:cooldown"]?.category,
+    wearable: c["minecraft:wearable"]?.slot,
+    food: !!c["minecraft:food"],
+  };
+  if (c["minecraft:cooldown"]) H.cooldownCats.add(c["minecraft:cooldown"].category);
+}
+for (const [id, slot] of [["minecraft:diamond_helmet", "slot.armor.head"], ["minecraft:iron_chestplate", "slot.armor.chest"]]) {
+  H.items[id] = { tags: [], max: 1, wearable: slot };
+}
+for (const f of readdirSync(pjoin(BP, "entities"))) {
+  const d = readJson(pjoin(BP, "entities", f))["minecraft:entity"];
+  H.defs[d.description.identifier] = {
+    props: d.description.properties ?? {},
+    events: d.events ?? {},
+    families: d.components["minecraft:type_family"]?.family ?? [],
+    comps: d.components,
+  };
+}
+for (const f of readdirSync(pjoin(RP, "particles"))) {
+  const txt = readFileSync(pjoin(RP, "particles", f), "utf8");
+  const id = JSON.parse(txt).particle_effect.description.identifier;
+  H.particleVars[id] = new Set([...txt.matchAll(/\b(?:variable|v)\.([a-z_0-9]+)/g)].map((m) => m[1]));
+}
+
+export const SOUNDS = new Set([
+  "mob.enderdragon.growl", "mob.enderdragon.flap", "mob.blaze.shoot", "fire.fire", "mob.ghast.fireball", "wind_charge.burst",
+  "breeze_wind_charge.burst", "mob.breeze.shoot", "mob.breeze.whirl", "ambient.weather.thunder", "ambient.weather.lightning.impact",
+  "random.explode", "item.trident.thunder", "item.trident.riptide_3", "item.trident.throw", "mob.ravager.roar", "random.levelup",
+  "random.orb", "mob.phantom.swoop", "elytra.loop", "mob.warden.sonic_boom", "random.fizz", "mob.evocation_illager.cast_spell",
+  "beacon.activate", "random.pop",
+]);
+export const EFFECTS = new Set([
+  "speed", "slowness", "haste", "mining_fatigue", "strength", "instant_health", "instant_damage", "jump_boost", "nausea",
+  "regeneration", "resistance", "fire_resistance", "water_breathing", "invisibility", "blindness", "night_vision", "hunger",
+  "weakness", "poison", "wither", "health_boost", "absorption", "saturation", "levitation", "fatal_poison", "conduit_power",
+  "slow_falling", "bad_omen", "village_hero", "darkness", "trial_omen", "wind_charged", "weaving", "oozing", "infested", "raid_omen",
+]);
+const VANILLA = {
+  "minecraft:player": { hp: 20, fam: ["player", "mob"], head: 1.62 },
+  "minecraft:zombie": { hp: 20, fam: ["zombie", "undead", "monster", "mob"], head: 1.62 },
+  "minecraft:cow": { hp: 10, fam: ["cow", "mob"], head: 1.2 },
+  "minecraft:wolf": { hp: 40, fam: ["wolf", "mob"], head: 0.7 },
+  "minecraft:iron_golem": { hp: 100, fam: ["irongolem", "mob"], head: 2.4 },
+  "minecraft:item": { hp: 5, fam: ["inanimate"], head: 0.2 },
+  "minecraft:armor_stand": { hp: 6, fam: ["armor_stand", "inanimate", "mob"], head: 1.6 },
+};
+const DIM_IDS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
+
+const now = () => system.currentTick;
+const vlen = (a) => Math.hypot(a.x, a.y, a.z);
+const vdist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const finite = (v) => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
+let nid = 0;
+
+const origWarn = console.warn;
+console.warn = (...a) => {
+  H.errors.push(a.join(" "));
+  origWarn("WARN", ...a);
+};
+
+function fail(msg) {
+  H.errors.push(msg);
+  throw new Error(msg);
+}
+
+export class Ent {
+  constructor(typeId, loc, dimId = "minecraft:overworld") {
+    const v = VANILLA[typeId];
+    const def = H.defs[typeId];
+    if (!v && !def) fail(`unknown entity ${typeId}`);
+    if (!finite(loc)) fail(`bad spawn location for ${typeId}`);
+    this.id = String(-4294967295 - ++nid * 7);
+    this.typeId = typeId;
+    this._loc = { ...loc };
+    this._dim = dimId;
+    this._valid = true;
+    this._props = {};
+    this._eprops = {};
+    for (const [k, p] of Object.entries(def?.props ?? {})) this._eprops[k] = p.default;
+    this._families = def ? [...def.families] : [...v.fam];
+    const hc = def?.comps["minecraft:health"];
+    this._hp = hc?.value ?? v?.hp ?? 20;
+    this._max = hc?.max ?? this._hp;
+    this._effects = {};
+    this._vel = { x: 0, y: 0, z: 0 };
+    this._rot = { x: 0, y: 0 };
+    this._view = { x: 0, y: 0, z: 1 };
+    this._kb = [];
+    this._dmg = [];
+    this._events = [];
+    this._cmds = [];
+    this._fire = 0;
+    this._lastHurt = -99;
+    this._lastDmg = 0;
+    this._riders = [];
+    this._ridingOn = undefined;
+    this._head = v?.head ?? 0.9;
+    this._sneak = false;
+    this._ground = true;
+    this._water = false;
+    this._peak = loc.y;
+    this._physics = !def || (!!def.comps["minecraft:physics"] && def.comps["minecraft:physics"].has_gravity !== false);
+    this._comps = {};
+    if (def?.comps["minecraft:flying_speed"]) this._comps.flying = { value: def.comps["minecraft:flying_speed"].value };
+    this.nameTag = "";
+  }
+  _alive(what) {
+    if (!this._valid) throw new Error(`InvalidEntityError: ${what} on removed ${this.typeId}`);
+  }
+  get isValid() {
+    return this._valid;
+  }
+  get location() {
+    this._alive("location");
+    return { ...this._loc };
+  }
+  get dimension() {
+    this._alive("dimension");
+    return H.dim(this._dim);
+  }
+  get isOnGround() {
+    return this._ground;
+  }
+  get isInWater() {
+    return this._water;
+  }
+  get isSneaking() {
+    return this._sneak;
+  }
+  set isSneaking(v) {
+    this._sneak = !!v;
+  }
+  get isFalling() {
+    return !this._ground && this._vel.y < 0;
+  }
+  get isSwimming() {
+    return false;
+  }
+  getComponent(name) {
+    this._alive("getComponent");
+    const n = name.startsWith("minecraft:") ? name : `minecraft:${name}`;
+    const e = this;
+    if (n === "minecraft:health") {
+      return {
+        get currentValue() {
+          return e._hp;
+        },
+        get effectiveMax() {
+          return e._max;
+        },
+        get defaultValue() {
+          return e._max;
+        },
+        setCurrentValue(v) {
+          __guard("setCurrentValue");
+          e._hp = Math.max(0, Math.min(e._max, v));
+          return true;
+        },
+        resetToMaxValue() {
+          e._hp = e._max;
+        },
+      };
+    }
+    if (n === "minecraft:type_family") return { hasTypeFamily: (f) => e._families.includes(f), getTypeFamilies: () => [...e._families] };
+    if (n === "minecraft:item" && e._item) return { itemStack: e._item };
+    if (n === "minecraft:tameable" && (e.typeId === "minecraft:wolf" || e._tamedTo)) {
+      return { isTamed: !!e._tamedTo, tamedToPlayerId: e._tamedTo };
+    }
+    if (n === "minecraft:riding") return e._ridingOn && e._ridingOn._valid ? { entityRidingOn: e._ridingOn } : undefined;
+    if (n === "minecraft:rideable" && H.defs[e.typeId]?.comps["minecraft:rideable"]) {
+      return {
+        addRider(r) {
+          __guard("addRider");
+          if (H.noRoom || e._riders.length) return false;
+          r._ridingOn = e;
+          e._riders.push(r);
+          return true;
+        },
+        getRiders: () => e._riders.filter((r) => r._valid),
+        ejectRiders() {
+          for (const r of e._riders) r._ridingOn = undefined;
+          e._riders = [];
+        },
+      };
+    }
+    if (n === "minecraft:flying_speed" && e._comps.flying) return e._comps.flying;
+    return undefined;
+  }
+  getDynamicProperty(k) {
+    this._alive("getDynamicProperty");
+    return this._props[k];
+  }
+  setDynamicProperty(k, v) {
+    this._alive("setDynamicProperty");
+    __guard("Entity.setDynamicProperty");
+    __checkValue(k, v);
+    if (v === undefined) delete this._props[k];
+    else this._props[k] = v;
+  }
+  getProperty(k) {
+    this._alive("getProperty");
+    const def = H.defs[this.typeId]?.props[k];
+    if (!def) fail(`${this.typeId} has no property ${k}`);
+    return this._eprops[k];
+  }
+  setProperty(k, v) {
+    this._alive("setProperty");
+    __guard("setProperty");
+    const def = H.defs[this.typeId]?.props[k];
+    if (!def) fail(`${this.typeId} has no property ${k}`);
+    if (def.type === "bool" && typeof v !== "boolean") fail(`${k} needs a bool`);
+    if (def.type === "int" && !(Number.isInteger(v) && v >= def.range[0] && v <= def.range[1])) fail(`${k}=${v} out of range`);
+    if (def.type === "float" && !(typeof v === "number" && v >= def.range[0] && v <= def.range[1])) fail(`${k}=${v} out of range`);
+    this._eprops[k] = v;
+  }
+  triggerEvent(x) {
+    this._alive("triggerEvent");
+    __guard("triggerEvent");
+    if (H.defs[this.typeId] && !H.defs[this.typeId].events[x]) fail(`${this.typeId} has no event ${x}`);
+    this._events.push(x);
+    if (x === "truepiece:vanish") this.remove();
+  }
+  addEffect(id, duration, o = {}) {
+    this._alive("addEffect");
+    __guard("addEffect");
+    if (!EFFECTS.has(id)) fail(`unknown effect ${id}`);
+    if (!Number.isInteger(duration) || duration < 1 || duration > 20000000) fail(`bad effect duration ${duration}`);
+    const amp = o.amplifier ?? 0;
+    if (!Number.isInteger(amp) || amp < 0 || amp > 255) fail(`bad amplifier ${amp}`);
+    this._effects[id] = { amplifier: amp, until: now() + duration, showParticles: o.showParticles ?? true };
+  }
+  getEffect(id) {
+    const x = this._effects[id];
+    return x && x.until > now() ? { typeId: id, amplifier: x.amplifier, duration: x.until - now() } : undefined;
+  }
+  getEffects() {
+    return Object.keys(this._effects).map((k) => this.getEffect(k)).filter(Boolean);
+  }
+  removeEffect(id) {
+    this._alive("removeEffect");
+    __guard("removeEffect");
+    if (!EFFECTS.has(id)) fail(`unknown effect ${id}`);
+    const had = !!this.getEffect(id);
+    delete this._effects[id];
+    return had;
+  }
+  setOnFire(seconds) {
+    this._alive("setOnFire");
+    __guard("setOnFire");
+    this._fire = seconds;
+    return true;
+  }
+  extinguishFire() {
+    this._fire = 0;
+    return true;
+  }
+  _immune() {
+    return false;
+  }
+  applyDamage(amount, opts = {}) {
+    this._alive("applyDamage");
+    __guard("applyDamage");
+    if (!(amount >= 0) || !Number.isFinite(amount)) fail(`bad damage ${amount}`);
+    if (this._hp <= 0 || this._immune(opts.cause)) return false;
+    const src = { cause: opts.cause ?? "none", damagingEntity: opts.damagingEntity };
+    const ev = fireBefore("wb.entityHurt", { hurtEntity: this, damageSource: src, damage: amount, cancel: false });
+    if (ev.cancel) return false;
+    let a = ev.damage;
+    const r = this.getEffect("resistance");
+    if (r) a *= Math.max(0, 1 - 0.2 * (r.amplifier + 1));
+    let applied = a;
+    if (now() - this._lastHurt < 10) {
+      if (a <= this._lastDmg) return false;
+      applied = a - this._lastDmg;
+      this._lastDmg = a;
+    } else {
+      this._lastHurt = now();
+      this._lastDmg = a;
+    }
+    this._hp = Math.max(0, this._hp - applied);
+    this._dmg.push({ amount, applied, by: opts.damagingEntity?.id, cause: src.cause, tick: now() });
+    H.queue.push(["w.entityHurt", { hurtEntity: this, damageSource: src, damage: applied }]);
+    if (this._hp <= 0) {
+      H.queue.push(["w.entityDie", { deadEntity: this, damageSource: src }]);
+      this._die();
+    }
+    return true;
+  }
+  _die() {
+    this.remove();
+  }
+  applyKnockback(h, v) {
+    this._alive("applyKnockback");
+    __guard("applyKnockback");
+    if (typeof h !== "object" || !Number.isFinite(h.x) || !Number.isFinite(h.z) || !Number.isFinite(v)) fail("applyKnockback takes ({x, z}, vertical)");
+    this._kb.push({ x: h.x, z: h.z, v, tick: now() });
+    this._vel = { x: h.x, y: v, z: h.z };
+  }
+  applyImpulse(i) {
+    this._alive("applyImpulse");
+    __guard("applyImpulse");
+    if (!finite(i)) fail("bad impulse");
+    this._vel = { x: this._vel.x + i.x, y: this._vel.y + i.y, z: this._vel.z + i.z };
+  }
+  getVelocity() {
+    this._alive("getVelocity");
+    return { ...this._vel };
+  }
+  clearVelocity() {
+    this._vel = { x: 0, y: 0, z: 0 };
+  }
+  teleport(loc, o = {}) {
+    this._alive("teleport");
+    __guard("teleport");
+    if (!finite(loc)) fail(`bad teleport for ${this.typeId}`);
+    this._loc = { ...loc };
+    if (o.rotation) {
+      if (!Number.isFinite(o.rotation.x) || !Number.isFinite(o.rotation.y)) fail("bad rotation");
+      this._rot = { ...o.rotation };
+    }
+    if (o.dimension) this._dim = o.dimension.id;
+  }
+  remove() {
+    __guard("remove");
+    if (!this._valid) throw new Error(`InvalidEntityError: remove on removed ${this.typeId}`);
+    this._valid = false;
+    for (const r of this._riders) r._ridingOn = undefined;
+    this._riders = [];
+    if (this._ridingOn) {
+      this._ridingOn._riders = this._ridingOn._riders.filter((r) => r !== this);
+      this._ridingOn = undefined;
+    }
+  }
+  runCommand(c) {
+    this._alive("runCommand");
+    __guard("runCommand");
+    this._cmds.push(c);
+    H.cmds.push([this.id, c, now()]);
+    return { successCount: 1 };
+  }
+  getHeadLocation() {
+    this._alive("getHeadLocation");
+    return { x: this._loc.x, y: this._loc.y + this._head, z: this._loc.z };
+  }
+  getViewDirection() {
+    this._alive("getViewDirection");
+    return { ...this._view };
+  }
+  getRotation() {
+    this._alive("getRotation");
+    return { ...this._rot };
+  }
+  hasTag() {
+    return false;
+  }
+}
+
+class Container {
+  constructor(size) {
+    this.size = size;
+    this._s = Array(size).fill(undefined);
+  }
+  _i(i) {
+    if (!Number.isInteger(i) || i < 0 || i >= this.size) throw new Error(`slot ${i} out of range`);
+  }
+  getItem(i) {
+    this._i(i);
+    return this._s[i];
+  }
+  setItem(i, item) {
+    this._i(i);
+    __guard("setItem");
+    this._s[i] = item;
+  }
+  addItem(item) {
+    __guard("addItem");
+    let left = item.amount;
+    for (let i = 0; i < this.size && left > 0; i++) {
+      const s = this._s[i];
+      if (s && s.typeId === item.typeId && s.maxAmount > 1 && s.amount < s.maxAmount) {
+        const k = Math.min(left, s.maxAmount - s.amount);
+        s.amount += k;
+        left -= k;
+      }
+    }
+    for (let i = 0; i < this.size && left > 0; i++) {
+      if (this._s[i]) continue;
+      const c = item.clone();
+      c.amount = Math.min(left, item.maxAmount);
+      this._s[i] = c;
+      left -= c.amount;
+    }
+    if (left <= 0) return undefined;
+    const rest = item.clone();
+    rest.amount = left;
+    return rest;
+  }
+  firstEmptySlot() {
+    const i = this._s.findIndex((s) => !s);
+    return i < 0 ? undefined : i;
+  }
+  get emptySlotsCount() {
+    return this._s.filter((s) => !s).length;
+  }
+}
+
+const ARMOR_SLOT = { Head: "slot.armor.head", Chest: "slot.armor.chest", Legs: "slot.armor.legs", Feet: "slot.armor.feet" };
+
+export class PlayerEnt extends Ent {
+  constructor(name, loc) {
+    super("minecraft:player", loc);
+    this.name = name;
+    this._mode = GameMode.Survival;
+    this._msgs = [];
+    this._bars = [];
+    this._cds = {};
+    this.selectedSlotIndex = 0;
+    this.playerPermissionLevel = 1;
+    this.commandPermissionLevel = 0;
+    this._inv = new Container(36);
+    this._equip = {};
+    const self = this;
+    this.onScreenDisplay = {
+      setActionBar(t) {
+        __guard("setActionBar");
+        self._bars.push(String(t));
+      },
+      setTitle(t) {
+        self._bars.push(`TITLE ${t}`);
+      },
+    };
+  }
+  _immune(cause) {
+    return (this._mode === GameMode.Creative || this._mode === GameMode.Spectator) && cause !== "void";
+  }
+  _die() {
+    this._dead = true;
+  }
+  getComponent(name) {
+    const n = name.startsWith("minecraft:") ? name : `minecraft:${name}`;
+    if (n === "minecraft:inventory") return { container: this._inv };
+    if (n === "minecraft:equippable") {
+      const p = this;
+      return {
+        getEquipment(slot) {
+          if (slot === "Mainhand") return p._inv.getItem(p.selectedSlotIndex);
+          if (!(slot in ARMOR_SLOT) && slot !== "Offhand") throw new Error(`bad equipment slot ${slot}`);
+          return p._equip[slot];
+        },
+        setEquipment(slot, item) {
+          __guard("setEquipment");
+          if (slot === "Mainhand") return p._inv.setItem(p.selectedSlotIndex, item);
+          if (!(slot in ARMOR_SLOT) && slot !== "Offhand") throw new Error(`bad equipment slot ${slot}`);
+          const w = item && H.items[item.typeId]?.wearable;
+          if (item && ARMOR_SLOT[slot] && w && w !== ARMOR_SLOT[slot]) fail(`${item.typeId} can't be worn in ${slot}`);
+          if (item) p._equip[slot] = item;
+          else delete p._equip[slot];
+          return true;
+        },
+      };
+    }
+    return super.getComponent(name);
+  }
+  sendMessage(m) {
+    __guard("sendMessage");
+    this._msgs.push(typeof m === "string" ? m : JSON.stringify(m));
+  }
+  getGameMode() {
+    return this._mode;
+  }
+  setGameMode(m) {
+    this._mode = m;
+  }
+  startItemCooldown(cat, ticks) {
+    __guard("startItemCooldown");
+    if (!H.cooldownCats.has(cat)) fail(`no item has cooldown category ${cat}`);
+    this._cds[cat] = { ticks, at: now() };
+  }
+  getItemCooldown(cat) {
+    const c = this._cds[cat];
+    return c ? Math.max(0, c.at + c.ticks - now()) : 0;
+  }
+}
+
+class Dim {
+  constructor(id) {
+    this.id = id;
+  }
+  _match(e, q) {
+    if (!e._valid || e._dim !== this.id) return false;
+    if (q.location && q.maxDistance !== undefined && vdist(e._loc, q.location) > q.maxDistance) return false;
+    if (q.type && q.type !== e.typeId) return false;
+    if (q.excludeTypes && q.excludeTypes.includes(e.typeId)) return false;
+    if (q.families && !q.families.every((f) => e._families.includes(f))) return false;
+    if (q.excludeFamilies && q.excludeFamilies.some((f) => e._families.includes(f))) return false;
+    return true;
+  }
+  getEntities(q = {}) {
+    return H.entities.filter((e) => this._match(e, q));
+  }
+  getPlayers(q = {}) {
+    return H.players.filter((e) => this._match(e, q));
+  }
+  spawnEntity(id, loc, o = {}) {
+    __guard("spawnEntity");
+    const e = new Ent(id, loc, this.id);
+    if (o.initialRotation !== undefined) {
+      if (!Number.isFinite(o.initialRotation)) fail("bad initialRotation");
+      e._rot = { x: 0, y: o.initialRotation };
+    }
+    if (o.spawnEvent) e.triggerEvent(o.spawnEvent);
+    H.entities.push(e);
+    H.queue.push(["w.entitySpawn", { entity: e, cause: "Spawned" }]);
+    return e;
+  }
+  spawnParticle(id, loc, vars) {
+    const known = H.particleVars[id];
+    if (!known) fail(`unknown particle ${id}`);
+    if (!finite(loc)) fail(`bad particle location for ${id}`);
+    for (const k of Object.keys(vars?.v ?? {})) {
+      const name = k.replace(/^variable\./, "");
+      if (!known.has(name)) fail(`particle ${id} never reads variable.${name}`);
+    }
+    H.particles.push({ id, l: { ...loc }, v: { ...(vars?.v ?? {}) }, t: now() });
+  }
+  playSound(id, loc, o = {}) {
+    if (!SOUNDS.has(id)) fail(`unknown sound ${id}`);
+    if (!finite(loc)) fail(`bad sound location for ${id}`);
+    H.sounds.push({ id, l: { ...loc }, ...o });
+  }
+  _block(x, y, z) {
+    const k = `${x},${y},${z}`;
+    const t = H.blocks.get(k) ?? (y < 64 ? "minecraft:stone" : "minecraft:air");
+    return {
+      typeId: t,
+      location: { x, y, z },
+      isAir: t === "minecraft:air",
+      isLiquid: /water|lava/.test(t),
+      isWaterlogged: false,
+      dimension: this,
+    };
+  }
+  getBlock(l) {
+    if (!finite(l)) fail("bad block location");
+    return this._block(Math.floor(l.x), Math.floor(l.y), Math.floor(l.z));
+  }
+  getBlockFromRay(from, dir, o = {}) {
+    if (!finite(from) || !finite(dir)) fail("bad ray");
+    const l = vlen(dir) || 1;
+    const d = { x: dir.x / l, y: dir.y / l, z: dir.z / l };
+    const max = o.maxDistance ?? 64;
+    for (let s = 0; s <= max; s += 0.05) {
+      const p = { x: from.x + d.x * s, y: from.y + d.y * s, z: from.z + d.z * s };
+      const b = this.getBlock(p);
+      if (b.isAir) continue;
+      if (b.isLiquid && !o.includeLiquidBlocks) continue;
+      return { block: b, face: "Up", faceLocation: { x: p.x - b.location.x, y: p.y - b.location.y, z: p.z - b.location.z } };
+    }
+    return undefined;
+  }
+}
+
+H.dim = (id = "minecraft:overworld") => (DIM_IDS.includes(id) ? (H.dims[id] ||= new Dim(id)) : undefined);
+
+export function setBlock(x, y, z, t) {
+  H.blocks.set(`${x},${y},${z}`, t);
+}
+
+function solidAt(d, x, y, z) {
+  const b = d._block(x, y, z);
+  return !b.isAir && !b.isLiquid;
+}
+
+function floorBetween(e, fromY, toY) {
+  const d = H.dim(e._dim);
+  const x = Math.floor(e._loc.x);
+  const z = Math.floor(e._loc.z);
+  for (let k = Math.floor(fromY + 1e-6); k >= toY - 1e-6; k--) if (solidAt(d, x, k - 1, z)) return k;
+  return undefined;
+}
+
+function physics() {
+  for (const e of H.entities) {
+    if (!e._valid) continue;
+    if (e._ridingOn) {
+      if (!e._ridingOn._valid) e._ridingOn = undefined;
+      else {
+        const m = e._ridingOn._loc;
+        e._loc = { x: m.x, y: m.y + 1.15, z: m.z };
+        e._ground = false;
+        e._peak = e._loc.y;
+        continue;
+      }
+    }
+    if (!e._physics || e._dead) continue;
+    if (!(e._vel.x || e._vel.y || e._vel.z || !e._ground)) continue;
+    const fromY = e._loc.y;
+    e._loc = { x: e._loc.x + e._vel.x, y: e._loc.y + e._vel.y, z: e._loc.z + e._vel.z };
+    const g = e._vel.y <= 0 ? floorBetween(e, fromY, e._loc.y) : undefined;
+    if (g !== undefined) {
+      e._loc.y = g;
+      const fell = e._peak - g;
+      e._vel = { x: e._vel.x * 0.5, y: 0, z: e._vel.z * 0.5 };
+      if (Math.abs(e._vel.x) < 0.01) e._vel.x = 0;
+      if (Math.abs(e._vel.z) < 0.01) e._vel.z = 0;
+      const was = e._ground;
+      e._ground = true;
+      e._peak = g;
+      if (!was && fell > 3.5 && !e.getEffect("slow_falling") && e._hp > 0) {
+        e.applyDamage(Math.floor(fell - 3), { cause: "fall" });
+      }
+    } else {
+      e._ground = false;
+      e._peak = Math.max(e._peak, e._loc.y);
+      const slow = e.getEffect("slow_falling");
+      e._vel = { x: e._vel.x * 0.91, y: slow && e._vel.y <= 0 ? Math.max(e._vel.y - 0.01, -0.06) : (e._vel.y - 0.08) * 0.98, z: e._vel.z * 0.91 };
+    }
+  }
+}
+
+function passes(name, opts, ev) {
+  if (!opts) return true;
+  if (name.endsWith("entityHurt")) {
+    if (opts.allowedDamageCauses && !opts.allowedDamageCauses.includes(ev.damageSource.cause)) return false;
+    const f = opts.entityFilter;
+    const e = ev.hurtEntity;
+    if (f?.type && f.type !== e.typeId) return false;
+    if (f?.families && !f.families.every((x) => e._families.includes(x))) return false;
+  }
+  if (name.endsWith("playerButtonInput")) {
+    if (opts.buttons && !opts.buttons.includes(ev.button)) return false;
+    if (opts.state && opts.state !== ev.newButtonState) return false;
+  }
+  return true;
+}
+
+function call(name, s, ev) {
+  try {
+    s.f(ev);
+  } catch (e) {
+    H.errors.push(`${name}: ${e.stack ?? e}`);
+    origWarn("ERROR in", name, e);
+  }
+}
+
+export function fireBefore(name, ev) {
+  const was = H.restricted;
+  H.restricted = true;
+  try {
+    for (const s of __subs[name] ?? []) if (passes(name, s.opts, ev)) call(name, s, ev);
+  } finally {
+    H.restricted = was;
+  }
+  return ev;
+}
+
+export async function settle() {
+  for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r));
+}
+
+export async function flush() {
+  for (let guard = 0; H.queue.length && guard < 10000; guard++) {
+    const [n, ev] = H.queue.shift();
+    for (const s of __subs[n] ?? []) if (passes(n, s.opts, ev)) call(n, s, ev);
+  }
+}
+
+export async function fire(name, ev) {
+  for (const s of __subs[name] ?? []) if (passes(name, s.opts, ev)) call(name, s, ev);
+  await flush();
+  await settle();
+}
+
+export async function tick(n = 1) {
+  for (let i = 0; i < n; i++) {
+    system.currentTick++;
+    physics();
+    for (const it of [...system._intervals]) {
+      if (system.currentTick % it.per !== 0) continue;
+      try {
+        it.f();
+      } catch (e) {
+        H.errors.push(`interval: ${e.stack ?? e}`);
+        origWarn("ERROR in interval", e);
+      }
+    }
+    const due = system._timeouts.filter((t) => t.at <= system.currentTick);
+    system._timeouts = system._timeouts.filter((t) => t.at > system.currentTick);
+    for (const t of due) {
+      try {
+        t.f();
+      } catch (e) {
+        H.errors.push(`timeout: ${e.stack ?? e}`);
+        origWarn("ERROR in timeout", e);
+      }
+    }
+    await flush();
+    await settle();
+  }
+}
+
+export function mkPlayer(name, loc = { x: 0, y: 64, z: 0 }) {
+  const p = new PlayerEnt(name, loc);
+  H.players.push(p);
+  H.entities.push(p);
+  return p;
+}
+
+export function spawn(typeId, loc, dimId = "minecraft:overworld") {
+  const e = new Ent(typeId, loc, dimId);
+  H.entities.push(e);
+  return e;
+}
+
+export function look(p, dir) {
+  const l = vlen(dir) || 1;
+  p._view = { x: dir.x / l, y: dir.y / l, z: dir.z / l };
+  p._rot = { x: (-Math.asin(p._view.y) * 180) / Math.PI, y: (Math.atan2(-p._view.x, p._view.z) * 180) / Math.PI };
+}
+
+export function hold(p, typeId, slot = p.selectedSlotIndex) {
+  p._inv.setItem(slot, new ItemStack(typeId, 1));
+  p.selectedSlotIndex = slot;
+}
+
+export async function use(p, typeId) {
+  const stack = new ItemStack(typeId, 1);
+  const cat = H.items[typeId]?.cooldown;
+  if (cat && p.getItemCooldown(cat) > 0) return "cooling";
+  const ev = fireBefore("wb.itemUse", { source: p, itemStack: stack, cancel: false });
+  if (ev.cancel) {
+    await flush();
+    await settle();
+    return "cancelled";
+  }
+  await fire("w.itemUse", { source: p, itemStack: stack });
+  return "used";
+}
+
+export async function eat(p, typeId) {
+  const r = await use(p, typeId);
+  if (r !== "used") return r;
+  for (let i = 0; i < p._inv.size; i++) {
+    const s = p._inv.getItem(i);
+    if (s?.typeId === typeId) {
+      if (s.amount > 1) s.amount--;
+      else p._inv.setItem(i, undefined);
+      break;
+    }
+  }
+  await fire("w.itemCompleteUse", { source: p, itemStack: new ItemStack(typeId, 1), useDuration: 0 });
+  return "eaten";
+}
+
+export async function press(p, button = "Jump", state = "Pressed") {
+  await fire("w.playerButtonInput", { player: p, button, newButtonState: state });
+}
+
+export async function dismount(p) {
+  const m = p._ridingOn;
+  if (!m) return;
+  m._riders = m._riders.filter((r) => r !== p);
+  p._ridingOn = undefined;
+  const exit = H.defs[m.typeId]?.comps["minecraft:rideable"]?.on_rider_exit_event;
+  if (exit && m._valid) m.triggerEvent(exit);
+  await flush();
+}
+
+export async function kill(e, by) {
+  e._lastHurt = -99;
+  e.applyDamage(100000, by ? { cause: "entityAttack", damagingEntity: by } : { cause: "override" });
+  await flush();
+  await settle();
+}
+
+export async function respawn(p) {
+  p._dead = false;
+  p._hp = p._max;
+  p._effects = {};
+  await fire("w.playerSpawn", { player: p, initialSpawn: false });
+}
+
+export async function join(p) {
+  await fire("w.playerSpawn", { player: p, initialSpawn: true });
+}
+
+export async function startup() {
+  const reg = { enums: {}, commands: {} };
+  const registry = {
+    registerEnum(name, values) {
+      if (!/^[a-z0-9_]+:[a-z0-9_]+$/.test(name)) fail(`bad enum name ${name}`);
+      if (!values.length) fail(`enum ${name} is empty`);
+      reg.enums[name] = values;
+    },
+    registerCommand(def, cb) {
+      if (!/^[a-z0-9_]+:[a-z0-9_]+$/.test(def.name)) fail(`bad command name ${def.name}`);
+      if (reg.commands[def.name]) fail(`command ${def.name} registered twice`);
+      for (const p of [...(def.mandatoryParameters ?? []), ...(def.optionalParameters ?? [])]) {
+        if (p.type === "Enum" && !reg.enums[p.name]) fail(`command ${def.name} uses unregistered enum ${p.name}`);
+      }
+      reg.commands[def.name] = { def, cb };
+    },
+  };
+  await fire("sb.startup", { customCommandRegistry: registry });
+  return reg;
+}
+
+export async function command(reg, name, source, ...args) {
+  const c = reg.commands[name];
+  if (!c) fail(`no command ${name}`);
+  const level = source?.commandPermissionLevel ?? 4;
+  if ((c.def.permissionLevel ?? 0) > level) return { status: 1, message: "permission denied" };
+  H.restricted = true;
+  let r;
+  try {
+    r = c.cb({ sourceEntity: source, initiator: undefined, sourceType: "Entity" }, ...args);
+  } finally {
+    H.restricted = false;
+  }
+  await tick(2);
+  return r;
+}
+
+export function answer(reply, player) {
+  answers.push({ reply, player });
+}
+
+export { answers, shown };
+
+export const items = (p) => p._inv._s.map((s, i) => (s ? `${i}:${s.typeId.replace("truepiece:", "")}` : null)).filter(Boolean);
+export const slotOf = (p, id) => p._inv._s.findIndex((s) => s?.typeId === `truepiece:${id}`);
+export const hp = (e) => Math.round(e._hp * 100) / 100;
+export const dmgFrom = (e, p) => e._dmg.filter((d) => d.by === p.id).reduce((a, d) => a + d.applied, 0);
+export const lastBar = (p) => p._bars[p._bars.length - 1] ?? "";
+export const msgs = (p) => p._msgs.join("\n");
+
+let fails = 0;
+export function check(label, cond, extra = "") {
+  if (cond) console.log("ok  ", label);
+  else {
+    fails++;
+    console.log("FAIL", label, typeof extra === "string" ? extra : JSON.stringify(extra));
+  }
+}
+
+export function done() {
+  check("no script errors or warnings", H.errors.length === 0, H.errors.slice(0, 5).join("\n"));
+  console.log(fails ? `${fails} FAILED` : "ALL OK");
+  process.exitCode = fails ? 1 : 0;
+}
+
+export async function boot() {
+  await import("./main.mjs");
+  return startup();
+}
+
+export function resetWorld() {
+  for (const k of Object.keys(__wprops)) delete __wprops[k];
+}
+
+export { system, world };

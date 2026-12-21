@@ -1,0 +1,286 @@
+import { H, ROOT, SOUNDS, EFFECTS, boot, check, done } from "./harness.mjs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+await boot();
+const F = await import("./fruits.mjs");
+const { DROP_KINDS } = await import("./drop_kinds.mjs");
+
+const BP = join(ROOT, "behavior_pack");
+const RP = join(ROOT, "resource_pack");
+const json = (f) => JSON.parse(readFileSync(f, "utf8"));
+const walk = (d) => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+
+const bad = [];
+for (const f of [...walk(BP), ...walk(RP)].filter((f) => f.endsWith(".json"))) {
+  try {
+    json(f);
+  } catch (e) {
+    bad.push(`${relative(ROOT, f)}: ${e.message}`);
+  }
+}
+check("every JSON file parses", !bad.length, bad);
+
+const geos = new Set();
+for (const f of walk(join(RP, "models"))) for (const g of json(f)["minecraft:geometry"]) geos.add(g.description.identifier);
+const anims = new Set();
+for (const f of walk(join(RP, "animations"))) for (const k of Object.keys(json(f).animations)) anims.add(k);
+const rcs = new Set(["controller.render.armor"]);
+for (const f of walk(join(RP, "render_controllers"))) for (const k of Object.keys(json(f).render_controllers)) rcs.add(k);
+const VANILLA_TEX = new Set(["textures/misc/enchanted_item_glint"]);
+const png = (t) => VANILLA_TEX.has(t) || existsSync(join(RP, `${t}.png`));
+
+const attach = {};
+for (const f of walk(join(RP, "attachables"))) {
+  const d = json(f)["minecraft:attachable"].description;
+  attach[d.identifier] = d;
+}
+const clients = {};
+for (const f of walk(join(RP, "entity"))) {
+  const d = json(f)["minecraft:client_entity"].description;
+  clients[d.identifier] = d;
+}
+const refs = [];
+for (const [id, d] of [...Object.entries(attach), ...Object.entries(clients)]) {
+  for (const g of Object.values(d.geometry ?? {})) if (!geos.has(g)) refs.push(`${id}: geometry ${g}`);
+  for (const t of Object.values(d.textures ?? {})) if (!png(t)) refs.push(`${id}: texture ${t}`);
+  for (const a of Object.values(d.animations ?? {})) if (!anims.has(a) && !a.startsWith("controller.")) refs.push(`${id}: animation ${a}`);
+  for (const r of d.render_controllers ?? []) {
+    const name = typeof r === "string" ? r : Object.keys(r)[0];
+    if (!rcs.has(name)) refs.push(`${id}: render controller ${name}`);
+  }
+}
+check("attachables and entities only use models, textures, animations and controllers that exist", !refs.length, refs);
+
+const atlas = json(join(RP, "textures", "item_texture.json")).texture_data;
+const items = {};
+for (const f of walk(join(BP, "items"))) {
+  const d = json(f)["minecraft:item"];
+  items[d.description.identifier] = d.components;
+}
+const icons = [];
+for (const [id, c] of Object.entries(items)) {
+  const key = c["minecraft:icon"]?.textures?.default;
+  const tex = atlas[key]?.textures;
+  if (!tex || !png(tex)) icons.push(id);
+  if (!attach[id]) icons.push(`${id} has no attachable`);
+}
+check("every item has an icon and a held model", !icons.length, icons);
+
+const moveIssues = [];
+for (const [id, m] of Object.entries(F.MOVES)) {
+  const c = items[`truepiece:${id}`];
+  if (!c) {
+    moveIssues.push(`${id}: no item`);
+    continue;
+  }
+  if (!c["minecraft:tags"]?.tags.includes("truepiece:move")) moveIssues.push(`${id}: no move tag`);
+  if (c["minecraft:cooldown"]?.category !== `truepiece_${id}`) moveIssues.push(`${id}: cooldown category`);
+  if (!c["minecraft:use_modifiers"]) moveIssues.push(`${id}: not usable`);
+  if (!c["minecraft:display_name"].value.startsWith(m.name)) moveIssues.push(`${id}: name ${c["minecraft:display_name"].value} vs ${m.name}`);
+  if (attach[`truepiece:${id}`]?.geometry?.default !== "geometry.truepiece.empty") moveIssues.push(`${id}: held model isn't empty`);
+}
+for (const [id, c] of Object.entries(items)) {
+  if (c["minecraft:tags"]?.tags.includes("truepiece:move") && !F.MOVES[id.slice(10)]) moveIssues.push(`${id}: item with no script move`);
+}
+check("every skill has a matching item with an empty hand", !moveIssues.length, moveIssues);
+
+const fruitIssues = [];
+const dropRc = json(join(RP, "render_controllers", "drop.render_controllers.json")).render_controllers["controller.render.truepiece.drop"];
+for (const f of Object.values(F.FRUITS)) {
+  const c = items[f.item];
+  if (!c?.["minecraft:food"]?.can_always_eat) fruitIssues.push(`${f.id}: not edible`);
+  if (!c?.["minecraft:tags"]?.tags.includes("truepiece:devil_fruit")) fruitIssues.push(`${f.id}: no fruit tag`);
+  const held = attach[f.item];
+  if (!held || !/^geometry\.truepiece\.held_/.test(held.geometry.default)) fruitIssues.push(`${f.id}: no 3D held model`);
+  const k = DROP_KINDS.indexOf(f.item);
+  const key = f.item.slice(10);
+  if (k < 0) fruitIssues.push(`${f.id}: no 3D drop`);
+  else if (dropRc.arrays.geometries["Array.geo"][k] !== `Geometry.${key}` || dropRc.arrays.textures["Array.tex"][k] !== `Texture.${key}`) fruitIssues.push(`${f.id}: drop model index`);
+  if (!clients["truepiece:drop"].geometry[key]) fruitIssues.push(`${f.id}: drop geometry`);
+  const moves = Object.values(f.moves);
+  const base = moves.filter((m) => !m.form && !m.toggle).length;
+  if (base < 5) fruitIssues.push(`${f.id}: only ${base} base skills`);
+  for (const [form] of Object.entries(f.forms ?? {})) {
+    const n = moves.filter((m) => m.form === form).length;
+    if (n < 3) fruitIssues.push(`${f.id}: ${form} has ${n} skills`);
+    if (!moves.some((m) => m.toggle === form)) fruitIssues.push(`${f.id}: ${form} has no toggle`);
+  }
+  for (const m of moves) if (m.slotOf && !f.moves[m.slotOf]) fruitIssues.push(`${f.id}: ${m.id} shares a slot with a missing skill`);
+}
+check("every fruit: edible, 3D in hand and on the ground, 5+ skills and 3+ per form", !fruitIssues.length, fruitIssues);
+const dropBp = json(join(BP, "entities", "drop.json"))["minecraft:entity"].description.properties["truepiece:kind"];
+check("the drop kind property covers every fruit", dropBp.range[1] >= DROP_KINDS.length - 1);
+
+const hand = json(join(RP, "render_controllers", "player_hand.render_controllers.json")).render_controllers["controller.render.player.first_person"];
+const vis = Object.assign({}, ...hand.part_visibility);
+check("first person shows an empty hand for skills",
+  vis["*"] === false && vis.rightArm.includes("q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:move')") && vis.rightArm.startsWith("query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo") && vis.rightArm === vis.rightSleeve);
+check("the empty model has no cubes", JSON.stringify(json(join(RP, "models", "entity", "empty.geo.json"))).indexOf("cubes") < 0);
+
+const lang = readFileSync(join(RP, "texts", "en_US.lang"), "utf8");
+const missing = Object.keys(H.defs).filter((id) => !lang.includes(`entity.${id}.name=`));
+check("every entity has a name", !missing.length, missing);
+
+const src = Object.fromEntries(readdirSync(join(BP, "scripts")).map((f) => [f, readFileSync(join(BP, "scripts", f), "utf8")]));
+const all = Object.values(src).join("\n");
+const used = (re) => [...all.matchAll(re)].map((m) => m[1]);
+const soundsBad = used(/sound\([^,]+,\s*"([^"]+)"/g).filter((s) => !SOUNDS.has(s));
+check("scripts only play sounds that exist", !soundsBad.length, soundsBad);
+const fxBad = used(/fx\([^,]+,\s*"([^"]+)"/g).filter((s) => !H.particleVars[s]);
+check("scripts only spawn particles that exist", !fxBad.length, fxBad);
+const effBad = used(/(?:addEffect|removeEffect)\("([^"]+)"/g).concat(used(/for \(const e of \[([^\]]+)\]\)/g).flatMap((s) => s.match(/"([^"]+)"/g).map((x) => x.slice(1, -1)))).filter((s) => !EFFECTS.has(s));
+check("scripts only use effects that exist", !effBad.length, effBad);
+const entBad = used(/spawnEntity\(\s*"([^"]+)"/g).concat(used(/spawnFx\(\s*[^,()]+,\s*"([^"]+)"/g)).filter((s) => !H.defs[s]);
+check("scripts only spawn entities that exist", !entBad.length, entBad);
+const imports = [...all.matchAll(/from "\.\/([a-z_]+)\.js"/g)].map((m) => `${m[1]}.js`).filter((f) => !src[f]);
+check("every script import exists", !imports.length, imports);
+
+const bm = json(join(BP, "manifest.json"));
+const rm = json(join(RP, "manifest.json"));
+check("pack UUIDs never change",
+  bm.header.uuid === "92c9d6a5-c146-450e-9c70-024ef08b9641" && rm.header.uuid === "c5046409-7b15-4528-b86c-dbc92f5f517e"
+  && bm.modules.some((m) => m.uuid === "f46e16e3-ce20-4687-be6a-3bbb576ef64d" && m.type === "data")
+  && bm.modules.some((m) => m.uuid === "39302dea-5f67-43a7-8a2e-93c904a838d9" && m.type === "script" && m.entry === "scripts/main.js")
+  && rm.modules.some((m) => m.uuid === "9477ffe2-7d38-4336-bfae-119400f37165"));
+check("both manifests share one version", JSON.stringify(bm.header.version) === JSON.stringify(rm.header.version));
+const dep = (n) => bm.dependencies.find((d) => d.module_name === n)?.version;
+check("scripts target the latest API", dep("@minecraft/server") === "2.12.0" && dep("@minecraft/server-ui") === "2.4.0");
+check("the behaviour pack needs the resource pack", bm.dependencies.some((d) => d.uuid === rm.header.uuid && JSON.stringify(d.version) === JSON.stringify(rm.header.version)));
+check("made for Minecraft 1.26.70", JSON.stringify(bm.header.min_engine_version) === "[1,26,70]" && JSON.stringify(rm.header.min_engine_version) === "[1,26,70]");
+
+const readme = readFileSync(join(ROOT, "README.md"), "utf8").split("\n");
+const row = (label) => readme.find((l) => l.startsWith(`| ${label} |`));
+const plain = (t) => t.replace(/§./g, "");
+const docIssues = [];
+for (const f of Object.values(F.FRUITS)) {
+  for (const [id, m] of Object.entries(f.moves)) {
+    const r = row(plain(m.name));
+    const cd = m.toggle ? `| ${f.forms[m.toggle].exitCooldown} s after leaving |` : `| ${m.cd} s |`;
+    if (!r) docIssues.push(`${id}: no README row`);
+    else if (!r.includes(`| ${m.lv} |`) || !r.includes(cd)) docIssues.push(`${id}: README says ${r.slice(0, 60)}`);
+  }
+}
+const C = await import("./core.mjs");
+for (const [k, s] of Object.entries(C.SETTINGS)) {
+  const r = row(s.label);
+  const def = typeof s.def === "boolean" ? (s.def ? "on" : "off") : String(s.def);
+  if (!r || !r.includes(`| ${def} |`)) docIssues.push(`${k}: README default`);
+  else if (typeof s.def === "number" && !r.includes(`${s.min} – ${s.max}`)) docIssues.push(`${k}: README range`);
+}
+for (const id of Object.keys(F.FRUITS)) if (!readme.some((l) => l.includes(`\`${id}\``))) docIssues.push(`${id}: fruit id not in README`);
+check("the README matches the skills and settings", !docIssues.length, docIssues);
+
+function stripStrings(s, py) {
+  let out = "";
+  let i = 0;
+  const n = s.length;
+  const keepLines = (a, b) => {
+    out += " STRING " + "\n".repeat((s.slice(a, b).match(/\n/g) ?? []).length);
+  };
+  const quoted = (q) => {
+    const a = i;
+    i += q.length;
+    while (i < n && !s.startsWith(q, i)) i += s[i] === "\\" ? 2 : 1;
+    i += q.length;
+    keepLines(a, i);
+  };
+  const template = () => {
+    const a = i;
+    i++;
+    while (i < n && s[i] !== "`") {
+      if (s[i] === "\\") i += 2;
+      else if (s[i] === "$" && s[i + 1] === "{") {
+        keepLines(a, i);
+        i += 2;
+        code(1);
+        return template2();
+      } else i++;
+    }
+    i++;
+    keepLines(a, i);
+  };
+  const template2 = () => {
+    const a = i;
+    while (i < n && s[i] !== "`") {
+      if (s[i] === "\\") i += 2;
+      else if (s[i] === "$" && s[i + 1] === "{") {
+        keepLines(a, i);
+        i += 2;
+        code(1);
+        return template2();
+      } else i++;
+    }
+    i++;
+    keepLines(a, i);
+  };
+  const regex = () => {
+    const a = i;
+    i++;
+    let cls = false;
+    while (i < n && (cls || s[i] !== "/")) {
+      if (s[i] === "\\") i++;
+      else if (s[i] === "[") cls = true;
+      else if (s[i] === "]") cls = false;
+      i++;
+    }
+    i++;
+    while (/[a-z]/.test(s[i] ?? "")) i++;
+    keepLines(a, i);
+  };
+  const code = (depth) => {
+    while (i < n) {
+      const c = s[i];
+      if (py) {
+        const m = /^[rRbBfFuU]{0,2}("""|\'\'\'|"|')/.exec(s.slice(i, i + 5));
+        if (m && (i === 0 || !/[A-Za-z0-9_]/.test(s[i - 1]))) {
+          i += m[0].length - m[1].length;
+          quoted(m[1]);
+          continue;
+        }
+      } else {
+        if (c === '"' || c === "'") {
+          quoted(c);
+          continue;
+        }
+        if (c === "`") {
+          template();
+          continue;
+        }
+        if (c === "/" && s[i + 1] !== "/" && s[i + 1] !== "*" && /(^|[(,=:[!&|?{};<>+\-*%~^\n]|return|typeof)\s*$/.test(out.slice(-12))) {
+          regex();
+          continue;
+        }
+        if (depth > 0 && c === "{") depth++;
+        if (depth > 0 && c === "}" && --depth === 0) {
+          i++;
+          return;
+        }
+      }
+      out += c;
+      i++;
+    }
+  };
+  code(0);
+  return out;
+}
+const commented = [];
+const files = [...walk(join(BP, "scripts")), ...walk(join(ROOT, "tools")).filter((f) => f.endsWith(".py")), ...walk(join(ROOT, "tests")).filter((f) => /\.(mjs|sh)$/.test(f)), join(ROOT, "build.sh")];
+for (const f of files) {
+  const text = readFileSync(f, "utf8");
+  if (f.endsWith(".sh")) {
+    text.split("\n").forEach((l, i) => {
+      if (/^\s*#/.test(l) && !(i === 0 && l.startsWith("#!"))) commented.push(`${relative(ROOT, f)}:${i + 1}`);
+    });
+    continue;
+  }
+  const py = f.endsWith(".py");
+  if (py && /(^|\n)\s*(def|class)\s[^\n]*:\s*\n\s*("""|''')/.test(text)) commented.push(`${relative(ROOT, f)}: docstring`);
+  stripStrings(text, py).split("\n").forEach((l, i) => {
+    if (i === 0 && l.startsWith("#!")) return;
+    if (py ? /#/.test(l) : /\/\/|\/\*/.test(l)) commented.push(`${relative(ROOT, f)}:${i + 1}`);
+  });
+}
+check("no comments anywhere in the add-on's code", !commented.length, commented.slice(0, 10));
+
+done();

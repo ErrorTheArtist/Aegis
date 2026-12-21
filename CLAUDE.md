@@ -477,3 +477,97 @@ tools.
   - The CE bar uses the action bar and pauses whenever `bar()` shows a message there.
 - **Tests:** `jjk-addon/tests/run.sh` runs the mock tests (mock modules in `tests/mock/`, world in
   `tests/harness.mjs`, tests `tests/test*.mjs`). Add a check for every new move or rule.
+
+---
+
+# TruePiece — `truepiece-addon/`
+
+An original One Piece add-on, public edition only. It shares **nothing** with the older Asa-based One Piece packs
+(SeaPiece, True Piece, Project Piece). Those are never committed here and keep their own names. TruePiece uses only
+the `truepiece:` namespace. Its `README.md` is the player and admin guide.
+
+- **Never change its UUIDs:**
+  - BP header `92c9d6a5-c146-450e-9c70-024ef08b9641`, data module `f46e16e3-ce20-4687-be6a-3bbb576ef64d`, script
+    module `39302dea-5f67-43a7-8a2e-93c904a838d9`
+  - RP header `c5046409-7b15-4528-b86c-dbc92f5f517e`, resources module `9477ffe2-7d38-4336-bfae-119400f37165`
+- **It targets the latest game:** Minecraft 1.26.70, `@minecraft/server` **2.12.0** and `@minecraft/server-ui`
+  **2.4.0**.
+  - Entity and item JSON use format `1.26.70`.
+  - The Naruto and JJK notes about API 1.16.0 don't apply here. `Entity.isValid` is a property,
+    `applyKnockback({x, z}, vertical)` takes a vector, enums are capitalised (`GameMode.Survival`,
+    `EquipmentSlot.Head`), and commands are custom commands (`system.beforeEvents.startup`).
+  - Before-event and command callbacks run in restricted mode: do world changes in `system.run`.
+- The manifests credit errorlegend. Bump the version in **both** manifests, and the BP's dependency on the RP.
+
+## Generators (`truepiece-addon/tools/`, run from `tools/`, Pillow only)
+
+Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_items.py`, `gen_drops.py`.
+
+| File | Makes |
+|---|---|
+| `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, and a small renderer (`geo_quads`, `render_quads`) for icons |
+| `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
+| `gen_particles.py` | `truepiece:` particles and their textures |
+| `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
+| `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
+| `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
+| `preview.py` | Not a generator. `python3 preview.py {dragon,hybrid,fx,fruit} -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`) |
+
+## How the items look
+
+- **Fruits are 3D in hand.** Their attachable uses the trident pole pose that the swords use (`HOLD_ROT`/`HOLD_POS`,
+  grip at y 13.5). A `base` bone counter-rotates the fruit upright in third person. The fruit sways and its stem
+  bobs.
+- **Skill items are invisible in hand.** Each has an attachable with `geometry.truepiece.empty` (bones, no cubes),
+  so the hotbar shows the icon but the hand looks empty.
+  - First person: vanilla hides the arm whenever an item is held. The RP overrides
+    `controller.render.player.first_person` by identifier and shows the right arm when the held item has the tag
+    `truepiece:move`.
+  - Keep that controller identical to vanilla apart from that one condition. Another pack that overrides it wins
+    or loses by pack order.
+- **Dropped fruits are 3D.** `drops.js` turns every `minecraft:item` entity holding a fruit into a `truepiece:drop`:
+  - it spins and bobs, floats, and shows its name on look;
+  - players pick it up by walking into it;
+  - it lasts 10 minutes.
+  - Its int property `truepiece:kind` is the fruit's index in `DROP_KINDS`, which follows the order of `FRUITS` in
+    `gen_items.py`. Drops in players' worlds store that index, so **add new fruits at the end of `FRUITS`**.
+
+## Scripts (`truepiece-addon/behavior_pack/scripts/`)
+
+- **`core.js`:**
+  - `task(fn, maxTicks)`: one runner for per-tick work; return `false` to stop.
+  - `fx()`: particles with a budget of 40 a tick.
+  - Settings in world properties (`SETTINGS`, `setting`, `setSetting`).
+  - Player storage `pget`/`pset`/`pjson` (`tp:<key>`).
+  - `canHit`/`hurt`: every skill hit goes through `hurt`. It skips creative players, the caster's pets and PvP when
+    it is off, and scales hits on players by `pvp_mult`.
+  - `noFall(p, ticks)` and `safeLanding(p)` (slow falling and no fall damage until the player lands).
+- **`fruits.js`:**
+  - `registerFruit(def)` with `forms` and `moves`: `name`, `lv`, `cd` and `run(p, ctx)`, or `toggle: "<form>"`,
+    or `form: "<form>"` with `slotOf` (the base skill whose slot it takes).
+  - Mastery 1-100 with XP from hits and kills.
+  - `syncSkills` keeps the right skill items in the inventory, remembering their slots. Skills are locked to the
+    inventory and kept on death; form pieces are locked to their slot.
+  - `cast()` checks the fruit, mastery, sea, form and cooldown. `run` returning `false` skips the cooldown, and a
+    number replaces it.
+  - The sea drains fruit users. Forms end on death, respawn, rejoin and in the sea.
+- **`seiryu.js`** is the first fruit. Write a new fruit as its own file with `registerFruit`, import it from
+  `main.js`, and add its items, icons and models to the generators.
+  - A fruit needs **at least 5 base skills** and **3 skills per form** plus the form's toggle.
+  - Add its README section (the skill tables are checked against the script).
+- **Damage timing:** Bedrock ignores a hit that isn't stronger than the last one within 10 ticks. Space repeated hits
+  on the same target at least 10 ticks apart.
+- **`menu.js`** has the fruit menu (sneak + use a skill, or `/truepiece:fruit`) and the admin panel.
+  **`commands.js`** has the `truepiece:` commands.
+
+## Tests and build
+
+- `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`).
+- The mock behaves like the game where mistakes hide:
+  - restricted before-events and commands;
+  - the 10-tick hurt window, simple gravity and ground;
+  - unknown sounds, effects, particles (and their variables), entity properties, events and item cooldown categories
+    all throw.
+- `test6_data.mjs` checks every file's references, the manifests and UUIDs, the README tables, and that no file has
+  comments.
+- `./build.sh` writes `dist/TruePiece_v<version>.mcaddon`.

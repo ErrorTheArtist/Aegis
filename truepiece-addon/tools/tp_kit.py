@@ -107,7 +107,7 @@ class Geo:
         self.by[name] = b
         return name
 
-    def box(self, bone, origin, size, sw, faces=None, inflate=0, rotation=None, pivot=None, only=None):
+    def box(self, bone, origin, size, sw, faces=None, inflate=0, rotation=None, pivot=None, only=None, dens=1):
         faces = faces or {}
         dims = face_dims(size)
         uv = {}
@@ -121,7 +121,7 @@ class Geo:
                 uv[f] = s
             else:
                 fw, fh = dims[f]
-                uv[f] = self.atlas.window(s, fw, fh)
+                uv[f] = self.atlas.window(s, fw * dens, fh * dens)
         c = {"origin": [r2(o) for o in origin], "size": [r2(s) for s in size], "uv": uv}
         if inflate:
             c["inflate"] = r2(inflate)
@@ -240,3 +240,129 @@ def save(img, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
+
+
+def rot_matrix(rx, ry, rz):
+    ax, ay, az = math.radians(-rx), math.radians(ry), math.radians(-rz)
+    cx, sx, cy, sy, cz, sz = math.cos(ax), math.sin(ax), math.cos(ay), math.sin(ay), math.cos(az), math.sin(az)
+    rxm = ((1, 0, 0), (0, cx, -sx), (0, sx, cx))
+    rym = ((cy, 0, sy), (0, 1, 0), (-sy, 0, cy))
+    rzm = ((cz, -sz, 0), (sz, cz, 0), (0, 0, 1))
+    mm = lambda a, b: tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+    return mm(rzm, mm(rym, rxm))
+
+
+def apply(m, p):
+    return tuple(sum(m[i][k] * p[k] for k in range(3)) for i in range(3))
+
+
+def cube_face_points(c):
+    (ox, oy, oz), (w, h, d) = c["origin"], c["size"]
+    inf = c.get("inflate", 0)
+    ox, oy, oz, w, h, d = ox - inf, oy - inf, oz - inf, w + 2 * inf, h + 2 * inf, d + 2 * inf
+    geo = {
+        "north": lambda a, b: (ox + a * w, oy + h - b * h, oz),
+        "south": lambda a, b: (ox + w - a * w, oy + h - b * h, oz + d),
+        "west": lambda a, b: (ox, oy + h - b * h, oz + d - a * d),
+        "east": lambda a, b: (ox + w, oy + h - b * h, oz + a * d),
+        "up": lambda a, b: (ox + a * w, oy + h, oz + d - b * d),
+        "down": lambda a, b: (ox + a * w, oy, oz + d - b * d),
+    }
+    if c.get("rotation"):
+        m, piv = rot_matrix(*c["rotation"]), c.get("pivot", [ox + w / 2, oy + h / 2, oz + d / 2])
+        for k, fn in list(geo.items()):
+            def turned(a, b, fn=fn):
+                q = fn(a, b)
+                r = apply(m, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+                return (r[0] + piv[0], r[1] + piv[1], r[2] + piv[2])
+            geo[k] = turned
+    return geo
+
+
+def bone_transforms(bones, pose=None):
+    pose = pose or {}
+    xf = {}
+    for b in bones:
+        ex = pose.get(b["name"], {})
+        rot = [a + e for a, e in zip(b.get("rotation", [0, 0, 0]), ex.get("rotation", [0, 0, 0]))]
+        pos = ex.get("position", [0, 0, 0])
+        m, piv, par = rot_matrix(*rot), b.get("pivot", [0, 0, 0]), xf.get(b.get("parent"))
+
+        def f(q, m=m, piv=piv, pos=pos, par=par):
+            r = apply(m, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+            q2 = (r[0] + piv[0] - pos[0], r[1] + piv[1] + pos[1], r[2] + piv[2] + pos[2])
+            return par(q2) if par else q2
+        xf[b["name"]] = f
+    return xf
+
+
+def geo_quads(bones, tex, pose=None, xform=None):
+    px = tex.convert("RGBA").load()
+    tw, th = tex.size
+    xf = bone_transforms(bones, pose)
+    out = []
+    for b in bones:
+        f = xf[b["name"]]
+        for c in b.get("cubes", []):
+            pts = cube_face_points(c)
+            for face, spec in c["uv"].items():
+                (u, v), (uw, vh) = spec["uv"], spec["uv_size"]
+                nu, nv = max(1, int(round(abs(uw)))), max(1, int(round(abs(vh))))
+                at = pts[face]
+                for i in range(nu):
+                    for j in range(nv):
+                        tx, ty = int(u + (i + 0.5) * uw / nu), int(v + (j + 0.5) * vh / nv)
+                        if not (0 <= tx < tw and 0 <= ty < th):
+                            continue
+                        col = px[tx, ty]
+                        if col[3] == 0:
+                            continue
+                        quad = [f(at(a_, b_)) for a_, b_ in ((i / nu, j / nv), ((i + 1) / nu, j / nv),
+                                                             ((i + 1) / nu, (j + 1) / nv), (i / nu, (j + 1) / nv))]
+                        if xform:
+                            quad = [xform(q) for q in quad]
+                        out.append((quad, col))
+    return out
+
+
+def _norm(a):
+    n = math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) or 1
+    return (a[0] / n, a[1] / n, a[2] / n)
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def render_quads(quads, size, view=(1.0, 0.75, -1.25), pad=0.1, light=(-0.45, 0.85, -0.55), ss=4, emissive=False):
+    fwd = _norm((-view[0], -view[1], -view[2]))
+    right = _norm(_cross((0, 1, 0), fwd))
+    up = _cross(fwd, right)
+    lt = _norm(light)
+    proj = []
+    for quad, col in quads:
+        pts = [(_dot(q, right), -_dot(q, up), _dot(q, fwd)) for q in quad]
+        n = _norm(_cross(tuple(quad[1][i] - quad[0][i] for i in range(3)), tuple(quad[3][i] - quad[0][i] for i in range(3))))
+        proj.append((pts, col, n))
+    if not proj:
+        return Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    xs = [p[0] for pts, _, _ in proj for p in pts]
+    ys = [p[1] for pts, _, _ in proj for p in pts]
+    span = max(max(xs) - min(xs), max(ys) - min(ys)) or 1
+    k = size * ss * (1 - 2 * pad) / span
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    big = Image.new("RGBA", (size * ss, size * ss), (0, 0, 0, 0))
+    from PIL import ImageDraw
+    dr = ImageDraw.Draw(big)
+    proj.sort(key=lambda t: -sum(p[2] for p in t[0]) / 4)
+    for pts, col, n in proj:
+        lit = 0.55 + 0.45 * abs(_dot(n, lt))
+        if emissive and col[3] < 255:
+            lit = 1.0
+        c = tuple(clamp(int(col[i] * lit)) for i in range(3)) + (255,)
+        dr.polygon([((p[0] - cx) * k + size * ss / 2, (p[1] - cy) * k + size * ss / 2) for p in pts], fill=c)
+    return big.resize((size, size), Image.LANCZOS)

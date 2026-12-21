@@ -4,6 +4,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
+import fruit_model as FM
 from tp_kit import BP, ITEM_FORMAT, RP, mix, save, wjson
 
 S = 128
@@ -292,28 +293,6 @@ def icon_scales():
     return img
 
 
-def icon_fruit():
-    img = canvas()
-    d = ImageDraw.Draw(img)
-    cx, cy, r = 64, 72, 46
-    radial(img, cx - 14, cy - 16, r * 1.55, (150, 222, 250), (18, 62, 132),
-           lambda x, y: ((x - cx) / r) ** 2 + ((y - cy) / (r * 0.94)) ** 2 <= 1)
-    swirl = (20, 52, 110, 255)
-    for sx, sy, rr in ((44, 52, 11), (70, 46, 12), (92, 62, 10), (40, 80, 12), (66, 76, 13), (90, 90, 10), (60, 102, 9)):
-        pts = []
-        for i in range(40):
-            t = i / 39
-            ang = t * math.pi * 3.2
-            rad = rr * (1 - t * 0.8)
-            pts.append((sx + math.cos(ang) * rad, sy + math.sin(ang) * rad * 0.8))
-        d.line(pts, fill=swirl, width=4)
-    d.ellipse((38, 40, 58, 54), fill=(225, 246, 255, 255))
-    d.line([(64, 30), (62, 20), (68, 12), (78, 12), (80, 18)], fill=(44, 92, 40, 255), width=6)
-    d.polygon([(66, 22), (88, 8), (104, 14), (92, 26), (74, 28)], fill=(96, 176, 70, 255))
-    d.line([(70, 24), (98, 14)], fill=(60, 130, 50, 255), width=2)
-    return img
-
-
 FONT = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
@@ -355,7 +334,7 @@ def pack_icon():
         s = 15 - abs(math.sin(ang * 0.5)) * 6
         col = AZL if i % 3 == 0 else AZ
         d.ellipse((x - s, y - s, x + s, y + s), fill=col + (255,), outline=AZD + (255,), width=2)
-    fruit = icon_fruit().resize((150, 150), Image.LANCZOS)
+    fruit = FM.icon("fruit_seiryu", 150)
     img.alpha_composite(fruit, (53, 30))
     head = canvas()
     draw_dragon_head(ImageDraw.Draw(head), 64, 64, 50, face=-1)
@@ -368,7 +347,7 @@ def pack_icon():
 
 
 DRAW = {
-    "fruit_seiryu": icon_fruit, "seiryu_bolo": icon_bolo, "seiryu_kaifu": icon_kaifu, "seiryu_clouds": icon_clouds,
+    "fruit_seiryu": lambda: FM.icon("fruit_seiryu"), "seiryu_bolo": icon_bolo, "seiryu_kaifu": icon_kaifu, "seiryu_clouds": icon_clouds,
     "seiryu_thunder": icon_thunder, "seiryu_hybrid": icon_hybrid, "seiryu_tatsumaki": icon_tatsumaki,
     "seiryu_dragon": icon_dragon, "seiryu_horns": icon_horns, "seiryu_scales": icon_scales,
     "hybrid_ragnaraku": icon_ragnaraku, "hybrid_kamaitachi": icon_kamaitachi, "hybrid_tail": icon_tail,
@@ -382,7 +361,44 @@ def item_json(iid, comps, category="none"):
         "components": {"minecraft:icon": {"textures": {"default": f"truepiece_{iid}"}}, **comps}}})
 
 
+FIRST_PERSON_HAND = "q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:move')"
+
+
+def held_files():
+    wjson(RP / "animations" / "held.animation.json", {"format_version": "1.10.0", "animations": FM.held_animations()})
+    wjson(RP / "models" / "entity" / "empty.geo.json", FM.empty_geometry())
+    save(FM.empty_texture(), RP / "textures" / "models" / "truepiece" / "empty.png")
+    for fid in FRUITS:
+        geo, a = FM.held_geometry(fid)
+        wjson(RP / "models" / "entity" / f"held_{fid}.geo.json", geo.json(), compact=True)
+        save(a.img, RP / "textures" / "models" / "truepiece" / f"{fid}.png")
+        wjson(RP / "attachables" / f"{fid}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+            "identifier": f"truepiece:{fid}",
+            "materials": {"default": "entity_alphatest"},
+            "textures": {"default": f"textures/models/truepiece/{fid}"},
+            "geometry": {"default": f"geometry.truepiece.held_{fid}"},
+            "animations": {"third": "animation.truepiece.held.third", "first": "animation.truepiece.held.first",
+                           "sway": "animation.truepiece.fruit.sway", "stem": "animation.truepiece.fruit.stem"},
+            "scripts": {"animate": [{"third": "!c.is_first_person"}, {"first": "c.is_first_person"}, "sway", "stem"]},
+            "render_controllers": ["controller.render.truepiece.default"]}}})
+    for iid in MOVES:
+        wjson(RP / "attachables" / f"{iid}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+            "identifier": f"truepiece:{iid}",
+            "materials": {"default": "entity_alphatest"},
+            "textures": {"default": "textures/models/truepiece/empty"},
+            "geometry": {"default": "geometry.truepiece.empty"},
+            "render_controllers": ["controller.render.truepiece.default"]}}})
+    shown = f"query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || {FIRST_PERSON_HAND}"
+    off = ("v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || "
+           "(variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0)))")
+    wjson(RP / "render_controllers" / "player_hand.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
+        "controller.render.player.first_person": {
+            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
+            "part_visibility": [{"*": False}, {"rightArm": shown}, {"rightSleeve": shown}, {"leftArm": off}, {"leftSleeve": off}]}}})
+
+
 def main():
+    held_files()
     textures = {}
     for iid, fn in DRAW.items():
         save(finish(fn()), ICONS / f"{iid}.png")
@@ -420,7 +436,7 @@ def main():
     save(icon, BP / "pack_icon.png")
     save(icon, RP / "pack_icon.png")
     lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
-            "entity.truepiece:kaifu.name=Kaifu"]
+            "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

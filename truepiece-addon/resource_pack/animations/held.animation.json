@@ -1,0 +1,87 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.truepiece.held.third": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            0.71,
+            2.98,
+            -9.6
+          ],
+          "rotation": [
+            65.0,
+            0.0,
+            0.0
+          ]
+        },
+        "base": {
+          "rotation": [
+            -47.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "animation.truepiece.held.first": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            -7.0,
+            -3.0,
+            -2.0
+          ],
+          "rotation": [
+            152.0,
+            -9.0,
+            25.0
+          ]
+        }
+      }
+    },
+    "animation.truepiece.fruit.sway": {
+      "loop": true,
+      "bones": {
+        "obj": {
+          "rotation": [
+            "math.sin(q.life_time * 70) * 4",
+            "math.sin(q.life_time * 45) * 14",
+            "0"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.fruit.stem": {
+      "loop": true,
+      "bones": {
+        "stem": {
+          "rotation": [
+            "math.sin(q.life_time * 110) * 5",
+            "0",
+            "math.sin(q.life_time * 150 + 40) * 7"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.drop.float": {
+      "loop": true,
+      "bones": {
+        "obj": {
+          "rotation": [
+            "0",
+            "q.life_time * 80",
+            "0"
+          ],
+          "position": [
+            "0",
+            "math.sin(q.life_time * 150) * 0.9",
+            "0"
+          ]
+        }
+      }
+    }
+  }
+}

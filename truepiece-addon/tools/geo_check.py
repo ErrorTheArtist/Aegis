@@ -3,6 +3,7 @@ import math
 import sys
 
 import gen_hito as GH
+import gen_nika as GN
 import gen_seiryu as GS
 import tp_kit as TK
 
@@ -145,7 +146,17 @@ def hito_gear():
     return GH.heavy_head(a), GH.heavy_body(a)
 
 
-GEARS = {"seiryu": seiryu_gear, "hito": hito_gear}
+def bound_gear():
+    a = GN.bound_atlas()
+    return GN.bound_head(a), GN.bound_body(a)
+
+
+def sun_gear():
+    a = GN.sun_atlas()
+    return GN.sun_head(a), GN.sun_body(a)
+
+
+GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear}
 MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas())}
 
 

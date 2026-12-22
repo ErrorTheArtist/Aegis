@@ -501,21 +501,22 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`, Pillow only)
 
-Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen_anims.py`, `gen_items.py`,
-`gen_drops.py`.
+Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_particles.py`, `gen_anims.py`,
+`gen_items.py`, `gen_drops.py`.
 
 | File | Makes |
 |---|---|
 | `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, a small renderer (`geo_quads`, `render_quads`) for icons, and the modelling helpers both fruits use (`bx`, `smooth`, `mirror`, `turned`, `fixed_flip`…) |
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer and the Monster Point giant (models, animations, ridden entities), the Guard Point fur ball, `animations/hito.animation.json` |
+| `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_particles.py` | `truepiece:` particles and their textures |
-| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`) and the strikes (`punch`, `palm`, `cross`, `leap`). Scripts play them on the controller `truepiece_form` |
+| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`) |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. Its animation sampler evaluates Molang, stacks several animations and applies bone scale |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -529,6 +530,9 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
     `truepiece:move` and the player isn't invisible (so Walk Point's hidden rider shows no human arm).
   - Keep that controller identical to vanilla apart from that one condition. Another pack that overrides it wins
     or loses by pack order.
+- **Icons rendered from models** (the Nika ones) are drawn straight at 32 px from the real geometry (`crisp()`,
+  `render_faces()` in `gen_items.py`), with a cel edge line on every face (`edge`; dark haki faces get a light rim), a
+  1-px ink outline (`inked()`), then composed on a badge (`composed()`). Shrinking a 128-px render turns them to mush.
 - **Dropped fruits are 3D.** `drops.js` turns every `minecraft:item` entity holding a fruit into a `truepiece:drop`:
   - it spins and bobs, floats, and shows its name on look;
   - players pick it up by walking into it;
@@ -614,6 +618,57 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
     the bottom of the view, and the fists at the edges during the roar.
   - `mountType("truepiece:monster", 0.5)`. Walking into foes tramples them from the form's `tick` (`trample()`).
 
+## The Nika forms (`gen_nika.py`, `nika.js`)
+
+- **Gear Fourth: Boundman** (`truepiece:nika_bound_head`, `truepiece:nika_bound_body`) and **Gear Fifth**
+  (`truepiece:nika_sun_head`, `truepiece:nika_sun_body`) are worn gear, built and checked like the Seiryu hybrid:
+  `python3 geo_check.py bound sun`, `python3 preview.py leaks --fruit bound` (and `sun`), `python3 preview.py hybrid
+  --fruit bound`.
+  - Boundman's swollen arms are extra bones `rArmBig`/`lArmBig` under the arms, and its steam puffs `st0`…`st5` rise on
+    a loop. In first person the big arms shrink to 0.55 and the hair cards hide, so they don't fill the view.
+  - Gear Fifth's cloud ring is `halo` (`hl0`…`hl14`) on the body. The sash and the skirt flaps sway with
+    `q.modified_move_speed`.
+  - The laugh is a 0.1-px plate (bone `laugh`) just in front of the face, shown 1.4 s in every 6. The previews hide it
+    unless a frame asks for it.
+- **Spiky hair is never chains of boxes** (the user's rule, for every model). It is drawn on hair cards: 0.1-px planes
+  cut out by the texture's alpha (`hair_cards()`, `paint_card()`, `BOUND_CARDS`, `SUN_CARDS`), with a hair shell
+  behind them.
+- **Faces** are painted at 32×32 on the skull's front (`bound_face()`, `sun_face(laugh)`): outlined eyes with a coloured
+  iris and a glint, Boundman's scowl and gritted teeth, Gear Fifth's wide grin and its laughing face.
+- **Stances:** `nika.js` plays `bound_stance` or `sun_stance` on `truepiece_stance` from the form's `tick`. Every skill
+  pose clears it for the pose's length (`act()`), and its `stopExpression` ends it once the chest piece is off.
+  `STANCE_BLEND` zeroes it in first person, sneaking, swimming, riding, sleeping and gliding.
+- **The stretching arms are the player's own** (the user's rule: no arm entity may come out of the body). Each skill
+  stretches the player's `rightArm`/`leftArm` bones with scale, so worn gear stretches with them (Boundman's big arms
+  are children of the arm bones). `gen_anims.py` writes three animations per stretching skill:
+  - `<skill>` on `truepiece_form`: the whole-body pose. Its body and arm rotations are `-this + value`, so they replace
+    the walk swing, the bob and the attack swing instead of adding to them. Arms that aim (`Aim` in the keys) add
+    `q.target_x_rotation`/`q.target_y_rotation`, so they follow the look while the pose holds. Fixed stretches (`rs`/`ls`
+    in a key: thickness, then length or `"reach"`/`"L<blocks>"`) are baked frame by frame.
+  - `<skill>.r<n>` on `truepiece_reach`: the arm stretched so the fist lands `n` blocks from the shoulder (`REACH`:
+    steps one block apart, the `out` ticks, `hold`, `back`; Gatling pumps, Rocket shortens as you fly). It writes
+    only arm scale and position, as Molang of `q.anim_time`, while the arm holds a constant aimed rotation.
+  - `<skill>.fp` on `truepiece_fp`: the first-person arm stretched along its own axis.
+  - The position channel keeps the shoulder still: scaling about the pivot moves the arm's top and inner edge, and
+    the offset puts them back, turned by the arm's (Molang) rotation (`comp()`). `arm_metric()` reads the form's gear
+    arm (`GEAR_OF`), so Boundman's longer arms keep their own shoulders and land their own fists on the target.
+  - Third-person animations have blend weight `v.is_first_person ? 0.0 : 1.0`, the first-person ones the opposite.
+  - Check every change with `python3 preview.py reach --fruit nika -o r.png` (and `bound`, `sun`).
+- **Effect models** (family `truepiece_fx`, pointed by teleport rotation like the wind blades): `truepiece:toon`
+  (Rubber World's rings, which spread with `q.life_time`) and `truepiece:thunder` (the bolt, scaled by
+  `truepiece:size`).
+- **Script:**
+  - `act(p, name, ticks, step)` plays the pose, the reach variant (or `clear`) and the first-person stretch (or
+    `clear`). `clearance(p, max)` measures the first wall or foe along the look, `stepOf(skill, d)` picks the reach,
+    and `extend(p, o, onHit)` sweeps hits along the arm on the same timing (`o.out`, `o.to`, `o.pierce`, `o.aim`).
+    The generated `nika_reach.js` holds the steps and timings, so the script and the animations agree.
+  - Culverin turns the player's camera to its target (`turnTo`, a teleport with rotation) and chases it.
+  - Thunder Grab's bolt rides the top of the stretched arm (`hand(t)`), then flies to `landing()`.
+  - Gear Second is `pumps`: `powerMods` ×1.25 and `cooldownMods` ×0.8 for 40 s. A Gear form ends it.
+  - The rubber body: a `beforeEvents.entityHurt` subscription for fall and lightning damage cancels it on Nika players.
+  - Both Gears come from `gearForm()`: `setting("gear_time")` with a countdown, buffs refreshed every 2 s, and Weakness
+    II and Slowness II for 15 s when they end by toggle, time or the sea.
+
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
 - **`core.js`:**
@@ -655,7 +710,8 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
 ## Tests and build
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
-  fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito). New vanilla sounds go in
+  fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
+  `test9_nika` for Nika). New vanilla sounds go in
   the harness's `SOUNDS`.
 - The mock behaves like the game where mistakes hide:
   - restricted before-events and commands;

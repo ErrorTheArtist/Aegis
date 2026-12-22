@@ -51,23 +51,32 @@ RIDE = {"rightLeg": {"rotation": [-81.0, 18.0, 0.0]}, "leftLeg": {"rotation": [-
         "rightArm": {"rotation": [-36.0, 0.0, 0.0]}, "leftArm": {"rotation": [-36.0, 0.0, 0.0]}}
 
 
-def bound_xforms(model, anim, t, bound=None):
+def anim_list(anim, t):
+    if anim is None:
+        return []
+    if isinstance(anim, list):
+        return anim
+    return [(anim, t)]
+
+
+def bound_xforms(model, anim, t, bound=None, env=None):
     bound = bound or {}
-    ab = (anim or {}).get("bones", {})
+    pose = anim_pose(anim_list(anim, t), env)
     xf = {}
     for b in model.bones:
         if b["name"] in bound:
             xf[b["name"]] = bound[b["name"]]
             continue
-        ch = ab.get(b["name"], {})
-        r = AP.sample(ch.get("rotation"), t)
-        p = AP.sample(ch.get("position"), t)
+        ch = pose.get(b["name"], {})
+        r = ch.get("rotation", (0, 0, 0))
+        p = ch.get("position", (0, 0, 0))
+        sc = ch.get("scale", (1, 1, 1))
         bind = b.get("rotation", [0, 0, 0])
         M = AP.rot_matrix(r[0] + bind[0], r[1] + bind[1], r[2] + bind[2])
         piv = b.get("pivot", [0, 0, 0])
 
-        def f(q, M=M, piv=piv, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
-            loc = AP.apply(M, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+        def f(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
+            loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             q2 = (loc[0] + piv[0] + off[0], loc[1] + piv[1] + off[1], loc[2] + piv[2] + off[2])
             return par(q2) if par else q2
         xf[b["name"]] = f
@@ -198,7 +207,12 @@ def dragon_sheet(path, skin, step=2):
 GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.truepiece.player.roar",
                    [("roar 0.35 s crouch", 0.35), ("roar 0.55 s", 0.55), ("roar 1.0 s hold", 1.0)]),
         "hito": ("heavy_head", "heavy_body", "hito_heavy", "animation.truepiece.player.heavy",
-                 [("pump 0.3 s", 0.3), ("burst 0.6 s", 0.6), ("flex 1.0 s", 1.0)])}
+                 [("pump 0.3 s", 0.3), ("burst 0.6 s", 0.6), ("flex 1.0 s", 1.0)]),
+        "bound": ("bound_head", "bound_body", "nika_bound", "animation.truepiece.player.gear4",
+                  [("blow 0.4 s", 0.4), ("swell 0.82 s", 0.82), ("flex 1.1 s", 1.1)]),
+        "sun": ("sun_head", "sun_body", "nika_sun", "animation.truepiece.player.gear5",
+                [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)])}
+FRUIT_OF = {"bound": "nika", "sun": "nika"}
 
 
 def gear_models(fruit):
@@ -255,6 +269,8 @@ def hybrid_job(job):
     fs = zfaces(body, xf, pl)
     for g in gear_models(fruit):
         g.scale = body.scale
+        if "laugh" not in name:
+            g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
         fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
     if name.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
@@ -413,6 +429,8 @@ def hybrid_sheet(path, skin, step=1, fruit="seiryu"):
             ("attacking", ((-2.4, 1.7, -3.0), (0, 1.1, 0)), "attack"), ("looking down", side, "look down"),
             ("sneaking", ((3.6, 1.4, -1.2), (0, 0.9, 0.3)), "sneak"),
             ("next to a player", ((0.7, 1.6, -4.6), (0.7, 1.1, 0)), None)]
+    if fruit == "sun":
+        jobs.insert(6, ("face laughing", face, None))
     jobs = [j + (skin, step, (320, 300), fruit) for j in jobs]
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(hybrid_job, jobs)
@@ -477,16 +495,76 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
 
 
 MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
-          "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x))}
+          "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x)),
+          "_pow": lambda a, b: math.pow(a, b)}
+
+
+class Env(dict):
+    def __missing__(self, key):
+        return MOLANG.get(key, 0.0)
 
 
 def molang(expr, env):
+    if isinstance(expr, (int, float)):
+        return float(expr)
     py = str(expr)
     for k, v in (("math.sin(", "_sin("), ("math.cos(", "_cos("), ("math.max(", "max("), ("math.min(", "min("),
-                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("q.life_time", "_lt")):
+                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("q.life_time", "_lt"),
+                 ("q.anim_time", "_at"), ("q.target_x_rotation", "_tx"), ("q.target_y_rotation", "_ty")):
         py = py.replace(k, v)
+    py = re.sub(r"\bthis\b", "_this", py)
     py = re.sub(r"\bv\.(\w+)", r"_v_\1", py)
-    return float(eval(py, {"__builtins__": {}, **MOLANG}, env))
+    py = re.sub(r"\bq\.(\w+)", r"_q_\1", py)
+    if "?" in py:
+        cond, rest = py.split("?", 1)
+        a, b = rest.split(":", 1)
+        py = f"(({a}) if ({cond}) else ({b}))"
+    py = re.sub(r"!(?!=)", " not ", py.replace("||", " or ").replace("&&", " and "))
+    return float(eval(py, {"__builtins__": {}, **MOLANG}, env if isinstance(env, Env) else Env(env)))
+
+
+def vec3(v):
+    return v if isinstance(v, list) else [v, v, v]
+
+
+def eval_chan(ch, t, env, base):
+    def ev(vals):
+        out = []
+        for i, x in enumerate(vec3(vals)):
+            env["_this"] = base[i]
+            out.append(molang(x, env))
+        return out
+    if not isinstance(ch, dict):
+        return ev(ch)
+    keys = sorted((float(k), v["post"] if isinstance(v, dict) else v) for k, v in ch.items())
+    if t <= keys[0][0]:
+        return ev(keys[0][1])
+    for (t0, a), (t1, b) in zip(keys, keys[1:]):
+        if t0 <= t <= t1:
+            u = (t - t0) / (t1 - t0) if t1 > t0 else 1
+            return [x + (y - x) * u for x, y in zip(ev(a), ev(b))]
+    return ev(keys[-1][1])
+
+
+def anim_pose(anims, env=None):
+    pose = {}
+    for anim, t in anims:
+        if not anim:
+            continue
+        e = Env(env or {})
+        e["_at"] = t
+        w = molang(anim["blend_weight"], e) if "blend_weight" in anim else 1.0
+        for bone, chs in anim.get("bones", {}).items():
+            acc = pose.setdefault(bone, {"rotation": [0.0] * 3, "position": [0.0] * 3, "scale": [1.0] * 3})
+            for name in ("rotation", "position", "scale"):
+                if name not in chs:
+                    continue
+                vals = eval_chan(chs[name], t, e, acc[name])
+                if name == "scale":
+                    acc[name] = [a * (1 + (v - 1) * w) for a, v in zip(acc[name], vals)]
+                else:
+                    acc[name] = [a + v * w for a, v in zip(acc[name], vals)]
+    return pose
 
 
 def eval_bones(bones, env):
@@ -605,29 +683,113 @@ def anim_job(job):
     if fruit:
         for g in gear_models(fruit):
             g.scale = body.scale
+            if not label.startswith("gear5"):
+                g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
             fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
     c = CP.Camera(cam[0], cam[1], 260, 260, 55)
     return zrender(c, fs), label
 
 
+ANIM_SETS = {
+    "hito": [("punch", (0.0, 0.11, 0.21, 0.33)), ("palm", (0.0, 0.12, 0.24, 0.37)), ("cross", (0.0, 0.12, 0.22, 0.35)),
+             ("leap", (0.0, 0.16, 0.3, 0.48))],
+    "nika": [("pistol", (0.12, 0.3)), ("gatling", (0.25, 0.35)), ("rocket", (0.2, 0.6)), ("bazooka", (0.16, 0.4)),
+             ("gear2", (0.5, 1.0)), ("elephant", (0.4, 0.75))],
+    "bound": [("bound_stance", (0.0, 0.4)), ("gear4", (0.4, 1.0)), ("kong", (0.3, 0.6)), ("culverin", (0.14, 0.6)),
+              ("leo", (0.3, 0.6))],
+    "sun": [("sun_stance", (0.0, 0.6, 1.2)), ("gear5", (0.3, 1.0)), ("bajrang", (0.6, 1.1)), ("thunder", (0.4, 0.75)),
+            ("toon", (0.2, 0.5))],
+}
+
+
 def anim_sheet(path, fruit):
     cam = ((-2.6, 1.6, -2.6), (0, 1.0, 0))
     side = ((-3.4, 1.4, 0.2), (0, 1.0, 0))
+    gear = fruit if fruit in GEAR else None
     jobs = []
-    for short, length in (("punch", 0.55), ("palm", 0.62), ("cross", 0.58), ("leap", 0.8)):
-        for t in (0.0, round(length * 0.2, 2), round(length * 0.38, 2), round(length * 0.6, 2)):
-            jobs.append((f"{short} {t}s", f"animation.truepiece.player.{short}", t, fruit, side if short == "leap" else cam))
+    for short, times in ANIM_SETS.get(fruit, ANIM_SETS["hito"]):
+        for t in times:
+            jobs.append((f"{short} {t}s", f"animation.truepiece.player.{short}", t, gear,
+                         side if short in ("leap", "rocket") else cam))
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(anim_job, jobs)
     sheet(frames, 4).save(path)
 
 
+def marker():
+    bones = [{"name": "m", "pivot": [0, 0, 0], "cubes": [{"origin": [-1.5, -1.5, -1.5], "size": [3, 3, 3], "uv": [0, 0]}]}]
+    return CP.Model(bones, Image.new("RGBA", (16, 16), (235, 40, 40, 255)), scale=1.0)
+
+
+REACH_SETS = {
+    "nika": [("pistol", 8, 8, (0.15, 0.3, 0.45, 0.62, 0.8)), ("pistol", 14, 14, (0.45,)), ("gatling", 5, 5, (0.2, 0.25, 0.3)),
+             ("rocket", 12, 12, (0.2, 0.4, 0.6, 0.8)), ("bazooka", 5, 5, (0.2, 0.32, 0.45)), ("elephant", 0, 5, (0.3, 0.62, 0.85))],
+    "bound": [("kong", 10, 10, (0.3, 0.45, 0.6)), ("culverin", 16, 16, (0.2, 0.45, 0.65)), ("leo", 6, 6, (0.3, 0.45, 0.6))],
+    "sun": [("bajrang", 0, 4, (0.3, 0.5, 0.8, 0.9)), ("bajrang", 0, 18, (1.05, 1.3, 1.6)), ("thunder", 0, 0, (0.2, 0.45, 0.62)),
+            ("toon", 0, 2, (0.2, 0.4, 0.6))],
+}
+
+
+def reach_cam(view, ext):
+    if view == "top":
+        return ((-1.2, ext * 0.75 + 4, -ext / 2 + 1.5), (0, 0.8, -ext / 2))
+    if view == "34":
+        return ((-3.2, 2.4, 2.8), (0, 1.3, -ext / 2))
+    if view == "up":
+        return ((-7.5, 4.6, -1.5), (0, 4.6, 0))
+    if view == "close":
+        return ((-1.6, 2.6, 1.6), (-0.3, 1.3, -0.6))
+    return ((-(ext * 0.75 + 3.5), 1.8, -ext / 2 + 0.5), (0, 1.3, -ext / 2 + 0.5))
+
+
+def reach_job(job):
+    label, name, step, t, fruit, cam, look = job
+    lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    anims = [(lib[f"animation.truepiece.player.{name}"], t)]
+    if step:
+        anims.append((lib[f"animation.truepiece.player.{name}.r{step}"], t))
+    env = Env({"_tx": look})
+    body = rider_model(SKIN_REF)
+    xf = bound_xforms(body, anims, t, env=env)
+    fs = zfaces(body, xf, place())
+    if fruit in GEAR:
+        for g in gear_models(fruit):
+            g.scale = body.scale
+            g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
+            fs += zfaces(g, bound_xforms(g, anims, t, xf, env), place())
+    if step:
+        a = math.radians(look)
+        m = marker()
+        fs += zfaces(m, bound_xforms(m, None, 0), place((0, 1.62 - math.sin(a) * step, -math.cos(a) * step)))
+    c = CP.Camera(cam[0], cam[1], 260, 260, 60)
+    return zrender(c, fs), label
+
+
+def reach_sheet(path, fruit):
+    import gen_anims as GA
+    jobs = []
+    for name, step, ext, times in REACH_SETS.get(fruit, REACH_SETS["nika"]):
+        side = "up" if name == "thunder" else "side"
+        for t in times:
+            jobs.append((f"{name} {'r' + str(step) + ' ' if step else ''}{t}s", name, step, t, fruit, reach_cam(side, ext), 0))
+        if step:
+            r = GA.REACH[name]
+            hold = ((r["pump"][0] + 2) if "pump" in r else r["out"][1] + 1) / 20
+            jobs.append((f"{name} r{step} top", name, step, hold, fruit, reach_cam("top", ext), 0))
+            jobs.append((f"{name} r{step} behind", name, step, hold, fruit, reach_cam("34", ext), 0))
+            jobs.append((f"{name} r{step} look up 30", name, step, hold, fruit, reach_cam("side", ext), -30))
+            jobs.append((f"{name} r{step} shoulder", name, step, hold, fruit, reach_cam("close", ext), 0))
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(reach_job, jobs)
+    sheet(frames, 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
-    ap.add_argument("--fruit", choices=list(GEAR), default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika"], default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
@@ -642,8 +804,10 @@ def main():
         monster_sheet(a.out)
     elif a.what == "anims":
         anim_sheet(a.out, a.fruit)
+    elif a.what == "reach":
+        reach_sheet(a.out, a.fruit)
     elif a.what == "fruit":
-        fruit_sheet(a.out, a.skin, f"fruit_{a.fruit}")
+        fruit_sheet(a.out, a.skin, f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:
         fx_sheet(a.out)
     print("wrote", a.out)

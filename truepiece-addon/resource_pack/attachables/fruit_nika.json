@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:fruit_nika",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/truepiece/fruit_nika"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.held_fruit_nika"
+      },
+      "animations": {
+        "third": "animation.truepiece.held.third",
+        "first": "animation.truepiece.held.first",
+        "sway": "animation.truepiece.fruit.sway",
+        "stem": "animation.truepiece.fruit.stem"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          "sway",
+          "stem"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

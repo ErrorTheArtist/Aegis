@@ -3,10 +3,11 @@
 An original One Piece add-on for Minecraft Bedrock, made by **errorlegend** (Discord: **errorlegend_**).
 
 TruePiece is built from scratch: its own models, textures, particles and scripts. It starts with the Devil Fruit
-system and two fruits:
+system and three fruits:
 
 - the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon);
-- the **Hito Hito no Mi, Model: Human** (Human-Human Fruit).
+- the **Hito Hito no Mi, Model: Human** (Human-Human Fruit);
+- the **Hito Hito no Mi, Model: Nika** (Human-Human Fruit, Model: Nika).
 
 More fruits will follow on the same system.
 
@@ -38,7 +39,7 @@ More fruits will follow on the same system.
 - Hitting with your skills gives XP, up to 24 XP a second. Finishing a foe you hit with a skill gives 12 XP (40 for a
   player).
 - Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
-  Heavy Point 20%, Walk Point 30% and Monster Point 60%.
+  Heavy Point 20%, Walk Point 30% and Monster Point 60%, Nika's Gear Fourth 50% and Gear Fifth 80%.
 - New skills unlock as your mastery grows. The fruit menu shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
@@ -175,6 +176,69 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Monster Roar | 90 | 14 s | A roar that hits every foe within 10 blocks for 6 damage, throws them back and leaves them with Weakness and Slowness II for 6 seconds. |
 | Rampage | 95 | 12 s | Swing both arms wildly for 3 seconds: six swipes, left and right in turn, each dealing 5 damage to everything up to 6.5 blocks in front and swatting it aside. |
 
+## Hito Hito no Mi, Model: Nika
+
+A Mythical Zoan fruit: your body turns to rubber. Stretch your arms across the battlefield, pump yourself up through
+the Gears, and awaken the Sun God, the warrior of liberation.
+
+Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
+
+- **A rubber body:** you never take fall damage or lightning damage.
+- **Your own arms stretch:** the stretching skills stretch your own arms from your shoulders, Boundman's and Gear
+  Fifth's arms too. They reach for the first foe or wall you aim at, follow your aim while they are out, and stretch in
+  first person as well.
+
+### Base skills
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Gomu Gomu no Pistol | 1 | 4 s | Stretch your arm up to 14 blocks into a punch. The first foe it reaches takes 7 damage and is knocked back. Walls stop it. |
+| Gomu Gomu no Gatling | 1 | 12 s | For 3 seconds, both arms pump out a storm of punches up to 6 blocks (less if a foe or wall is closer): everything they reach takes 3 damage a blow, twice a second. |
+| Gomu Gomu no Rocket | 10 | 8 s | Grab a block up to 24 blocks away with both hands and slingshot yourself at it, ramming foes on the way (6 damage). With nothing to grab, nothing happens and there's no cooldown. |
+| Gomu Gomu no Bazooka | 20 | 10 s | Shoot both palms forward: 12 damage to everything up to 7 blocks in front of you, blasted far away. |
+| Gear Second | 30 | 90 s | Pump your blood for 40 seconds: Speed II, your skills hit 25% harder and your other skills recharge 20% faster. Steam pours off you. Gear Fourth and Gear Fifth end it. |
+| Gear Third: Elephant Gun | 40 | 14 s | Blow your arm up to a giant size, raise it and slam it down about 4.5 blocks ahead: 16 damage to everything within 4 blocks of the impact. |
+| Gear Fourth: Boundman | 50 | 30 s after leaving | Turn into Boundman, or deflate. |
+| Gear Fifth | 75 | 60 s after leaving | Awaken Gear Fifth, or go back. |
+
+Both Gears work the same way:
+
+- The form takes your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits in your
+  inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes to your
+  inventory too.
+- You need free inventory slots for your armour first.
+- Changing form ends Gear Second.
+- It lasts 60 seconds (an admin can change this), and a countdown shows the time left.
+- When it ends or you change back, you are exhausted: Weakness II and Slowness II for 15 seconds. Dying ends it
+  without the exhaustion.
+
+### Gear Fourth: Boundman
+
+- You blow up into Boundman: your arms and legs swell and harden with black haki laced with red flames, steam rises off
+  your shoulders and you grit your teeth in a fierce grin. You bounce on the spot as you stand.
+- You gain Jump Boost III, Resistance II and Strength II.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Kong Gun | 50 | 6 s | Pull your fist into your arm and blast it out up to 12 blocks: the first foe it reaches takes 18 damage and is sent flying. |
+| Culverin | 55 | 9 s | Lock on to the nearest foe in front of you, up to 22 blocks away: you turn to face it and your fist chases it for 14 damage. With no foe in sight nothing happens and there's no cooldown. |
+| Leo Bazooka | 60 | 10 s | A twin palm strike of hardened haki: 20 damage to everything up to 8 blocks in front of you, blasted far away. |
+
+### Gear Fifth
+
+- The drums of liberation beat and the Sun God awakens: white hair that flickers like flames, a ring of white cloud
+  behind your head, an open white coat with a purple sash, and a wide grin. You throw your head back and laugh as you
+  change, then sway loosely to the beat.
+- You gain Speed II, Jump Boost II, Resistance II and Strength II.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Bajrang Gun | 75 | 12 s | Your arm grows colossal over your head, then you drive it 18 blocks forward: 26 damage to everything within about 3 blocks of its path. |
+| Thunder Grab | 80 | 10 s | Stretch your arm 7 blocks into the sky, catch a bolt of lightning and hurl it at what you aim at, up to 26 blocks away. It strikes the first foe or wall in your line of sight: 22 lightning damage to everything within 4 blocks. |
+| Rubber World | 85 | 14 s | Slap the ground and turn it to rubber: foes within 10 blocks bounce three times, taking 6 damage each bounce. |
+
 ## 3D fruits on the ground
 
 - A dropped Devil Fruit turns into a spinning, bobbing 3D fruit that floats on water and shows its name when you look
@@ -205,7 +269,7 @@ Commands (none need cheats):
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`.
+Fruit ids for the commands: `seiryu`, `hito`, `nika`.
 
 Settings (admin panel → Settings, saved with the world):
 
@@ -216,6 +280,7 @@ Settings (admin panel → Settings, saved with the world):
 | Dragon flight speed | 1 | 0.5 – 2 |
 | Dragon form time in seconds (0 = no limit) | 120 | 0 – 600 |
 | Monster Point time in seconds (0 = no limit) | 45 | 0 – 300 |
+| Gear Fourth and Fifth time in seconds (0 = no limit) | 60 | 0 – 300 |
 | Lose your fruit when you die | off | The fruit drops where you fell |
 | The sea drains fruit users | on | |
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |

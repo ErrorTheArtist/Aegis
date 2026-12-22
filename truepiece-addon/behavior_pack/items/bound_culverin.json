@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:bound_culverin",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_bound_culverin"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§4Culverin§r\n§7Boundman · A haki fist that chases its target\n§8Use: cast · Sneak + use: fruit menu"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_bound_culverin",
+        "duration": 0.1
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:move"
+        ]
+      }
+    }
+  }
+}

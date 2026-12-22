@@ -105,6 +105,7 @@ const settings = {
   dragon_speed: { label: "Dragon flight speed", def: 1, min: 0.5, max: 2, step: 0.1 },
   dragon_time: { label: "Dragon form time in seconds (0 = no limit)", def: 120, min: 0, max: 600, step: 30 },
   monster_time: { label: "Monster Point time in seconds (0 = no limit)", def: 45, min: 0, max: 300, step: 15 },
+  gear_time: { label: "Gear Fourth and Fifth time in seconds (0 = no limit)", def: 60, min: 0, max: 300, step: 15 },
   lose_on_death: { label: "Lose your fruit when you die", def: false },
   sea_weakness: { label: "The sea drains fruit users", def: true },
   fruit_pvp: { label: "Fruit moves can hurt players", def: true },

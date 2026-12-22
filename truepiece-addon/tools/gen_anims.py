@@ -1,16 +1,29 @@
 #!/usr/bin/env python3
+import json
 import math
 
-from tp_kit import RP, wjson
+from tp_kit import BP, RP, apply, rot_matrix, wjson
 
 BONES = ("root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg")
 FPS = 20
+SCALE = 0.9375
 EASE = {
     "lin": lambda u: u,
     "io": lambda u: 0.5 - 0.5 * math.cos(math.pi * u),
     "out": lambda u: 1 - (1 - u) ** 3,
     "in": lambda u: u ** 3,
 }
+PIVOT = {"waist": (0, 12, 0), "body": (0, 24, 0), "rightArm": (-5, 22, 0), "leftArm": (5, 22, 0)}
+SPEC = {"rightArm": "rs", "leftArm": "ls"}
+SIDE = {"rightArm": -1, "leftArm": 1}
+SOLID = ("body", "rightArm", "leftArm")
+FP_ARM = (95, -45, 115)
+BASE_ARM = (2.25, 10.25, 1.25)
+FP_METRIC = (2.0, 10.0, 1.0)
+GEAR_OF = {"bound": "bound_body", "sun": "sun_body"}
+TP = "v.is_first_person ? 0.0 : 1.0"
+FIRST = "v.is_first_person ? 1.0 : 0.0"
+
 CROUCH = {"waist": (24, 0, 0), "head": (16, 0, 0), "rightArm": (-32, 0, -10), "leftArm": (-32, 0, 10),
           "rightLeg": (-16, 0, 0), "leftLeg": (-16, 0, 0), "drop": -1.4}
 ROAR = {"waist": (0, 0, 0), "head": (-38, 0, 0), "rightArm": (-24, 0, 112), "leftArm": (-24, 0, -112),
@@ -42,21 +55,299 @@ LEAP_KEYS = [(0.0, "lin", {}), (0.12, "io", {"waist": (22, 0, 0), "head": (-10, 
              (0.22, "out", SPRING), (0.5, "lin", SPRING), (0.8, "io", {})]
 
 
-def value(pose, bone):
-    return pose.get(bone, (0, 0, 0))
+class Aim:
+    def __init__(self, at=None, follow=(1, 1)):
+        self.at = at
+        self.follow = follow
+
+
+AIM = Aim()
+BOTH = ("rightArm", "leftArm")
+RIGHT = ("rightArm",)
+THUNDER_UP = 7
+BAJRANG_LEN = 18
+
+P_WIND = {"body": (0, 30, 0), "head": (-4, -30, 0), "waist": (4, 0, 0), "rightArm": (40, 0, 10), "leftArm": (-56, -12, -4),
+          "rightLeg": (14, 0, 0), "leftLeg": (-16, 0, 0), "drop": -0.4}
+P_SHOT = {"body": (0, -22, 0), "head": (-8, 22, 0), "waist": (8, 0, 0), "rightArm": AIM, "leftArm": (34, 0, -12),
+          "rightLeg": (18, 0, 0), "leftLeg": (-20, 0, 0), "drop": -0.5}
+PISTOL_KEYS = [(0.0, "lin", {}), (0.15, "io", P_WIND), (0.25, "out", P_SHOT), (0.7, "lin", P_SHOT), (0.9, "io", {})]
+G_SET = {"waist": (12, 0, 0), "head": (-12, 0, 0), "rightArm": AIM, "leftArm": AIM, "rightLeg": (18, 0, 0),
+         "leftLeg": (-16, 0, 0), "drop": -0.6}
+GATLING_KEYS = [(0.0, "lin", {}), (0.15, "out", G_SET), (2.9, "lin", G_SET), (3.15, "io", {})]
+GATLING_TWIST = (0.15, 2.9, 5.0, 10.0)
+R_GRAB = {"waist": (10, 0, 0), "head": (-10, 0, 0), "rightArm": AIM, "leftArm": AIM, "rightLeg": (22, 0, 0),
+          "leftLeg": (-14, 0, 0), "drop": -0.4}
+R_FLY = {"waist": (10, 0, 0), "head": (-10, 0, 0), "rightArm": AIM, "leftArm": AIM, "rightLeg": (30, 0, 6),
+         "leftLeg": (42, 0, -6), "drop": 0.0}
+ROCKET_KEYS = [(0.0, "lin", {}), (0.1, "out", R_GRAB), (0.4, "lin", R_GRAB), (0.5, "out", R_FLY), (1.05, "lin", R_FLY),
+               (1.25, "io", {})]
+B_COIL = {"waist": (-8, 0, 0), "head": (8, 0, 0), "rightArm": (54, 0, 14), "leftArm": (54, 0, -14), "rightLeg": (-16, 0, 0),
+          "leftLeg": (14, 0, 0), "drop": -0.8, "rs": (1, 2.4), "ls": (1, 2.4)}
+B_SHOT = {"waist": (12, 0, 0), "head": (-12, 0, 0), "rightArm": AIM, "leftArm": AIM, "rightLeg": (24, 0, 0),
+          "leftLeg": (-20, 0, 0), "drop": -0.5}
+BAZOOKA_KEYS = [(0.0, "lin", {}), (0.2, "io", B_COIL), (0.25, "lin", B_COIL), (0.3, "out", B_SHOT), (0.7, "lin", B_SHOT),
+                (0.9, "io", {})]
+KNEES = {"waist": (26, 0, 0), "head": (14, 0, 0), "rightArm": (-44, 0, -12), "leftArm": (-44, 0, 12),
+         "rightLeg": (-18, 0, 0), "leftLeg": (-18, 0, 0), "drop": -1.4}
+STEAM_UP = {"waist": (-6, 0, 0), "head": (-12, 0, 0), "rightArm": (18, 0, 16), "leftArm": (18, 0, -16),
+            "rightLeg": (0, 0, 6), "leftLeg": (0, 0, -6), "drop": 0.0}
+GEAR2_KEYS = [(0.0, "lin", {}), (0.22, "io", KNEES), (0.7, "lin", KNEES), (0.9, "out", STEAM_UP), (1.15, "lin", STEAM_UP),
+              (1.4, "io", {})]
+GEAR2_TREMBLE = (0.22, 0.7, 9.0, 2.5)
+E_RAISE = {"waist": (-10, 0, 0), "head": (-16, 0, 0), "rightArm": (-176, 0, -6), "leftArm": (-24, 0, -26), "drop": 0.0,
+           "rs": (3.0, 3.0)}
+E_SLAM = {"waist": (24, 0, 0), "head": (-14, 0, 0), "rightArm": Aim((0.0, 0.0, -4.5), (0, 1)), "leftArm": (18, 0, -16),
+          "rightLeg": (-30, 0, 0), "leftLeg": (22, 0, 0), "drop": -1.3, "rs": (3.0, "reach")}
+ELEPHANT_KEYS = [(0.0, "lin", {}), (0.25, "io", E_RAISE), (0.5, "lin", E_RAISE), (0.6, "in", E_SLAM), (0.9, "lin", E_SLAM),
+                 (1.15, "io", {})]
+ELEPHANT_TREMBLE = (0.25, 0.5, 8.0, 2.0)
+BLOW = {"head": (12, 0, 0), "rightArm": (-122, -44, 0), "leftArm": (-20, 0, 18), "waist": (6, 0, 0), "drop": -0.3}
+SWOLE = {"waist": (-8, 0, 0), "head": (-22, 0, 0), "rightArm": (-18, 0, 82), "leftArm": (-18, 0, -82),
+         "rightLeg": (0, 0, 10), "leftLeg": (0, 0, -10), "drop": -0.4}
+GEAR4_KEYS = [(0.0, "lin", {}), (0.25, "io", BLOW), (0.62, "lin", BLOW), (0.82, "out", SWOLE), (1.2, "lin", SWOLE),
+              (1.5, "io", {})]
+GEAR4_TREMBLE = (0.25, 0.62, 8.0, 3.0)
+K_PULL = {"body": (0, 32, 0), "head": (-6, -32, 0), "waist": (6, 0, 0), "rightArm": (56, 0, 12), "leftArm": (-48, -14, -6),
+          "rightLeg": (16, 0, 0), "leftLeg": (-20, 0, 0), "drop": -0.7, "rs": (1, 0.55)}
+K_SHOT = {"body": (0, -24, 0), "head": (-10, 24, 0), "waist": (10, 0, 0), "rightArm": AIM, "leftArm": (32, 0, -10),
+          "rightLeg": (20, 0, 0), "leftLeg": (-22, 0, 0), "drop": -0.6}
+KONG_KEYS = [(0.0, "lin", {}), (0.3, "io", K_PULL), (0.35, "lin", K_PULL), (0.4, "out", K_SHOT), (0.85, "lin", K_SHOT),
+             (1.05, "io", {})]
+CULVERIN_KEYS = [(0.0, "lin", {}), (0.2, "io", K_PULL), (0.25, "out", K_SHOT), (1.1, "lin", K_SHOT), (1.4, "io", {})]
+L_TWIST = {"body": (0, 36, 0), "head": (-6, -36, 0), "waist": (6, 0, 0), "rightArm": (46, 0, 14), "leftArm": (34, 18, -10),
+           "rightLeg": (16, 0, 0), "leftLeg": (-16, 0, 0), "drop": -0.6, "rs": (1, 0.6), "ls": (1, 0.6)}
+L_SHOT = {"body": (0, -6, 0), "head": (-10, 6, 0), "waist": (10, 0, 0), "rightArm": AIM, "leftArm": AIM,
+          "rightLeg": (20, 0, 0), "leftLeg": (-18, 0, 0), "drop": -0.6}
+LEO_KEYS = [(0.0, "lin", {}), (0.3, "io", L_TWIST), (0.35, "lin", L_TWIST), (0.4, "out", L_SHOT), (0.9, "lin", L_SHOT),
+            (1.1, "io", {})]
+HUDDLE = {"waist": (14, 0, 0), "head": (10, 0, 0), "rightArm": (-62, -20, 0), "leftArm": (-62, 20, 0),
+          "rightLeg": (-12, 0, 0), "leftLeg": (-12, 0, 0), "drop": -0.9}
+LAUGH = {"waist": (-10, 0, 0), "head": (-34, 0, 0), "rightArm": (-10, 0, 148), "leftArm": (-10, 0, -148),
+         "rightLeg": (0, 0, 12), "leftLeg": (0, 0, -12), "drop": 0.0}
+GEAR5_KEYS = [(0.0, "lin", {}), (0.3, "io", HUDDLE), (0.6, "out", LAUGH), (1.45, "lin", LAUGH), (1.8, "io", {})]
+GEAR5_TREMBLE = (0.6, 1.45, 6.0, 3.5)
+J_LIFT = {"waist": (-4, 0, 0), "head": (-14, 0, 0), "rightArm": (-130, 0, 0), "leftArm": (-14, 0, -20), "rs": (1.3, 1.15)}
+J_HEAVE = {"waist": (-8, 0, 0), "head": (-26, 0, 0), "rightArm": (-180, 0, 0), "leftArm": (-20, 0, -30), "drop": 0.0,
+           "rs": (3.4, 2.6)}
+J_AIMED = {"body": (0, -18, 0), "head": (-14, 18, 0), "waist": (14, 0, 0), "rightArm": AIM, "leftArm": (26, 0, -10),
+           "rightLeg": (26, 0, 0), "leftLeg": (-20, 0, 0), "drop": -1.0, "rs": (3.4, 2.6)}
+J_SHOT = dict(J_AIMED, rs=(3.4, f"L{BAJRANG_LEN}"))
+J_BACK = dict(J_AIMED, rs=(1, 1))
+BAJRANG_KEYS = [(0.0, "lin", {}), (0.1, "io", J_LIFT), (0.75, "io", J_HEAVE), (0.85, "out", J_AIMED), (1.0, "out", J_SHOT),
+                (1.4, "lin", J_SHOT), (1.7, "in", J_BACK), (1.8, "io", {})]
+BAJRANG_TREMBLE = (0.35, 0.75, 7.0, 2.0)
+T_UP = {"head": (-40, 0, 0), "rightArm": (-180, 0, 0), "leftArm": (-30, 0, -20), "drop": 0.0}
+T_REACH = dict(T_UP, rs=(1, f"L{THUNDER_UP}"))
+T_HURL = {"waist": (20, 0, 0), "head": (-16, 0, 0), "rightArm": (-40, 0, 0), "leftArm": (20, 0, -12), "rightLeg": (-24, 0, 0),
+          "leftLeg": (18, 0, 0), "drop": -0.9}
+THUNDER_KEYS = [(0.0, "lin", {}), (0.15, "out", T_UP), (0.35, "out", T_REACH), (0.55, "lin", T_REACH), (0.65, "in", T_HURL),
+                (0.95, "lin", T_HURL), (1.2, "io", {})]
+O_HOP = {"waist": (-6, 0, 0), "head": (-10, 0, 0), "rightArm": (-160, 0, -18), "leftArm": (-160, 0, 18), "drop": 0.4}
+O_SLAP = {"waist": (42, 0, 0), "head": (-24, 0, 0), "rightArm": Aim((-0.35, 0.0, -1.7), (0, 0)),
+          "leftArm": Aim((0.35, 0.0, -1.7), (0, 0)), "rightLeg": (-40, 0, 0), "leftLeg": (-40, 0, 0), "drop": -2.8,
+          "rs": (1.2, "reach"), "ls": (1.2, "reach")}
+TOON_KEYS = [(0.0, "lin", {}), (0.2, "io", O_HOP), (0.35, "in", O_SLAP), (0.75, "lin", O_SLAP), (1.1, "io", {})]
+BOUND_LOW = {"waist": (10, 0, 0), "head": (-8, 0, 0), "rightArm": (-40, -12, 16), "leftArm": (-40, 12, -16),
+             "rightLeg": (-8, 0, 4), "leftLeg": (-8, 0, -4), "drop": 0.0}
+BOUND_HIGH = {"waist": (6, 0, 0), "head": (-5, 0, 0), "rightArm": (-50, -16, 22), "leftArm": (-50, 16, -22),
+              "rightLeg": (-34, 0, 9), "leftLeg": (-34, 0, -9), "drop": 5.0}
+BOUND_STANCE_KEYS = [(0.0, "lin", BOUND_LOW), (0.4, "out", BOUND_HIGH), (0.8, "in", BOUND_LOW)]
+SUN_A = {"body": (0, 0, 3), "head": (0, 0, -5), "rightArm": (-6, 0, 12), "leftArm": (-10, 0, -8), "drop": 0.0}
+SUN_B = {"body": (0, 0, 0), "head": (-6, 0, 0), "rightArm": (-12, 0, 16), "leftArm": (-12, 0, -16), "drop": 1.2}
+SUN_C = {"body": (0, 0, -3), "head": (0, 0, 5), "rightArm": (-10, 0, 8), "leftArm": (-6, 0, -12), "drop": 0.0}
+SUN_STANCE_KEYS = [(0.0, "lin", SUN_A), (0.6, "io", SUN_B), (1.2, "io", SUN_C), (1.8, "io", SUN_B), (2.4, "io", SUN_A)]
+STANCE_BLEND = ("(v.is_first_person || q.is_sneaking || q.is_swimming || q.is_riding || q.is_sleeping || q.is_gliding)"
+                " ? 0.0 : 1.0")
+
+REACH = {
+    "pistol": dict(arms=RIGHT, steps=list(range(2, 15)), out=(5, 8), hold=10, back=14, length=0.9),
+    "gatling": dict(arms=BOTH, steps=[2, 3, 4, 5, 6], pump=(3, 58, 5.0), length=3.15),
+    "rocket": dict(arms=BOTH, steps=list(range(3, 25)), out=(2, 5), launch=8, release=18,
+                   back=21, length=1.25),
+    "bazooka": dict(arms=BOTH, steps=[2, 3, 4, 5, 6, 7], out=(6, 8), hold=11, back=14, length=0.9),
+    "kong": dict(arms=RIGHT, steps=list(range(2, 13)), out=(8, 10), hold=13, back=17, length=1.05),
+    "culverin": dict(arms=RIGHT, steps=list(range(2, 25)), out=(5, 11), hold=15,
+                     back=21, length=1.4),
+    "leo": dict(arms=BOTH, steps=[2, 3, 4, 5, 6, 7, 8], out=(8, 10), hold=14, back=18, length=1.1),
+}
+GATLING_JITTER = {"rightArm": ((7.0, 1310.0, 0.0), (9.0, 970.0, 40.0)), "leftArm": ((7.0, 1170.0, 70.0), (9.0, 1040.0, 200.0))}
+FP = {
+    "pistol": ([(0, "lin", 1, 1), (5, "lin", 1, 1), (8, "out", 1, 2.6), (10, "lin", 1, 2.6), (14, "in", 1, 1)], 0.9),
+    "rocket": ([(0, "lin", 1, 1), (2, "lin", 1, 1), (5, "out", 1, 2.8), (8, "lin", 1, 2.8), (16, "io", 1, 1)], 1.25),
+    "bazooka": ([(0, "lin", 1, 1), (4, "io", 1, 0.7), (6, "lin", 1, 1), (8, "out", 1, 2.4), (11, "lin", 1, 2.4),
+                 (14, "in", 1, 1)], 0.9),
+    "kong": ([(0, "lin", 1, 1), (6, "io", 1, 0.55), (8, "lin", 1, 1), (10, "out", 1, 2.6), (13, "lin", 1, 2.6),
+              (17, "in", 1, 1)], 1.05),
+    "culverin": ([(0, "lin", 1, 1), (4, "io", 1, 0.6), (5, "lin", 1, 1), (11, "out", 1, 2.8), (15, "lin", 1, 2.8),
+                  (21, "in", 1, 1)], 1.4),
+    "leo": ([(0, "lin", 1, 1), (6, "io", 1, 0.6), (8, "lin", 1, 1), (10, "out", 1, 2.4), (14, "lin", 1, 2.4),
+             (18, "in", 1, 1)], 1.1),
+    "elephant": ([(0, "lin", 1, 1), (5, "io", 2.2, 1.5), (10, "lin", 2.2, 1.5), (12, "in", 2.2, 2.4), (18, "lin", 2.2, 2.4),
+                  (23, "io", 1, 1)], 1.15),
+    "bajrang": ([(0, "lin", 1, 1), (2, "lin", 1, 1), (15, "io", 2.6, 1.4), (17, "lin", 2.6, 1.4), (20, "out", 2.6, 3.2),
+                 (28, "lin", 2.6, 3.2), (34, "in", 1, 1)], 1.8),
+    "thunder": ([(0, "lin", 1, 1), (3, "lin", 1, 1), (7, "out", 1, 3.0), (11, "lin", 1, 3.0), (13, "in", 1, 1)], 1.2),
+}
+
+
+def arm_metric(geo=None):
+    if geo is None:
+        return BASE_ARM
+    g = json.loads((RP / "models" / "entity" / f"{geo}.geo.json").read_text())["minecraft:geometry"][0]
+    under = {"rightArm"}
+    for b in g["bones"]:
+        if b.get("parent") in under:
+            under.add(b["name"])
+    cubes = [c for b in g["bones"] if b["name"] in under for c in b.get("cubes", [])]
+    top = max(c["origin"][1] + c["size"][1] + c.get("inflate", 0) for c in cubes)
+    bottom = min(c["origin"][1] - c.get("inflate", 0) for c in cubes)
+    inner = max(c["origin"][0] + c["size"][0] + c.get("inflate", 0) for c in cubes)
+    return (max(BASE_ARM[0], top - 22), max(BASE_ARM[1], 22 - bottom), max(BASE_ARM[2], inner + 5))
+
+
+def k_of(blocks, m=BASE_ARM):
+    return (16 * blocks / SCALE + m[0]) / (m[1] + m[0])
+
+
+def mat(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def turn(pose, bone, q):
+    piv = PIVOT[bone]
+    r = apply(rot_matrix(*pose.get(bone, (0, 0, 0))), (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+    return (r[0] + piv[0], r[1] + piv[1], r[2] + piv[2])
+
+
+def shoulder(pose, arm):
+    q = turn(pose, "waist", turn(pose, "body", PIVOT[arm]))
+    return (q[0], q[1] + pose.get("drop", 0), q[2])
+
+
+def aim_at(pose, arm, aim):
+    far = None
+    if aim.at is None:
+        d = (0.0, 0.0, -1.0)
+    else:
+        s = shoulder(pose, arm)
+        v = tuple(a * 16 / SCALE - b for a, b in zip(aim.at, s))
+        far = math.sqrt(sum(c * c for c in v))
+        d = tuple(c / far for c in v)
+    m = mat(rot_matrix(*pose.get("waist", (0, 0, 0))), rot_matrix(*pose.get("body", (0, 0, 0))))
+    u = tuple(-sum(m[k][i] * d[k] for k in range(3)) for i in range(3))
+    rx = -math.degrees(math.acos(max(-1.0, min(1.0, u[1]))))
+    ry = math.degrees(math.atan2(u[0], u[2])) if abs(u[0]) + abs(u[2]) > 1e-9 else 0.0
+    return (rx, ry, 0.0), (far * SCALE / 16 if far else None)
+
+
+def resolve(keys, m=BASE_ARM):
+    out = []
+    for t, ease, pose in keys:
+        p = dict(pose)
+        for arm, sk in SPEC.items():
+            reach = None
+            if isinstance(p.get(arm), Aim):
+                aim = p[arm]
+                p[arm], reach = aim_at(p, arm, aim)
+                p[arm + "_f"] = aim.follow
+            if sk in p:
+                thick, k = p[sk]
+                if k == "reach":
+                    k = k_of(reach, m)
+                elif isinstance(k, str):
+                    k = k_of(float(k[1:]), m)
+                p[sk] = (thick, k)
+        out.append((t, ease, p))
+    return out
+
+
+DEFAULTS = {**{b: (0, 0, 0) for b in BONES}, "drop": 0.0, "rightArm_f": (0, 0), "leftArm_f": (0, 0), "rs": (1, 1),
+            "ls": (1, 1)}
+
+
+def mix(a, b, u):
+    if isinstance(a, tuple):
+        return tuple(x + (y - x) * u for x, y in zip(a, b))
+    return a + (b - a) * u
 
 
 def sample(keys, t):
     for (t0, _, a), (t1, ease, b) in zip(keys, keys[1:]):
         if t0 <= t <= t1:
             u = EASE[ease]((t - t0) / (t1 - t0)) if t1 > t0 else 1
-            out = {bone: tuple(x + (y - x) * u for x, y in zip(value(a, bone), value(b, bone))) for bone in BONES}
-            out["drop"] = a.get("drop", 0) + (b.get("drop", 0) - a.get("drop", 0)) * u
-            return out
-    return {bone: value(keys[-1][2], bone) for bone in BONES} | {"drop": keys[-1][2].get("drop", 0)}
+            return {k: mix(a.get(k, d), b.get(k, d), u) for k, d in DEFAULTS.items()}
+    return {k: keys[-1][2].get(k, d) for k, d in DEFAULTS.items()}
 
 
-def build(keys, length, tremble=None):
+def rot_keys(rot, follow, solid):
+    if not solid and not any(abs(w) > 1e-4 for w in follow):
+        return [round(v, 2) for v in rot]
+    out = []
+    for i, v in enumerate(rot):
+        e = ("-this" if solid else "") + f"{v:+.2f}"
+        if i < 2 and abs(follow[i]) > 1e-4:
+            e += f"{follow[i]:+.3f}*q.target_{'xy'[i]}_rotation"
+        out.append(e.lstrip("+"))
+    return out
+
+
+def trig(v, w, axis):
+    if abs(w) < 1e-4:
+        r = math.radians(v)
+        return math.sin(r), math.cos(r)
+    a = f"({v:.2f}{w:+.3f}*q.target_{axis}_rotation)"
+    return f"math.sin{a}", f"math.cos{a}"
+
+
+def prod(*fs):
+    c, parts = 1.0, []
+    for x in fs:
+        if isinstance(x, str):
+            parts.append(x)
+        else:
+            c *= x
+    return c, parts
+
+
+def total(terms):
+    num, text = 0.0, ""
+    for c, parts in terms:
+        if abs(c) < 1e-5:
+            continue
+        if parts:
+            text += f"{c:+.4f}*" + "*".join(parts)
+        else:
+            num += c
+    if not text:
+        return round(num, 3)
+    return (f"{num:.3f}" + text) if abs(num) > 1e-5 else text.lstrip("+")
+
+
+def comp(rot, follow, ox, oy):
+    rx, ry, rz = rot
+    sx, cx = trig(rx, follow[0], "x")
+    sy, cy = trig(ry, follow[1], "y")
+    cz, sz = math.cos(math.radians(rz)), math.sin(math.radians(rz))
+    return [total([prod(-ox * cz, cy), prod(oy * cz, sx, sy), prod(-oy * sz, cx)]),
+            total([prod(-ox * sz, cy), prod(oy * sz, sx, sy), prod(oy * cz, cx)]),
+            total([prod(-ox, sy), prod(-oy, sx, cy)])]
+
+
+def twist(t0, t1, hz, amp):
+    def mod(t, pose):
+        if t0 <= t <= t1:
+            b = pose["body"]
+            pose["body"] = (b[0], b[1] - amp * math.sin(2 * math.pi * hz * (t - t0)), b[2])
+    return mod
+
+
+def flat(ch, ident):
+    return all(isinstance(v, (int, float)) and abs(v - ident) < 0.005 for vals in ch.values() for v in vals)
+
+
+def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM):
+    keys = resolve(keys, m)
     frames = [round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)]
     bones = {}
     for t in frames:
@@ -64,17 +355,140 @@ def build(keys, length, tremble=None):
         if tremble and tremble[0] <= t <= tremble[1]:
             b = pose["body"]
             pose["body"] = (b[0], b[1], b[2] + math.sin((t - tremble[0]) * tremble[2] * 2 * math.pi) * tremble[3])
+        for mod in mods:
+            mod(t, pose)
         for bone in BONES:
-            rot = [round(v, 2) for v in pose[bone]]
-            bones.setdefault(bone, {"rotation": {}})["rotation"][str(t)] = rot
+            follow = pose.get(bone + "_f", (0, 0))
+            bones.setdefault(bone, {}).setdefault("rotation", {})[str(t)] = rot_keys(pose[bone], follow, solid and bone in SOLID)
         bones["root"].setdefault("position", {})[str(t)] = [0, round(pose["drop"], 2), 0]
+        for arm, sk in SPEC.items():
+            thick, k = pose[sk]
+            bones[arm].setdefault("scale", {})[str(t)] = [round(thick, 3), round(k, 3), round(thick, 3)]
+            bones[arm].setdefault("position", {})[str(t)] = comp(pose[arm], pose[arm + "_f"], SIDE[arm] * m[2] * (thick - 1),
+                                                                -m[0] * (k - 1))
     for bone in list(bones):
         for ch in list(bones[bone]):
-            if all(abs(v) < 0.01 for k in bones[bone][ch].values() for v in k):
+            if flat(bones[bone][ch], 1 if ch == "scale" else 0):
                 del bones[bone][ch]
         if not bones[bone]:
             del bones[bone]
-    return {"animation_length": length, "blend_weight": "v.is_first_person ? 0.0 : 1.0", "bones": bones}
+    out = {"animation_length": length, "blend_weight": blend, "bones": bones}
+    if loop:
+        out["loop"] = True
+    return out
+
+
+def ramp(a, b):
+    return f"math.clamp((q.anim_time-{a:.3f})/{b - a:.3f},0,1)"
+
+
+def excess(r, step, arm, m):
+    k1 = k_of(step, m) - 1
+    if "pump" in r:
+        a, z, hz = r["pump"][0] / FPS, r["pump"][1] / FPS, r["pump"][2]
+        sign = "" if SIDE[arm] < 0 else "-"
+        wave = f"math.pow(math.max(0,{sign}math.sin((q.anim_time-{a:.3f})*{360 * hz:.1f})),2)"
+        return f"{k1:.3f}*{wave}*{ramp(a, a + 0.05)}*(1-{ramp(z, z + 0.1)})"
+    a, b = r["out"][0] / FPS, r["out"][1] / FPS
+    grow = f"(1-math.pow(1-{ramp(a, b)},2))"
+    if "launch" in r:
+        h = min(2.8, max(0.6, step / 10))
+        c = 16 / (SCALE * (m[1] + m[0])) * h / 0.09
+        lt, rel, back = r["launch"] / FPS, r["release"] / FPS, r["back"] / FPS
+        pull = f"(1-math.pow(0.91,math.max(0,(q.anim_time-{lt:.3f})*20)))"
+        return f"math.max(0,{k1:.3f}*{grow}-{c:.3f}*{pull})*(1-{ramp(rel, back)})"
+    c, d = r["hold"] / FPS, r["back"] / FPS
+    return f"{k1:.3f}*{grow}*(1-math.pow({ramp(c, d)},2))"
+
+
+def times(u, e):
+    if isinstance(u, str):
+        return f"({u})*({e})"
+    return 0 if abs(u) < 1e-4 else f"{u:.4f}*({e})"
+
+
+def reach_anim(r, step, keys, m):
+    at = (r["pump"][0] if "pump" in r else r["out"][1]) + 1
+    pose = sample(resolve(keys, m), at / FPS)
+    bones = {}
+    for arm in r["arms"]:
+        e = excess(r, step, arm, m)
+        unit = comp(pose[arm], pose[arm + "_f"], 0, -m[0])
+        bones[arm] = {"scale": [1, f"1+{e}", 1], "position": [times(u, e) for u in unit]}
+        if "pump" in r:
+            (ax, wx, px), (ay, wy, py) = GATLING_JITTER[arm]
+            bones[arm]["rotation"] = [f"{ax}*math.sin(q.anim_time*{wx}+{px})", f"{ay}*math.sin(q.anim_time*{wy}+{py})", 0]
+    return {"animation_length": r["length"], "blend_weight": TP, "bones": bones}
+
+
+def fp_anim(points, length):
+    keys = [(t / FPS, ease, {"rs": (s, k)}) for t, ease, s, k in points]
+    frames = [round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)]
+    scale, position = {}, {}
+    for t in frames:
+        s, k = sample(keys, t)["rs"]
+        scale[str(t)] = [round(s, 3), round(k, 3), round(s, 3)]
+        position[str(t)] = comp(FP_ARM, (0, 0), SIDE["rightArm"] * FP_METRIC[2] * (s - 1), -FP_METRIC[0] * (k - 1))
+    return {"animation_length": length, "blend_weight": FIRST, "bones": {"rightArm": {"scale": scale, "position": position}}}
+
+
+def gatling_fp():
+    a, z, hz = REACH["gatling"]["pump"]
+    pts = [(0, "lin", 1, 1)]
+    t = a / FPS
+    while t + 1 / hz / 2 <= z / FPS:
+        pts += [(t * FPS, "lin", 1, 1), ((t + 0.25 / hz) * FPS, "out", 1, 2.2), ((t + 0.5 / hz) * FPS, "in", 1, 1)]
+        t += 1 / hz
+    return fp_anim(pts, REACH["gatling"]["length"])
+
+
+NIKA = {
+    "pistol": dict(keys=PISTOL_KEYS, length=0.9),
+    "gatling": dict(keys=GATLING_KEYS, length=3.15, mods=(twist(*GATLING_TWIST),)),
+    "rocket": dict(keys=ROCKET_KEYS, length=1.25),
+    "bazooka": dict(keys=BAZOOKA_KEYS, length=0.9),
+    "gear2": dict(keys=GEAR2_KEYS, length=1.4, tremble=GEAR2_TREMBLE),
+    "elephant": dict(keys=ELEPHANT_KEYS, length=1.15, tremble=ELEPHANT_TREMBLE),
+    "gear4": dict(keys=GEAR4_KEYS, length=1.5, tremble=GEAR4_TREMBLE),
+    "kong": dict(keys=KONG_KEYS, length=1.05, form="bound"),
+    "culverin": dict(keys=CULVERIN_KEYS, length=1.4, form="bound"),
+    "leo": dict(keys=LEO_KEYS, length=1.1, form="bound"),
+    "gear5": dict(keys=GEAR5_KEYS, length=1.8, tremble=GEAR5_TREMBLE),
+    "bajrang": dict(keys=BAJRANG_KEYS, length=1.8, tremble=BAJRANG_TREMBLE, form="sun"),
+    "thunder": dict(keys=THUNDER_KEYS, length=1.2, form="sun"),
+    "toon": dict(keys=TOON_KEYS, length=1.1, form="sun"),
+}
+
+
+def metric_of(name):
+    return arm_metric(GEAR_OF.get(NIKA[name].get("form")))
+
+
+def nika_animations():
+    out = {}
+    for name, a in NIKA.items():
+        out[f"animation.truepiece.player.{name}"] = build(a["keys"], a["length"], a.get("tremble"), solid=True,
+                                                          mods=a.get("mods", ()), m=metric_of(name))
+    for name, r in REACH.items():
+        for step in r["steps"]:
+            out[f"animation.truepiece.player.{name}.r{step}"] = reach_anim(r, step, NIKA[name]["keys"], metric_of(name))
+    for name, (points, length) in FP.items():
+        out[f"animation.truepiece.player.{name}.fp"] = fp_anim(points, length)
+    out["animation.truepiece.player.gatling.fp"] = gatling_fp()
+    return out
+
+
+def reach_data():
+    data = {}
+    for name, r in REACH.items():
+        d = {"steps": r["steps"]}
+        for key in ("out", "pump", "launch"):
+            if key in r:
+                d[key] = list(r[key]) if isinstance(r[key], tuple) else r[key]
+        data[name] = d
+    data["thunder"] = {"len": THUNDER_UP, "out": [3, 7]}
+    data["bajrang"] = {"len": BAJRANG_LEN, "out": [17, 20]}
+    return data
 
 
 def main():
@@ -84,7 +498,13 @@ def main():
         "animation.truepiece.player.punch": build(PUNCH_KEYS, 0.55),
         "animation.truepiece.player.palm": build(PALM_KEYS, 0.62),
         "animation.truepiece.player.cross": build(CROSS_KEYS, 0.58),
-        "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8)}})
+        "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8),
+        **nika_animations(),
+        "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
+        "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
+        "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {}}}}, compact=True)
+    (BP / "scripts" / "nika_reach.js").write_text("export const REACH = " + json.dumps(reach_data(), separators=(",", ":"))
+                                                  + ";\n")
     print("player animations written")
 
 

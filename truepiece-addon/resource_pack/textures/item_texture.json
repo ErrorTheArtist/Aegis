@@ -112,6 +112,63 @@
     },
     "truepiece_monster_rampage": {
       "textures": "textures/items/truepiece/monster_rampage"
+    },
+    "truepiece_fruit_nika": {
+      "textures": "textures/items/truepiece/fruit_nika"
+    },
+    "truepiece_nika_pistol": {
+      "textures": "textures/items/truepiece/nika_pistol"
+    },
+    "truepiece_nika_gatling": {
+      "textures": "textures/items/truepiece/nika_gatling"
+    },
+    "truepiece_nika_rocket": {
+      "textures": "textures/items/truepiece/nika_rocket"
+    },
+    "truepiece_nika_bazooka": {
+      "textures": "textures/items/truepiece/nika_bazooka"
+    },
+    "truepiece_nika_gear2": {
+      "textures": "textures/items/truepiece/nika_gear2"
+    },
+    "truepiece_nika_elephant": {
+      "textures": "textures/items/truepiece/nika_elephant"
+    },
+    "truepiece_nika_gear4": {
+      "textures": "textures/items/truepiece/nika_gear4"
+    },
+    "truepiece_nika_gear5": {
+      "textures": "textures/items/truepiece/nika_gear5"
+    },
+    "truepiece_bound_kong": {
+      "textures": "textures/items/truepiece/bound_kong"
+    },
+    "truepiece_bound_culverin": {
+      "textures": "textures/items/truepiece/bound_culverin"
+    },
+    "truepiece_bound_leo": {
+      "textures": "textures/items/truepiece/bound_leo"
+    },
+    "truepiece_nika_bajrang": {
+      "textures": "textures/items/truepiece/nika_bajrang"
+    },
+    "truepiece_nika_thunder": {
+      "textures": "textures/items/truepiece/nika_thunder"
+    },
+    "truepiece_nika_toon": {
+      "textures": "textures/items/truepiece/nika_toon"
+    },
+    "truepiece_nika_bound_head": {
+      "textures": "textures/items/truepiece/nika_bound_head"
+    },
+    "truepiece_nika_bound_body": {
+      "textures": "textures/items/truepiece/nika_bound_body"
+    },
+    "truepiece_nika_sun_head": {
+      "textures": "textures/items/truepiece/nika_sun_head"
+    },
+    "truepiece_nika_sun_body": {
+      "textures": "textures/items/truepiece/nika_sun_body"
     }
   }
 }

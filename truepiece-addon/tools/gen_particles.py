@@ -2,7 +2,7 @@
 import math
 import random
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from tp_kit import RP, save, wjson
 
@@ -303,10 +303,47 @@ def hito_particles():
         **bill([f"(0.14 + v.particle_random_1 * 0.12) * {SIZE}"] * 2, 32, 32), **grad(GOLD)})
 
 
+STEAMC = {"0.0": "#00FFFFFF", "0.15": "#E0F4F4F8", "0.6": "#A0E4E4EC", "1.0": "#00D0D0DC"}
+POW = {"0.0": "#FFFFFFFF", "0.7": "#FFFFFFFF", "1.0": "#00FFFFFF"}
+
+
+def pow_texture():
+    n = 64
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for r0, r1, col in ((31, 17, (14, 10, 12, 255)), (27, 14, (255, 255, 255, 255)), (12, 7, (255, 222, 90, 255))):
+        pts = []
+        for i in range(20):
+            a = math.radians(i * 18 - 90)
+            r = r0 if i % 2 == 0 else r1
+            pts.append((n / 2 + math.cos(a) * r, n / 2 + math.sin(a) * r))
+        d.polygon(pts, fill=col)
+    save(img, TEX / "pow.png")
+
+
+def nika_particles():
+    effect("steam", "puff", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(8 * {SIZE}, 4, 24)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.45 * {SIZE}", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.4)"},
+        "minecraft:particle_initial_speed": "math.random(0.2, 0.8)",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 1.6, 0], "linear_drag_coefficient": 1.2},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-40, 40)"},
+        **bill([f"(0.3 + {AGE} * 0.9) * {SIZE}"] * 2, 32, 32), **grad(STEAMC)})
+    effect("pow", "pow", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_shape_point": {},
+        "minecraft:particle_initial_speed": 0, "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.3},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(-25, 25)"},
+        **bill([f"(0.9 + math.min(1, {AGE} * 4) * 0.6) * {SIZE}"] * 2, 64, 64), **grad(POW)})
+
+
 def main():
     textures()
+    pow_texture()
     particles()
     hito_particles()
+    nika_particles()
     print("particles written")
 
 

@@ -71,7 +71,7 @@ export const SOUNDS = new Set([
   "beacon.activate", "random.pop", "game.player.attack.strong", "mob.irongolem.hit", "mob.irongolem.throw", "mob.wolf.shake",
   "mob.slime.big", "mob.horse.jump", "mob.horse.land", "mob.horse.angry", "mob.horse.gallop", "mob.horse.breathe",
   "random.anvil_land", "random.eat", "random.burp", "mob.polarbear.warning", "armor.equip_leather", "block.bell.hit",
-  "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar",
+  "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar", "random.bow", "mob.warden.heartbeat", "note.bd",
 ]);
 export const EFFECTS = new Set([
   "speed", "slowness", "haste", "mining_fatigue", "strength", "instant_health", "instant_damage", "jump_boost", "nausea",
@@ -362,6 +362,9 @@ export class Ent {
     if (o.rotation) {
       if (!Number.isFinite(o.rotation.x) || !Number.isFinite(o.rotation.y)) fail("bad rotation");
       this._rot = { ...o.rotation };
+      const a = (o.rotation.x * Math.PI) / 180;
+      const b = (o.rotation.y * Math.PI) / 180;
+      this._view = { x: -Math.sin(b) * Math.cos(a), y: -Math.sin(a), z: Math.cos(b) * Math.cos(a) };
     }
     if (o.dimension) this._dim = o.dimension.id;
   }
@@ -391,7 +394,7 @@ export class Ent {
       if (!["blendOutTime", "controller", "nextState", "players", "stopExpression"].includes(k)) fail(`bad playAnimation option ${k}`);
     }
     this._anims.push([name, now()]);
-    H.played.push([this.id, name, now()]);
+    H.played.push([this.id, name, now(), opts.controller]);
   }
   getHeadLocation() {
     this._alive("getHeadLocation");

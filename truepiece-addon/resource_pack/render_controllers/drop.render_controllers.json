@@ -6,13 +6,15 @@
         "geometries": {
           "Array.geo": [
             "Geometry.fruit_seiryu",
-            "Geometry.fruit_hito"
+            "Geometry.fruit_hito",
+            "Geometry.fruit_nika"
           ]
         },
         "textures": {
           "Array.tex": [
             "Texture.fruit_seiryu",
-            "Texture.fruit_hito"
+            "Texture.fruit_hito",
+            "Texture.fruit_nika"
           ]
         }
       },

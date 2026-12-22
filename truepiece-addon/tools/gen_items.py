@@ -2,10 +2,11 @@
 import math
 import random
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import fruit_model as FM
-from tp_kit import BP, ITEM_FORMAT, RP, mix, save, wjson
+import gen_nika as GN
+from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
 S = 128
 ICONS = RP / "textures" / "items" / "truepiece"
@@ -13,6 +14,7 @@ ICONS = RP / "textures" / "items" / "truepiece"
 FRUITS = {
     "fruit_seiryu": ("§bUo Uo no Mi§r\n§3Model: Seiryu\n§8Mythical Zoan · Devil Fruit", "seiryu"),
     "fruit_hito": ("§dHito Hito no Mi§r\n§5Model: Human\n§8Zoan · Devil Fruit", "hito"),
+    "fruit_nika": ("§fHito Hito no Mi§r\n§eModel: Nika\n§8Mythical Zoan · Devil Fruit", "nika"),
 }
 
 MOVES = {
@@ -47,6 +49,20 @@ MOVES = {
     "monster_smash": ("§6Monster Smash", "Monster Point · Slam the ground with both fists"),
     "monster_roar": ("§cMonster Roar", "Monster Point · A roar that blasts foes back"),
     "monster_rampage": ("§4Rampage", "Monster Point · Swing wildly at everything ahead"),
+    "nika_pistol": ("§6Gomu Gomu no Pistol", "Stretch your arm into a long-range punch"),
+    "nika_gatling": ("§eGomu Gomu no Gatling", "A storm of stretching punches"),
+    "nika_rocket": ("§bGomu Gomu no Rocket", "Grab something far away and slingshot to it"),
+    "nika_bazooka": ("§cGomu Gomu no Bazooka", "A double palm strike that blasts foes away"),
+    "nika_gear2": ("§dGear Second", "Pump your blood for speed and power for 40 seconds"),
+    "nika_elephant": ("§4Gear Third: Elephant Gun", "Blow up a giant arm and bring it crashing down"),
+    "nika_gear4": ("§cGear Fourth: Boundman", "Coat your inflated body in haki and bounce"),
+    "nika_gear5": ("§fGear Fifth", "Awaken the Sun God and fight with rubber freedom"),
+    "bound_kong": ("§cKong Gun", "Boundman · A compressed haki fist that blasts out"),
+    "bound_culverin": ("§4Culverin", "Boundman · A haki fist that chases its target"),
+    "bound_leo": ("§6Leo Bazooka", "Boundman · A twin palm strike of hardened haki"),
+    "nika_bajrang": ("§eBajrang Gun", "Gear Fifth · Grow a giant fist and drive it through"),
+    "nika_thunder": ("§bThunder Grab", "Gear Fifth · Catch lightning and hurl it"),
+    "nika_toon": ("§fRubber World", "Gear Fifth · Turn the ground to rubber and bounce your foes"),
 }
 
 WEAR = {
@@ -54,6 +70,10 @@ WEAR = {
     "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9, "Hybrid Form"),
     "hito_antlers": ("§6Heavy Point Antlers", "slot.armor.head", 4, "Heavy Point"),
     "hito_fur": ("§6Heavy Point Fur", "slot.armor.chest", 9, "Heavy Point"),
+    "nika_bound_head": ("§cBoundman Head", "slot.armor.head", 4, "Gear Fourth"),
+    "nika_bound_body": ("§cBoundman Body", "slot.armor.chest", 9, "Gear Fourth"),
+    "nika_sun_head": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
+    "nika_sun_body": ("§fSun God Garb", "slot.armor.chest", 9, "Gear Fifth"),
 }
 
 NAVY = (16, 30, 58)
@@ -67,7 +87,7 @@ def canvas():
 
 
 def finish(img, outline=(10, 16, 30), size=32):
-    small = img.resize((size, size), Image.LANCZOS)
+    small = img.copy() if img.size == (size, size) else img.resize((size, size), Image.LANCZOS)
     px = small.load()
     for x in range(size):
         for y in range(size):
@@ -669,6 +689,382 @@ def icon_hito_fur():
     return img
 
 
+STM = (238, 238, 244)
+HKR = (204, 38, 46)
+SPARK = (255, 240, 150)
+DIGITS = {"2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"]}
+NIKA = {}
+
+
+def nika_parts():
+    if not NIKA:
+        ba = GN.bound_atlas()
+        NIKA["bound"] = (ba.img, GN.bound_head(ba), GN.bound_body(ba))
+        sa = GN.sun_atlas()
+        NIKA["sun"] = (sa.img, GN.sun_head(sa), GN.sun_body(sa))
+        NIKA["fx"] = GN.fx_atlases()
+    return NIKA
+
+
+def bones_of(g, hide=(), cut=()):
+    gone = set(cut)
+    out = []
+    for b in g.json()["minecraft:geometry"][0]["bones"]:
+        if b["name"] in gone or b.get("parent") in gone:
+            gone.add(b["name"])
+            out.append(dict(b, cubes=[]))
+        else:
+            out.append(dict(b, cubes=[]) if b["name"] in hide else b)
+    return out
+
+
+def inked(img, col=(14, 8, 16)):
+    solid = img.getchannel("A").point(lambda v: 255 if v > 100 else 0)
+    out = Image.new("RGBA", img.size, col + (0,))
+    out.putalpha(ImageChops.subtract(solid.filter(ImageFilter.MaxFilter(3)), solid))
+    body = img.copy()
+    body.putalpha(solid)
+    out.alpha_composite(body)
+    return out
+
+
+def unit(a):
+    n = math.sqrt(sum(v * v for v in a)) or 1
+    return tuple(v / n for v in a)
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def faces_of(bones, tex, pose=None):
+    px = tex.convert("RGBA").load()
+    tw, th = tex.size
+    xf = bone_transforms(bones, pose)
+    corners = ((0, 0), (1, 0), (1, 1), (0, 1))
+    out = []
+    for b in bones:
+        f = xf[b["name"]]
+        for c in b.get("cubes", []):
+            pts = cube_face_points(c)
+            for face, spec in c["uv"].items():
+                (u, v), (uw, vh) = spec["uv"], spec["uv_size"]
+                nu, nv = max(1, int(round(abs(uw)))), max(1, int(round(abs(vh))))
+                at = pts[face]
+                texels = []
+                for i in range(nu):
+                    for j in range(nv):
+                        tx, ty = int(u + (i + 0.5) * uw / nu), int(v + (j + 0.5) * vh / nv)
+                        if 0 <= tx < tw and 0 <= ty < th and px[tx, ty][3]:
+                            texels.append(([f(at((i + a) / nu, (j + e) / nv)) for a, e in corners], px[tx, ty]))
+                if texels:
+                    out.append(([f(at(a, e)) for a, e in corners], texels))
+    return out
+
+
+def edge_of(avg, edge):
+    if sum(avg) / 3 < 70:
+        return mix(avg, (176, 156, 210), 0.6)
+    return tuple(int(v * edge) for v in avg)
+
+
+def render_faces(faces, size, view, pad=0.0, edge=None, light=(-0.45, 0.85, -0.55)):
+    ss = 2 if edge else 1
+    fwd = unit(tuple(-v for v in view))
+    right = unit(cross((0, 1, 0), fwd))
+    up = cross(fwd, right)
+    lt = unit(light)
+    proj = []
+    for cs, texels in faces:
+        n = unit(cross(tuple(cs[1][i] - cs[0][i] for i in range(3)), tuple(cs[3][i] - cs[0][i] for i in range(3))))
+        to = lambda q: (dot(q, right), -dot(q, up), dot(q, fwd))
+        proj.append(([to(q) for q in cs], [([to(q) for q in quad], col) for quad, col in texels], n))
+    if not proj:
+        return Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    xs = [p[0] for cs, _, _ in proj for p in cs]
+    ys = [p[1] for cs, _, _ in proj for p in cs]
+    k = size * ss * (1 - 2 * pad) / (max(max(xs) - min(xs), max(ys) - min(ys)) or 1)
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    img = Image.new("RGBA", (size * ss, size * ss), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    at = lambda p: ((p[0] - cx) * k + size * ss / 2, (p[1] - cy) * k + size * ss / 2)
+    proj.sort(key=lambda t: -sum(p[2] for p in t[0]) / 4)
+    for cs, texels, n in proj:
+        lit = 0.55 + 0.45 * abs(dot(n, lt))
+        total = [0, 0, 0]
+        for quad, col in texels:
+            c = tuple(clamp(int(col[i] * lit * 1.1)) for i in range(3))
+            total = [t + v for t, v in zip(total, c)]
+            dr.polygon([at(p) for p in quad], fill=c + (255,))
+        if edge:
+            line = edge_of(tuple(int(t / len(texels)) for t in total), edge)
+            dr.line([at(p) for p in cs + [cs[0]]], fill=line + (255,), width=ss)
+    return img.resize((size, size), Image.LANCZOS) if ss > 1 else img
+
+
+def crisp(parts, size, view, pad=0.0, ink=True, edge=None):
+    faces = []
+    for g, tex, pose, hide, cut in parts:
+        faces += faces_of(bones_of(g, hide, cut), tex, pose)
+    img = render_faces(faces, size, view, pad, edge)
+    return inked(img) if ink else img
+
+
+def composed(base, art, at=(16, 16), over=None):
+    out = finish(base, None)
+    out.alpha_composite(art, (at[0] - art.width // 2, at[1] - art.height // 2))
+    if over:
+        out.alpha_composite(finish(over, None))
+    return out
+
+
+def layer():
+    img = canvas()
+    return img, ImageDraw.Draw(img)
+
+
+def limb(kind, skin, length, k=1.0, thick=1.0):
+    fx = nika_parts()["fx"][0][skin]
+    g = GN.Geo("geometry.icon", fx)
+    g.bone("root", None, (0, 0, 0))
+    g.bone("arm", "root", (0, 0, 0))
+    w = 4.2 * thick
+    if length > 0:
+        GN.bx(g, "arm", (-w / 2, -w / 2, -length), (w, w, length), {"south": "cuff", "east": "arm", "west": "arm",
+                                                                 "up": "arm", "down": "arm_dk"})
+    g.bone("hand", "root", (0, 0, 0))
+    sub = GN.Geo("geometry.icon_hand", fx)
+    sub.bone("h", None, (0, 0, 0))
+    (GN.fist_parts if kind == "fist" else GN.palm_parts)(sub, fx, "h")
+    for c in sub.by["h"]["cubes"]:
+        c = dict(c)
+        c["origin"] = [c["origin"][0] * k, c["origin"][1] * k, c["origin"][2] * k - length]
+        c["size"] = [v * k for v in c["size"]]
+        if "pivot" in c:
+            c["pivot"] = [c["pivot"][0] * k, c["pivot"][1] * k, c["pivot"][2] * k - length]
+        g.by["hand"]["cubes"].append(c)
+    return g, fx.img
+
+
+def draw_digit(d, ch, x, y, k, fill, shadow):
+    for dx, dy, c in ((k // 2 + 2, k // 2 + 2, shadow), (0, 0, fill)):
+        for row, line in enumerate(DIGITS[ch]):
+            for col, bit in enumerate(line):
+                if bit == "#":
+                    d.rectangle((x + col * k + dx, y + row * k + dy, x + col * k + k - 1 + dx, y + row * k + k - 1 + dy),
+                                fill=c + (255,))
+
+
+def draw_puff(d, cx, cy, r, col=STM, dark=(180, 180, 196)):
+    for dx, dy, k in ((-0.55, 0.15, 0.62), (0.55, 0.15, 0.62), (0, -0.25, 0.75), (0, 0.25, 0.7)):
+        d.ellipse((cx + dx * r - k * r, cy + dy * r - k * r + 2, cx + dx * r + k * r, cy + dy * r + k * r + 2), fill=dark + (255,))
+    for dx, dy, k in ((-0.55, 0.15, 0.6), (0.55, 0.15, 0.6), (0, -0.25, 0.72), (0, 0.25, 0.66)):
+        d.ellipse((cx + dx * r - k * r, cy + dy * r - k * r, cx + dx * r + k * r, cy + dy * r + k * r), fill=col + (255,))
+
+
+def draw_bolt(d, x0, y0, x1, y1, w, col=SPARK, n=4, seed=1):
+    rnd = random.Random(seed)
+    pts = [(x0, y0)]
+    for i in range(1, n):
+        t = i / n
+        off = (rnd.uniform(0.4, 1.0) * (1 if i % 2 else -1)) * w * 2.2
+        nx, ny = -(y1 - y0), x1 - x0
+        ln = math.hypot(nx, ny) or 1
+        pts.append((x0 + (x1 - x0) * t + nx / ln * off, y0 + (y1 - y0) * t + ny / ln * off))
+    pts.append((x1, y1))
+    d.line(pts, fill=(20, 12, 20, 255), width=w + 4, joint="curve")
+    d.line(pts, fill=col + (255,), width=w, joint="curve")
+
+
+def shock(d, cx, cy, radii, col=(255, 255, 255), w=5, start=200, end=340):
+    for r in radii:
+        d.arc((cx - r, cy - r, cx + r, cy + r), start, end, fill=col + (255,), width=w)
+
+
+def streaks(d, pts, col=(255, 236, 200), w=5):
+    for x0, y0, x1, y1 in pts:
+        d.line((x0, y0, x1, y1), fill=col + (255,), width=w)
+
+
+def thick(g, k):
+    for b in g.bones:
+        for c in b.get("cubes", []):
+            w = c["size"][0]
+            c["origin"] = [c["origin"][0] - (w * k - w) / 2, c["origin"][1] - (w * k - w) / 2, c["origin"][2]]
+            c["size"] = [w * k, w * k, c["size"][2]]
+    return g
+
+
+def icon_nika_pistol():
+    img, d = badge(rim=(232, 120, 60), core=(58, 28, 22))
+    streaks(d, ((18, 90, 46, 76), (26, 106, 54, 90), (34, 74, 54, 62)))
+    g, tex = limb("fist", "rubber", 12, 1.4)
+    art = crisp([(g, tex, {"root": {"rotation": [-32, 0, 0]}}, (), ())], 24, view=(-1.0, 0.3, -0.55), edge=0.58)
+    return composed(img, art, (16, 15))
+
+
+def icon_nika_gatling():
+    img, d = badge(rim=(240, 190, 60), core=(62, 42, 20))
+    for r in (44, 34):
+        d.ellipse((64 - r, 64 - r, 64 + r, 64 + r), outline=(255, 214, 120, 255), width=4)
+    parts = []
+    for x, y, ln in ((-8.5, 6.5, 2), (8.5, 7.0, 4), (-8.5, -7.0, 6), (8.5, -6.5, 3), (0.0, 0.0, 9)):
+        g, tex = limb("fist", "rubber", ln)
+        parts.append((g, tex, {"root": {"position": [x, y, 0]}}, (), ()))
+    return composed(img, crisp(parts, 25, view=(-0.55, 0.35, -1.0), edge=0.58), (16, 16))
+
+
+def icon_nika_rocket():
+    img, d = badge(rim=(80, 170, 230), core=(20, 40, 70))
+    d.polygon([(64, 30), (84, 58), (72, 58), (72, 104), (56, 104), (56, 58), (44, 58)], fill=(206, 236, 255, 255))
+    parts = []
+    for sd in (-1, 1):
+        g, tex = limb("palm", "rubber", 24, 1.2)
+        parts.append((g, tex, {"root": {"position": [sd * 2.5, -12, 0], "rotation": [-80, 0, -30 * sd]}}, (), ()))
+    return composed(img, crisp(parts, 26, view=(-0.1, 0.1, -1.0), edge=0.58), (16, 15))
+
+
+def icon_nika_bazooka():
+    img, d = badge(rim=(226, 70, 60), core=(56, 20, 20))
+    star = []
+    for i in range(20):
+        a = math.radians(i * 18)
+        r = 50 if i % 2 == 0 else 30
+        star.append((64 + math.cos(a) * r, 64 + math.sin(a) * r))
+    d.polygon(star, fill=(255, 196, 80, 255))
+    d.ellipse((44, 44, 84, 84), fill=(255, 236, 170, 255))
+    parts = []
+    for sd in (-1, 1):
+        g, tex = limb("palm", "rubber", 2)
+        parts.append((g, tex, {"root": {"position": [sd * 4.4, 0, 0], "rotation": [0, 0, -12 * sd]}}, (), ()))
+    return composed(img, crisp(parts, 20, view=(-0.15, 0.1, -1.0), edge=0.58), (16, 17))
+
+
+def icon_nika_gear2():
+    img, d = badge(rim=(244, 120, 160), core=(70, 24, 44))
+    radial(img, 64, 70, 40, (255, 150, 180), (190, 60, 100))
+    over, o = layer()
+    for x, y, r in ((38, 30, 12), (64, 22, 14), (90, 30, 12)):
+        draw_puff(o, x, y, r)
+    draw_digit(o, "2", 86, 76, 6, (255, 255, 255), (110, 20, 50))
+    g, tex = limb("fist", "rubber", 4, 1.2)
+    art = crisp([(g, tex, {"root": {"rotation": [-70, 0, 0]}}, (), ())], 18, view=(-0.6, 0.3, -1.0), edge=0.58)
+    return composed(img, art, (14, 18), over)
+
+
+def icon_nika_elephant():
+    img, d = badge(rim=(150, 40, 50), core=(120, 40, 30))
+    radial(img, 64, 64, 46, (255, 176, 90), (150, 46, 34))
+    over, o = layer()
+    streaks(o, ((24, 104, 40, 94), (104, 104, 88, 94), (64, 114, 64, 104)), (255, 236, 200), 5)
+    g, tex = limb("fist", "haki", 5, 2.0, 2.2)
+    art = crisp([(g, tex, {"root": {"rotation": [62, 0, 0]}}, (), ())], 24, view=(-0.6, 0.3, -1.0), edge=0.58)
+    return composed(img, art, (16, 14), over)
+
+
+def icon_nika_gear4():
+    img, d = badge(rim=(200, 40, 48), core=(46, 14, 20))
+    radial(img, 64, 64, 46, (220, 60, 60), (46, 14, 20))
+    tex, hg, _ = nika_parts()["bound"]
+    return composed(img, crisp([(hg, tex, None, (), ())], 25, view=(-0.35, 0.12, -1.0)), (16, 16))
+
+
+def icon_nika_gear5():
+    img, d = badge(rim=(246, 214, 120), core=(70, 60, 96))
+    for i in range(16):
+        a = math.radians(i * 22.5 + 11)
+        d.line((64 + math.cos(a) * 26, 64 + math.sin(a) * 26, 64 + math.cos(a) * 52, 64 + math.sin(a) * 52),
+               fill=(255, 226, 140, 255), width=6)
+    tex, hg, _ = nika_parts()["sun"]
+    return composed(img, crisp([(hg, tex, None, ("laugh",), ())], 25, view=(-0.35, 0.12, -1.0)), (16, 16))
+
+
+def icon_bound_kong():
+    img, d = badge(rim=(190, 30, 40), core=(40, 10, 14))
+    radial(img, 64, 64, 46, (255, 120, 70), (60, 12, 16))
+    shock(d, 64, 64, (42, 32), (255, 236, 220), 5, 0, 360)
+    g, tex = limb("fist", "haki", 3, 1.0, 1.3)
+    return composed(img, crisp([(g, tex, None, (), ())], 18, view=(-0.3, 0.25, -1.0), edge=0.58), (16, 16))
+
+
+def icon_bound_culverin():
+    img, d = badge(rim=(150, 20, 34), core=(36, 8, 12))
+    radial(img, 64, 64, 46, (240, 110, 70), (60, 12, 16))
+    trail = [(22, 106), (42, 90), (36, 66), (56, 52), (78, 50)]
+    d.line(trail, fill=(16, 10, 14, 255), width=18, joint="curve")
+    d.line(trail, fill=(110, 90, 130, 255), width=8, joint="curve")
+    g, tex = limb("fist", "haki", 3, 1.3, 1.2)
+    art = crisp([(g, tex, {"root": {"rotation": [-14, 0, 0]}}, (), ())], 17, view=(-1.0, 0.35, -0.75), edge=0.58)
+    return composed(img, art, (21, 12))
+
+
+def icon_bound_leo():
+    img, d = badge(rim=(230, 120, 40), core=(48, 18, 12))
+    radial(img, 64, 64, 46, (255, 230, 140), (210, 90, 30))
+    parts = []
+    for sd in (-1, 1):
+        g, tex = limb("palm", "haki", 2)
+        parts.append((g, tex, {"root": {"position": [sd * 4.4, 0, 0], "rotation": [0, 0, -12 * sd]}}, (), ()))
+    return composed(img, crisp(parts, 22, view=(-0.15, 0.1, -1.0), edge=0.58), (16, 17))
+
+
+def icon_nika_bajrang():
+    img, d = badge(rim=(250, 210, 100), core=(54, 34, 90))
+    radial(img, 64, 64, 46, (140, 90, 200), (40, 24, 70))
+    over, o = layer()
+    for i, (x0, y0, x1, y1) in enumerate(((16, 30, 38, 46), (116, 26, 94, 42), (114, 102, 92, 86), (14, 98, 36, 84))):
+        draw_bolt(o, x0, y0, x1, y1, 5, SPARK, 3, i)
+    g, tex = limb("fist", "nika", 2, 2.2, 2.0)
+    return composed(img, crisp([(g, tex, None, (), ())], 22, view=(-0.5, 0.3, -1.0), edge=0.58), (16, 16), over)
+
+
+def icon_nika_thunder():
+    img, d = badge(rim=(110, 170, 255), core=(18, 26, 60))
+    radial(img, 64, 64, 40, (120, 170, 255), (18, 26, 60))
+    _, _, bolt = nika_parts()["fx"]
+    g = thick(GN.thunder_geo(bolt), 1.9)
+    art = crisp([(g, bolt.img, {"root": {"rotation": [0, 55, 0]}}, (), ())], 26, view=(0.2, 1.0, 0.02))
+    return composed(img, art, (16, 16))
+
+
+def icon_nika_toon():
+    img, d = badge(rim=(236, 236, 250), core=(52, 56, 90))
+    radial(img, 64, 64, 46, (120, 130, 200), (40, 44, 80))
+    for i, (w, h, y) in enumerate(((92, 30, 88), (64, 20, 84), (36, 11, 80))):
+        box = (64 - w / 2, y - h / 2, 64 + w / 2, y + h / 2)
+        d.ellipse((box[0] - 4, box[1] - 4, box[2] + 4, box[3] + 6), fill=(14, 8, 16, 255))
+        d.ellipse(box, fill=(255, 255, 255, 255) if i % 2 == 0 else (196, 204, 240, 255))
+    d.ellipse((46, 22, 82, 58), fill=(14, 8, 16, 255))
+    d.ellipse((50, 26, 78, 54), fill=(255, 255, 255, 255))
+    d.ellipse((55, 31, 67, 43), fill=(226, 232, 255, 255))
+    for x0, y0, x1, y1 in ((30, 44, 38, 54), (98, 44, 90, 54), (64, 8, 64, 16)):
+        d.line((x0, y0, x1, y1), fill=(255, 255, 255, 255), width=5)
+    return img
+
+def icon_nika_bound_head():
+    tex, hg, _ = nika_parts()["bound"]
+    return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+
+
+def icon_nika_bound_body():
+    tex, _, bg = nika_parts()["bound"]
+    return crisp([(bg, tex, None, (), ("steam", "rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
+def icon_nika_sun_head():
+    tex, hg, _ = nika_parts()["sun"]
+    return crisp([(hg, tex, None, ("laugh",), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+
+
+def icon_nika_sun_body():
+    tex, _, bg = nika_parts()["sun"]
+    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "halo"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
 FONT = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
@@ -735,6 +1131,13 @@ DRAW = {
     "walk_toss": icon_walk_toss, "hito_antlers": icon_hito_antlers, "hito_fur": icon_hito_fur,
     "hito_monster": icon_hito_monster, "monster_smash": icon_monster_smash, "monster_roar": icon_monster_roar,
     "monster_rampage": icon_monster_rampage,
+    "fruit_nika": lambda: FM.icon("fruit_nika"), "nika_pistol": icon_nika_pistol, "nika_gatling": icon_nika_gatling,
+    "nika_rocket": icon_nika_rocket, "nika_bazooka": icon_nika_bazooka, "nika_gear2": icon_nika_gear2,
+    "nika_elephant": icon_nika_elephant, "nika_gear4": icon_nika_gear4, "nika_gear5": icon_nika_gear5,
+    "bound_kong": icon_bound_kong, "bound_culverin": icon_bound_culverin, "bound_leo": icon_bound_leo,
+    "nika_bajrang": icon_nika_bajrang, "nika_thunder": icon_nika_thunder, "nika_toon": icon_nika_toon,
+    "nika_bound_head": icon_nika_bound_head, "nika_bound_body": icon_nika_bound_body,
+    "nika_sun_head": icon_nika_sun_head, "nika_sun_body": icon_nika_sun_body,
 }
 
 
@@ -821,7 +1224,8 @@ def main():
     lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
-            "entity.truepiece:monster.name=Monster"]
+            "entity.truepiece:monster.name=Monster", "entity.truepiece:toon.name=Rubber Ground",
+            "entity.truepiece:thunder.name=Thunder"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

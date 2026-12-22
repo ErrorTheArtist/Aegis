@@ -102,6 +102,21 @@ export const EntityDamageCause = Object.fromEntries(
   ].map((k) => [k, k]),
 );
 
+export const EasingType = Object.fromEntries(
+  [
+    "InBack", "InBounce", "InCirc", "InCubic", "InElastic", "InExpo", "InOutBack", "InOutBounce", "InOutCirc", "InOutCubic",
+    "InOutElastic", "InOutExpo", "InOutQuad", "InOutQuart", "InOutQuint", "InOutSine", "InQuad", "InQuart", "InQuint", "InSine",
+    "Linear", "OutBack", "OutBounce", "OutCirc", "OutCubic", "OutElastic", "OutExpo", "OutQuad", "OutQuart", "OutQuint",
+    "OutSine", "Spring",
+  ].map((k) => [k, k]),
+);
+export const HudVisibility = { Hide: 0, Reset: 1 };
+export const InputPermissionCategory = {
+  Camera: 1, Movement: 2, LateralMovement: 4, Sneak: 5, Jump: 6, Mount: 7, Dismount: 8, MoveForward: 9, MoveBackward: 10,
+  MoveLeft: 11, MoveRight: 12,
+};
+export const CameraShakeType = { Positional: "Positional", Rotational: "Rotational" };
+
 export class ItemStack {
   constructor(typeId, amount = 1) {
     const id = typeId.includes(":") ? typeId : `minecraft:${typeId}`;

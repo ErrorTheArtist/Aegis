@@ -1,6 +1,19 @@
-import { system, world, __subs, __guard, __checkValue, __wprops, GameMode, ItemStack } from "@minecraft/server";
+import {
+  system,
+  world,
+  __subs,
+  __guard,
+  __checkValue,
+  __wprops,
+  CameraShakeType,
+  EasingType,
+  GameMode,
+  HudVisibility,
+  InputPermissionCategory,
+  ItemStack,
+} from "@minecraft/server";
 import { answers, shown } from "@minecraft/server-ui";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join as pjoin } from "node:path";
 
 export const ROOT = process.env.TP_ROOT;
@@ -73,6 +86,18 @@ export const SOUNDS = new Set([
   "random.anvil_land", "random.eat", "random.burp", "mob.polarbear.warning", "armor.equip_leather", "block.bell.hit",
   "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar", "random.bow", "mob.warden.heartbeat", "note.bd",
 ]);
+export const OWN_SOUNDS = new Set();
+const SOUND_DEFS = pjoin(RP, "sounds", "sound_definitions.json");
+if (existsSync(SOUND_DEFS)) {
+  for (const [k, d] of Object.entries(readJson(SOUND_DEFS).sound_definitions ?? {})) {
+    for (const s of d.sounds ?? []) {
+      const name = typeof s === "string" ? s : s.name;
+      if (![".ogg", ".wav", ".fsb"].some((x) => existsSync(pjoin(RP, name + x)))) fail(`sound ${k} has no file ${name}`);
+    }
+    OWN_SOUNDS.add(k);
+    SOUNDS.add(k);
+  }
+}
 export const EFFECTS = new Set([
   "speed", "slowness", "haste", "mining_fatigue", "strength", "instant_health", "instant_damage", "jump_boost", "nausea",
   "regeneration", "resistance", "fire_resistance", "water_breathing", "invisibility", "blindness", "night_vision", "hunger",
@@ -478,15 +503,103 @@ export class PlayerEnt extends Ent {
     this._inv = new Container(36);
     this._equip = {};
     const self = this;
+    this._hud = "shown";
+    this._titles = [];
+    this._perm = {};
+    this._cam = [];
+    this._music = [];
+    this._heard = [];
     this.onScreenDisplay = {
       setActionBar(t) {
         __guard("setActionBar");
         self._bars.push(String(t));
       },
-      setTitle(t) {
+      setTitle(t, o) {
+        __guard("setTitle");
+        if (o !== undefined) {
+          for (const k of ["fadeInDuration", "stayDuration", "fadeOutDuration"]) {
+            if (!Number.isInteger(o[k]) || o[k] < 0) fail(`setTitle ${k} must be whole ticks, got ${o[k]}`);
+          }
+          for (const k of Object.keys(o)) {
+            if (!["fadeInDuration", "stayDuration", "fadeOutDuration", "subtitle"].includes(k)) fail(`bad setTitle option ${k}`);
+          }
+        }
+        self._titles.push([String(t), now()]);
         self._bars.push(`TITLE ${t}`);
       },
+      setHudVisibility(v) {
+        __guard("setHudVisibility");
+        if (!Object.values(HudVisibility).includes(v)) fail(`bad hud visibility ${v}`);
+        self._hud = v === HudVisibility.Hide ? "hidden" : "shown";
+      },
     };
+    this.inputPermissions = {
+      setPermissionCategory(c, on) {
+        __guard("setPermissionCategory");
+        if (!Object.values(InputPermissionCategory).includes(c)) fail(`bad input category ${c}`);
+        if (typeof on !== "boolean") fail("input permission must be a boolean");
+        self._perm[c] = on;
+      },
+      isPermissionCategoryEnabled(c) {
+        return self._perm[c] !== false;
+      },
+    };
+    const vec = (v, what) => {
+      if (!finite(v)) fail(`bad camera ${what}`);
+    };
+    this.camera = {
+      isValid: true,
+      setCamera(preset, o = {}) {
+        __guard("setCamera");
+        if (preset !== "minecraft:free") fail(`unexpected camera preset ${preset}`);
+        vec(o.location, "location");
+        vec(o.facingLocation, "facingLocation");
+        if (o.easeOptions) {
+          const e = o.easeOptions;
+          if (!(e.easeTime > 0 && e.easeTime <= 60)) fail(`bad ease time ${e.easeTime}`);
+          if (!Object.values(EasingType).includes(e.easeType)) fail(`bad ease type ${e.easeType}`);
+        }
+        self._cam.push({ t: now(), at: { ...o.location }, look: { ...o.facingLocation }, ease: o.easeOptions?.easeTime ?? 0 });
+      },
+      fade(o) {
+        __guard("fade");
+        const f = o?.fadeTime;
+        for (const k of ["fadeInTime", "holdTime", "fadeOutTime"]) {
+          if (!(f && f[k] >= 0 && f[k] <= 10)) fail(`bad fade ${k}`);
+        }
+        const c = o.fadeColor;
+        for (const k of ["red", "green", "blue"]) if (!(c && c[k] >= 0 && c[k] <= 1)) fail(`bad fade colour ${k}`);
+        self._cam.push({ t: now(), fade: { ...f } });
+      },
+      addShake(o) {
+        __guard("addShake");
+        if (!(o.duration > 0) || !(o.intensity > 0 && o.intensity <= 4)) fail(`bad shake ${JSON.stringify(o)}`);
+        if (!Object.values(CameraShakeType).includes(o.type)) fail(`bad shake type ${o.type}`);
+        self._cam.push({ t: now(), shake: o.intensity });
+      },
+      stopShaking() {},
+      clear() {
+        __guard("camera.clear");
+        self._cam.push({ t: now(), clear: true });
+      },
+    };
+  }
+  playSound(id, o = {}) {
+    __guard("playSound");
+    if (!SOUNDS.has(id)) fail(`unknown sound ${id}`);
+    for (const k of Object.keys(o)) if (!["location", "pitch", "volume"].includes(k)) fail(`bad playSound option ${k}`);
+    if (o.location && !finite(o.location)) fail(`bad sound location for ${id}`);
+    this._heard.push([id, now()]);
+  }
+  playMusic(id, o = {}) {
+    __guard("playMusic");
+    if (!OWN_SOUNDS.has(id)) fail(`unknown music track ${id}`);
+    for (const k of Object.keys(o)) if (!["fade", "loop", "volume"].includes(k)) fail(`bad playMusic option ${k}`);
+    this._music.push([id, now()]);
+  }
+  stopMusic() {
+    __guard("stopMusic");
+    this._music.push(["stop", now()]);
   }
   _immune(cause) {
     return (this._mode === GameMode.Creative || this._mode === GameMode.Spectator) && cause !== "void";

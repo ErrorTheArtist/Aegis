@@ -24,6 +24,18 @@ export const MOVES = {};
 const BY_ITEM = {};
 export const powerMods = [];
 export const cooldownMods = [];
+export const castBlocks = [];
+export const keepForm = [];
+
+export function blocked(p) {
+  for (const b of castBlocks) {
+    try {
+      const why = b(p);
+      if (why) return why;
+    } catch {}
+  }
+  return "";
+}
 export const MAX_LEVEL = 100;
 
 export function registerFruit(def) {
@@ -297,6 +309,11 @@ export function context(p) {
 export function cast(p, id) {
   const m = MOVES[id];
   if (!m) return false;
+  const why = blocked(p);
+  if (why) {
+    say(p, why);
+    return false;
+  }
   if (fruitOf(p) !== m.fruit) {
     say(p, "§cThat power isn't yours.");
     syncSkills(p);
@@ -366,10 +383,11 @@ world.afterEvents.itemCompleteUse.subscribe(({ source: p, itemStack }) => {
   grantFruit(p, fid);
 });
 
-export const menuHooks = { open: undefined };
+export const menuHooks = { open: undefined, extra: [] };
 
 world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (!isPlayer(p) || !itemStack?.hasTag(MOVE_TAG)) return;
+  if (blocked(p)) return;
   if (p.isSneaking && menuHooks.open) {
     menuHooks.open(p);
     return;
@@ -445,7 +463,7 @@ system.runInterval(() => {
   }
   if (beat % 10 === 0) {
     for (const p of world.getAllPlayers()) {
-      if (!formOf(p)) stripFormItems(p);
+      if (!formOf(p) && !keepForm.some((k) => k(p))) stripFormItems(p);
       syncSkills(p);
     }
     for (const [id, h] of lastHit) if (now - h.tick > 200) lastHit.delete(id);

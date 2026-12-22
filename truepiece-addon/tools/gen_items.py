@@ -74,6 +74,9 @@ WEAR = {
     "nika_bound_body": ("§cBoundman Body", "slot.armor.chest", 9, "Gear Fourth"),
     "nika_sun_head": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
     "nika_sun_body": ("§fSun God Garb", "slot.armor.chest", 9, "Gear Fifth"),
+    "nika_sun_sleep": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
+    "nika_sun_grin": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
+    "nika_sun_laugh": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
 }
 
 NAVY = (16, 30, 58)
@@ -980,7 +983,7 @@ def icon_nika_gear5():
         d.line((64 + math.cos(a) * 26, 64 + math.sin(a) * 26, 64 + math.cos(a) * 52, 64 + math.sin(a) * 52),
                fill=(255, 226, 140, 255), width=6)
     tex, hg, _ = nika_parts()["sun"]
-    return composed(img, crisp([(hg, tex, None, ("laugh",), ())], 25, view=(-0.35, 0.12, -1.0)), (16, 16))
+    return composed(img, crisp([(hg, tex, None, ("laugh", "sleep"), ())], 25, view=(-0.35, 0.12, -1.0)), (16, 16))
 
 
 def icon_bound_kong():
@@ -1055,9 +1058,10 @@ def icon_nika_bound_body():
     return crisp([(bg, tex, None, (), ("steam", "rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
-def icon_nika_sun_head():
+def icon_nika_sun_head(mood="grin"):
     tex, hg, _ = nika_parts()["sun"]
-    return crisp([(hg, tex, None, ("laugh",), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+    hide = tuple(b for b in ("laugh", "sleep") if b != mood)
+    return crisp([(hg, tex, None, hide, ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
 
 
 def icon_nika_sun_body():
@@ -1138,6 +1142,7 @@ DRAW = {
     "nika_bajrang": icon_nika_bajrang, "nika_thunder": icon_nika_thunder, "nika_toon": icon_nika_toon,
     "nika_bound_head": icon_nika_bound_head, "nika_bound_body": icon_nika_bound_body,
     "nika_sun_head": icon_nika_sun_head, "nika_sun_body": icon_nika_sun_body,
+    **{f"nika_sun_{mood}": (lambda mood=mood: icon_nika_sun_head(mood)) for mood in ("sleep", "grin", "laugh")},
 }
 
 

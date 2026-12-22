@@ -16,8 +16,10 @@ import {
   sound,
   sub,
   task,
+  tell,
   valid,
 } from "./core.js";
+import { awaken, awoken, cutscenesFor, quietRise, whyNot } from "./awakening.js";
 import { cooldownMods, endForm, formOf, fruitOf, powerMods, registerFruit } from "./fruits.js";
 import { UP, cone, feet, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { REACH } from "./nika_reach.js";
@@ -26,6 +28,7 @@ const pumps = new Map();
 const busy = new Map();
 const stanced = new Map();
 const started = new Map();
+const hinted = new Set();
 const RAD = Math.PI / 180;
 const PUMP_TICKS = 800;
 const EXHAUST_TICKS = 300;
@@ -545,11 +548,16 @@ function gearForm(form, label, power, exitCooldown, rise, hello) {
     power,
     exitCooldown,
     enter(p) {
+      if (form === "sun" && !awoken(p) && cutscenesFor(p)) {
+        if (!whyNot(p) && awaken(p)) return false;
+        if (!hinted.has(p.id)) tell(p, "§7Your Gear Fifth awakening plays when you use it standing still on open, flat ground.");
+        hinted.add(p.id);
+      }
       if (!wear(p, GEAR[form])) return false;
       endPump(p);
       started.set(p.id, system.currentTick);
       buffs(p, form);
-      rise(p);
+      if (!(form === "sun" && quietRise(p))) rise(p);
       say(p, hello);
       return true;
     },

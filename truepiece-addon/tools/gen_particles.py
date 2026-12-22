@@ -338,12 +338,84 @@ def nika_particles():
         **bill([f"(0.9 + math.min(1, {AGE} * 4) * 0.6) * {SIZE}"] * 2, 64, 64), **grad(POW)})
 
 
+WISP = {"0.0": "#00FFFFFF", "0.12": "#F0FFFFFF", "0.7": "#B0F2F4FA", "1.0": "#00E6EAF4"}
+TWINKLE = {"0.0": "#00FFFFFF", "0.3": "#FFFFF6D8", "1.0": "#00FFE090"}
+MOONC = (246, 240, 214)
+
+
+def moon_texture():
+    n = 64
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    px = img.load()
+    craters = [(-0.32, -0.18, 0.2), (0.25, 0.22, 0.16), (0.12, -0.4, 0.1), (-0.15, 0.42, 0.12), (0.42, -0.1, 0.08)]
+    for x in range(n):
+        for y in range(n):
+            u, v = (x + 0.5) / n * 2 - 1, (y + 0.5) / n * 2 - 1
+            r = math.hypot(u, v)
+            if r <= 0.8:
+                k = 1.0 - 0.1 * NOISE[x % 32][y % 32]
+                for cx, cy, cr in craters:
+                    d = math.hypot(u - cx, v - cy) / cr
+                    if d < 1:
+                        k -= 0.12 * (1 - d * d)
+                k *= 1 - 0.18 * max(0.0, r - 0.55) / 0.25
+                px[x, y] = tuple(int(c * k) for c in MOONC) + (255,)
+            elif r < 1:
+                a = (1 - (r - 0.8) / 0.2) ** 2 * 0.55
+                px[x, y] = MOONC + (int(a * 255),)
+    save(img, TEX / "moon.png")
+
+
+def awakening_particles():
+    effect("wisp", "puff", "particles_blend", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": 16, "max_particles": 60},
+        "minecraft:emitter_lifetime_once": {"active_time": "variable.time > 0 ? variable.time : 3"},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": 2.6},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_parametric": {"relative_position": [
+            "math.sin(v.particle_age * 150 + v.emitter_random_1 * 360) * (0.12 + v.particle_age * 0.22)",
+            "v.particle_age * (1.0 + v.emitter_random_2 * 0.5)",
+            "math.cos(v.particle_age * 115 + v.emitter_random_3 * 360) * (0.1 + v.particle_age * 0.18)"]},
+        **bill([f"(0.24 - {AGE} * 0.12) * {SIZE}"] * 2, 32, 32), **grad(WISP)})
+    effect("haki", "bolt", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": "variable.count > 0 ? variable.count : 4"},
+        "minecraft:emitter_shape_sphere": {"radius": f"1.1 * {SIZE}"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.12, 0.24)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)"},
+        **bill([f"(0.35 + v.particle_random_1 * 0.3) * {SIZE}", f"(1.5 + v.particle_random_2 * 1.2) * {SIZE}"], 32, 128),
+        "minecraft:particle_appearance_tinting": {"color": [
+            "variable.gold > 0 ? 1.0 : 0.92", "variable.gold > 0 ? 0.8 : 0.08", "variable.gold > 0 ? 0.22 : 0.1",
+            "math.random(0, 1) > 0.3 ? 1 : 0.4"]}})
+    effect("moon", "moon", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": 1},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.time > 0 ? variable.time : 10"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {},
+        **bill([SIZE] * 2, 64, 64),
+        "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, "math.clamp(v.particle_age * 2, 0, 1) * "
+                                                            "math.clamp((v.particle_lifetime - v.particle_age) * 2, 0, 1)"]}})
+    effect("twinkle", "spark", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(10 * {SIZE}, 4, 24)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.9 * {SIZE}"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.4, 0.8)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 0.3, 0]},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 90)", "rotation_rate": 90},
+        **bill([f"0.16 * math.sin({AGE} * 180)"] * 2, 16, 16), **grad(TWINKLE)})
+
+
 def main():
     textures()
     pow_texture()
     particles()
     hito_particles()
     nika_particles()
+    moon_texture()
+    awakening_particles()
     print("particles written")
 
 

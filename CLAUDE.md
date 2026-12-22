@@ -499,10 +499,12 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
   - Before-event and command callbacks run in restricted mode: do world changes in `system.run`.
 - The manifests credit errorlegend. Bump the version in **both** manifests, and the BP's dependency on the RP.
 
-## Generators (`truepiece-addon/tools/`, run from `tools/`, Pillow only)
+## Generators (`truepiece-addon/tools/`, run from `tools/`)
+
+Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_particles.py`, `gen_anims.py`,
-`gen_items.py`, `gen_drops.py`.
+`gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`.
 
 | File | Makes |
 |---|---|
@@ -512,10 +514,15 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
+| `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
+| `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. Its animation sampler evaluates Molang, stacks several animations and applies bone scale |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
+two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
+applies bone scale |
 | `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
 
 ## How the items look
@@ -669,6 +676,44 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
   - Both Gears come from `gearForm()`: `setting("gear_time")` with a countdown, buffs refreshed every 2 s, and Weakness
     II and Slowness II for 15 s when they end by toggle, time or the sea.
 
+## The Gear Fifth awakening (`gen_awakening.py`, `gen_sounds.py`, `cinematic.js`, `awakening.js`)
+
+- **What it is:** the first time a player turns on Gear Fifth, a 121 s cutscene plays instead (part one 0–89.5 s, part
+  two after `SPLIT`). It follows the shot cuts and beats of a reference edit the user sent (`BEATS`, `DROP`, the cut
+  times). Its music is an original score: **never ship the anime's audio or frames.** Reference frames used to check
+  the framing stay in the scratchpad.
+- **The film is data** (`gen_awakening.py` → `awakening_shots.js`), time-sorted lists: `moves` (teleports), `shots`
+  (camera cuts, with an optional eased move `to` over `ease` s, `lin` for linear), `fades`, `titles`, `poses`, `gear`
+  (the head's mood, then the coat), `fx`, `shakes` and `sounds` (heard only by other players nearby).
+  - Points are `(f, r, h)` in blocks from where the player stood: forward, right, up, facing the yaw `pickYaw` chose.
+  - A fourth value adds how far the walker has walked by then (`W(t, p)`), but only when the walk's path is clear
+    (`walkable`); otherwise the player marches on the spot (`still`).
+- **Culling:** Bedrock may skip drawing an entity whose origin is off screen, so the model must stay near the
+  player's real position. The lying poses carry `fwd = LIE_SHIFT` (0.85 blocks) and the player is teleported 0.85
+  blocks back while lying; the walk teleports the player to the walker's spot at every cut.
+- **The engine (`cinematic.js`):** `playFilm(p, film, hooks)`.
+  - Time is `max(ticks, wall clock)`, so the film stays on the music even when the server lags.
+  - At most one camera command a tick: a cut, then its eased move on the next tick. Camera spots are ray-checked from
+    what they look at and pulled in front of walls.
+  - It locks the camera, movement, jumping and mounting, but not sneaking: a fresh sneak after the first second skips.
+    It hides the HUD and cancels damage.
+  - The score plays with `playSound` (category `ui`, 2D, streamed) after `stopMusic()`. A skip or a death stops it
+    with `stopsound`.
+  - `release()` undoes everything. A player who dies is released at once (their armour stays in their inventory).
+    One who leaves or sits through a `/reload` is released when the script next sees them (the `film` player property
+    survives), and `onFilmLost` hooks put their armour back on.
+- **Poses** are the player animations `g5_*` from `gen_anims.py` on the controller `truepiece_cine` (overlays such as
+  the heartbeat on `truepiece_cine2`). Their heads are written in the entity's frame, so they don't follow the look.
+- **Gear:** the head's moods are their own items, `truepiece:nika_sun_sleep`, `_grin` and `_laugh` (one geometry; the
+  mood animation shows the sleeping or laughing face plate).
+- **`awakening.js`:** `whyNot(p)` (on the ground, out of water, no form, not riding, room in the inventory, a yaw with
+  room to lie down behind), `awaken(p, replay)`, and the fruit menu's rows (`menuHooks.extra`: watch again, switch
+  off). `fruits.js` asks `castBlocks` before any skill and `keepForm` before taking form pieces away. When it ends,
+  Gear Fifth starts without its usual rise (`quietRise`).
+- **Switches:** the world setting `cutscenes`, the player property `cine_off`. `awoken_sun` marks it seen.
+- **Check every change:** `python3 preview.py cine -o board.png`, then `tests/run.sh` (`test10_awakening` plays the
+  whole film in the mock). After changing the timing, re-run `gen_sounds.py` so the music still lands on it.
+
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
 - **`core.js`:**
@@ -711,8 +756,9 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika). New vanilla sounds go in
-  the harness's `SOUNDS`.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene). New vanilla sounds go in the harness's `SOUNDS`; the
+  pack's own sounds are read from `sound_definitions.json`. Tests that turn on Gear Fifth for other reasons switch the
+  `cutscenes` setting off.
 - The mock behaves like the game where mistakes hide:
   - restricted before-events and commands;
   - the 10-tick hurt window, simple gravity and ground;

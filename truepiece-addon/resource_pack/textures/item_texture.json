@@ -169,6 +169,15 @@
     },
     "truepiece_nika_sun_body": {
       "textures": "textures/items/truepiece/nika_sun_body"
+    },
+    "truepiece_nika_sun_sleep": {
+      "textures": "textures/items/truepiece/nika_sun_sleep"
+    },
+    "truepiece_nika_sun_grin": {
+      "textures": "textures/items/truepiece/nika_sun_grin"
+    },
+    "truepiece_nika_sun_laugh": {
+      "textures": "textures/items/truepiece/nika_sun_laugh"
     }
   }
 }

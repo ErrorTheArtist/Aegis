@@ -109,6 +109,7 @@ const settings = {
   lose_on_death: { label: "Lose your fruit when you die", def: false },
   sea_weakness: { label: "The sea drains fruit users", def: true },
   fruit_pvp: { label: "Fruit moves can hurt players", def: true },
+  cutscenes: { label: "Play the Gear Fifth awakening cutscene", def: true },
 };
 
 export const SETTINGS = settings;

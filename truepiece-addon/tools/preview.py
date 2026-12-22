@@ -79,7 +79,13 @@ def bound_xforms(model, anim, t, bound=None, env=None):
             loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             q2 = (loc[0] + piv[0] + off[0], loc[1] + piv[1] + off[1], loc[2] + piv[2] + off[2])
             return par(q2) if par else q2
-        xf[b["name"]] = f
+
+        def g(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
+            loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
+            base = (piv[0] + off[0], piv[1] + off[1], piv[2] + off[2])
+            base = par(base) if par else base
+            return (base[0] + loc[0], base[1] + loc[1], base[2] + loc[2])
+        xf[b["name"]] = g if ch.get("entity") else f
     return xf
 
 
@@ -213,6 +219,7 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
         "sun": ("sun_head", "sun_body", "nika_sun", "animation.truepiece.player.gear5",
                 [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)])}
 FRUIT_OF = {"bound": "nika", "sun": "nika"}
+PLATES = ("laugh", "sleep")
 
 
 def gear_models(fruit):
@@ -269,8 +276,7 @@ def hybrid_job(job):
     fs = zfaces(body, xf, pl)
     for g in gear_models(fruit):
         g.scale = body.scale
-        if "laugh" not in name:
-            g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
+        g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in name else b for b in g.bones]
         fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
     if name.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
@@ -496,7 +502,7 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
 
 MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
           "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x)),
-          "_pow": lambda a, b: math.pow(a, b)}
+          "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b)}
 
 
 class Env(dict):
@@ -509,7 +515,7 @@ def molang(expr, env):
         return float(expr)
     py = str(expr)
     for k, v in (("math.sin(", "_sin("), ("math.cos(", "_cos("), ("math.max(", "max("), ("math.min(", "min("),
-                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("q.life_time", "_lt"),
+                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("math.mod(", "_mod("), ("q.life_time", "_lt"),
                  ("q.anim_time", "_at"), ("q.target_x_rotation", "_tx"), ("q.target_y_rotation", "_ty")):
         py = py.replace(k, v)
     py = re.sub(r"\bthis\b", "_this", py)
@@ -556,6 +562,8 @@ def anim_pose(anims, env=None):
         w = molang(anim["blend_weight"], e) if "blend_weight" in anim else 1.0
         for bone, chs in anim.get("bones", {}).items():
             acc = pose.setdefault(bone, {"rotation": [0.0] * 3, "position": [0.0] * 3, "scale": [1.0] * 3})
+            if chs.get("relative_to", {}).get("rotation") == "entity" and w > 0:
+                acc["entity"] = True
             for name in ("rotation", "position", "scale"):
                 if name not in chs:
                     continue
@@ -683,8 +691,8 @@ def anim_job(job):
     if fruit:
         for g in gear_models(fruit):
             g.scale = body.scale
-            if not label.startswith("gear5"):
-                g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
+            shown = ("laugh",) if label.startswith("gear5") else ()
+            g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in shown else b for b in g.bones]
             fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
     c = CP.Camera(cam[0], cam[1], 260, 260, 55)
     return zrender(c, fs), label
@@ -755,7 +763,7 @@ def reach_job(job):
     if fruit in GEAR:
         for g in gear_models(fruit):
             g.scale = body.scale
-            g.bones = [dict(b, cubes=[]) if b["name"] == "laugh" else b for b in g.bones]
+            g.bones = [dict(b, cubes=[]) if b["name"] in PLATES else b for b in g.bones]
             fs += zfaces(g, bound_xforms(g, anims, t, xf, env), place())
     if step:
         a = math.radians(look)
@@ -784,11 +792,167 @@ def reach_sheet(path, fruit):
     sheet(frames, 4).save(path)
 
 
+@lru_cache(maxsize=None)
+def film():
+    s = (HERE.parent / "behavior_pack/scripts/awakening_shots.js").read_text()
+    return json.loads(s[s.index("{"):s.rindex("}") + 1])
+
+
+@lru_cache(maxsize=None)
+def anim_lib(name):
+    return json.loads((RP / f"animations/{name}.animation.json").read_text())["animations"]
+
+
+def walked(wt):
+    w = film()["walk"]
+    return w["speed"] * min(w["to"] - w["from"], max(0.0, wt - w["from"]))
+
+
+def cine_pt(v):
+    f = v[0] + (walked(v[3]) if len(v) > 3 else 0.0)
+    return (-v[1], v[2], -f)
+
+
+def last(evs, t, pred=lambda e: True):
+    found = [e for e in evs if e["t"] <= t + 1e-9 and pred(e)]
+    return found[-1] if found else None
+
+
+def cine_cam(t, size):
+    s = last(film()["shots"], t)
+    pos, look = cine_pt(s["pos"]), cine_pt(s["look"])
+    if "to" in s:
+        u = min(1.0, max(0.0, (t - s["t"] - 0.05) / max(0.05, s["ease"] - 0.05)))
+        if not s.get("lin"):
+            u = (1 - math.cos(math.pi * u)) / 2
+        p1, l1 = cine_pt(s["to"]["pos"]), cine_pt(s["to"]["look"])
+        pos = tuple(a + (b - a) * u for a, b in zip(pos, p1))
+        look = tuple(a + (b - a) * u for a, b in zip(look, l1))
+    return CP.Camera(pos, look, size[0], size[1], 60)
+
+
+def cine_anims(t):
+    lib = anim_lib("truepiece_player")
+    base = last(film()["poses"], t, lambda e: not e.get("over"))
+    a = lib[f"animation.truepiece.player.{base['anim']}"]
+    at = t - base["t"]
+    if a.get("loop") is True:
+        at %= a["animation_length"]
+    out = [(a, at)]
+    over = last(film()["poses"], t, lambda e: e.get("over"))
+    if over:
+        o = lib[f"animation.truepiece.player.{over['anim']}"]
+        if t - over["t"] <= o["animation_length"]:
+            out.append((o, t - over["t"]))
+    return out, base["anim"]
+
+
+CINE_FX = {"wisp": ((235, 225, 255), 0.12, 1.0), "haki": ((190, 25, 40), 0.25, 0.8), "steam": ((245, 245, 245), 0.35, 1.2),
+           "ember": ((255, 150, 40), 0.15, 1.0), "smoke": ((110, 110, 115), 0.5, 1.5), "twinkle": ((255, 240, 150), 0.12, 1.0),
+           "swirl": ((255, 140, 200), 0.8, 1.0), "moon": ((250, 245, 215), 0.5, 0.0), "pow": ((255, 230, 90), 0.9, 0.5),
+           "ring": ((255, 255, 255), 1.2, 0.8)}
+
+
+def cine_overlay(img, cam, t):
+    d = ImageDraw.Draw(img, "RGBA")
+    for e in film()["fx"]:
+        col, rad, life = CINE_FX.get(e["id"].split(":")[1], ((255, 0, 255), 0.2, 1.0))
+        vars_ = e.get("vars", {})
+        if e["id"].endswith("moon"):
+            life, rad = vars_.get("time", 9.0), vars_.get("size", 7.0)
+        else:
+            rad *= vars_.get("size", 1.0)
+        if not e["t"] <= t <= e["t"] + life:
+            continue
+        pr = cam.project(cine_pt(e["at"]))
+        if not pr:
+            continue
+        x, y, z = pr
+        r = max(1.5, rad * cam.focal / z)
+        a = 230 if e["id"].endswith("moon") else int(200 * (1 - (t - e["t"]) / max(life, 0.01)))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=col + (a,))
+    for f in film()["fades"]:
+        k = t - f["t"]
+        if k < 0 or k > f["in"] + f["hold"] + f["out"]:
+            continue
+        a = k / f["in"] if k < f["in"] else 1.0 if k < f["in"] + f["hold"] else 1 - (k - f["in"] - f["hold"]) / max(f["out"], 1e-6)
+        d.rectangle((0, 0, img.width, img.height), fill=tuple(int(c * 255) for c in f["color"]) + (int(255 * max(0, min(1, a))),))
+    for ti in film()["titles"]:
+        if ti["t"] <= t <= ti["t"] + ti["fin"] + ti["stay"] + ti["fout"]:
+            text = re.sub("§.", "", ti["text"])
+            font = cine_font(int(img.height * 0.22))
+            w = d.textlength(text, font=font)
+            d.text(((img.width - w) / 2, img.height * 0.3), text, font=font, fill=(255, 235, 120, 255), stroke_width=2, stroke_fill=(40, 20, 10, 255))
+            if ti["sub"]:
+                sub = re.sub("§.", "", ti["sub"])
+                f2 = cine_font(int(img.height * 0.09))
+                d.text(((img.width - d.textlength(sub, font=f2)) / 2, img.height * 0.58), sub, font=f2, fill=(255, 255, 255, 255))
+    return img
+
+
+@lru_cache(maxsize=None)
+def cine_font(px):
+    from PIL import ImageFont
+    try:
+        return ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", px)
+    except OSError:
+        return ImageFont.load_default()
+
+
+def cine_job(job):
+    t, label, size = job
+    body = rider_model(SKIN_REF)
+    anims, name = cine_anims(t)
+    env = Env({"_tx": 0.0, "_ty": 0.0, "_lt": t})
+    xf = bound_xforms(body, anims, 0, env=env)
+    pl = place(cine_pt(last(film()["moves"], t)["at"]))
+    fs = zfaces(body, xf, pl)
+    mood = last(film()["gear"], t, lambda e: "head" in e)
+    dressed = last(film()["gear"], t, lambda e: e.get("body"))
+    head, coat = gear_models("sun")
+    lib = anim_lib("nika")
+    for g, on, gan in ((head, mood, f"animation.truepiece.sun.{mood['head'] if mood else 'grin'}"), (coat, dressed, "animation.truepiece.sun.body")):
+        if not on:
+            continue
+        g.scale = body.scale
+        fs += zfaces(g, bound_xforms(g, [(lib[gan], t)], t, xf, env), pl)
+    cam = cine_cam(t, size)
+    img = cine_overlay(zrender(cam, fs), cam, t)
+    return img, f"{label} {name}"
+
+
+def cine_times(part):
+    d = film()
+    shots = d["shots"]
+    out = []
+    for i, s in enumerate(shots):
+        end = shots[i + 1]["t"] if i + 1 < len(shots) else d["length"]
+        if (s["t"] < d["split"]) != (part == "a"):
+            continue
+        out.append((min(s["t"] + 0.12, (s["t"] + end) / 2), f"#{i} {s['t']:.2f}"))
+        if "to" in s and min(s["t"] + s["ease"], end - 0.05) - s["t"] > 0.6:
+            out.append((min(s["t"] + s["ease"], end - 0.05), f"#{i}> {min(s['t'] + s['ease'], end - 0.05):.2f}"))
+    return out
+
+
+def cine_sheet(path, times=None, size=(320, 180)):
+    jobs = []
+    for part, suffix in (("a", ""), ("b", "_b")):
+        ts = times if times is not None else cine_times(part)
+        jobs.append(([(t, label, size) for t, label in ts], str(path).replace(".png", f"{suffix}.png")))
+        if times is not None:
+            break
+    with Pool(min(4, cpu_count())) as pool:
+        for js, out in jobs:
+            sheet(pool.map(cine_job, js), 6).save(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach", "cine"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
+    ap.add_argument("--times", default="")
     ap.add_argument("--fruit", choices=list(GEAR) + ["nika"], default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
@@ -806,6 +970,8 @@ def main():
         anim_sheet(a.out, a.fruit)
     elif a.what == "reach":
         reach_sheet(a.out, a.fruit)
+    elif a.what == "cine":
+        cine_sheet(a.out, [(float(t), f"{float(t):.2f}") for t in a.times.split(",")] if a.times else None)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

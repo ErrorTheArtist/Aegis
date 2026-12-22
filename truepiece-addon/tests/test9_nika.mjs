@@ -4,6 +4,7 @@ import { ItemStack, ItemLockMode } from "@minecraft/server";
 await boot();
 const F = await import("./fruits.mjs");
 const C = await import("./core.mjs");
+C.setSetting("cutscenes", false);
 
 const near = (a, b, eps = 1e-6) => typeof a === "number" && Math.abs(a - b) < eps;
 const still = (typeId, loc) => {

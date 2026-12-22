@@ -102,13 +102,13 @@ export function wear(p, pieces) {
     say(p, `§cFree ${moving.length} inventory slot${moving.length > 1 ? "s" : ""} for your armour first.`);
     return false;
   }
-  const stash = {};
+  const stash = pjson(p, "stash", {});
   for (const [slot, id] of pieces) {
     const cur = eq.getEquipment(slot);
     if (cur && !cur.hasTag(FORM_TAG)) {
       const at = inv.firstEmptySlot();
       inv.setItem(at, cur);
-      stash[slot] = { at, id: cur.typeId };
+      if (!stash[slot]) stash[slot] = { at, id: cur.typeId };
     }
     eq.setEquipment(slot, id ? formStack(id) : undefined);
   }

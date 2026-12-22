@@ -77,6 +77,16 @@ export async function openFruitMenu(p) {
       if (!syncSkills(p, true).length) tell(p, "§bYour skills are on your hotbar.");
     });
   }
+  for (const extra of menuHooks.extra) {
+    let rows = [];
+    try {
+      rows = extra(p) ?? [];
+    } catch {}
+    for (const [label, act] of rows) {
+      form.button(label);
+      actions.push(act);
+    }
+  }
   if (isAdmin(p)) {
     form.button("§6Admin panel");
     actions.push(() => openAdmin(p));

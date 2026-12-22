@@ -470,6 +470,30 @@ def bound_face():
     return f
 
 
+def sleep_face():
+    f = [["."] * 32 for _ in range(32)]
+    fringe(f, SUN_TIPS, "d")
+    lid = grid_of(lambda x, y: abs(math.hypot(x - 8.3, y - 16.2) - 3.6) <= 0.75 and y >= 18.2)
+    for y in range(14, 24):
+        for x in range(32):
+            if lid[y][x]:
+                f[y][x] = "K"
+    for x, y in ((4, 19), (3, 19)):
+        f[y][x] = f[y][31 - x] = "K"
+    brow = grid_of(lambda x, y: path_d(x, y - 0.6, S_BROW) <= 0.75)
+    for y in range(9, 18):
+        for x in range(32):
+            if brow[y][x]:
+                f[y][x] = "B"
+    for x in range(12, 20):
+        f[26][x] = "K"
+    for x in (11, 20):
+        f[25][x] = "K"
+    f[23][15] = f[23][16] = "n"
+    scar(f, [(20, 22), (21, 22), (22, 22), (23, 22)], [])
+    return f
+
+
 def sun_face(laugh=False):
     f = [["."] * 32 for _ in range(32)]
     fringe(f, SUN_TIPS, "d")
@@ -669,6 +693,7 @@ def sun_atlas():
     a.swatch("sside", paint_side(WHITE, WHITE_SHADE, 12))
     for i, sp in enumerate(SUN_FLAME_SETS):
         a.swatch(f"scard{i}", paint_card(32, 26, sp, WHITE, (255, 255, 255), WHITE_DEEP, 7460 + i, rise=0.62, wob=14))
+    a.swatch("ssleep", paint_face(sleep_face(), SUN_PAL))
     return a
 
 
@@ -805,6 +830,8 @@ def sun_head(a):
     skull(g, a, h, "sface", "sside", "shair")
     g.bone("laugh", h, (0, 27.0, -4.82))
     bx(g, "laugh", (-4.75, 23.4, -4.87), (9.5, 7.125, 0.1), {"north": a.fixed("slaugh", 0, 8, 32, 24)}, only=("north",))
+    g.bone("sleep", h, (0, 27.0, -4.86))
+    bx(g, "sleep", (-4.75, 23.4, -4.93), (9.5, 7.125, 0.1), {"north": a.fixed("ssleep", 0, 8, 32, 24)}, only=("north",))
     bx(g, h, (-5.1, 30.6, -5.05), (10.2, 2.95, 10.25), F("shair", "shair", "shair_dk"))
     bx(g, h, (-5.0, 24.5, 3.7), (10.0, 6.4, 1.9), F("shair", "shair", "shair_dk", skip=("north",)))
     for sx in (-1, 1):
@@ -883,6 +910,9 @@ def sun_body(a):
     return g
 
 
+FACES = ("sleep", "grin", "laugh")
+
+
 def gear_animations():
     bound = {}
     for i in range(STEAM_PUFFS):
@@ -913,12 +943,16 @@ def gear_animations():
         sun_b[f"skirt_{tag}"] = {"rotation": [f"q.modified_move_speed * 18 + math.sin(q.life_time * {160 if tag == 'r' else 175}) * 2",
                                               "0", "0"]}
     sun_h["laugh"] = {"scale": ["math.mod(q.life_time + 2.0, 6.0) < 1.4 ? 1.0 : 0.0"] * 3}
+    sun_h["sleep"] = {"scale": 0}
+    faces = {mood: dict(sun_h, laugh={"scale": 1 if mood == "laugh" else 0}, sleep={"scale": 1 if mood == "sleep" else 0})
+             for mood in FACES}
     return {"animation.truepiece.bound.body": {"loop": True, "bones": bound},
             "animation.truepiece.bound.head": {"loop": True, "bones": bound_h},
             "animation.truepiece.bound.first_person": {"loop": True, "bones": fp},
             "animation.truepiece.bound.head_fp": {"loop": True, "bones": bound_hfp},
             "animation.truepiece.sun.head_fp": {"loop": True, "bones": sun_hfp},
             "animation.truepiece.sun.head": {"loop": True, "bones": sun_h},
+            **{f"animation.truepiece.sun.{mood}": {"loop": True, "bones": b} for mood, b in faces.items()},
             "animation.truepiece.sun.body": {"loop": True, "bones": sun_b}}
 
 
@@ -933,7 +967,9 @@ def gear_files():
             ("nika_sun", sun_atlas, sun_head, sun_body,
              (("nika_sun_head", "geometry.truepiece.sun_head", "animation.truepiece.sun.head",
                "animation.truepiece.sun.head_fp"),
-              ("nika_sun_body", "geometry.truepiece.sun_body", "animation.truepiece.sun.body", None)))):
+              ("nika_sun_body", "geometry.truepiece.sun_body", "animation.truepiece.sun.body", None),
+              *((f"nika_sun_{mood}", "geometry.truepiece.sun_head", f"animation.truepiece.sun.{mood}",
+                 "animation.truepiece.sun.head_fp") for mood in FACES)))):
         a = atlas()
         for g in (head(a), body(a)):
             wjson(RP / "models" / "entity" / f"{g.ident.split('.')[-1]}.geo.json", g.json(), compact=True)

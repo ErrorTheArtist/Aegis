@@ -160,6 +160,107 @@ SUN_STANCE_KEYS = [(0.0, "lin", SUN_A), (0.6, "io", SUN_B), (1.2, "io", SUN_C), 
 STANCE_BLEND = ("(v.is_first_person || q.is_sneaking || q.is_swimming || q.is_riding || q.is_sleeping || q.is_gliding)"
                 " ? 0.0 : 1.0")
 
+LIE_SHIFT = 0.85
+SHIFTED = -16 * LIE_SHIFT / SCALE
+LIE = {"root": (-90, 0, 0), "head": (6, 0, 12), "rightArm": (0, 0, 38), "leftArm": (0, 0, -24), "rightLeg": (0, 0, 8),
+       "leftLeg": (0, 0, -12), "drop": 3.0, "fwd": SHIFTED}
+SIT = {"root": (-90, 0, 0), "waist": (86, 0, 0), "head": (14, 0, 0), "rightArm": (32, 0, 16), "leftArm": (28, 0, -16),
+       "rightLeg": (0, 0, 7), "leftLeg": (0, 0, -7), "drop": 2.25, "fwd": SHIFTED}
+STAND_A = {"waist": (-5, 0, 0), "head": (-12, 0, 0), "rightArm": (-8, 0, 12), "leftArm": (-6, 0, -14),
+           "rightLeg": (0, 0, 6), "leftLeg": (0, 0, -6)}
+STAND_B = dict(STAND_A, waist=(-3, 0, 0), head=(-14, 0, 3), rightArm=(-4, 0, 16), leftArm=(-10, 0, -10), drop=0.3)
+STRETCHED = {"waist": (-10, 0, 0), "head": (-26, 0, 0), "rightArm": (-176, 0, -12), "leftArm": (-176, 0, 12),
+             "rightLeg": (0, 0, 10), "leftLeg": (0, 0, -10), "drop": 0.6, "rs": (0.9, 1.9), "ls": (0.9, 1.9)}
+FACE = {"waist": (-14, 0, 0), "head": (-30, 0, 6), "rightArm": Aim((0.0, 1.62, -0.36), (0, 0)),
+        "leftArm": Aim((0.06, 0.98, -0.3), (0, 0)), "rightLeg": (0, 0, 8), "leftLeg": (0, 0, -8)}
+ROLL = {"root": (-90, 0, 0), "head": (-14, 0, 0), "rightArm": (-58, 0, -18), "leftArm": (-58, 0, 18),
+        "rightLeg": (-84, 0, 12), "leftLeg": (-76, 0, -12), "drop": 3.0}
+HERO = {"waist": (-8, 0, 0), "head": (-16, 0, 0), "rightArm": (-12, 0, 30), "leftArm": (-12, 0, -30),
+        "rightLeg": (0, 0, 9), "leftLeg": (0, 0, -9)}
+WALK_SPEED = 1.3
+STEP = {"rightLeg": (-30, 0, 2), "leftLeg": (30, 0, -2), "rightArm": (24, 0, 8), "leftArm": (-24, 0, -8), "head": (-6, 0, 0),
+        "waist": (-2, 0, 0)}
+MID = {"rightLeg": (0, 0, 2), "leftLeg": (0, 0, -2), "rightArm": (0, 0, 8), "leftArm": (0, 0, -8), "head": (-6, 0, 0),
+       "waist": (-2, 0, 0), "drop": 0.7}
+
+
+def mirrored(pose):
+    out = dict(pose)
+    for a, b in (("rightLeg", "leftLeg"), ("rightArm", "leftArm")):
+        ra, rb = pose[a], pose[b]
+        out[a], out[b] = (rb[0], rb[1], -rb[2]), (ra[0], ra[1], -ra[2])
+    return out
+
+
+def walk_keys(length):
+    keys, t, i = [], 0.0, 0
+    cycle = (STEP, MID, mirrored(STEP), MID)
+    while t <= length + 1e-6:
+        keys.append((round(t, 3), "io" if i else "lin", cycle[i % 4]))
+        t += 0.25
+        i += 1
+    return keys
+
+
+def advance(speed):
+    def mod(t, pose):
+        pose["fwd"] = -16 * speed * t / SCALE
+    return mod
+
+
+def shake(t0, t1, hz, amp, bone="body", axis=2):
+    def mod(t, pose):
+        if t0 <= t <= t1:
+            r = list(pose[bone])
+            r[axis] += amp * math.sin(2 * math.pi * hz * (t - t0))
+            pose[bone] = tuple(r)
+    return mod
+
+
+def kicks(t0, t1, hz, amp):
+    def mod(t, pose):
+        if t0 <= t <= t1:
+            for bone, ph in (("rightLeg", 0.0), ("leftLeg", math.pi)):
+                r = pose[bone]
+                pose[bone] = (r[0] + amp * math.sin(2 * math.pi * hz * (t - t0) + ph), r[1], r[2])
+    return mod
+
+
+CINE = {
+    "g5_lie": dict(keys=[(0.0, "lin", LIE), (1.0, "lin", LIE)], length=1.0, loop=True),
+    "g5_rise": dict(keys=[(0.0, "lin", LIE), (0.4, "lin", LIE), (2.3, "io", SIT), (2.9, "lin", SIT)], length=2.9,
+                    loop="hold"),
+    "g5_sit": dict(keys=[(0.0, "lin", SIT), (1.0, "lin", SIT)], length=1.0, loop=True),
+    "g5_stand": dict(keys=[(0.0, "lin", STAND_A), (1.2, "io", STAND_B), (2.4, "io", STAND_A)], length=2.4, loop=True),
+    "g5_walk": dict(keys=walk_keys(3.5), length=3.5, loop="hold", mods=(advance(WALK_SPEED),)),
+    "g5_march": dict(keys=walk_keys(3.5), length=3.5, loop="hold"),
+    "g5_stretch": dict(keys=[(0.0, "lin", STAND_A), (0.14, "out", STRETCHED), (0.6, "lin", STRETCHED)], length=0.6,
+                       loop="hold"),
+    "g5_face": dict(keys=[(0.0, "lin", STAND_A), (0.2, "out", FACE), (1.6, "lin", FACE)], length=1.6, loop="hold",
+                    mods=(shake(0.2, 1.6, 7.0, 3.0), shake(0.2, 1.6, 5.0, 4.0, "head", 0))),
+    "g5_roll": dict(keys=[(0.0, "lin", ROLL), (2.4, "lin", ROLL)], length=2.4, loop=True,
+                    mods=(kicks(0.0, 2.4, 2.5, 14.0), shake(0.0, 2.4, 6.0, 3.0, "head", 0))),
+    "g5_hero": dict(keys=[(0.0, "lin", STAND_A), (0.25, "out", HERO), (3.0, "lin", HERO)], length=3.0, loop="hold"),
+}
+CINE_OVER = {
+    "g5_beat": [(0.0, "lin", {}), (0.05, "out", {"waist": (5, 0, 0), "head": (5, 0, 0), "drop": 0.4}), (0.2, "io", {}),
+                (0.37, "lin", {}), (0.42, "out", {"waist": (4, 0, 0), "head": (4, 0, 0), "drop": 0.3}), (0.6, "io", {}),
+                (0.8, "lin", {})],
+    "g5_twitch": [(0.0, "lin", {}), (0.06, "out", {"rightArm": (-14, 0, 5)}), (0.16, "io", {"rightArm": (-4, 0, 1)}),
+                  (0.22, "out", {"rightArm": (-9, 0, 3)}), (0.45, "io", {}), (0.5, "lin", {})],
+}
+
+
+def cine_animations():
+    out = {}
+    for name, a in CINE.items():
+        out[f"animation.truepiece.player.{name}"] = build(a["keys"], a["length"], loop=a.get("loop", False), blend=None,
+                                                          mods=a.get("mods", ()), cine=True)
+    for name, keys in CINE_OVER.items():
+        out[f"animation.truepiece.player.{name}"] = build(keys, keys[-1][0], blend=None)
+    return out
+
+
 REACH = {
     "pistol": dict(arms=RIGHT, steps=list(range(2, 15)), out=(5, 8), hold=10, back=14, length=0.9),
     "gatling": dict(arms=BOTH, steps=[2, 3, 4, 5, 6], pump=(3, 58, 5.0), length=3.15),
@@ -262,8 +363,8 @@ def resolve(keys, m=BASE_ARM):
     return out
 
 
-DEFAULTS = {**{b: (0, 0, 0) for b in BONES}, "drop": 0.0, "rightArm_f": (0, 0), "leftArm_f": (0, 0), "rs": (1, 1),
-            "ls": (1, 1)}
+DEFAULTS = {**{b: (0, 0, 0) for b in BONES}, "drop": 0.0, "fwd": 0.0, "rightArm_f": (0, 0), "leftArm_f": (0, 0),
+            "rs": (1, 1), "ls": (1, 1)}
 
 
 def mix(a, b, u):
@@ -346,7 +447,21 @@ def flat(ch, ident):
     return all(isinstance(v, (int, float)) and abs(v - ident) < 0.005 for vals in ch.values() for v in vals)
 
 
-def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM):
+def entity_head(bones, t):
+    r, w, b, h = (bones[n]["rotation"][t] for n in ("root", "waist", "body", "head"))
+    pitch = r[0] + w[0] + b[0] + h[0]
+    bones["head"]["rotation"][t] = [f"{pitch:.2f}-q.target_x_rotation", round(r[1] + w[1] + b[1] + h[1], 2),
+                                    round(r[2] + w[2] + b[2] + h[2], 2)]
+    bones["root"]["rotation"][t] = [r[0], f"q.target_y_rotation{r[1]:+.2f}", r[2]]
+
+
+def walked(fwd):
+    if abs(fwd) < 0.005:
+        return [0, 0]
+    return [f"{-fwd:.2f}*math.sin(q.target_y_rotation)", f"{fwd:.2f}*math.cos(q.target_y_rotation)"]
+
+
+def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM, cine=False):
     keys = resolve(keys, m)
     frames = [round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)]
     bones = {}
@@ -360,7 +475,10 @@ def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=()
         for bone in BONES:
             follow = pose.get(bone + "_f", (0, 0))
             bones.setdefault(bone, {}).setdefault("rotation", {})[str(t)] = rot_keys(pose[bone], follow, solid and bone in SOLID)
-        bones["root"].setdefault("position", {})[str(t)] = [0, round(pose["drop"], 2), 0]
+        x, z = walked(pose["fwd"]) if cine else (0, 0)
+        bones["root"].setdefault("position", {})[str(t)] = [x, round(pose["drop"], 2), z]
+        if cine:
+            entity_head(bones, str(t))
         for arm, sk in SPEC.items():
             thick, k = pose[sk]
             bones[arm].setdefault("scale", {})[str(t)] = [round(thick, 3), round(k, 3), round(thick, 3)]
@@ -372,9 +490,13 @@ def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=()
                 del bones[bone][ch]
         if not bones[bone]:
             del bones[bone]
-    out = {"animation_length": length, "blend_weight": blend, "bones": bones}
+    if cine:
+        bones["head"]["relative_to"] = {"rotation": "entity"}
+    out = {"animation_length": length, "bones": bones}
+    if blend is not None:
+        out["blend_weight"] = blend
     if loop:
-        out["loop"] = True
+        out["loop"] = "hold_on_last_frame" if loop == "hold" else True
     return out
 
 
@@ -502,6 +624,7 @@ def main():
         **nika_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
+        **cine_animations(),
         "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {}}}}, compact=True)
     (BP / "scripts" / "nika_reach.js").write_text("export const REACH = " + json.dumps(reach_data(), separators=(",", ":"))
                                                   + ";\n")

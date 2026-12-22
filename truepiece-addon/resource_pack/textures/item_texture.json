@@ -100,6 +100,18 @@
     },
     "truepiece_hito_fur": {
       "textures": "textures/items/truepiece/hito_fur"
+    },
+    "truepiece_hito_monster": {
+      "textures": "textures/items/truepiece/hito_monster"
+    },
+    "truepiece_monster_smash": {
+      "textures": "textures/items/truepiece/monster_smash"
+    },
+    "truepiece_monster_roar": {
+      "textures": "textures/items/truepiece/monster_roar"
+    },
+    "truepiece_monster_rampage": {
+      "textures": "textures/items/truepiece/monster_rampage"
     }
   }
 }

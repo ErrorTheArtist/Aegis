@@ -71,7 +71,7 @@ export const SOUNDS = new Set([
   "beacon.activate", "random.pop", "game.player.attack.strong", "mob.irongolem.hit", "mob.irongolem.throw", "mob.wolf.shake",
   "mob.slime.big", "mob.horse.jump", "mob.horse.land", "mob.horse.angry", "mob.horse.gallop", "mob.horse.breathe",
   "random.anvil_land", "random.eat", "random.burp", "mob.polarbear.warning", "armor.equip_leather", "block.bell.hit",
-  "mob.ravager.stun",
+  "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar",
 ]);
 export const EFFECTS = new Set([
   "speed", "slowness", "haste", "mining_fatigue", "strength", "instant_health", "instant_damage", "jump_boost", "nausea",

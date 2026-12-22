@@ -37,12 +37,16 @@ MOVES = {
     "hito_rumble": ("§6Rumble Ball", "Faster skills and more power for 40 seconds"),
     "hito_heavy": ("§4Heavy Point", "Become a huge, strong reindeer-man"),
     "hito_walk": ("§2Walk Point", "Become a swift reindeer"),
+    "hito_monster": ("§4Monster Point", "With a Rumble Ball, become a giant raging monster"),
     "heavy_gong": ("§6Heavy Gong", "Heavy Point · A crushing hoof punch"),
     "heavy_roseo": ("§dKokutei Roseo", "Heavy Point · Rush in with blossom-shaped hoof strikes"),
     "heavy_palme": ("§bKokutei Palme", "Heavy Point · A palm strike that blasts the air"),
     "walk_stampede": ("§2Stampede", "Walk Point · Charge and trample everything ahead"),
     "walk_quake": ("§6Hoof Quake", "Walk Point · Rear up and shake the ground"),
     "walk_toss": ("§eAntler Toss", "Walk Point · Hook a foe and fling it overhead"),
+    "monster_smash": ("§6Monster Smash", "Monster Point · Slam the ground with both fists"),
+    "monster_roar": ("§cMonster Roar", "Monster Point · A roar that blasts foes back"),
+    "monster_rampage": ("§4Rampage", "Monster Point · Swing wildly at everything ahead"),
 }
 
 WEAR = {
@@ -563,6 +567,84 @@ def icon_walk_toss():
     return img
 
 
+def draw_monster_face(d, cx, cy, k):
+    draw_antlers(d, cx, cy - 0.36 * k, k * 1.05, w=max(5, int(k * 0.14)), spread=1.35)
+    for side in (-1, 1):
+        d.polygon([(cx + side * 0.5 * k, cy - 0.44 * k), (cx + side * 0.95 * k, cy - 0.62 * k), (cx + side * 0.7 * k, cy - 0.16 * k)],
+                  fill=FURD + (255,))
+    d.rounded_rectangle((cx - 0.58 * k, cy - 0.52 * k, cx + 0.58 * k, cy + 0.42 * k), radius=0.16 * k, fill=FUR + (255,))
+    for side in (-1, 1):
+        for i in range(3):
+            y = cy - 0.12 * k + i * 0.17 * k
+            d.polygon([(cx + side * 0.54 * k, y), (cx + side * 0.76 * k, y + 0.08 * k), (cx + side * 0.54 * k, y + 0.16 * k)],
+                      fill=FURD + (255,))
+    d.rounded_rectangle((cx - 0.42 * k, cy - 0.02 * k, cx + 0.42 * k, cy + 0.62 * k), radius=0.14 * k, fill=(150, 104, 66, 255))
+    d.rounded_rectangle((cx - 0.3 * k, cy + 0.3 * k, cx + 0.3 * k, cy + 0.56 * k), radius=0.08 * k, fill=(120, 24, 30, 255))
+    for side in (-1, 1):
+        x = cx + side * 0.2 * k
+        d.polygon([(x - 0.06 * k, cy + 0.3 * k), (x + 0.06 * k, cy + 0.3 * k), (x, cy + 0.47 * k)], fill=(250, 246, 230, 255))
+        x = cx + side * 0.1 * k
+        d.polygon([(x - 0.05 * k, cy + 0.56 * k), (x + 0.05 * k, cy + 0.56 * k), (x, cy + 0.44 * k)], fill=(250, 246, 230, 255))
+    for side in (-1, 1):
+        ex, ey = cx + side * 0.27 * k, cy - 0.2 * k
+        d.ellipse((ex - 0.13 * k, ey - 0.075 * k, ex + 0.13 * k, ey + 0.075 * k), fill=(250, 246, 236, 255))
+        d.ellipse((ex - 0.045 * k, ey - 0.045 * k, ex + 0.045 * k, ey + 0.045 * k), fill=(210, 20, 30, 255))
+        d.polygon([(ex - side * 0.17 * k, ey - 0.03 * k), (ex + side * 0.19 * k, ey - 0.17 * k), (ex + side * 0.19 * k, ey - 0.09 * k),
+                   (ex - side * 0.17 * k, ey + 0.05 * k)], fill=INKC + (255,))
+    draw_nose(d, cx, cy + 0.12 * k, 0.17 * k, 0.11 * k)
+
+
+def icon_hito_monster():
+    img, d = badge(rim=(206, 44, 40), core=(44, 14, 14))
+    draw_monster_face(d, 64, 76, 46)
+    return img
+
+
+def icon_monster_smash():
+    img, d = badge(rim=(240, 150, 60), core=(56, 30, 18))
+    d.chord((17, 17, 111, 111), 25, 155, fill=(120, 92, 62, 255))
+    star = []
+    for i in range(16):
+        a = math.radians(i * 22.5 - 90)
+        r = 34 if i % 2 == 0 else 15
+        star.append((64 + math.cos(a) * r, 92 + math.sin(a) * r * 0.55))
+    d.polygon(star, fill=(255, 206, 80, 255))
+    d.ellipse((50, 84, 78, 100), fill=(255, 246, 200, 255))
+    for x0 in (30, 40, 50, 78, 88, 98):
+        d.line((x0, 18 + (x0 % 20) // 4, x0, 34 + (x0 % 20) // 4), fill=(255, 236, 190, 255), width=3)
+    draw_hoof(d, 44, 60, 22, -10)
+    draw_hoof(d, 84, 60, 22, 10)
+    return img
+
+
+def icon_monster_roar():
+    img, d = badge(rim=(226, 64, 56), core=(52, 16, 20))
+    for side in (-1, 1):
+        for i, r in enumerate((44, 52)):
+            a0, a1 = (330, 30) if side > 0 else (150, 210)
+            d.arc((64 - r, 66 - r, 64 + r, 66 + r), a0, a1, fill=(255, 220 - i * 40, 200 - i * 60, 255), width=5 - i)
+    d.ellipse((30, 34, 98, 102), fill=FUR + (255,))
+    d.ellipse((38, 44, 90, 96), fill=(118, 22, 30, 255))
+    d.ellipse((48, 60, 80, 92), fill=(64, 8, 14, 255))
+    d.ellipse((50, 78, 78, 94), fill=(226, 110, 120, 255))
+    for x, h in ((46, 16), (56, 9), (72, 9), (82, 16)):
+        d.polygon([(x - 5, 46), (x + 5, 46), (x, 46 + h)], fill=(250, 246, 230, 255))
+    for x, h in ((50, 10), (60, 6), (68, 6), (78, 10)):
+        d.polygon([(x - 4, 94), (x + 4, 94), (x, 94 - h)], fill=(250, 246, 230, 255))
+    return img
+
+
+def icon_monster_rampage():
+    img, d = badge(rim=(196, 40, 60), core=(46, 14, 22))
+    for cx, a0, a1 in ((118, 196, 256), (10, 284, 344)):
+        for r in (46, 58, 70):
+            d.arc((cx - r, 104 - r, cx + r, 104 + r), a0, a1, fill=(150, 20, 34, 255), width=9)
+            d.arc((cx - r, 104 - r, cx + r, 104 + r), a0 + 4, a1 - 4, fill=(255, 210, 200, 255), width=3)
+    draw_hoof(d, 36, 90, 18, -30)
+    draw_hoof(d, 92, 90, 18, 30)
+    return img
+
+
 def icon_hito_antlers():
     img = canvas()
     d = ImageDraw.Draw(img)
@@ -651,6 +733,8 @@ DRAW = {
     "hito_heavy": icon_hito_heavy, "hito_walk": icon_hito_walk, "heavy_gong": icon_heavy_gong, "heavy_roseo": icon_heavy_roseo,
     "heavy_palme": icon_heavy_palme, "walk_stampede": icon_walk_stampede, "walk_quake": icon_walk_quake,
     "walk_toss": icon_walk_toss, "hito_antlers": icon_hito_antlers, "hito_fur": icon_hito_fur,
+    "hito_monster": icon_hito_monster, "monster_smash": icon_monster_smash, "monster_roar": icon_monster_roar,
+    "monster_rampage": icon_monster_rampage,
 }
 
 
@@ -736,7 +820,8 @@ def main():
     save(icon, RP / "pack_icon.png")
     lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
-            "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball"]
+            "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
+            "entity.truepiece:monster.name=Monster"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

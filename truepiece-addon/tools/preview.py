@@ -312,7 +312,21 @@ def ztri(img, zb, P, Z, A, uvr, tex, shade):
     img[y0:y1 + 1, x0:x1 + 1][m] = col[..., :3][m] * shade
 
 
-def zrender(cam, faces, sky=SKY, ground=GROUND):
+def near_clip(cam, pts, near=0.081):
+    corners = [(p, a, CP.dot(CP.sub(p, cam.pos), cam.fwd)) for p, a in zip(pts, ((0, 0), (1, 0), (1, 1), (0, 1)))]
+    out = []
+    for i in range(4):
+        p, a, z = corners[i]
+        q, b, zq = corners[(i + 1) % 4]
+        if z >= near:
+            out.append((p, a))
+        if (z >= near) != (zq >= near):
+            t = (near - z) / (zq - z)
+            out.append((tuple(p[k] + t * (q[k] - p[k]) for k in range(3)), (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))))
+    return out
+
+
+def zrender(cam, faces, sky=SKY, ground=GROUND, clip=False):
     w, h = cam.w, cam.h
     t = (np.arange(h) / h)[:, None, None]
     img = np.repeat(np.array(sky[0], float)[None, None, :] + (np.array(sky[1], float) - np.array(sky[0], float))[None, None, :] * t, w, axis=1)
@@ -333,10 +347,21 @@ def zrender(cam, faces, sky=SKY, ground=GROUND):
         cen = [sum(p[k] for p in pts) / 4 for k in range(3)]
         if CP.dot(n, CP.sub(cen, cam.pos)) >= 0:
             continue
+        shade = 0.62 + 0.38 * abs(CP.dot(CP.norm(n), CP.LIGHT))
+        if clip:
+            poly = near_clip(cam, pts)
+            if len(poly) < 3:
+                continue
+            pp = [cam.project(p) for p, _ in poly]
+            if any(p is None for p in pp):
+                continue
+            for i in range(1, len(poly) - 1):
+                ztri(img, zb, [pp[0][:2], pp[i][:2], pp[i + 1][:2]], [pp[0][2], pp[i][2], pp[i + 1][2]],
+                     [poly[0][1], poly[i][1], poly[i + 1][1]], uvr, tex, shade)
+            continue
         pp = [cam.project(p) for p in pts]
         if any(p is None for p in pp):
             continue
-        shade = 0.62 + 0.38 * abs(CP.dot(CP.norm(n), CP.LIGHT))
         A = ((0, 0), (1, 0), (1, 1), (0, 1))
         for i, j, k2 in ((0, 1, 2), (0, 2, 3)):
             ztri(img, zb, [pp[i][:2], pp[j][:2], pp[k2][:2]], [pp[i][2], pp[j][2], pp[k2][2]], [A[i], A[j], A[k2]],
@@ -517,6 +542,60 @@ def beast_sheet(path):
     sheet(frames, 4).save(path)
 
 
+MONSTER_VARS = ("g", "move", "air", "roar", "wind", "slam", "rage", "sw")
+MONSTER_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1, "g": 90},
+                  "walk 180": {"move": 1, "g": 180}, "walk 270": {"move": 1, "g": 270}, "roar": {"roar": 1},
+                  "smash wind-up": {"wind": 1}, "smash slam": {"slam": 1}, "rampage right": {"rage": 1, "sw": 1},
+                  "rampage left": {"rage": 1, "sw": -1}, "jump": {"air": 1}}
+
+
+def first_person(eye, pitch=-12, yaw=0):
+    s = GH.MONSTER_SEAT
+    pos = (s[0], s[1] + eye, -s[2])
+    p, y = math.radians(pitch), math.radians(yaw)
+    return pos, (pos[0] - math.sin(y) * math.cos(p) * 10, pos[1] + math.sin(p) * 10, pos[2] - math.cos(y) * math.cos(p) * 10)
+
+
+def monster_job(job):
+    label, state, cam, size = job
+    m = CP.load_geo(RP / "models/entity/monster.geo.json", RP / "textures/entity/truepiece/monster.png")
+    env = {f"_v_{k}": 0.0 for k in MONSTER_VARS}
+    env["_lt"] = 1.3
+    env.update({f"_v_{k}": float(v) for k, v in MONSTER_STATES[state].items()})
+    anim = {"bones": eval_bones(GH.monster_bones(), env)}
+    fs = zfaces(m, bound_xforms(m, anim, 0), place((0, 0, 0), GH.MONSTER_SCALE))
+    if label.startswith("next to"):
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((3.4, 0, -1.0)))
+    fov = 70 if label.startswith("rider") else 50
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], fov)
+    return zrender(c, fs, clip=label.startswith("rider")), label
+
+
+def monster_sheet(path):
+    side = ((-14.0, 4.2, 0.8), (0, 3.6, 0.2))
+    front = ((-6.4, 4.6, -12.0), (0, 3.7, 0))
+    jobs = [("front 3/4, idle", "idle", front), ("side, idle", "idle", side), ("back 3/4", "idle", ((8.5, 6.0, 9.5), (0, 3.6, 0))),
+            ("face", "idle", ((-1.8, 5.0, -6.2), (0, 4.6, -1.4))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
+            ("walk 180", "walk 180", side), ("walk 270", "walk 270", side), ("Monster Roar", "roar", front),
+            ("Monster Smash: wind-up", "smash wind-up", side), ("Monster Smash: slam", "smash slam", side),
+            ("Rampage: right swipe", "rampage right", front), ("Rampage: left swipe", "rampage left", front),
+            ("jump", "jump", side), ("next to a player", "idle", ((-3.0, 3.0, -13.0), (1.2, 3.2, 0))),
+            ("from above", "idle", ((2.0, 13.0, -6.0), (0, 3.0, 0)))]
+    rider = []
+    for state in ("idle", "walk 90", "roar", "smash wind-up", "smash slam", "rampage right", "rampage left", "jump"):
+        for eye in (1.0, 1.15, 1.4):
+            rider.append((f"rider +{eye}, {state}", state, first_person(eye)))
+    for eye in (1.0, 1.4):
+        rider += [(f"rider +{eye}, look down", "idle", first_person(eye, -60)), (f"rider +{eye}, look up", "idle", first_person(eye, 45)),
+                  (f"rider +{eye}, look left", "idle", first_person(eye, -10, 75))]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(monster_job, [j + ((320, 300),) for j in jobs])
+        fp = pool.map(monster_job, [j + ((240, 180),) for j in rider])
+    sheet(frames, 4).save(path)
+    sheet(fp, 6).save(str(path).replace(".png", "_fp.png"))
+
+
 def anim_job(job):
     label, name, t, fruit, cam = job
     body = rider_model(SKIN_REF)
@@ -545,7 +624,7 @@ def anim_sheet(path, fruit):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "anims"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--fruit", choices=list(GEAR), default="seiryu")
@@ -559,6 +638,8 @@ def main():
         leak_check(a.out, a.step or 1, a.fruit)
     elif a.what == "beast":
         beast_sheet(a.out)
+    elif a.what == "monster":
+        monster_sheet(a.out)
     elif a.what == "anims":
         anim_sheet(a.out, a.fruit)
     elif a.what == "fruit":

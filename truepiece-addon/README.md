@@ -38,7 +38,7 @@ More fruits will follow on the same system.
 - Hitting with your skills gives XP, up to 24 XP a second. Finishing a foe you hit with a skill gives 12 XP (40 for a
   player).
 - Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
-  Heavy Point 20% and Walk Point 30%.
+  Heavy Point 20%, Walk Point 30% and Monster Point 60%.
 - New skills unlock as your mastery grows. The fruit menu shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
@@ -99,7 +99,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 ## Hito Hito no Mi, Model: Human
 
 A Zoan fruit: grow a reindeer's strength, antlers, hooves and thick fur, and change between a huge reindeer-man and a
-swift reindeer.
+swift reindeer. With a Rumble Ball in your system you can become a giant monster.
 
 Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
 
@@ -113,8 +113,9 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Horn Point | 20 | 9 s | Charge about 10 blocks forward, antlers first. Every foe you hit takes 10 damage and is tossed into the air. |
 | Brain Point: Scope | 30 | 18 s | Mark the foes you look at, up to 24 blocks away, for 10 seconds. Your skills deal them 40% more damage. With no foe in sight nothing happens and there's no cooldown. |
 | Heavy Point | 40 | 3 s after leaving | Turn into Heavy Point, or back. |
-| Rumble Ball | 50 | 90 s | For 40 seconds your skills recharge twice as fast and hit 15% harder, and you gain Speed I. It carries into your forms and ends if you die. |
+| Rumble Ball | 50 | 90 s | For 40 seconds your skills recharge twice as fast and hit 15% harder, and you gain Speed I. It carries into your forms and ends if you die. Monster Point needs one. |
 | Walk Point | 60 | 20 s after leaving | Turn into a reindeer, or back. |
+| Monster Point | 85 | 60 s after leaving | With a Rumble Ball in your system, turn into the giant Monster Point, or back. It uses up the Rumble Ball. |
 
 ### Heavy Point
 
@@ -150,6 +151,29 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Stampede | 60 | 8 s | Charge at great speed for 2 seconds, trampling every foe in your way (8 damage, at most twice a second each) and tossing them aside. |
 | Hoof Quake | 70 | 10 s | Rear up and stamp down: 12 damage to everything within 7 blocks, thrown outward. |
 | Antler Toss | 80 | 12 s | Hook the nearest foe in front of you on your antlers (14 damage) and fling it back over you. |
+
+### Monster Point
+
+- It needs a Rumble Ball in your system, and uses it up.
+- You grow into a giant, shaggy monster about three times a player's height, with huge antlers, fangs, red eyes, fists
+  like boulders and torn red shorts. Your human body is hidden, and in first person you look out through its eyes.
+- You control it like a horse:
+  - move to stomp along, trampling foes underfoot (2 damage, pushed aside),
+  - jump to leap,
+  - sneak to change back.
+- Damage that hits the monster reaches you at 50%.
+- It lasts 45 seconds (an admin can change this), and a countdown shows the time left.
+- When it ends or you change back, you are exhausted: Weakness II and Slowness II for 15 seconds. You float down
+  safely.
+- It needs about 3.5 blocks of head room.
+- Your armour waits in your inventory and goes back on when you change back.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Monster Smash | 85 | 9 s | Raise both fists and slam the ground about 3 blocks ahead: 12 damage to everything within 5.5 blocks of the impact, launched into the air. |
+| Monster Roar | 90 | 14 s | A roar that hits every foe within 10 blocks for 6 damage, throws them back and leaves them with Weakness and Slowness II for 6 seconds. |
+| Rampage | 95 | 12 s | Swing both arms wildly for 3 seconds: six swipes, left and right in turn, each dealing 5 damage to everything up to 6.5 blocks in front and swatting it aside. |
 
 ## 3D fruits on the ground
 
@@ -191,6 +215,7 @@ Settings (admin panel → Settings, saved with the world):
 | Fruit damage against players | 0.6 | 0 – 1.5 |
 | Dragon flight speed | 1 | 0.5 – 2 |
 | Dragon form time in seconds (0 = no limit) | 120 | 0 – 600 |
+| Monster Point time in seconds (0 = no limit) | 45 | 0 – 300 |
 | Lose your fruit when you die | off | The fruit drops where you fell |
 | The sea drains fruit users | on | |
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |

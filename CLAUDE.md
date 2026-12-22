@@ -508,14 +508,14 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
 |---|---|
 | `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, a small renderer (`geo_quads`, `render_quads`) for icons, and the modelling helpers both fruits use (`bx`, `smooth`, `mirror`, `turned`, `fixed_flip`…) |
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
-| `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, gait animation, ridden entity), the Guard Point fur ball, `animations/hito.animation.json` |
+| `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer and the Monster Point giant (models, animations, ridden entities), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`) and the strikes (`punch`, `palm`, `cross`, `leap`). Scripts play them on the controller `truepiece_form` |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`) |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -598,6 +598,21 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
   from 0.4). Bouncing attackers back is an `entityHurt` after-event filtered to players.
 - **Brain Point: Scope** marks foes with a `hurtMods` entry. **Rumble Ball** uses `powerMods` and `cooldownMods`
   (it doesn't halve its own cooldown) and ends on death.
+- **Monster Point** is a second ridden entity, `truepiece:monster`, a giant biped drawn at `MONSTER_SCALE` (1.5).
+  - Entering needs the Rumble Ball's effect (`rumbling(p)`) and uses it up (`endRumble`). It also needs head room
+    (`rayBlock` up 2.6 blocks from the player's waist). It lasts `setting("monster_time")` seconds (`mountAge`), and
+    leaving it any way but death or removal leaves Weakness II and Slowness II (`EXHAUST_TICKS`).
+  - `truepiece:act`: 0 normal, 1 roar, 2 smash, 3 rampage. `MONSTER_PRE` runs a timer for the smash (`v.t2`: the
+    arms rise for 0.3 s and slam at about 0.45 s, so the script's impact lands 9 ticks after the cast) and for the
+    rampage (`v.t3`; `v.sw = sin(v.t3 * 360)` swings the right arm, then the left, every half second, matching the
+    script's swipes at ticks 5, 15, 25…).
+  - **The rider's first-person view.** The client entity uses the `entity` material (back faces culled), and
+    `MONSTER_SEAT` puts the rider's eye inside the skull, behind the face. Every face that would face the camera from
+    in there is skipped (the inner sides of brows, cheeks and ears, the down faces of the antler bases and forelock),
+    the antlers sit at the back of the skull, and the snout's top stays below eye level. Check every change with
+    `python3 preview.py monster -o m.png` and look at `m_fp.png`: the rider should see only the snout and nose at
+    the bottom of the view, and the fists at the edges during the roar.
+  - `mountType("truepiece:monster", 0.5)`. Walking into foes tramples them from the form's `tick` (`trample()`).
 
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
@@ -640,7 +655,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen
 ## Tests and build
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
-  fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` for Hito). New vanilla sounds go in
+  fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito). New vanilla sounds go in
   the harness's `SOUNDS`.
 - The mock behaves like the game where mistakes hide:
   - restricted before-events and commands;

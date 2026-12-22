@@ -41,6 +41,21 @@ def bolt(x, y):
     return max(1 - (best - 0.05) * 9, (1 - best * 3) * 0.45)
 
 
+def blossom(x, y):
+    r, th = math.hypot(x, y), math.atan2(y, x)
+    edge = 0.42 + 0.52 * abs(math.cos(2.5 * th))
+    return min((edge - r) * 9, 1.0) - (0.55 if r < 0.16 else 0.0)
+
+
+def reticle(x, y):
+    r = math.hypot(x, y)
+    ring = 1 - abs(r - 0.72) * 14
+    hx = (1 - abs(y) * 14) if 0.3 < abs(x) < 0.98 else 0
+    hy = (1 - abs(x) * 14) if 0.3 < abs(y) < 0.98 else 0
+    dot = 1 - r * 9
+    return max(ring, hx, hy, dot)
+
+
 def textures():
     tex("puff", 32, 32, puff)
     tex("orb", 32, 32, lambda x, y: max(0.0, 1 - math.hypot(x, y)) ** 1.6 * 1.4)
@@ -50,6 +65,9 @@ def textures():
     tex("spark", 16, 16, lambda x, y: max((1 - abs(x) * 5) * (1 - abs(y)), (1 - abs(y) * 5) * (1 - abs(x))) * 1.4)
     tex("shard", 16, 16, lambda x, y: 1.2 if abs(x) * 1.5 + abs(y) < 0.9 else 0)
     tex("ember", 8, 8, lambda x, y: (1 - math.hypot(x, y)) * 2.2)
+    tex("cross", 32, 32, lambda x, y: max(1 - abs(x - y) * 5, 1 - abs(x + y) * 5) * (1 - max(abs(x), abs(y)) ** 4) * 1.3)
+    tex("blossom", 32, 32, blossom)
+    tex("reticle", 32, 32, reticle)
 
 
 SIZE = "(variable.size > 0 ? variable.size : 1)"
@@ -61,6 +79,13 @@ ELEC = {"0.0": "#FFFFFFFF", "0.5": "#FFB8ECFF", "1.0": "#0060B4FF"}
 AZURE = {"0.0": "#FFBCE8FF", "0.6": "#FF5AA8E6", "1.0": "#00285C9C"}
 SMOKE = {"0.0": "#B0504040", "1.0": "#00282020"}
 STORM = {"0.0": "#00FFFFFF", "0.15": "#E8F4D8FF", "0.5": "#C8B07CF0", "0.85": "#80503CB0", "1.0": "#00302060"}
+PINK = {"0.0": "#FFFFFFFF", "0.25": "#FFFFB4DC", "0.7": "#C0F070B4", "1.0": "#00C04080"}
+BLOSSOM = {"0.0": "#FFFFE4F0", "0.5": "#FFFF9CC8", "1.0": "#00E0609C"}
+FURC = {"0.0": "#FFB67E4E", "0.6": "#E0804E2C", "1.0": "#00502E1A"}
+DUST = {"0.0": "#E0C8B48C", "0.6": "#A0A08C6C", "1.0": "#00786650"}
+AIR = {"0.0": "#00FFFFFF", "0.12": "#E0FFFFFF", "0.6": "#80E8F0FF", "1.0": "#00DCE6FF"}
+SCOPE = {"0.0": "#00FF3030", "0.2": "#FFFF3A3A", "0.8": "#E0FF2020", "1.0": "#00FF0000"}
+GOLD = {"0.0": "#FFFFF8C8", "0.5": "#FFFFD040", "1.0": "#00FF8010"}
 
 
 def uv(w, h):
@@ -132,7 +157,7 @@ def particles():
         "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.2, 0.35)"},
         "minecraft:particle_initial_speed": "math.random(10, 18)",
         "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 2},
-        **bill([f"math.random(0.8, 1.6) * {SIZE}", f"0.12 * {SIZE}"], 32, 32, "lookat_direction",
+        **bill([f"(0.8 + v.particle_random_3 * 0.8) * {SIZE}", f"0.12 * {SIZE}"], 32, 32, "lookat_direction",
                {"direction": {"mode": "derive_from_velocity"}}), **grad(WIND)})
     effect("swirl", "streak", "particles_blend", {
         "minecraft:emitter_rate_instant": {"num_particles": "math.clamp(variable.radius * 6, 12, 48)"},
@@ -143,7 +168,7 @@ def particles():
             f"math.cos(v.particle_random_1 * 360 + v.particle_age * 600) * variable.radius * (0.25 + 0.75 * (v.particle_random_2 + {AGE} * 0.3))",
             f"(v.particle_random_2 + {AGE} * 0.35) * variable.height",
             f"math.sin(v.particle_random_1 * 360 + v.particle_age * 600) * variable.radius * (0.25 + 0.75 * (v.particle_random_2 + {AGE} * 0.3))"]},
-        **bill(["math.random(0.8, 1.6)", "0.14"], 32, 32, "lookat_direction",
+        **bill(["0.8 + v.particle_random_3 * 0.8", "0.14"], 32, 32, "lookat_direction",
                {"direction": {"mode": "custom", "custom_direction": [
                    "-math.sin(v.particle_random_1 * 360 + v.particle_age * 600)", "0.15",
                    "math.cos(v.particle_random_1 * 360 + v.particle_age * 600)"]}}), **grad(WIND)})
@@ -222,12 +247,66 @@ def particles():
         "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.5, 0.9)"},
         "minecraft:particle_initial_speed": 0,
         "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 2.2, 0]},
-        **bill(["math.random(0.12, 0.22)"] * 2, 32, 32), **grad(AZURE)})
+        **bill(["0.12 + v.particle_random_1 * 0.1"] * 2, 32, 32), **grad(AZURE)})
+
+
+def hito_particles():
+    flash = {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_shape_point": {},
+             "minecraft:particle_initial_speed": 0, "minecraft:particle_motion_dynamic": {}}
+    effect("cross", "cross", "particles_add", {
+        **flash, "minecraft:particle_lifetime_expression": {"max_lifetime": 0.35},
+        **bill([f"(0.8 + {AGE} * 1.4) * {SIZE}"] * 2, 32, 32), **grad(PINK)})
+    effect("blossom", "blossom", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(6 * {SIZE}, 3, 16)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.5 * {SIZE}", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.3)"},
+        "minecraft:particle_initial_speed": "math.random(0.4, 1.4)",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -0.8, 0], "linear_drag_coefficient": 1.5},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-60, 60)"},
+        **bill([f"(0.25 + v.particle_random_1 * 0.2) * {SIZE}"] * 2, 32, 32), **grad(BLOSSOM)})
+    effect("fur", "puff", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(16 * {SIZE}, 8, 40)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.6 * {SIZE}", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.6, 1.1)"},
+        "minecraft:particle_initial_speed": f"math.random(2, 5) * {SIZE}",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -4, 0], "linear_drag_coefficient": 2.5},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-200, 200)"},
+        **bill([f"(0.18 + v.particle_random_1 * 0.14) * {SIZE}"] * 2, 32, 32), **grad(FURC)})
+    effect("dust", "puff", "particles_alpha", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(18 * {SIZE}, 8, 40)"},
+        "minecraft:emitter_shape_disc": {"radius": f"0.5 * {SIZE}", "plane_normal": "y", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.7, 1.2)"},
+        "minecraft:particle_initial_speed": f"math.random(3, 7) * {SIZE}",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 1.0, 0], "linear_drag_coefficient": 3},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)"},
+        **bill([f"(0.5 + {AGE} * 1.2) * {SIZE}"] * 2, 32, 32), **grad(DUST)})
+    effect("shock", "streak", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(16 * {SIZE}, 8, 40)"},
+        "minecraft:emitter_shape_point": {"direction": ["variable.dx + math.random(-0.3, 0.3)",
+                                                        "variable.dy + math.random(-0.3, 0.3)",
+                                                        "variable.dz + math.random(-0.3, 0.3)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.25, 0.4)"},
+        "minecraft:particle_initial_speed": f"math.random(16, 26) * math.sqrt({SIZE})",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 3},
+        **bill([f"(0.8 + v.particle_random_1 * 0.8) * {SIZE}", f"0.16 * {SIZE}"], 32, 32, "lookat_direction",
+               {"direction": {"mode": "derive_from_velocity"}}), **grad(AIR)})
+    effect("scope", "reticle", "particles_add", {
+        **flash, "minecraft:particle_lifetime_expression": {"max_lifetime": 0.55},
+        "minecraft:particle_initial_spin": {"rotation": 0, "rotation_rate": 120},
+        **bill([f"(1.4 - {AGE} * 0.5) * {SIZE}"] * 2, 32, 32), **grad(SCOPE)})
+    effect("pulse", "orb", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": 10},
+        "minecraft:emitter_shape_disc": {"radius": f"0.7 * {SIZE}", "plane_normal": "y", "surface_only": True},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.6, 1.0)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 3.0, 0]},
+        **bill([f"(0.14 + v.particle_random_1 * 0.12) * {SIZE}"] * 2, 32, 32), **grad(GOLD)})
 
 
 def main():
     textures()
     particles()
+    hito_particles()
     print("particles written")
 
 

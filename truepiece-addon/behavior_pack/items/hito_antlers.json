@@ -1,0 +1,32 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:hito_antlers",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_hito_antlers"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§6Heavy Point Antlers§r\n§7Heavy Point"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 4
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:form"
+        ]
+      }
+    }
+  }
+}

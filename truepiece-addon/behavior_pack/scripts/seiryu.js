@@ -1,9 +1,7 @@
-import { world, system, EquipmentSlot, EntityDamageCause, InputButton, ButtonState } from "@minecraft/server";
+import { world, system, EquipmentSlot, InputButton, ButtonState } from "@minecraft/server";
 import {
-  FORM_TAG,
   add,
   around,
-  dot,
   flat,
   fx,
   groundBelow,
@@ -13,8 +11,6 @@ import {
   mul,
   noFall,
   norm,
-  pjson,
-  pjsonSet,
   rayBlock,
   rotY,
   safeLanding,
@@ -25,57 +21,31 @@ import {
   task,
   valid,
 } from "./core.js";
-import { drained, endForm, formOf, formStack, levelOf, registerFruit, stripFormItems } from "./fruits.js";
+import { drained, endForm, formOf, levelOf, registerFruit } from "./fruits.js";
+import {
+  UP,
+  cone,
+  dismiss,
+  feet,
+  grow,
+  holdProp,
+  killFx,
+  mount,
+  mountAge,
+  mountOf,
+  mountType,
+  onMount,
+  ridingOn,
+  shake,
+  shed,
+  spawnFx,
+  unwear,
+  wear,
+  yawOf,
+} from "./kit.js";
 
-const UP = { x: 0, y: 1, z: 0 };
-const DIMS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
-const liveFx = new Set();
-const dragons = new Map();
-const dragonStart = new Map();
 const clouds = new Map();
-const jaws = new Map();
-
-const yawOf = (dir) => (Math.atan2(-dir.x, dir.z) * 180) / Math.PI;
-const feet = (e) => add(e.location, { x: 0, y: 0.1, z: 0 });
-
-function spawnFx(dim, id, loc, size = 1) {
-  let e;
-  try {
-    e = dim.spawnEntity(id, loc);
-  } catch {
-    return undefined;
-  }
-  try {
-    e.setProperty("truepiece:size", Math.min(8, Math.max(0.25, size)));
-  } catch {}
-  liveFx.add(e.id);
-  return e;
-}
-
-function killFx(e) {
-  if (!e) return;
-  liveFx.delete(e.id);
-  try {
-    if (e.isValid) e.remove();
-  } catch {}
-}
-
-function dragonOf(p) {
-  const d = dragons.get(p.id);
-  return valid(d) ? d : undefined;
-}
-
-function cone(p, eye, dir, reach, cosMin) {
-  return around(p, add(eye, mul(dir, reach / 2)), reach / 2 + 2).filter((e) => {
-    const to = sub(add(e.location, { x: 0, y: 0.9, z: 0 }), eye);
-    const d = len(to);
-    if (d < 0.6) return true;
-    if (d > reach + 1) return false;
-    const n = mul(to, 1 / d);
-    if (dot(n, dir) < cosMin) return false;
-    return !rayBlock(p.dimension, eye, n, d - 0.6);
-  });
-}
+const openJaw = (d, ticks) => holdProp(d, "truepiece:breath", true, false, ticks);
 
 function blades(p, c, o) {
   const origin = o.from ?? add(c.eye, mul(c.dir, 1.2));
@@ -326,35 +296,6 @@ function mouthOf(p) {
   return add(add(p.getHeadLocation(), { x: 0, y: -1.2, z: 0 }), mul(p.getViewDirection(), 5));
 }
 
-function openJaw(d, ticks) {
-  const id = d.id;
-  jaws.set(id, Math.max(jaws.get(id) ?? 0, system.currentTick + ticks));
-  try {
-    d.setProperty("truepiece:breath", true);
-  } catch {}
-  task(() => {
-    if (!valid(d)) {
-      jaws.delete(id);
-      return false;
-    }
-    if (system.currentTick < (jaws.get(id) ?? 0)) return;
-    jaws.delete(id);
-    try {
-      d.setProperty("truepiece:breath", false);
-    } catch {}
-    return false;
-  }, ticks + 2);
-}
-
-function shake(dim, at, power, secs, r) {
-  for (const q of dim.getPlayers({ location: at, maxDistance: r })) {
-    const k = Math.max(0.15, 1 - len(sub(q.location, at)) / r);
-    try {
-      q.runCommand(`camerashake add @s ${(power * k).toFixed(2)} ${secs} positional`);
-    } catch {}
-  }
-}
-
 function hybridRise(p) {
   try {
     p.playAnimation("animation.truepiece.player.roar", { blendOutTime: 0.25, controller: "truepiece_form" });
@@ -383,20 +324,6 @@ function hybridRise(p) {
       return false;
     }
   }, 16);
-}
-
-function grow(d) {
-  try {
-    d.setProperty("truepiece:grow", 0.15);
-  } catch {}
-  task((t) => {
-    if (!valid(d)) return false;
-    const k = Math.min(1, (t + 1) / 16);
-    try {
-      d.setProperty("truepiece:grow", Math.min(1, 0.15 + 0.85 * (1 - (1 - k) ** 3)));
-    } catch {}
-    if (k >= 1) return false;
-  }, 20);
 }
 
 function dragonRise(d) {
@@ -436,13 +363,13 @@ function dragonRise(d) {
 }
 
 function fullBreath(p, c) {
-  const d = dragonOf(p);
+  const d = mountOf(p);
   if (!d) return false;
   openJaw(d, 42);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 2, 0.8);
   sound(c.dim, "mob.blaze.shoot", c.eye, 1.5, 0.5);
   task((t) => {
-    const dd = dragonOf(p);
+    const dd = mountOf(p);
     if (!valid(p) || !dd) return false;
     const dir = p.getViewDirection();
     const mouth = mouthOf(p);
@@ -466,7 +393,7 @@ function fullBreath(p, c) {
 }
 
 function rajin(p, c) {
-  if (!dragonOf(p)) return false;
+  if (!mountOf(p)) return false;
   const mouth = mouthOf(p);
   sound(c.dim, "item.trident.thunder", mouth, 1.2, 1.1);
   sound(c.dim, "breeze_wind_charge.burst", mouth, 1.5, 0.7);
@@ -475,11 +402,11 @@ function rajin(p, c) {
 }
 
 function twister(p, c) {
-  if (!dragonOf(p)) return false;
+  if (!mountOf(p)) return false;
   sound(c.dim, "mob.enderdragon.growl", c.eye, 1.5, 0.9);
   whirl(p, c, {
-    centre: () => add(dragonOf(p).location, { x: 0, y: -7, z: 0 }),
-    alive: () => !!dragonOf(p),
+    centre: () => add(mountOf(p).location, { x: 0, y: -7, z: 0 }),
+    alive: () => !!mountOf(p),
     follow: true,
     size: 2.4,
     radius: 11,
@@ -488,72 +415,6 @@ function twister(p, c) {
     dmg: 5,
     pitch: 0.6,
   });
-}
-
-function wear(p, pieces) {
-  const eq = p.getComponent("minecraft:equippable");
-  const inv = p.getComponent("minecraft:inventory")?.container;
-  if (!eq || !inv) return false;
-  const moving = pieces.filter(([slot]) => {
-    const it = eq.getEquipment(slot);
-    return it && !it.hasTag(FORM_TAG);
-  });
-  if (inv.emptySlotsCount < moving.length) {
-    say(p, `§cFree ${moving.length} inventory slot${moving.length > 1 ? "s" : ""} for your armour first.`);
-    return false;
-  }
-  const stash = {};
-  for (const [slot, id] of pieces) {
-    const cur = eq.getEquipment(slot);
-    if (cur && !cur.hasTag(FORM_TAG)) {
-      const at = inv.firstEmptySlot();
-      inv.setItem(at, cur);
-      stash[slot] = { at, id: cur.typeId };
-    }
-    eq.setEquipment(slot, id ? formStack(id) : undefined);
-  }
-  pjsonSet(p, "stash", stash);
-  return true;
-}
-
-function shed(p, slots) {
-  const eq = p.getComponent("minecraft:equippable");
-  const inv = p.getComponent("minecraft:inventory")?.container;
-  if (!eq || !inv) return;
-  const stash = pjson(p, "stash", {});
-  let moved = false;
-  for (const slot of slots) {
-    const it = eq.getEquipment(slot);
-    if (!it || it.hasTag(FORM_TAG)) continue;
-    const at = inv.firstEmptySlot();
-    if (at === undefined) continue;
-    inv.setItem(at, it);
-    eq.setEquipment(slot, undefined);
-    if (!stash[slot]) stash[slot] = { at, id: it.typeId };
-    moved = true;
-  }
-  if (moved) {
-    pjsonSet(p, "stash", stash);
-    say(p, "§7Armour won't fit over dragon scales.");
-  }
-}
-
-function unwear(p, restore) {
-  stripFormItems(p);
-  const stash = pjson(p, "stash", {});
-  pjsonSet(p, "stash", undefined);
-  if (!restore) return;
-  const eq = p.getComponent("minecraft:equippable");
-  const inv = p.getComponent("minecraft:inventory")?.container;
-  if (!eq || !inv) return;
-  for (const [slot, s] of Object.entries(stash)) {
-    if (eq.getEquipment(slot)) continue;
-    let at = inv.getItem(s.at)?.typeId === s.id ? s.at : undefined;
-    for (let i = 0; at === undefined && i < inv.size; i++) if (inv.getItem(i)?.typeId === s.id) at = i;
-    if (at === undefined) continue;
-    eq.setEquipment(slot, inv.getItem(at));
-    inv.setItem(at, undefined);
-  }
 }
 
 function hybridBuffs(p) {
@@ -566,6 +427,8 @@ function hybridBuffs(p) {
 }
 
 const hybridForm = {
+  label: "Hybrid",
+  power: 1.2,
   exitCooldown: 3,
   enter(p) {
     if (!wear(p, [[EquipmentSlot.Head, "truepiece:seiryu_horns"], [EquipmentSlot.Chest, "truepiece:seiryu_scales"],
@@ -578,7 +441,7 @@ const hybridForm = {
   tick(p, now) {
     if (now % 40 < 10) {
       hybridBuffs(p);
-      shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet]);
+      shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit over dragon scales.");
     }
   },
   exit(p, why) {
@@ -593,35 +456,22 @@ const hybridForm = {
 };
 
 const dragonForm = {
+  label: "Dragon",
+  power: 1.35,
   exitCooldown: 20,
   enter(p) {
-    if (p.getComponent("minecraft:riding")?.entityRidingOn) {
+    if (ridingOn(p)) {
       say(p, "§cDismount first.");
       return false;
     }
-    const dim = p.dimension;
     const l = p.location;
-    let d;
-    try {
-      d = dim.spawnEntity("truepiece:seiryu", { x: l.x, y: l.y + 0.2, z: l.z }, { initialRotation: p.getRotation().y });
-    } catch {
-      return false;
-    }
-    try {
-      d.setDynamicProperty("tp:owner", p.id);
-      d.getComponent("minecraft:flying_speed").value = 0.07 * setting("dragon_speed") * (1 + (levelOf(p) - 60) * 0.004);
-    } catch {}
-    let ok = false;
-    try {
-      ok = d.getComponent("minecraft:rideable").addRider(p);
-    } catch {}
-    if (!ok) {
-      d.remove();
+    const d = mount(p, "truepiece:seiryu", { x: l.x, y: l.y + 0.2, z: l.z }, (e) => {
+      e.getComponent("minecraft:flying_speed").value = 0.07 * setting("dragon_speed") * (1 + (levelOf(p) - 60) * 0.004);
+    });
+    if (!d) {
       say(p, "§cThere's no room for the dragon here.");
       return false;
     }
-    dragons.set(p.id, d);
-    dragonStart.set(p.id, system.currentTick);
     try {
       p.addEffect("fire_resistance", 999999, { amplifier: 0, showParticles: false });
     } catch {}
@@ -630,14 +480,13 @@ const dragonForm = {
     return true;
   },
   tick(p, now) {
-    const d = dragonOf(p);
-    const on = p.getComponent("minecraft:riding")?.entityRidingOn;
-    if (!d || !on || on.id !== d.id) {
+    const d = mountOf(p);
+    if (!d || !onMount(p)) {
       endForm(p, "dismount");
       return;
     }
     const limit = setting("dragon_time");
-    const age = (now - (dragonStart.get(p.id) ?? now)) / 20;
+    const age = mountAge(p, now) / 20;
     if (limit > 0 && age >= limit) {
       endForm(p, "time");
       return;
@@ -646,10 +495,8 @@ const dragonForm = {
     if (Math.random() < 0.35) fx(d.dimension, "truepiece:cloud", add(d.location, { x: 0, y: -0.5, z: 0 }), { size: 2.2 });
   },
   exit(p, why) {
-    const d = dragons.get(p.id);
-    dragons.delete(p.id);
-    dragonStart.delete(p.id);
-    if (valid(d)) {
+    const d = dismiss(p);
+    if (d) {
       fx(d.dimension, "truepiece:scales", add(d.location, { x: 0, y: 2.4, z: 0 }), { size: 3.5 }, true);
       fx(d.dimension, "truepiece:smoke", d.location, { size: 3.5 }, true);
       try {
@@ -666,60 +513,7 @@ const dragonForm = {
   },
 };
 
-world.beforeEvents.entityHurt.subscribe(
-  (ev) => {
-    ev.cancel = true;
-    const src = ev.damageSource;
-    const amount = ev.damage;
-    let owner;
-    try {
-      owner = ev.hurtEntity.getDynamicProperty("tp:owner");
-    } catch {}
-    if (typeof owner !== "string") return;
-    system.run(() => {
-      const p = world.getEntity(owner);
-      if (!valid(p) || src.damagingEntity?.id === p.id) return;
-      try {
-        p.applyDamage(amount * 0.6, src.damagingEntity ? { cause: src.cause, damagingEntity: src.damagingEntity } : { cause: src.cause });
-      } catch {}
-    });
-  },
-  {
-    entityFilter: { type: "truepiece:seiryu" },
-    allowedDamageCauses: [
-      EntityDamageCause.entityAttack,
-      EntityDamageCause.projectile,
-      EntityDamageCause.entityExplosion,
-      EntityDamageCause.blockExplosion,
-      EntityDamageCause.magic,
-      EntityDamageCause.sonicBoom,
-      EntityDamageCause.maceSmash,
-      EntityDamageCause.ramAttack,
-    ],
-  },
-);
-
-system.runInterval(() => {
-  const now = system.currentTick;
-  for (const id of DIMS) {
-    let dim;
-    try {
-      dim = world.getDimension(id);
-    } catch {
-      continue;
-    }
-    for (const e of dim.getEntities({ families: ["truepiece_fx"] })) {
-      if (!liveFx.has(e.id)) e.remove();
-    }
-    for (const d of dim.getEntities({ type: "truepiece:seiryu" })) {
-      const owner = d.getDynamicProperty("tp:owner");
-      const mine = typeof owner === "string" && dragons.get(owner)?.id === d.id;
-      if (mine && now - (dragonStart.get(owner) ?? now) < 40) continue;
-      const riders = d.getComponent("minecraft:rideable")?.getRiders() ?? [];
-      if (!mine || !riders.length) d.remove();
-    }
-  }
-}, 40);
+mountType("truepiece:seiryu", 0.6);
 
 registerFruit({
   id: "seiryu",
@@ -728,6 +522,10 @@ registerFruit({
   kind: "Mythical Zoan",
   lore: "The Fish-Fish Fruit, Model: Azure Dragon. Breathe fire, call down thunder and the wind, and become a dragon of the skies.",
   forms: { hybrid: hybridForm, dragon: dragonForm },
+  onEat(p) {
+    sound(p.dimension, "mob.enderdragon.growl", p.location, 0.5, 1.6);
+    fx(p.dimension, "truepiece:scales", add(p.location, UP), { size: 1.2 }, true);
+  },
   moves: {
     seiryu_bolo: { name: "§6Bolo Breath", lv: 1, cd: 6, run: boloBreath, info: "A torrent of dragon fire in front of you. Sets foes ablaze." },
     seiryu_kaifu: { name: "§bKaifu", lv: 1, cd: 5, run: kaifu, info: "Three crescent blades of wind that cut through every foe in their path." },

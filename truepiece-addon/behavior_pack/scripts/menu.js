@@ -7,6 +7,7 @@ import {
   MAX_LEVEL,
   clearFruit,
   cooldownLeft,
+  formLabel,
   formOf,
   fruitOf,
   grantFruit,
@@ -17,8 +18,6 @@ import {
   xpNeeded,
   xpOf,
 } from "./fruits.js";
-
-const FORM_NAMES = { "": "Human", hybrid: "Hybrid", dragon: "Dragon" };
 
 export function isAdmin(p) {
   try {
@@ -55,12 +54,12 @@ export function fruitBody(p) {
     `§7${f.lore}`,
     "",
     `§fMastery §b${lv}§7/${MAX_LEVEL}  ${lv >= MAX_LEVEL ? "§6MAX" : `${bar(xp / need)} §7${Math.floor(xp)}/${need}`}`,
-    `§fForm: §3${FORM_NAMES[formOf(p)] ?? formOf(p)}`,
+    `§fForm: §3${formLabel(f.id, formOf(p))}`,
     "",
     "§fSkills",
   ];
   for (const [id, m] of Object.entries(f.moves)) {
-    const where = m.toggle ? "transformation" : m.form ? `${m.form} form` : "any form";
+    const where = m.toggle ? "transformation" : `${formLabel(f.id, m.form ?? "")} form`;
     const left = cooldownLeft(p, id);
     const state = lv < m.lv ? `§8locked · mastery ${m.lv}` : left > 0 ? `§7${Math.ceil(left / 20)}s` : "§aready";
     lines.push(`${m.name}§r §8(${where}) §7· ${state}`, `§7  ${m.info}`);

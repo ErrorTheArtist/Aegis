@@ -3,8 +3,8 @@ import math
 
 from PIL import Image
 
-from tp_kit import (BP, RP, ENTITY_FORMAT, Atlas, Geo, jitter, mix, paint_fur, paint_plates, paint_solid, save, shade,
-                    wjson)
+from tp_kit import (BP, RP, ENTITY_FORMAT, FACES6, Atlas, Geo, blend, bx, clamp01, fixed_flip, flip_x, jitter, mirror, mix,
+                    paint_fur, paint_plates, paint_solid, put, save, shade, smooth, solid, turned, wjson)
 
 T = Image.Transpose
 
@@ -53,7 +53,6 @@ NECK_TUFTS = [(0, 0.15), (0, 0.6), (1, 0.15), (1, 0.6), (2, 0.2)]
 NECK_ROLLS = [-40, 0, 40]
 TUFT_ROLLS = [-70, -35, 0, 35, 70]
 SCALED = ("sc", "bk", "br")
-FACES6 = ("north", "south", "east", "west", "up", "down")
 
 
 def whisker_rot(k, sx):
@@ -82,18 +81,6 @@ def coil_y(i):
 
 def bend_k(i):
     return 0.35 + i * 0.02
-
-
-def clamp01(v):
-    return max(0.0, min(1.0, v))
-
-
-def turned(painter, op):
-    def p(tile, rnd):
-        tmp = Image.new("RGBA", tile.size, (0, 0, 0, 0))
-        painter(tmp, rnd)
-        tile.paste(tmp.transpose(op), (0, 0))
-    return p
 
 
 def paint_fish(base, light, rim, s=8):
@@ -229,17 +216,9 @@ def F(side="sc", top="bk", bottom="belly", north="side", south="side", leg=False
             "north": pick(nf, "dn" if leg else "e"), "south": pick(sf, "dn" if leg else "e")}
 
 
-def solid(name, skip=()):
-    return {f: (None if f in skip else name) for f in FACES6}
-
-
 MANE_F = {"east": "mane_h", "west": "mane_h", "up": "mane", "down": "mane", "north": "mane", "south": "mane"}
 HORN_F = {"east": "horn_h", "west": "horn_h", "up": "horn_v", "down": "horn_v", "north": "horn_v", "south": "horn_v"}
 BELLY_F = {"east": "belly_v", "west": "belly_v", "north": "belly_v", "south": "belly_v", "down": "belly", "up": None}
-
-
-def bx(g, bone, origin, size, faces, dens=2, **kw):
-    return g.box(bone, origin, size, None, faces, dens=dens, **kw)
 
 
 def build_head(g, a):
@@ -606,11 +585,6 @@ TAIL_ROLLS = [-36, -18, 0, 18, 36]
 TAIL_LIFT = {1: 12, 2: 6}
 
 
-def smooth(t):
-    t = clamp01(t)
-    return t * t * (3 - 2 * t)
-
-
 def paint_hscales(base, light, rim, w=4, h=4):
     def p(tile, rnd):
         n = tile.size[0]
@@ -676,14 +650,6 @@ def paint_band(tile, rnd):
                 c = mix(HY_GOLD, (255, 255, 255), 0.3) if (y % 4, x % 5) == (1, 2) else \
                     HY_GOLD if y % 4 == 1 or x % 5 == 2 else shade(HY_GOLD, 0.62)
             px[x, y] = jitter(c + (255,), rnd, 0.04)
-
-
-def put(px, u, v, c):
-    px[u, v] = tuple(c[:3]) + (255,)
-
-
-def blend(px, u, v, c, k):
-    put(px, u, v, mix(px[u, v][:3], c, k))
 
 
 def paint_hy_face(tile, rnd):
@@ -874,19 +840,6 @@ def kind(k):
     if k in ("pants", "pants_dk"):
         return {f: (k if f not in ("up", "down") else "pants_dk") for f in FACES6}
     return solid(k)
-
-
-def mirror(o, s):
-    return (-o[0] - s[0], o[1], o[2])
-
-
-def flip_x(o):
-    return (-o[0], o[1], o[2])
-
-
-def fixed_flip(a, name, x, y, w, h):
-    d = a.fixed(name, x, y, w, h)
-    return {"uv": [d["uv"][0] + w, d["uv"][1]], "uv_size": [-w, h]}
 
 
 HAIR_F = {"east": "hair", "west": "hair", "north": "hair", "south": "hair", "up": "hair_h", "down": "hair_h"}

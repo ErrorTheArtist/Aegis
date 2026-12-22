@@ -501,19 +501,21 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`, Pillow only)
 
-Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `gen_items.py`, `gen_drops.py`.
+Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_particles.py`, `gen_anims.py`, `gen_items.py`,
+`gen_drops.py`.
 
 | File | Makes |
 |---|---|
-| `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, and a small renderer (`geo_quads`, `render_quads`) for icons |
+| `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, a small renderer (`geo_quads`, `render_quads`) for icons, and the modelling helpers both fruits use (`bx`, `smooth`, `mirror`, `turned`, `fixed_flip`…) |
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
+| `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, gait animation, ridden entity), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
-| `gen_anims.py` | Player animations `animation.truepiece.player.*` (the hybrid's roar: crouch, rear back, tremble, release), keyed pose to pose. Scripts play them on the controller `truepiece_form` |
+| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`) and the strikes (`punch`, `palm`, `cross`, `leap`). Scripts play them on the controller `truepiece_form` |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit} -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid` and `leaks` use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing |
-| `geo_check.py` | Not a generator. `python3 geo_check.py` proves the hybrid gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
 
 ## How the items look
 
@@ -524,7 +526,7 @@ Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `ge
   so the hotbar shows the icon but the hand looks empty.
   - First person: vanilla hides the arm whenever an item is held. The RP overrides
     `controller.render.player.first_person` by identifier and shows the right arm when the held item has the tag
-    `truepiece:move`.
+    `truepiece:move` and the player isn't invisible (so Walk Point's hidden rider shows no human arm).
   - Keep that controller identical to vanilla apart from that one condition. Another pack that overrides it wins
     or loses by pack order.
 - **Dropped fruits are 3D.** `drops.js` turns every `minecraft:item` entity holding a fruit into a `truepiece:drop`:
@@ -576,6 +578,27 @@ Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `ge
 - **Check before shipping:** `python3 geo_check.py`, `python3 preview.py leaks -o leaks.png` and
   `python3 preview.py hybrid -o hybrid.png`.
 
+## The Hito forms (`gen_hito.py`, `hito.js`)
+
+- **Heavy Point** is worn gear, built and checked exactly like the Seiryu hybrid: `truepiece:hito_antlers` (Head,
+  `geometry.truepiece.heavy_head`) and `truepiece:hito_fur` (Chest, `geometry.truepiece.heavy_body`, which also draws
+  the legs and feet). Run `python3 geo_check.py hito` and `python3 preview.py leaks --fruit hito -o leaks.png`.
+  - The antlers are chains of bones: `antler(g, a, parent, base, sx, tag, beam, tines, f0)` with per-segment
+    `(width, length, rotation)` lists (`HEAVY_BEAM`, `HEAVY_TINES`; the reindeer's are `WALK_BEAM`, `WALK_TINES`).
+- **Walk Point** is a ridden entity, `truepiece:reindeer`, like the dragon:
+  - int property `truepiece:act` picks a pose: 0 normal, 1 rear, 2 toss, 3 charge. Skills set it with
+    `holdProp(d, "truepiece:act", n, 0, ticks)`. The client eases into each pose in `WALK_PRE`.
+  - float property `truepiece:grow` (0–1, `grow()`).
+  - The trot comes from `q.modified_distance_moved`; it lifts its legs in the air and when rearing (`walk_bones()`).
+  - The rider is made invisible and its armour slots are emptied, so only the reindeer shows.
+  - `mountType("truepiece:reindeer", 0.75)`: hits on the reindeer reach the rider at 75%.
+  - Its atlas uses 48-px tiles: `Atlas.window()` clamps a face's texture window to the tile size, and the big boxes
+    need the room.
+- **Guard Point** is an effect entity, `truepiece:furball`, that follows the player for 5 s (`truepiece:size` grows
+  from 0.4). Bouncing attackers back is an `entityHurt` after-event filtered to players.
+- **Brain Point: Scope** marks foes with a `hurtMods` entry. **Rumble Ball** uses `powerMods` and `cooldownMods`
+  (it doesn't halve its own cooldown) and ends on death.
+
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
 - **`core.js`:**
@@ -588,15 +611,25 @@ Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `ge
   - `noFall(p, ticks)` and `safeLanding(p)` (slow falling and no fall damage until the player lands).
 - **`fruits.js`:**
   - `registerFruit(def)` with `forms` and `moves`: `name`, `lv`, `cd` and `run(p, ctx)`, or `toggle: "<form>"`,
-    or `form: "<form>"` with `slotOf` (the base skill whose slot it takes).
+    or `form: "<form>"` with `slotOf` (the base skill whose slot it takes). Optional `onEat(p)`.
+  - Each form has `label`, `power`, `exitCooldown`, `enter(p)` (returning `false` cancels), `tick(p, now)` (every 10
+    ticks) and `exit(p, why)`.
+  - Hooks other files push into: `powerMods` (`(p) => k`), `cooldownMods` (`(p, move) => k`; not for toggles) and
+    `hurtMods` in `core.js` (`(src, e) => k`).
   - Mastery 1-100 with XP from hits and kills.
   - `syncSkills` keeps the right skill items in the inventory, remembering their slots. Skills are locked to the
     inventory and kept on death; form pieces are locked to their slot.
   - `cast()` checks the fruit, mastery, sea, form and cooldown. `run` returning `false` skips the cooldown, and a
     number replaces it.
   - The sea drains fruit users. Forms end on death, respawn, rejoin and in the sea.
-- **`seiryu.js`** is the first fruit. Write a new fruit as its own file with `registerFruit`, import it from
-  `main.js`, and add its items, icons and models to the generators.
+- **`kit.js`** has what forms share:
+  - `wear(p, [[slot, id | null]…])` puts form pieces on and stashes the player's armour, `shed(p, slots, why)` moves
+    armour put on mid-form to the inventory, `unwear(p, restore)` takes the pieces off and puts the armour back;
+  - `mount(p, typeId, at, setup)`, `mountOf`, `onMount`, `mountAge`, `dismiss` and `mountType(typeId, share)` for
+    ridden forms (a sweeper removes mounts nobody rides);
+  - `spawnFx`/`killFx` for effect entities, `cone`, `shake`, `grow`, `holdProp`.
+- **`seiryu.js`** and **`hito.js`** are the fruits. Write a new fruit as its own file with `registerFruit`, import it
+  from `main.js`, and add its items, icons and models to the generators.
   - A fruit needs **at least 5 base skills** and **3 skills per form** plus the form's toggle.
   - Add its README section (the skill tables are checked against the script).
 - **Damage timing:** Bedrock ignores a hit that isn't stronger than the last one within 10 ticks. Space repeated hits
@@ -606,7 +639,9 @@ Run them in this order: `gen_seiryu.py`, `gen_particles.py`, `gen_anims.py`, `ge
 
 ## Tests and build
 
-- `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`).
+- `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
+  fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` for Hito). New vanilla sounds go in
+  the harness's `SOUNDS`.
 - The mock behaves like the game where mistakes hide:
   - restricted before-events and commands;
   - the 10-tick hurt window, simple gravity and ground;

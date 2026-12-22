@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:furball",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/reindeer"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.furball"
+      },
+      "animations": {
+        "wobble": "animation.truepiece.furball.wobble"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "wobble"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

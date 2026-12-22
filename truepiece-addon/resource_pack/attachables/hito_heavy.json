@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:hito_heavy",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/truepiece/empty"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.empty"
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

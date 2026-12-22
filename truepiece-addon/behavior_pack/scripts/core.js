@@ -3,7 +3,7 @@ import { world, system, MolangVariableMap, EntityDamageCause, GameMode } from "@
 export const MOVE_TAG = "truepiece:move";
 export const FORM_TAG = "truepiece:form";
 export const FRUIT_TAG = "truepiece:devil_fruit";
-export const SKIP_FAMILIES = ["inanimate", "truepiece_fx", "truepiece_drop", "truepiece_dragon"];
+export const SKIP_FAMILIES = ["inanimate", "truepiece_fx", "truepiece_drop", "truepiece_dragon", "truepiece_mount"];
 export const SKIP_TYPES = ["minecraft:item", "minecraft:xp_orb", "minecraft:arrow", "minecraft:armor_stand"];
 const FX_PER_TICK = 40;
 
@@ -167,6 +167,7 @@ export function gameMode(p) {
 }
 
 export const hitHooks = [];
+export const hurtMods = [];
 export const lastHit = new Map();
 
 export function canHit(src, e) {
@@ -200,6 +201,11 @@ export function around(src, loc, r, dim = src.dimension) {
 export function hurt(src, e, amount, opts = {}) {
   if (!canHit(src, e)) return false;
   let dmg = amount * (opts.mult ?? 1);
+  for (const mod of hurtMods) {
+    try {
+      dmg *= mod(src, e) ?? 1;
+    } catch {}
+  }
   if (isPlayer(e) && isPlayer(src)) dmg *= setting("pvp_mult");
   if (dmg <= 0) return false;
   let done = false;

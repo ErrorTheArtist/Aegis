@@ -80,6 +80,7 @@ class Atlas:
 
 
 FACES = ("north", "south", "east", "west", "up", "down")
+FACES6 = FACES
 
 
 def face_dims(size):
@@ -366,3 +367,49 @@ def render_quads(quads, size, view=(1.0, 0.75, -1.25), pad=0.1, light=(-0.45, 0.
         c = tuple(clamp(int(col[i] * lit)) for i in range(3)) + (255,)
         dr.polygon([((p[0] - cx) * k + size * ss / 2, (p[1] - cy) * k + size * ss / 2) for p in pts], fill=c)
     return big.resize((size, size), Image.LANCZOS)
+
+
+def clamp01(v):
+    return max(0.0, min(1.0, v))
+
+
+def turned(painter, op):
+    def p(tile, rnd):
+        tmp = Image.new("RGBA", tile.size, (0, 0, 0, 0))
+        painter(tmp, rnd)
+        tile.paste(tmp.transpose(op), (0, 0))
+    return p
+
+
+def solid(name, skip=()):
+    return {f: (None if f in skip else name) for f in FACES6}
+
+
+def bx(g, bone, origin, size, faces, dens=2, **kw):
+    return g.box(bone, origin, size, None, faces, dens=dens, **kw)
+
+
+def smooth(t):
+    t = clamp01(t)
+    return t * t * (3 - 2 * t)
+
+
+def put(px, u, v, c):
+    px[u, v] = tuple(c[:3]) + (255,)
+
+
+def blend(px, u, v, c, k):
+    put(px, u, v, mix(px[u, v][:3], c, k))
+
+
+def mirror(o, s):
+    return (-o[0] - s[0], o[1], o[2])
+
+
+def flip_x(o):
+    return (-o[0], o[1], o[2])
+
+
+def fixed_flip(a, name, x, y, w, h):
+    d = a.fixed(name, x, y, w, h)
+    return {"uv": [d["uv"][0] + w, d["uv"][1]], "uv_size": [-w, h]}

@@ -3,8 +3,12 @@
 An original One Piece add-on for Minecraft Bedrock, made by **errorlegend** (Discord: **errorlegend_**).
 
 TruePiece is built from scratch: its own models, textures, particles and scripts. It starts with the Devil Fruit
-system and its first fruit, the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon). More fruits
-will follow on the same system.
+system and two fruits:
+
+- the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon);
+- the **Hito Hito no Mi, Model: Human** (Human-Human Fruit).
+
+More fruits will follow on the same system.
 
 ## Requirements
 
@@ -33,7 +37,8 @@ will follow on the same system.
 - Mastery goes from **1 to 100**. Mastery level L needs 30 + 6 × L XP to reach L + 1.
 - Hitting with your skills gives XP, up to 24 XP a second. Finishing a foe you hit with a skill gives 12 XP (40 for a
   player).
-- Every level adds 1% to your skills' damage. Hybrid Form adds 20% more and Dragon Form 35%.
+- Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
+  Heavy Point 20% and Walk Point 30%.
 - New skills unlock as your mastery grows. The fruit menu shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
@@ -91,6 +96,61 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Kamaitachi Rajin | 70 | 9 s | Five giant wind scythes charged with thunder (14 damage each, 40 blocks). |
 | Dragon Twister | 80 | 18 s | A storm with an 11-block reach follows you for 6 seconds and swallows everything below you (5 damage every half second), then flings it away (10 damage). |
 
+## Hito Hito no Mi, Model: Human
+
+A Zoan fruit: grow a reindeer's strength, antlers, hooves and thick fur, and change between a huge reindeer-man and a
+swift reindeer.
+
+Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
+
+### Base skills
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Kokutei Cross | 1 | 5 s | Cross your hooves and strike in an X: 8 damage to every foe up to 3.8 blocks in front of you, knocked back. |
+| Guard Point | 1 | 14 s | Puff up into a huge ball of fur for 5 seconds. You take 80% less damage but move slowly, and anyone who hits you from close by bounces off (3 damage). |
+| Jumping Point | 10 | 10 s | Spring high into the air and stomp down where you land (6 damage within 3.5 blocks). No fall damage. |
+| Horn Point | 20 | 9 s | Charge about 10 blocks forward, antlers first. Every foe you hit takes 10 damage and is tossed into the air. |
+| Brain Point: Scope | 30 | 18 s | Mark the foes you look at, up to 24 blocks away, for 10 seconds. Your skills deal them 40% more damage. With no foe in sight nothing happens and there's no cooldown. |
+| Heavy Point | 40 | 3 s after leaving | Turn into Heavy Point, or back. |
+| Rumble Ball | 50 | 90 s | For 40 seconds your skills recharge twice as fast and hit 15% harder, and you gain Speed I. It carries into your forms and ends if you die. |
+| Walk Point | 60 | 20 s after leaving | Turn into a reindeer, or back. |
+
+### Heavy Point
+
+- You swell into a huge, muscular reindeer-man: brown fur with a cream chest, big antlers, a blue nose, hooves and
+  red shorts. You gain Strength II and Resistance I.
+- The ears flick, and the tail wags when you move.
+- The antlers and fur take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
+  in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
+  goes to your inventory too.
+- You need free inventory slots for your armour first.
+- Changing form ends Guard Point.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Heavy Gong | 40 | 7 s | A crushing hoof punch that rings like a bell: 15 damage to foes up to 4.4 blocks in front, sent flying. |
+| Kokutei Roseo | 45 | 9 s | Lunge forward and strike every foe you reach twice (10 damage each, half a second apart), leaving blossom-shaped hoof marks that slow them. |
+| Kokutei Palme | 50 | 8 s | A palm strike that blasts the air ahead: 9 damage to everything up to 6.5 blocks in front, pushed far away. |
+
+### Walk Point
+
+- You become a reindeer with big antlers and a blue nose, and run on four legs. Your human body is hidden.
+- You control it like a horse:
+  - move to run,
+  - jump to leap,
+  - sneak to change back.
+- Damage that hits the reindeer reaches you at 75%. There's no time limit.
+- Your armour waits in your inventory and goes back on when you change back.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Stampede | 60 | 8 s | Charge at great speed for 2 seconds, trampling every foe in your way (8 damage, at most twice a second each) and tossing them aside. |
+| Hoof Quake | 70 | 10 s | Rear up and stamp down: 12 damage to everything within 7 blocks, thrown outward. |
+| Antler Toss | 80 | 12 s | Hook the nearest foe in front of you on your antlers (14 damage) and fling it back over you. |
+
 ## 3D fruits on the ground
 
 - A dropped Devil Fruit turns into a spinning, bobbing 3D fruit that floats on water and shows its name when you look
@@ -121,7 +181,7 @@ Commands (none need cheats):
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
 
-Fruit ids for the commands: `seiryu`.
+Fruit ids for the commands: `seiryu`, `hito`.
 
 Settings (admin panel → Settings, saved with the world):
 

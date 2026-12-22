@@ -2,6 +2,7 @@
 import math
 import sys
 
+import gen_hito as GH
 import gen_seiryu as GS
 import tp_kit as TK
 
@@ -134,22 +135,38 @@ def zfight(all_faces, solids, tol=0.02, min_area=0.02):
     return hits
 
 
-def main():
-    atlas = GS.hybrid_atlas()
-    horns = GS.hybrid_horns(atlas).json()["minecraft:geometry"][0]["bones"]
-    scales = GS.hybrid_scales(atlas).json()["minecraft:geometry"][0]["bones"]
+def seiryu_gear():
+    a = GS.hybrid_atlas()
+    return GS.hybrid_horns(a), GS.hybrid_scales(a)
+
+
+def hito_gear():
+    a = GH.heavy_atlas()
+    return GH.heavy_head(a), GH.heavy_body(a)
+
+
+GEARS = {"seiryu": seiryu_gear, "hito": hito_gear}
+
+
+def check(name):
+    head, body = (g.json()["minecraft:geometry"][0]["bones"] for g in GEARS[name]())
     ok = True
     for part in SKIN:
-        bad = uncovered(part, bone_boxes(horns if part == "head" else scales, part))
+        bad = uncovered(part, bone_boxes(head if part == "head" else body, part))
         ok &= bad == 0
-        print(f"skin {part}: {'enclosed' if bad == 0 else f'{bad} surface points uncovered'}")
-    fh, sh = faces(horns, "horns")
-    fs, ss = faces(scales, "scales")
+        print(f"{name} skin {part}: {'enclosed' if bad == 0 else f'{bad} surface points uncovered'}")
+    fh, sh = faces(head, "head")
+    fs, ss = faces(body, "body")
     hits = zfight(fh + fs, sh + ss)
     for h in hits:
-        print("coplanar", h)
-    print(f"visible coplanar faces: {len(hits)}")
-    return 0 if ok and not hits else 1
+        print(name, "coplanar", h)
+    print(f"{name} visible coplanar faces: {len(hits)}")
+    return ok and not hits
+
+
+def main():
+    results = [check(n) for n in (sys.argv[1:] or list(GEARS))]
+    return 0 if all(results) else 1
 
 
 if __name__ == "__main__":

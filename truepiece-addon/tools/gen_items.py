@@ -12,6 +12,7 @@ ICONS = RP / "textures" / "items" / "truepiece"
 
 FRUITS = {
     "fruit_seiryu": ("§bUo Uo no Mi§r\n§3Model: Seiryu\n§8Mythical Zoan · Devil Fruit", "seiryu"),
+    "fruit_hito": ("§dHito Hito no Mi§r\n§5Model: Human\n§8Zoan · Devil Fruit", "hito"),
 }
 
 MOVES = {
@@ -28,11 +29,27 @@ MOVES = {
     "dragon_bolo": ("§cBolo Breath: Full Power", "Dragon · A burning beam of dragon fire"),
     "dragon_rajin": ("§eKamaitachi Rajin", "Dragon · Giant wind scythes charged with thunder"),
     "dragon_twister": ("§bDragon Twister", "Dragon · Spin into a storm that swallows your foes"),
+    "hito_cross": ("§dKokutei Cross", "Cross your hooves and strike in an X"),
+    "hito_guard": ("§6Guard Point", "Puff up into a ball of fur that bounces attacks back"),
+    "hito_jump": ("§aJumping Point", "Spring high on reindeer legs and stomp down"),
+    "hito_horn": ("§eHorn Point", "Charge with great antlers and toss your foe"),
+    "hito_scope": ("§cBrain Point: Scope", "Mark your foes' weak points for extra damage"),
+    "hito_rumble": ("§6Rumble Ball", "Faster skills and more power for 40 seconds"),
+    "hito_heavy": ("§4Heavy Point", "Become a huge, strong reindeer-man"),
+    "hito_walk": ("§2Walk Point", "Become a swift reindeer"),
+    "heavy_gong": ("§6Heavy Gong", "Heavy Point · A crushing hoof punch"),
+    "heavy_roseo": ("§dKokutei Roseo", "Heavy Point · Rush in with blossom-shaped hoof strikes"),
+    "heavy_palme": ("§bKokutei Palme", "Heavy Point · A palm strike that blasts the air"),
+    "walk_stampede": ("§2Stampede", "Walk Point · Charge and trample everything ahead"),
+    "walk_quake": ("§6Hoof Quake", "Walk Point · Rear up and shake the ground"),
+    "walk_toss": ("§eAntler Toss", "Walk Point · Hook a foe and fling it overhead"),
 }
 
 WEAR = {
-    "seiryu_horns": ("§bSeiryu Horns", "slot.armor.head", 4),
-    "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9),
+    "seiryu_horns": ("§bSeiryu Horns", "slot.armor.head", 4, "Hybrid Form"),
+    "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9, "Hybrid Form"),
+    "hito_antlers": ("§6Heavy Point Antlers", "slot.armor.head", 4, "Heavy Point"),
+    "hito_fur": ("§6Heavy Point Fur", "slot.armor.chest", 9, "Heavy Point"),
 }
 
 NAVY = (16, 30, 58)
@@ -293,6 +310,283 @@ def icon_scales():
     return img
 
 
+HP = (214, 92, 148)
+HPL = (252, 182, 214)
+HPD = (128, 30, 86)
+FUR = (128, 80, 46)
+FURL = (178, 126, 78)
+FURD = (78, 46, 26)
+CRM = (238, 224, 198)
+HOOF = (54, 42, 38)
+HOOFL = (100, 84, 74)
+NOSE = (52, 92, 196)
+NOSEL = (150, 190, 250)
+ANT = (220, 198, 152)
+ANTD = (140, 106, 68)
+INKC = (18, 12, 10)
+
+
+def draw_antlers(d, cx, cy, k, w=7, spread=1.0):
+    for side in (-1, 1):
+        beam = []
+        for i in range(13):
+            t = i / 12
+            beam.append((cx + side * (0.1 + 0.62 * t * spread - 0.2 * t * t) * k, cy - (1.0 * t - 0.08 * t * t * t) * k))
+        tines = []
+        for t0, dx, dy in ((0.2, 0.32, -0.12), (0.5, -0.18, -0.34), (0.75, 0.24, -0.3), (0.95, -0.12, -0.26)):
+            x0, y0 = beam[int(t0 * 12)]
+            tines.append(((x0, y0), (x0 + side * dx * k * spread, y0 + dy * k)))
+        for col, ww in ((ANTD, w + 4), (ANT, w)):
+            d.line(beam, fill=col + (255,), width=ww, joint="curve")
+            for a0, a1 in tines:
+                d.line((a0, a1), fill=col + (255,), width=max(2, ww - 2))
+        tip = beam[-1]
+        d.ellipse((tip[0] - w / 2, tip[1] - w / 2, tip[0] + w / 2, tip[1] + w / 2), fill=ANT + (255,))
+
+
+def draw_hoof(d, cx, cy, k, tilt=0):
+    pts = [(-0.5, -0.55), (0.5, -0.55), (0.55, 0.35), (0.42, 0.6), (-0.42, 0.6), (-0.55, 0.35)]
+    rot = math.radians(tilt)
+
+    def R(x, y):
+        return (cx + (x * math.cos(rot) - y * math.sin(rot)) * k, cy + (x * math.sin(rot) + y * math.cos(rot)) * k)
+    d.polygon([R(x, y) for x, y in pts], fill=HOOF + (255,))
+    d.polygon([R(x * 0.8, y * 0.8 - 0.08) for x, y in pts[:3]] + [R(-0.44, 0.2)], fill=HOOFL + (255,))
+    d.line((R(0, 0.1), R(0, 0.6)), fill=INKC + (255,), width=max(2, int(k * 0.09)))
+    d.rectangle((min(R(-0.55, -0.85)[0], R(0.55, -0.55)[0]), R(0, -0.95)[1], max(R(-0.55, -0.85)[0], R(0.55, -0.55)[0]),
+                 R(0, -0.55)[1]), fill=FUR + (255,))
+
+
+def draw_eye(d, x, y, r):
+    d.ellipse((x - r, y - r, x + r, y + r), fill=INKC + (255,))
+    d.ellipse((x - r * 0.35 - r * 0.3, y - r * 0.6, x + r * 0.1 - r * 0.3, y - r * 0.15), fill=(255, 255, 255, 255))
+
+
+def draw_nose(d, x, y, w, h):
+    d.ellipse((x - w, y - h, x + w, y + h), fill=NOSE + (255,))
+    d.ellipse((x - w * 0.6, y - h * 0.75, x - w * 0.05, y - h * 0.2), fill=NOSEL + (255,))
+
+
+def draw_reindeer_face(d, cx, cy, k):
+    draw_antlers(d, cx, cy - 0.42 * k, k * 0.95, w=max(4, int(k * 0.12)))
+    for side in (-1, 1):
+        ex = cx + side * 0.62 * k
+        d.polygon([(cx + side * 0.36 * k, cy - 0.3 * k), (ex + side * 0.3 * k, cy - 0.52 * k), (ex + side * 0.1 * k, cy - 0.16 * k)],
+                  fill=FURL + (255,))
+        d.polygon([(cx + side * 0.42 * k, cy - 0.3 * k), (ex + side * 0.2 * k, cy - 0.44 * k), (ex + side * 0.06 * k, cy - 0.22 * k)],
+                  fill=(214, 150, 128, 255))
+    d.rounded_rectangle((cx - 0.46 * k, cy - 0.5 * k, cx + 0.46 * k, cy + 0.36 * k), radius=0.18 * k, fill=FUR + (255,))
+    d.rounded_rectangle((cx - 0.3 * k, cy + 0.02 * k, cx + 0.3 * k, cy + 0.56 * k), radius=0.14 * k, fill=(168, 120, 80, 255))
+    for side in (-1, 1):
+        draw_eye(d, cx + side * 0.24 * k, cy - 0.18 * k, 0.09 * k)
+    draw_nose(d, cx, cy + 0.14 * k, 0.17 * k, 0.11 * k)
+    d.line((cx - 0.16 * k, cy + 0.42 * k, cx + 0.16 * k, cy + 0.42 * k), fill=FURD + (255,), width=max(2, int(k * 0.05)))
+
+
+def draw_reindeer_side(d, cx, cy, k):
+    def P(pts, fill):
+        d.polygon([(cx + x * k, cy + y * k) for x, y in pts], fill=fill + (255,))
+    P([(-0.9, 0.1), (0.2, 0.05), (0.55, -0.3), (0.95, -0.22), (1.0, 0.0), (0.62, 0.12), (0.45, 0.38), (-0.9, 0.52)], FUR)
+    P([(0.48, -0.05), (0.62, 0.12), (0.4, 0.42), (0.28, 0.38)], CRM)
+    P([(0.82, -0.18), (1.0, -0.12), (1.0, 0.04), (0.86, 0.02)], (168, 120, 80))
+    d.ellipse((cx + 0.94 * k - 5, cy - 0.12 * k - 4, cx + 0.94 * k + 5, cy - 0.12 * k + 4), fill=NOSE + (255,))
+    draw_eye(d, cx + 0.66 * k, cy - 0.2 * k, 0.05 * k)
+    for x0 in (-0.78, -0.5, 0.0, 0.22):
+        P([(x0, 0.45), (x0 + 0.13, 0.45), (x0 + 0.13, 0.88), (x0, 0.88)], FURD)
+        P([(x0 - 0.02, 0.86), (x0 + 0.15, 0.86), (x0 + 0.15, 0.96), (x0 - 0.02, 0.96)], HOOF)
+    P([(-0.9, 0.12), (-1.02, 0.02), (-0.96, 0.26)], CRM)
+    for i, (dx, dy) in enumerate(((0.0, -0.7), (0.28, -0.55))):
+        x0, y0 = cx + 0.6 * k, cy - 0.28 * k
+        d.line((x0, y0, x0 - 0.18 * k + dx * k * 0.4, y0 + dy * k), fill=ANTD + (255,), width=7)
+        d.line((x0, y0, x0 - 0.18 * k + dx * k * 0.4, y0 + dy * k), fill=ANT + (255,), width=4)
+
+
+def draw_blossom(d, cx, cy, r, col=(255, 156, 200), core=(255, 236, 160)):
+    for i in range(5):
+        a = math.radians(i * 72 - 90)
+        px, py = cx + math.cos(a) * r * 0.55, cy + math.sin(a) * r * 0.55
+        d.ellipse((px - r * 0.48, py - r * 0.48, px + r * 0.48, py + r * 0.48), fill=col + (255,))
+    d.ellipse((cx - r * 0.24, cy - r * 0.24, cx + r * 0.24, cy + r * 0.24), fill=core + (255,))
+
+
+def draw_fur_ball(d, cx, cy, r):
+    for i in range(18):
+        a = math.radians(i * 20)
+        x, y = cx + math.cos(a) * r * 0.92, cy + math.sin(a) * r * 0.92
+        d.ellipse((x - r * 0.2, y - r * 0.2, x + r * 0.2, y + r * 0.2), fill=FURD + (255,))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=FUR + (255,))
+    for i in range(14):
+        a = math.radians(i * 26 + 8)
+        x, y = cx + math.cos(a) * r * 0.62, cy + math.sin(a) * r * 0.62
+        d.arc((x - r * 0.2, y - r * 0.2, x + r * 0.2, y + r * 0.2), 200, 340, fill=FURL + (255,), width=3)
+    for side in (-1, 1):
+        draw_eye(d, cx + side * r * 0.26, cy - r * 0.05, r * 0.11)
+    draw_nose(d, cx, cy + r * 0.2, r * 0.14, r * 0.09)
+
+
+def icon_hito_cross():
+    img, d = badge(rim=HP, core=(60, 24, 48))
+    for ang in (45, -45):
+        a = math.radians(ang)
+        dx, dy = math.cos(a) * 42, math.sin(a) * 42
+        d.line((64 - dx, 64 - dy, 64 + dx, 64 + dy), fill=HPD + (255,), width=20)
+        d.line((64 - dx, 64 - dy, 64 + dx, 64 + dy), fill=HPL + (255,), width=10)
+    d.ellipse((50, 50, 78, 78), fill=(255, 255, 255, 255))
+    draw_hoof(d, 34, 36, 18, -45)
+    draw_hoof(d, 94, 36, 18, 45)
+    return img
+
+
+def icon_hito_guard():
+    img, d = badge(rim=(220, 150, 80), core=(54, 36, 30))
+    draw_fur_ball(d, 64, 64, 40)
+    return img
+
+
+def icon_hito_jump():
+    img, d = badge(rim=(110, 200, 110), core=(28, 52, 36))
+    for i, x in enumerate((40, 64, 88)):
+        d.line((x, 84 - (i % 2) * 8, x, 40 - (i % 2) * 8), fill=(200, 255, 200, 255), width=5)
+    d.polygon([(64, 20), (86, 46), (42, 46)], fill=(255, 255, 255, 255))
+    for x, y, r in ((40, 100, 12), (64, 104, 14), (88, 100, 12)):
+        d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(210, 190, 150, 255))
+    draw_hoof(d, 64, 76, 22)
+    return img
+
+
+def icon_hito_horn():
+    img, d = badge(rim=(236, 196, 80), core=(54, 40, 24))
+    for i in range(4):
+        y = 46 + i * 14
+        d.line((14 + i * 3, y, 40 + i * 3, y), fill=(255, 236, 170, 255), width=4)
+    draw_antlers(d, 74, 98, 62, w=8, spread=0.9)
+    return img
+
+
+def icon_hito_scope():
+    img, d = badge(rim=(220, 60, 60), core=(36, 16, 20))
+    d.ellipse((30, 30, 98, 98), outline=(255, 80, 80, 255), width=6)
+    for a0, a1 in (((64, 18), (64, 44)), ((64, 84), (64, 110)), ((18, 64), (44, 64)), ((84, 64), (110, 64))):
+        d.line((a0, a1), fill=(255, 80, 80, 255), width=6)
+    d.ellipse((58, 58, 70, 70), fill=(255, 220, 220, 255))
+    return img
+
+
+def icon_hito_rumble():
+    img, d = badge(rim=(250, 200, 60), core=(60, 40, 20))
+    d.ellipse((30, 30, 98, 98), fill=(250, 196, 40, 255))
+    d.ellipse((36, 34, 92, 88), fill=(255, 222, 90, 255))
+    d.chord((30, 30, 98, 98), 160, 200, fill=(206, 120, 30, 255))
+    d.chord((30, 30, 98, 98), 340, 20, fill=(206, 120, 30, 255))
+    d.rectangle((30, 58, 98, 70), fill=(190, 96, 30, 255))
+    d.ellipse((44, 40, 60, 52), fill=(255, 250, 220, 255))
+    for x, y, r in ((100, 26, 8), (24, 98, 6)):
+        d.polygon([(x, y - r), (x + r * 0.3, y - r * 0.3), (x + r, y), (x + r * 0.3, y + r * 0.3), (x, y + r),
+                   (x - r * 0.3, y + r * 0.3), (x - r, y), (x - r * 0.3, y - r * 0.3)], fill=(255, 255, 220, 255))
+    return img
+
+
+def icon_hito_heavy():
+    img, d = badge(rim=(190, 50, 50), core=(50, 24, 24))
+    draw_reindeer_face(d, 64, 78, 56)
+    return img
+
+
+def icon_hito_walk():
+    img, d = badge(rim=(70, 170, 90), core=(24, 48, 34))
+    for i in range(3):
+        y = 52 + i * 14
+        d.line((12, y, 34, y), fill=(200, 255, 210, 255), width=4)
+    draw_reindeer_side(d, 66, 62, 44)
+    return img
+
+
+def icon_heavy_gong():
+    img, d = badge(rim=(240, 140, 50), core=(56, 30, 20))
+    for r, w in ((46, 4), (36, 5)):
+        d.ellipse((64 - r, 64 - r, 64 + r, 64 + r), outline=(255, 210, 120, 255), width=w)
+    for i in range(10):
+        a = math.radians(i * 36 + 18)
+        d.line((64 + math.cos(a) * 30, 64 + math.sin(a) * 30, 64 + math.cos(a) * 50, 64 + math.sin(a) * 50),
+               fill=(255, 240, 190, 255), width=4)
+    draw_hoof(d, 64, 66, 34)
+    return img
+
+
+def icon_heavy_roseo():
+    img, d = badge(rim=(240, 120, 180), core=(58, 24, 44))
+    draw_blossom(d, 46, 48, 22)
+    draw_blossom(d, 84, 58, 18, col=(255, 186, 218))
+    draw_blossom(d, 58, 86, 16, col=(255, 130, 186))
+    draw_hoof(d, 92, 94, 16, 30)
+    return img
+
+
+def icon_heavy_palme():
+    img, d = badge(rim=(120, 200, 240), core=(20, 36, 60))
+    for i, r in enumerate((24, 36, 48)):
+        d.arc((70 - r, 64 - r, 70 + r, 64 + r), 300, 60, fill=mix((255, 255, 255), (140, 210, 250), i / 2) + (255,), width=7 - i)
+    draw_hoof(d, 44, 64, 30, -90)
+    return img
+
+
+def icon_walk_stampede():
+    img, d = badge(rim=(90, 180, 90), core=(36, 42, 26))
+    for i, (x, y) in enumerate(((34, 88), (52, 70), (72, 84), (90, 64), (100, 40))):
+        r = 8 + i
+        d.ellipse((x - r - 6, y - r, x - 1, y + r * 0.6), fill=HOOF + (255,))
+        d.ellipse((x + 1, y - r, x + r + 6, y + r * 0.6), fill=HOOF + (255,))
+    for x, y, r in ((30, 104, 10), (54, 106, 12), (78, 102, 10)):
+        d.ellipse((x - r, y - r * 0.6, x + r, y + r * 0.6), fill=(210, 190, 150, 255))
+    return img
+
+
+def icon_walk_quake():
+    img, d = badge(rim=(200, 140, 70), core=(50, 34, 22))
+    d.rectangle((18, 82, 110, 108), fill=(120, 92, 62, 255))
+    for pts in (((64, 82), (54, 94), (60, 100), (48, 110)), ((64, 82), (78, 92), (72, 100), (86, 108)),
+                ((64, 82), (40, 86), (26, 96)), ((64, 82), (92, 86), (104, 94))):
+        d.line(pts, fill=(36, 24, 16, 255), width=4)
+    for i in range(5):
+        a = math.radians(200 + i * 35)
+        d.line((64 + math.cos(a) * 30, 74 + math.sin(a) * 24, 64 + math.cos(a) * 46, 74 + math.sin(a) * 36),
+               fill=(255, 220, 150, 255), width=4)
+    draw_hoof(d, 64, 60, 26)
+    return img
+
+
+def icon_walk_toss():
+    img, d = badge(rim=(236, 200, 80), core=(48, 40, 22))
+    d.arc((30, 22, 110, 102), 200, 320, fill=(255, 240, 180, 255), width=6)
+    d.polygon([(100, 30), (112, 44), (94, 46)], fill=(255, 240, 180, 255))
+    draw_antlers(d, 50, 104, 46, w=7, spread=0.8)
+    return img
+
+
+def icon_hito_antlers():
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    draw_antlers(d, 64, 112, 100, w=11)
+    return img
+
+
+def icon_hito_fur():
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    d.polygon([(24, 22), (50, 14), (78, 14), (104, 22), (110, 64), (100, 98), (28, 98), (18, 64)], fill=FUR + (255,))
+    for i in range(26):
+        x = 22 + (i * 37) % 86
+        y = 20 + (i * 53) % 76
+        d.line((x, y, x + 2, y + 9), fill=(FURL if i % 2 else FURD) + (255,), width=2)
+    d.polygon([(40, 18), (88, 18), (80, 34), (48, 34)], fill=CRM + (255,))
+    d.rounded_rectangle((44, 52, 84, 86), radius=6, fill=CRM + (255,))
+    d.line((64, 54, 64, 84), fill=(196, 174, 142, 255), width=2)
+    d.line((46, 69, 82, 69), fill=(196, 174, 142, 255), width=2)
+    d.rectangle((26, 96, 102, 114), fill=(172, 46, 54, 255))
+    d.rectangle((58, 98, 70, 108), fill=(196, 174, 142, 255))
+    return img
+
+
 FONT = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
@@ -352,6 +646,11 @@ DRAW = {
     "seiryu_dragon": icon_dragon, "seiryu_horns": icon_horns, "seiryu_scales": icon_scales,
     "hybrid_ragnaraku": icon_ragnaraku, "hybrid_kamaitachi": icon_kamaitachi, "hybrid_tail": icon_tail,
     "dragon_bolo": icon_dragon_bolo, "dragon_rajin": icon_rajin, "dragon_twister": icon_twister,
+    "fruit_hito": lambda: FM.icon("fruit_hito"), "hito_cross": icon_hito_cross, "hito_guard": icon_hito_guard,
+    "hito_jump": icon_hito_jump, "hito_horn": icon_hito_horn, "hito_scope": icon_hito_scope, "hito_rumble": icon_hito_rumble,
+    "hito_heavy": icon_hito_heavy, "hito_walk": icon_hito_walk, "heavy_gong": icon_heavy_gong, "heavy_roseo": icon_heavy_roseo,
+    "heavy_palme": icon_heavy_palme, "walk_stampede": icon_walk_stampede, "walk_quake": icon_walk_quake,
+    "walk_toss": icon_walk_toss, "hito_antlers": icon_hito_antlers, "hito_fur": icon_hito_fur,
 }
 
 
@@ -361,7 +660,7 @@ def item_json(iid, comps, category="none"):
         "components": {"minecraft:icon": {"textures": {"default": f"truepiece_{iid}"}}, **comps}}})
 
 
-FIRST_PERSON_HAND = "q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:move')"
+FIRST_PERSON_HAND = "(q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:move') && !q.is_invisible)"
 
 
 def held_files():
@@ -424,9 +723,9 @@ def main():
             "minecraft:can_destroy_in_creative": False,
             "minecraft:tags": {"tags": ["truepiece:move"]},
         })
-    for iid, (name, slot, prot) in WEAR.items():
+    for iid, (name, slot, prot, form) in WEAR.items():
         item_json(iid, {
-            "minecraft:display_name": {"value": f"{name}§r\n§7Hybrid Form"},
+            "minecraft:display_name": {"value": f"{name}§r\n§7{form}"},
             "minecraft:max_stack_size": 1,
             "minecraft:wearable": {"slot": slot, "protection": prot},
             "minecraft:can_destroy_in_creative": False,
@@ -436,7 +735,8 @@ def main():
     save(icon, BP / "pack_icon.png")
     save(icon, RP / "pack_icon.png")
     lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
-            "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit"]
+            "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
+            "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

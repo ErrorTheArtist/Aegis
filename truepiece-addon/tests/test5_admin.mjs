@@ -127,7 +127,9 @@ await opened;
 check("a busy player gets the menu again a moment later", shown.length === n2 + 2);
 check("the menu's first button puts skills on the hotbar", /Your skills are on your hotbar/.test(msgs(user)));
 
-check("fruit menu body lists every skill", Object.values(F.MOVES).every((m) => M.fruitBody(user).includes(m.name)));
+const own = Object.values(F.MOVES).filter((m) => m.fruit === F.fruitOf(user));
+check("fruit menu body lists every skill of your fruit", own.length >= 8 && own.every((m) => M.fruitBody(user).includes(m.name)));
+check("and no other fruit's skills", Object.values(F.MOVES).filter((m) => m.fruit !== F.fruitOf(user)).every((m) => !M.fruitBody(user).includes(m.name)));
 check("no broken text in menus", shown.every((s) => !/undefined|NaN|\[object/.test(s.form._body + s.form.buttons.map((b) => b.text).join("|"))));
 
 done();

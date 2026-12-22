@@ -7,6 +7,8 @@ from functools import lru_cache
 from multiprocessing import Pool, cpu_count
 from pathlib import Path
 
+import re
+
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
 import cine_preview as CP
 import anim_preview as AP
 import fruit_model as FM
+import gen_hito as GH
 import gen_seiryu as GS
 import tp_kit as TK
 
@@ -192,10 +195,17 @@ def dragon_sheet(path, skin, step=2):
     sheet(frames, 3).save(path)
 
 
-def gear_models():
-    tex = RP / "textures/models/armor/truepiece/seiryu_hybrid.png"
-    return (CP.load_geo(RP / "models/entity/hybrid_horns.geo.json", tex),
-            CP.load_geo(RP / "models/entity/hybrid_scales.geo.json", tex))
+GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.truepiece.player.roar",
+                   [("roar 0.35 s crouch", 0.35), ("roar 0.55 s", 0.55), ("roar 1.0 s hold", 1.0)]),
+        "hito": ("heavy_head", "heavy_body", "hito_heavy", "animation.truepiece.player.heavy",
+                 [("pump 0.3 s", 0.3), ("burst 0.6 s", 0.6), ("flex 1.0 s", 1.0)])}
+
+
+def gear_models(fruit):
+    head, body, tex, _, _ = GEAR[fruit]
+    tex = RP / f"textures/models/armor/truepiece/{tex}.png"
+    return (CP.load_geo(RP / f"models/entity/{head}.geo.json", tex),
+            CP.load_geo(RP / f"models/entity/{body}.geo.json", tex))
 
 
 POSES = {
@@ -233,18 +243,17 @@ def shell_model():
 
 
 def hybrid_job(job):
-    name, cam, t, skin, step, size = job
+    name, cam, t, skin, step, size, fruit = job
     body = shell_model() if skin == "shell" else rider_model(skin)
     anim = None
     if isinstance(t, str):
         anim, t = {"bones": POSES[t]}, 0
     elif t is not None:
-        anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][
-            "animation.truepiece.player.roar"]
+        anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][GEAR[fruit][3]]
     xf = bound_xforms(body, anim, t or 0)
     pl = place()
     fs = zfaces(body, xf, pl)
-    for g in gear_models():
+    for g in gear_models(fruit):
         g.scale = body.scale
         fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
     if name.startswith("next to"):
@@ -345,11 +354,12 @@ LEAK_VIEWS = {"front": ((0.3, 1.2, -3.2), (0, 1.0, 0)), "back": ((0.3, 1.3, 3.4)
               "left": ((3.4, 1.2, 0.2), (0, 1.0, 0)), "right": ((-3.4, 1.2, 0.2), (0, 1.0, 0)),
               "above": ((0.4, 4.2, -1.2), (0, 1.0, 0)), "below": ((0.5, 0.15, -2.6), (0, 1.2, 0)),
               "front 3/4": ((-2.3, 1.5, -2.3), (0, 1.0, 0)), "back 3/4": ((2.3, 1.6, 2.3), (0, 1.0, 0))}
-LEAK_POSES = [None, "walk", "attack", "look down", "look up", "turn head", "sneak", "arms up", 0.35, 0.55, 1.0]
+LEAK_POSES = [None, "walk", "attack", "look down", "look up", "turn head", "sneak", "arms up"]
 
 
-def leak_check(path, step=1):
-    jobs = [(f"{pose} / {view}", cam, pose, "shell", step, (220, 220)) for pose in LEAK_POSES
+def leak_check(path, step=1, fruit="seiryu"):
+    poses = LEAK_POSES + [t for _, t in GEAR[fruit][4]]
+    jobs = [(f"{pose} / {view}", cam, pose, "shell", step, (220, 220), fruit) for pose in poses
             for view, cam in LEAK_VIEWS.items()]
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(hybrid_job, jobs)
@@ -366,7 +376,7 @@ def leak_check(path, step=1):
         sheet([(img, f"{n} {name}") for n, name, img in worst[:16]], 4).save(path)
 
 
-def hybrid_sheet(path, skin, step=1):
+def hybrid_sheet(path, skin, step=1, fruit="seiryu"):
     front, back = ((0.6, 1.4, -3.6), (0, 1.1, 0)), ((0.8, 1.6, 3.8), (0, 0.9, 0))
     side, three = ((3.8, 1.3, 0.4), (0, 1.0, 0.3)), ((-2.6, 2.2, 2.8), (0, 0.9, 0.2))
     face = ((0.35, 1.75, -1.5), (0, 1.62, 0))
@@ -374,12 +384,11 @@ def hybrid_sheet(path, skin, step=1):
     jobs = [("front", front, None), ("back", back, None), ("side", side, None), ("3/4 back", three, None),
             ("face", face, None), ("face 3/4", ((-1.0, 1.8, -1.2), (0, 1.62, 0)), None),
             ("front 3/4", ((-2.4, 1.6, -2.6), (0, 1.0, 0)), None), ("from above", ((0.6, 4.0, -1.6), (0, 1.0, 0)), None),
-            ("roar 0.35 s crouch", roar, 0.35), ("roar 0.55 s", roar, 0.55),
-            ("roar 1.0 s hold", roar, 1.0), ("walking", ((-2.8, 1.5, -2.6), (0, 1.0, 0)), "walk"),
+            *[(label, roar, t) for label, t in GEAR[fruit][4]], ("walking", ((-2.8, 1.5, -2.6), (0, 1.0, 0)), "walk"),
             ("attacking", ((-2.4, 1.7, -3.0), (0, 1.1, 0)), "attack"), ("looking down", side, "look down"),
             ("sneaking", ((3.6, 1.4, -1.2), (0, 0.9, 0.3)), "sneak"),
             ("next to a player", ((0.7, 1.6, -4.6), (0.7, 1.1, 0)), None)]
-    jobs = [j + (skin, step, (320, 300)) for j in jobs]
+    jobs = [j + (skin, step, (320, 300), fruit) for j in jobs]
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(hybrid_job, jobs)
     sheet(frames, 4).save(path)
@@ -442,21 +451,118 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
     sheet(frames, 3).save(path)
 
 
+MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
+          "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x))}
+
+
+def molang(expr, env):
+    py = str(expr)
+    for k, v in (("math.sin(", "_sin("), ("math.cos(", "_cos("), ("math.max(", "max("), ("math.min(", "min("),
+                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("q.life_time", "_lt")):
+        py = py.replace(k, v)
+    py = re.sub(r"\bv\.(\w+)", r"_v_\1", py)
+    return float(eval(py, {"__builtins__": {}, **MOLANG}, env))
+
+
+def eval_bones(bones, env):
+    return {b: {k: [molang(x, env) for x in v] for k, v in ch.items() if k in ("rotation", "position")}
+            for b, ch in bones.items()}
+
+
+BEAST_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1, "g": 90},
+                "walk 180": {"move": 1, "g": 180}, "walk 270": {"move": 1, "g": 270}, "rear": {"rear": 1},
+                "toss": {"toss": 1}, "charge": {"charge": 1, "move": 1, "g": 60}, "jump": {"air": 1}}
+
+
+def beast_job(job):
+    label, state, cam, size = job
+    m = CP.load_geo(RP / "models/entity/reindeer.geo.json", RP / "textures/entity/truepiece/reindeer.png")
+    env = {f"_v_{k}": 0.0 for k in ("g", "move", "rear", "toss", "charge", "air")}
+    env["_lt"] = 1.3
+    env.update({f"_v_{k}": float(v) for k, v in BEAST_STATES[state].items()})
+    anim = {"bones": eval_bones(GH.walk_bones(), env)}
+    fs = zfaces(m, bound_xforms(m, anim, 0), place())
+    fs += zfaces(rider_model(SKIN_REF), bound_xforms(rider_model(SKIN_REF), None, 0), place((2.2, 0, 0))) if label.startswith("next to") else []
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
+    return zrender(c, fs), label
+
+
+SKIN_REF = str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png")
+
+
+def furball_job(job):
+    label, cam, size = job
+    m = CP.load_geo(RP / "models/entity/furball.geo.json", RP / "textures/entity/truepiece/reindeer.png")
+    fs = zfaces(m, bound_xforms(m, None, 0), place())
+    if label.startswith("next to"):
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((2.6, 0, 0)))
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
+    return zrender(c, fs), label
+
+
+def beast_sheet(path):
+    side, front, back = ((5.2, 1.6, -0.4), (0, 1.2, -0.3)), ((-3.0, 2.0, -4.2), (0, 1.3, -0.4)), ((3.2, 2.2, 4.4), (0, 1.3, 0))
+    jobs = [("side, idle", "idle", side), ("front 3/4, idle", "idle", front), ("back 3/4", "idle", back),
+            ("face", "idle", ((-1.2, 2.0, -3.2), (0, 1.7, -1.1))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
+            ("walk 180", "walk 180", side), ("walk 270", "walk 270", side), ("rear (Hoof Quake)", "rear", side),
+            ("toss (Antler Toss)", "toss", side), ("charge (Stampede)", "charge", front), ("jump", "jump", side),
+            ("from above", "idle", ((1.0, 5.4, -1.6), (0, 0.8, -0.2))), ("next to a player", "idle", ((1.2, 1.8, -5.6), (1.1, 1.2, 0)))]
+    jobs = [j + ((320, 300),) for j in jobs]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(beast_job, jobs)
+        frames += pool.map(furball_job, [("fur ball front", ((0.6, 1.6, -4.6), (0, 1.2, 0)), (320, 300)),
+                                         ("fur ball 3/4 back", ((3.4, 2.4, 3.4), (0, 1.2, 0)), (320, 300)),
+                                         ("next to a player", ((1.4, 1.8, -6.0), (1.3, 1.2, 0)), (320, 300))])
+    sheet(frames, 4).save(path)
+
+
+def anim_job(job):
+    label, name, t, fruit, cam = job
+    body = rider_model(SKIN_REF)
+    anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][name]
+    xf = bound_xforms(body, anim, t)
+    fs = zfaces(body, xf, place())
+    if fruit:
+        for g in gear_models(fruit):
+            g.scale = body.scale
+            fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
+    c = CP.Camera(cam[0], cam[1], 260, 260, 55)
+    return zrender(c, fs), label
+
+
+def anim_sheet(path, fruit):
+    cam = ((-2.6, 1.6, -2.6), (0, 1.0, 0))
+    side = ((-3.4, 1.4, 0.2), (0, 1.0, 0))
+    jobs = []
+    for short, length in (("punch", 0.55), ("palm", 0.62), ("cross", 0.58), ("leap", 0.8)):
+        for t in (0.0, round(length * 0.2, 2), round(length * 0.38, 2), round(length * 0.6, 2)):
+            jobs.append((f"{short} {t}s", f"animation.truepiece.player.{short}", t, fruit, side if short == "leap" else cam))
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(anim_job, jobs)
+    sheet(frames, 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "anims"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
+    ap.add_argument("--fruit", choices=list(GEAR), default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
         dragon_sheet(a.out, a.skin, a.step or 2)
     elif a.what == "hybrid":
-        hybrid_sheet(a.out, a.skin, a.step or 1)
+        hybrid_sheet(a.out, a.skin, a.step or 1, a.fruit)
     elif a.what == "leaks":
-        leak_check(a.out, a.step or 1)
+        leak_check(a.out, a.step or 1, a.fruit)
+    elif a.what == "beast":
+        beast_sheet(a.out)
+    elif a.what == "anims":
+        anim_sheet(a.out, a.fruit)
     elif a.what == "fruit":
-        fruit_sheet(a.out, a.skin)
+        fruit_sheet(a.out, a.skin, f"fruit_{a.fruit}")
     else:
         fx_sheet(a.out)
     print("wrote", a.out)

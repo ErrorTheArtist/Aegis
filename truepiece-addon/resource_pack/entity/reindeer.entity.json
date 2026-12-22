@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:reindeer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/reindeer"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.reindeer"
+      },
+      "animations": {
+        "move": "animation.truepiece.reindeer.move"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.grow = q.property('truepiece:grow');",
+          "v.act = q.property('truepiece:act');",
+          "v.rear = math.lerp(v.rear ?? 0, v.act == 1 ? 1 : 0, math.min(1, q.delta_time * 9));",
+          "v.toss = math.lerp(v.toss ?? 0, v.act == 2 ? 1 : 0, math.min(1, q.delta_time * 14));",
+          "v.charge = math.lerp(v.charge ?? 0, v.act == 3 ? 1 : 0, math.min(1, q.delta_time * 9));",
+          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2.4, 0, 1), math.min(1, q.delta_time * 6));",
+          "v.air = math.lerp(v.air ?? 0, q.is_on_ground ? 0 : 1, math.min(1, q.delta_time * 10));",
+          "v.g = q.modified_distance_moved * 24;"
+        ],
+        "scale": "v.grow",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ],
+      "enable_attachables": false
+    }
+  }
+}

@@ -49,6 +49,57 @@
     },
     "truepiece_dragon_twister": {
       "textures": "textures/items/truepiece/dragon_twister"
+    },
+    "truepiece_fruit_hito": {
+      "textures": "textures/items/truepiece/fruit_hito"
+    },
+    "truepiece_hito_cross": {
+      "textures": "textures/items/truepiece/hito_cross"
+    },
+    "truepiece_hito_guard": {
+      "textures": "textures/items/truepiece/hito_guard"
+    },
+    "truepiece_hito_jump": {
+      "textures": "textures/items/truepiece/hito_jump"
+    },
+    "truepiece_hito_horn": {
+      "textures": "textures/items/truepiece/hito_horn"
+    },
+    "truepiece_hito_scope": {
+      "textures": "textures/items/truepiece/hito_scope"
+    },
+    "truepiece_hito_rumble": {
+      "textures": "textures/items/truepiece/hito_rumble"
+    },
+    "truepiece_hito_heavy": {
+      "textures": "textures/items/truepiece/hito_heavy"
+    },
+    "truepiece_hito_walk": {
+      "textures": "textures/items/truepiece/hito_walk"
+    },
+    "truepiece_heavy_gong": {
+      "textures": "textures/items/truepiece/heavy_gong"
+    },
+    "truepiece_heavy_roseo": {
+      "textures": "textures/items/truepiece/heavy_roseo"
+    },
+    "truepiece_heavy_palme": {
+      "textures": "textures/items/truepiece/heavy_palme"
+    },
+    "truepiece_walk_stampede": {
+      "textures": "textures/items/truepiece/walk_stampede"
+    },
+    "truepiece_walk_quake": {
+      "textures": "textures/items/truepiece/walk_quake"
+    },
+    "truepiece_walk_toss": {
+      "textures": "textures/items/truepiece/walk_toss"
+    },
+    "truepiece_hito_antlers": {
+      "textures": "textures/items/truepiece/hito_antlers"
+    },
+    "truepiece_hito_fur": {
+      "textures": "textures/items/truepiece/hito_fur"
     }
   }
 }

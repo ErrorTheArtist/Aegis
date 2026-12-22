@@ -5,12 +5,14 @@
       "arrays": {
         "geometries": {
           "Array.geo": [
-            "Geometry.fruit_seiryu"
+            "Geometry.fruit_seiryu",
+            "Geometry.fruit_hito"
           ]
         },
         "textures": {
           "Array.tex": [
-            "Texture.fruit_seiryu"
+            "Texture.fruit_seiryu",
+            "Texture.fruit_hito"
           ]
         }
       },

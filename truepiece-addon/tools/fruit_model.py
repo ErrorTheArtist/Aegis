@@ -15,7 +15,9 @@ CUTS = [-3.0, -2.1, -0.8, 0.8, 2.1, 3.0]
 
 FRUITS = {
     "fruit_seiryu": {"skin": (62, 140, 204), "dark": (20, 58, 116), "light": (156, 218, 248), "stem": (58, 104, 46),
-                     "leaf": (96, 176, 70), "vein": (60, 130, 50), "seed": 7301},
+                     "leaf": (96, 176, 70), "vein": (60, 130, 50), "seed": 7301, "body": (2, 1, 20)},
+    "fruit_hito": {"skin": (214, 92, 148), "dark": (128, 30, 86), "light": (252, 182, 214), "stem": (92, 70, 40),
+                   "leaf": (104, 182, 76), "vein": (64, 132, 52), "seed": 7302, "body": (0, 1, 30)},
 }
 
 
@@ -149,7 +151,11 @@ def icon(fid, size=128):
     quads = [(q, tuple(min(255, int(c * 1.08)) for c in col[:3]) + (255,)) for q, col in quads]
     img = render_quads(quads, 128, view=(1.0, 0.7, -1.35), pad=0.06)
     px = img.load()
-    body = [(x, y) for x in range(128) for y in range(128) if px[x, y][3] > 200 and px[x, y][2] > px[x, y][1] + 20]
+    hi, lo, gap = f["body"]
+
+    def on_body(c):
+        return c[3] > 200 and c[hi] > c[lo] + gap
+    body = [(x, y) for x in range(128) for y in range(128) if on_body(px[x, y])]
     x0, x1 = min(x for x, _ in body), max(x for x, _ in body)
     y0, y1 = min(y for _, y in body), max(y for _, y in body)
     w, h = x1 - x0, y1 - y0
@@ -164,8 +170,7 @@ def icon(fid, size=128):
                 for dy in range(-2, 3):
                     x, y = int(cx + math.cos(ang) * rr) + dx, int(cy + math.sin(ang) * rr) + dy
                     if 0 <= x < 128 and 0 <= y < 128 and dx * dx + dy * dy <= 4:
-                        c = px[x, y]
-                        if c[3] > 200 and c[2] > c[1] + 20:
+                        if on_body(px[x, y]):
                             px[x, y] = f["dark"] + (255,)
     return img if size == 128 else img.resize((size, size), Image.LANCZOS)
 

@@ -22,7 +22,8 @@ import { NAMES, spawnDrop } from "./drops.js";
 export const FRUITS = {};
 export const MOVES = {};
 const BY_ITEM = {};
-const FORM_POWER = { hybrid: 1.2, dragon: 1.35 };
+export const powerMods = [];
+export const cooldownMods = [];
 export const MAX_LEVEL = 100;
 
 export function registerFruit(def) {
@@ -39,7 +40,17 @@ export const xpOf = (p) => pget(p, "xp", 0);
 export const xpNeeded = (lv) => 30 + 6 * lv;
 
 export function power(p) {
-  return (1 + (levelOf(p) - 1) * 0.01) * (FORM_POWER[formOf(p)] ?? 1);
+  let k = (1 + (levelOf(p) - 1) * 0.01) * (FRUITS[fruitOf(p)]?.forms?.[formOf(p)]?.power ?? 1);
+  for (const mod of powerMods) {
+    try {
+      k *= mod(p) ?? 1;
+    } catch {}
+  }
+  return k;
+}
+
+export function formLabel(fid, form) {
+  return form ? (FRUITS[fid]?.forms?.[form]?.label ?? form) : "Human";
 }
 
 export function fruitByItem(typeId) {
@@ -172,8 +183,11 @@ export function grantFruit(p, fid) {
   tell(p, `§b✦ You ate the ${f.title}§b! §7(${f.kind})`);
   tell(p, "§7Your skills are on your hotbar. Sneak and use any skill to open the fruit menu.");
   sound(p.dimension, "beacon.activate", p.location, 1, 1.4);
-  sound(p.dimension, "mob.enderdragon.growl", p.location, 0.5, 1.6);
-  fx(p.dimension, "truepiece:scales", { x: p.location.x, y: p.location.y + 1, z: p.location.z }, { size: 1.2 }, true);
+  try {
+    f.onEat?.(p);
+  } catch (e) {
+    console.warn(`[TruePiece] eating ${fid}: ${e}`);
+  }
   return true;
 }
 
@@ -320,7 +334,15 @@ export function cast(p, id) {
     r = false;
   }
   if (r === false) return false;
-  setCooldown(p, id, Math.round((typeof r === "number" ? r : m.cd) * 20));
+  let ticks = (typeof r === "number" ? r : m.cd) * 20;
+  if (!m.toggle) {
+    for (const mod of cooldownMods) {
+      try {
+        ticks *= mod(p, m) ?? 1;
+      } catch {}
+    }
+  }
+  setCooldown(p, id, Math.max(1, Math.round(ticks)));
   return true;
 }
 

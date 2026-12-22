@@ -433,6 +433,26 @@ export class Ent {
     this._alive("getRotation");
     return { ...this._rot };
   }
+  getEntitiesFromViewDirection(o = {}) {
+    this._alive("getEntitiesFromViewDirection");
+    const allowed = ["maxDistance", "type", "families", "excludeTypes", "excludeFamilies", "ignoreBlockCollision", "includeLiquidBlocks", "includePassableBlocks"];
+    for (const k of Object.keys(o)) if (!allowed.includes(k)) fail(`bad raycast option ${k}`);
+    const from = this.getHeadLocation();
+    const d = this._view;
+    const max = o.maxDistance ?? 64;
+    const dim = H.dim(this._dim);
+    const out = [];
+    for (const e of H.entities) {
+      if (e === this || !dim._match(e, o)) continue;
+      const mid = { x: e._loc.x, y: e._loc.y + e._head * 0.6, z: e._loc.z };
+      const rel = { x: mid.x - from.x, y: mid.y - from.y, z: mid.z - from.z };
+      const along = rel.x * d.x + rel.y * d.y + rel.z * d.z;
+      if (along < 0 || along > max) continue;
+      const off = Math.hypot(rel.x - d.x * along, rel.y - d.y * along, rel.z - d.z * along);
+      if (off <= Math.max(0.5, e._head * 0.6)) out.push({ entity: e, distance: along });
+    }
+    return out.sort((a, b) => a.distance - b.distance);
+  }
   hasTag() {
     return false;
   }
@@ -994,6 +1014,33 @@ export async function command(reg, name, source, ...args) {
 
 export function answer(reply, player) {
   answers.push({ reply, player });
+}
+
+export function choose(re, player) {
+  answers.push({
+    player,
+    reply: (form) => {
+      const i = form.buttons.findIndex((b) => re.test(b.text));
+      if (i < 0) fail(`no button ${re} on "${form._title}": ${form.buttons.map((b) => b.text.split("\n")[0]).join(" | ")}`);
+      return { selection: i };
+    },
+  });
+}
+
+export function fill(values, player) {
+  answers.push({ player, reply: (form) => ({ formValues: typeof values === "function" ? values(form) : values }) });
+}
+
+export const lastForm = (name, title) => [...shown].reverse().find((s) => s.player === name && (!title || title.test(s.form._title)))?.form;
+
+export function iconsExist() {
+  const bad = [];
+  for (const s of shown) {
+    for (const b of s.form.buttons) {
+      if (b.icon && !existsSync(pjoin(RP, `${b.icon}.png`))) bad.push(b.icon);
+    }
+  }
+  return [...new Set(bad)];
 }
 
 export { answers, shown };

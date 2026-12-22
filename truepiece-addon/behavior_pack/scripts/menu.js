@@ -1,211 +1,618 @@
-import { world, system, ItemStack } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
-import { SETTINGS, setSetting, setting, tell, valid } from "./core.js";
-import { spawnDrop } from "./drops.js";
+import { world, system } from "@minecraft/server";
+import { ModalFormData } from "@minecraft/server-ui";
+import { isPlayer, pget, pjson, pjsonSet, pset, setting, tell, valid } from "./core.js";
 import {
   FRUITS,
   MAX_LEVEL,
-  clearFruit,
+  MOVES,
+  arrange,
+  blocked,
+  cast,
   cooldownLeft,
+  expectedSkills,
   formLabel,
   formOf,
   fruitOf,
-  grantFruit,
+  hiddenSkills,
   levelOf,
   menuHooks,
-  setLevel,
+  power,
+  skillSlot,
   syncSkills,
   xpNeeded,
   xpOf,
 } from "./fruits.js";
+import { LOGBOOK, dexOf, records, see, tidyLogbook } from "./records.js";
+import { ICON, PAGES, Page, bar, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
+import { adminHub, playerPage } from "./admin.js";
 
-export function isAdmin(p) {
-  try {
-    return p.playerPermissionLevel === 2 || p.commandPermissionLevel >= 1;
-  } catch {
-    return false;
+export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
+
+const TITLE = "TruePiece Logbook";
+const PLACES = ["Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6", "Slot 7", "Slot 8", "Slot 9", "Inventory", "Don't carry"];
+const AIM = 8;
+
+const movesOf = (fid) => Object.keys(FRUITS[fid]?.moves ?? {}).map((id) => MOVES[id]);
+const unlocked = (p, id) => levelOf(p) >= MOVES[id].lv;
+const skillIcon = (p, id) => (unlocked(p, id) ? itemIcon(id) : ICON(`locked_${id}`));
+const everyone = () => world.getAllPlayers();
+
+export async function openHub(p) {
+  await nav(p, () => hub(p));
+}
+
+export const openFruitMenu = openHub;
+
+export async function openCard(p, q) {
+  await nav(p, () => card(p, q, undefined));
+}
+
+function skillSets(fid) {
+  const f = FRUITS[fid];
+  if (!f) return [];
+  const all = movesOf(fid);
+  const sets = [{ key: "", label: "Human", ids: all.filter((m) => !m.form).map((m) => m.id) }];
+  for (const form of Object.keys(f.forms ?? {})) {
+    const toggle = all.find((m) => m.toggle === form)?.id;
+    sets.push({ key: form, label: formLabel(fid, form), toggle, ids: all.filter((m) => m.form === form).map((m) => m.id) });
   }
+  return sets;
 }
 
-async function show(p, form) {
-  for (let i = 0; i < 40; i++) {
-    const r = await form.show(p);
-    if (r.cancelationReason !== FormCancelationReason.UserBusy) return r;
-    await new Promise((res) => system.runTimeout(res, 5));
-    if (!valid(p)) return r;
-  }
-  return { canceled: true };
+function setOf(id) {
+  return skillSets(MOVES[id].fruit).find((s) => s.ids.includes(id));
 }
 
-function bar(frac, n = 20) {
-  const k = Math.max(0, Math.min(n, Math.round(frac * n)));
-  return `§b${"|".repeat(k)}§8${"|".repeat(n - k)}`;
-}
-
-export function fruitBody(p) {
-  const f = FRUITS[fruitOf(p)];
-  if (!f) return "§7You haven't eaten a Devil Fruit.\n\n§7A Devil Fruit grants a great power, but whoever eats one can never swim again.";
+function masteryLine(p) {
   const lv = levelOf(p);
+  if (lv >= MAX_LEVEL) return `§7Mastery §b${lv}§7/${MAX_LEVEL}  §6MAX`;
   const need = xpNeeded(lv);
   const xp = xpOf(p);
+  return `§7Mastery §b${lv}§7/${MAX_LEVEL}  ${bar(xp / need)} §7${Math.floor(xp)}/${need}`;
+}
+
+function formLine(p) {
+  return `§7Form: §3${formLabel(fruitOf(p), formOf(p))} §7· Power §b×${power(p).toFixed(2)}`;
+}
+
+function whereOf(m) {
+  if (m.toggle) return `Turns you into ${formLabel(m.fruit, m.toggle)}`;
+  return m.form ? `${formLabel(m.fruit, m.form)} skill` : "Human skill";
+}
+
+function stateOf(p, id) {
+  const m = MOVES[id];
+  if (!unlocked(p, id)) return `§8Unlocks at mastery ${m.lv}`;
+  if (hiddenSkills(p).has(id)) return "§8Not carried";
+  const form = formOf(p);
+  if (m.toggle && form === m.toggle) return "§1Active now";
+  const left = cooldownLeft(p, id);
+  if (left > 0) return `§4Recharging · ${Math.ceil(left / 20)}s`;
+  if (m.toggle && form) return "§8Leave your form first";
+  if (!m.toggle && (m.form ?? "") !== form) return `§8For ${m.form ? formLabel(m.fruit, m.form) : "your Human"} form`;
+  return "§2Ready";
+}
+
+function carriedOf(p, id) {
+  if (hiddenSkills(p).has(id)) return "§8not carried";
+  const at = skillSlot(p, id);
+  if (at < 0) return "§8put away until it can be used";
+  return at <= 8 ? `§bhotbar slot ${at + 1}` : "§binventory";
+}
+
+function tip() {
+  const tips = [
+    "Sneak and use any skill to open your Logbook.",
+    "Aim your Logbook at a player to see their card.",
+    "Hotbar Layout puts every skill on the slot you choose.",
+    "Each mastery level makes your skills 1% stronger.",
+    "A form swaps your skills for three of its own.",
+    "A fruit's page fills in when you hold one or see a user's card.",
+  ];
+  if (setting("sea_weakness")) tips.push("Devil Fruit users sink in deep water.");
+  return tips[Math.floor(Math.random() * tips.length)];
+}
+
+function hub(p) {
+  const fid = fruitOf(p);
+  const f = FRUITS[fid];
+  const dex = dexOf(p);
+  const ids = Object.keys(FRUITS);
+  const lines = [`§l§f${p.name}§r`];
+  if (f) {
+    const hidden = hiddenSkills(p);
+    const carried = expectedSkills(p).filter((id) => !hidden.has(id));
+    const ready = carried.filter((id) => cooldownLeft(p, id) <= 0).length;
+    lines.push(`§7Devil Fruit: ${f.title}`, masteryLine(p), formLine(p), `§7Skills ready: §a${ready}§7/${carried.length}`);
+  } else {
+    lines.push("§7You haven't eaten a Devil Fruit.", "§7Find one and eat it to gain its power. Whoever eats one can never swim again.");
+  }
+  lines.push(`§7Encyclopedia: §b${ids.filter((id) => dex[id]).length}§7/${ids.length} fruits`, "", `§8Tip: ${tip()}`);
+  const page = new Page(TITLE, lines.join("\n"));
+  if (f) {
+    const all = movesOf(fid);
+    page.add(`My Devil Fruit\n§8${shortName(f)}`, fruitIcon(fid), () => fruitPage(p));
+    page.add(`Skill Book\n§8${all.filter((m) => unlocked(p, m.id)).length} of ${all.length} unlocked`, ICON("skills"), () => skillBook(p));
+    page.add("Hotbar Layout\n§8Choose each skill's slot", ICON("hotbar"), () => layout(p));
+  } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
+  page.add("Fruit Encyclopedia\n§8Every fruit you've found", ICON("dex"), () => dexPage(p));
+  page.add("Records\n§8Your journey so far", ICON("records"), () => recordsPage(p));
+  page.add(`Players Online\n§8${everyone().length} on this server`, ICON("players"), () => crew(p));
+  page.add("Guide\n§8How everything works", ICON("guide"), () => guide(p));
+  page.add("Settings\n§8Your own options", ICON("settings"), () => settingsPage(p));
+  if (isAdmin(p)) page.add("Admin Panel\n§8Run Devil Fruits here", ICON("admin"), () => adminHub(p));
+  page.add("Close", ICON("close"), undefined);
+  return page.open(p);
+}
+
+PAGES.hub = hub;
+
+function formState(p, set) {
+  const id = set.toggle;
+  if (!unlocked(p, id)) return `§8Unlocks at mastery ${MOVES[id].lv}`;
+  if (formOf(p) === set.key) return "§1Active now";
+  const left = cooldownLeft(p, id);
+  if (left > 0) return `§4Recharging · ${Math.ceil(left / 20)}s`;
+  if (formOf(p)) return "§8Leave your form first";
+  return "§2Ready";
+}
+
+function extraRows(p) {
+  const rows = [];
+  for (const extra of menuHooks.extra) {
+    try {
+      rows.push(...(extra(p) ?? []));
+    } catch {}
+  }
+  return rows;
+}
+
+function fruitPage(p) {
+  const fid = fruitOf(p);
+  const f = FRUITS[fid];
+  if (!f) return hub(p);
+  const lv = levelOf(p);
+  const next = movesOf(fid)
+    .filter((m) => m.lv > lv)
+    .sort((a, b) => a.lv - b.lv)[0];
   const lines = [
     f.title,
     `§7${f.kind}`,
-    `§7${f.lore}`,
     "",
-    `§fMastery §b${lv}§7/${MAX_LEVEL}  ${lv >= MAX_LEVEL ? "§6MAX" : `${bar(xp / need)} §7${Math.floor(xp)}/${need}`}`,
-    `§fForm: §3${formLabel(f.id, formOf(p))}`,
+    `§f${f.lore}`,
     "",
-    "§fSkills",
+    masteryLine(p),
+    next ? `§7Next unlock: ${next.name}§r §7at mastery §b${next.lv}` : "§6Every skill is unlocked!",
+    formLine(p),
   ];
-  for (const [id, m] of Object.entries(f.moves)) {
-    const where = m.toggle ? "transformation" : `${formLabel(f.id, m.form ?? "")} form`;
-    const left = cooldownLeft(p, id);
-    const state = lv < m.lv ? `§8locked · mastery ${m.lv}` : left > 0 ? `§7${Math.ceil(left / 20)}s` : "§aready";
-    lines.push(`${m.name}§r §8(${where}) §7· ${state}`, `§7  ${m.info}`);
+  const page = new Page(shortName(f), lines.join("\n"));
+  for (const set of skillSets(fid).slice(1)) {
+    if (set.toggle) page.add(`${set.label}\n${formState(p, set)}`, skillIcon(p, set.toggle), () => formPage(p, set.key));
   }
-  return lines.join("\n");
-}
-
-export async function openFruitMenu(p) {
-  const f = FRUITS[fruitOf(p)];
-  const form = new ActionFormData().title("TruePiece").body(fruitBody(p));
-  const actions = [];
-  if (f) {
-    form.button("Put my skills on the hotbar");
-    actions.push(() => {
-      if (!syncSkills(p, true).length) tell(p, "§bYour skills are on your hotbar.");
+  for (const [label, act, icon, stay] of extraRows(p)) {
+    page.add(label, ICON(icon ?? "film"), () => {
+      act();
+      return stay ? () => fruitPage(p) : undefined;
     });
   }
-  for (const extra of menuHooks.extra) {
-    let rows = [];
-    try {
-      rows = extra(p) ?? [];
-    } catch {}
-    for (const [label, act] of rows) {
-      form.button(label);
-      actions.push(act);
-    }
-  }
-  if (isAdmin(p)) {
-    form.button("§6Admin panel");
-    actions.push(() => openAdmin(p));
-  }
-  form.button("Close");
-  actions.push(() => {});
-  const r = await show(p, form);
-  if (r.canceled || r.selection === undefined) return;
-  actions[r.selection]?.();
-}
-
-menuHooks.open = (p) => system.run(() => openFruitMenu(p));
-
-function players() {
-  return world.getAllPlayers().sort((a, b) => a.name.localeCompare(b.name));
-}
-
-function fruitIds() {
-  return Object.keys(FRUITS);
-}
-
-export function giveFruitItem(target, fid) {
-  const f = FRUITS[fid];
-  if (!f) return false;
-  const left = target.getComponent("minecraft:inventory")?.container?.addItem(new ItemStack(f.item, 1));
-  if (left) spawnDrop(target.dimension, target.location, f.item, 1);
-  tell(target, `§bYou received the ${f.title}§b.`);
-  return true;
-}
-
-async function pickPlayerAndFruit(p, title, extra) {
-  const list = players();
-  const fruits = fruitIds();
-  const form = new ModalFormData()
-    .title(title)
-    .dropdown("Player", list.map((q) => q.name))
-    .dropdown("Devil Fruit", fruits.map((id) => FRUITS[id].title));
-  if (extra) form.toggle(extra, { defaultValue: false });
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return { target: list[r.formValues[0]], fid: fruits[r.formValues[1]], flag: !!r.formValues[2] };
-}
-
-async function pickPlayer(p, title, slider, toggle) {
-  const list = players();
-  const form = new ModalFormData().title(title).dropdown("Player", list.map((q) => `${q.name} §7(${FRUITS[fruitOf(q)]?.title ?? "no fruit"}§7)`));
-  if (slider) form.slider(slider.label, slider.min, slider.max, { defaultValue: slider.def, valueStep: 1 });
-  if (toggle) form.toggle(toggle, { defaultValue: false });
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return { target: list[r.formValues[0]], value: r.formValues[1] };
-}
-
-export async function openAdmin(p) {
-  if (!isAdmin(p)) return;
-  const form = new ActionFormData()
-    .title("TruePiece · Admin")
-    .body("§7Tools for running Devil Fruits on your server.")
-    .button("Give a Devil Fruit item")
-    .button("Grant a fruit's power")
-    .button("Set a player's mastery")
-    .button("Take a player's fruit")
-    .button("Settings")
-    .button("Back");
-  const r = await show(p, form);
-  if (r.canceled || r.selection === undefined) return;
-  if (r.selection === 0) {
-    const pick = await pickPlayerAndFruit(p, "Give a Devil Fruit item");
-    if (pick?.target && giveFruitItem(pick.target, pick.fid)) tell(p, `§aGave the ${FRUITS[pick.fid].title}§a to ${pick.target.name}.`);
-  } else if (r.selection === 1) {
-    const pick = await pickPlayerAndFruit(p, "Grant a fruit's power", "Replace the fruit they already have");
-    if (!pick?.target) return;
-    if (fruitOf(pick.target) && !pick.flag) {
-      tell(p, `§c${pick.target.name} already has the ${FRUITS[fruitOf(pick.target)]?.title}§c. Tick "Replace" to swap it.`);
-      return;
-    }
-    if (fruitOf(pick.target)) clearFruit(pick.target);
-    grantFruit(pick.target, pick.fid);
-    tell(p, `§a${pick.target.name} now has the ${FRUITS[pick.fid].title}§a.`);
-  } else if (r.selection === 2) {
-    const pick = await pickPlayer(p, "Set a player's mastery", { label: "Mastery", min: 1, max: MAX_LEVEL, def: 1 });
-    if (!pick?.target) return;
-    if (!fruitOf(pick.target)) {
-      tell(p, `§c${pick.target.name} has no Devil Fruit.`);
-      return;
-    }
-    setLevel(pick.target, pick.value);
-    tell(p, `§a${pick.target.name}'s mastery is now ${levelOf(pick.target)}.`);
-    tell(pick.target, `§bYour mastery is now ${levelOf(pick.target)}.`);
-  } else if (r.selection === 3) {
-    const pick = await pickPlayer(p, "Take a player's fruit", undefined, "Drop the fruit at their feet");
-    if (!pick?.target) return;
-    const fid = fruitOf(pick.target);
-    if (!fid) {
-      tell(p, `§c${pick.target.name} has no Devil Fruit.`);
-      return;
-    }
-    clearFruit(pick.target);
-    if (pick.value) spawnDrop(pick.target.dimension, pick.target.location, FRUITS[fid].item, 1);
-    tell(p, `§aTook the ${FRUITS[fid].title}§a from ${pick.target.name}.`);
-    tell(pick.target, `§cThe power of the ${FRUITS[fid].title}§c left you.`);
-  } else if (r.selection === 4) await openSettings(p);
-  else await openFruitMenu(p);
-}
-
-export async function openSettings(p) {
-  const keys = Object.keys(SETTINGS);
-  const form = new ModalFormData().title("TruePiece · Settings");
-  for (const k of keys) {
-    const s = SETTINGS[k];
-    if (typeof s.def === "boolean") form.toggle(s.label, { defaultValue: setting(k) });
-    else form.slider(s.label, s.min, s.max, { defaultValue: setting(k), valueStep: s.step });
-  }
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return;
-  keys.forEach((k, i) => {
-    const v = r.formValues[i];
-    if (typeof SETTINGS[k].def === "boolean") setSetting(k, !!v);
-    else if (typeof v === "number") setSetting(k, Math.round(v * 100) / 100);
+  page.add("Put my skills back\n§8On their slots", ICON("hotbar"), () => {
+    if (!syncSkills(p, true).length) tell(p, "§bYour skills are on your hotbar.");
+    return () => fruitPage(p);
   });
-  tell(p, "§aTruePiece settings saved.");
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
 }
+
+function formPage(p, form) {
+  const fid = fruitOf(p);
+  const def = FRUITS[fid]?.forms?.[form];
+  const set = skillSets(fid).find((s) => s.key === form);
+  if (!def || !set?.toggle) return fruitPage(p);
+  const tog = MOVES[set.toggle];
+  const lines = [`§l${tog.name}§r`, formState(p, set).replace(/^§[0-9a-f]/, "§7"), "", `§f${tog.info}`, "", `§7Power: §b×${def.power}`, `§7Unlocks at mastery §b${tog.lv}`];
+  if (def.exitCooldown) lines.push(`§7Recharge after leaving: §b${def.exitCooldown}s`);
+  if (def.limit) lines.push(`§7Lasts: §b${setting(def.limit) > 0 ? `${setting(def.limit)}s` : "no limit"}`);
+  lines.push("", "§fIts skills");
+  for (const id of set.ids) {
+    const m = MOVES[id];
+    lines.push(`${m.name}§r §8· mastery ${m.lv}`, `§7  ${m.info}`);
+  }
+  const page = new Page(plain(def.label), lines.join("\n"));
+  if (unlocked(p, set.toggle)) {
+    const active = formOf(p) === form;
+    page.add(active ? `Leave ${plain(def.label)}\n§8Back to Human` : `Transform\n§8Into ${plain(def.label)}`, skillIcon(p, set.toggle), () => {
+      cast(p, set.toggle);
+      return undefined;
+    });
+  }
+  page.add("Back", ICON("back"), () => fruitPage(p));
+  return page.open(p);
+}
+
+function skillBook(p) {
+  const fid = fruitOf(p);
+  const f = FRUITS[fid];
+  if (!f) return hub(p);
+  const all = movesOf(fid);
+  const page = new Page(
+    "Skill Book",
+    [f.title, `§7Skills unlocked: §b${all.filter((m) => unlocked(p, m.id)).length}§7/${all.length}`, "", "§7Pick a skill to read about it or change where you carry it."].join("\n"),
+  );
+  for (const set of skillSets(fid)) {
+    for (const id of set.ids) page.add(`${plain(MOVES[id].name)}\n${stateOf(p, id)}`, skillIcon(p, id), () => skillPage(p, id));
+  }
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function skillPage(p, id) {
+  const m = MOVES[id];
+  if (!m || fruitOf(p) !== m.fruit) return skillBook(p);
+  const lv = levelOf(p);
+  const lines = [`§l${m.name}§r`, `§7${whereOf(m)}`, "", `§f${m.info}`, "", `§7Mastery needed: §b${m.lv}${lv < m.lv ? ` §8(you're at ${lv})` : ""}`];
+  if (m.toggle) {
+    const def = FRUITS[m.fruit].forms?.[m.toggle];
+    if (def?.exitCooldown) lines.push(`§7Recharge after leaving: §b${def.exitCooldown}s`);
+  } else lines.push(`§7Recharge: §b${m.cd}s`);
+  if (lv >= m.lv) lines.push(`§7Carried: ${carriedOf(p, id)}`);
+  lines.push(`§7Now: ${stateOf(p, id).replace(/^§[0-9a-f]/, "§f")}`);
+  const page = new Page(plain(m.name), lines.join("\n"));
+  const here = () => skillPage(p, id);
+  if (lv >= m.lv && !m.toggle) {
+    const hidden = hiddenSkills(p);
+    if (hidden.has(id)) {
+      page.add("Carry it again\n§8Back on its slot", ICON("on"), () => {
+        hidden.delete(id);
+        pjsonSet(p, "hide", [...hidden]);
+        syncSkills(p, true);
+        tell(p, `§b${plain(m.name)} is back in your inventory.`);
+        return here;
+      });
+    } else {
+      page.add("Stop carrying it\n§8Frees its slot", ICON("off"), () => {
+        hidden.add(id);
+        pjsonSet(p, "hide", [...hidden]);
+        syncSkills(p);
+        tell(p, `§7${plain(m.name)} is put away. Carry it again from the Skill Book or Hotbar Layout.`);
+        return here;
+      });
+    }
+  }
+  if (lv >= m.lv) page.add("Change its slot\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, setOf(id), here));
+  page.add("Back", ICON("back"), () => skillBook(p));
+  return page.open(p);
+}
+
+function hotbarLines(p) {
+  let inv;
+  try {
+    inv = p.getComponent("minecraft:inventory")?.container;
+  } catch {}
+  if (!inv) return [];
+  const out = [];
+  for (let i = 0; i < 9; i++) {
+    const it = inv.getItem(i);
+    const id = it?.typeId?.startsWith("truepiece:") ? it.typeId.slice(10) : "";
+    const name = MOVES[id] ? MOVES[id].name : it?.typeId === LOGBOOK ? "§6Logbook" : it ? "§8(another item)" : "§8(empty)";
+    out.push(`§7${i + 1}  ${name}`);
+  }
+  return out;
+}
+
+function layout(p) {
+  const fid = fruitOf(p);
+  if (!FRUITS[fid]) return hub(p);
+  const sets = skillSets(fid).filter((s) => !s.key || (s.toggle && unlocked(p, s.toggle)));
+  const page = new Page(
+    "Hotbar Layout",
+    [
+      "§7Choose where each skill goes: a hotbar slot, your inventory, or not carried at all.",
+      "§7Each form has its own layout: its skills take their slots while you're transformed.",
+      "",
+      "§fYour hotbar now",
+      ...hotbarLines(p),
+    ].join("\n"),
+  );
+  for (const set of sets) {
+    const n = set.ids.filter((id) => unlocked(p, id)).length;
+    page.add(`${set.label} skills\n§8${n} unlocked`, set.key ? skillIcon(p, set.toggle) : ICON("profile"), () => layoutSet(p, set, () => layout(p)));
+  }
+  page.add("Reset the layout\n§8Every skill in its first place", ICON("hourglass"), () => {
+    pjsonSet(p, "slots", undefined);
+    pjsonSet(p, "hide", undefined);
+    arrange(p, {});
+    tell(p, "§bYour skills are back in their first places.");
+    return () => layout(p);
+  });
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function placeIndex(p, id, hidden, slots) {
+  if (hidden.has(id)) return 10;
+  const at = skillSlot(p, id);
+  const m = MOVES[id];
+  const s = at >= 0 ? at : (slots[id] ?? (m.slotOf ? slots[m.slotOf] : undefined));
+  if (typeof s !== "number") return 9;
+  return s >= 0 && s <= 8 ? s : 9;
+}
+
+async function layoutSet(p, set, back) {
+  const ids = (set?.ids ?? []).filter((id) => unlocked(p, id));
+  if (!ids.length) {
+    tell(p, "§7No skills are unlocked there yet.");
+    return back;
+  }
+  const hidden = hiddenSkills(p);
+  const slots = pjson(p, "slots", {});
+  const form = new ModalFormData().title(`${set.label} skills`);
+  for (const id of ids) {
+    const m = MOVES[id];
+    form.dropdown(plain(m.name), m.toggle ? PLACES.slice(0, 10) : PLACES, { defaultValueIndex: placeIndex(p, id, hidden, slots) });
+  }
+  form.submitButton("Save");
+  const r = await show(p, form);
+  if (r.canceled || !r.formValues || !valid(p)) return back;
+  const plan = {};
+  ids.forEach((id, i) => {
+    const v = Number(r.formValues[i]);
+    plan[id] = v < 9 ? v : v === 9 ? "bag" : "hide";
+  });
+  const reserved = {};
+  if (set.key && set.toggle) {
+    const at = placeIndex(p, set.toggle, hidden, slots);
+    if (at < 9) reserved[at] = set.toggle;
+  }
+  const { clashes, blocked: full } = arrange(p, plan, reserved);
+  for (const [id, other] of clashes) {
+    tell(p, `§e${plain(MOVES[id].name)} and ${plain(MOVES[other].name)} picked the same slot, so ${plain(MOVES[id].name)} went to your inventory.`);
+  }
+  for (const id of full) tell(p, `§eYour inventory had no room to clear ${plain(MOVES[id].name)}'s slot, so it went to a free one.`);
+  if (!clashes.length && !full.length) tell(p, "§bHotbar layout saved.");
+  return back;
+}
+
+function dexPage(p) {
+  const dex = dexOf(p);
+  const ids = Object.keys(FRUITS);
+  const page = new Page(
+    "Fruit Encyclopedia",
+    [
+      `§7Pages filled: §b${ids.filter((id) => dex[id]).length}§7/${ids.length}`,
+      "",
+      "§7A fruit's page fills in when you hold one, eat one, or see the card of a player who has it.",
+    ].join("\n"),
+  );
+  for (const fid of ids) {
+    const f = FRUITS[fid];
+    if (dex[fid]) page.add(`${shortName(f)}\n§8${f.kind}${dex[fid] >= 2 ? " · eaten" : ""}`, fruitIcon(fid), () => dexEntry(p, fid));
+    else page.add(`???\n§8An unknown ${f.kind} fruit`, ICON(`unknown_${fid}`), () => dexEntry(p, fid));
+  }
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function dexEntry(p, fid) {
+  const f = FRUITS[fid];
+  const back = () => dexPage(p);
+  if (!dexOf(p)[fid]) {
+    const page = new Page("???", `§8This page is still blank.\n\n§7An unknown ${f.kind} fruit. Hold one, eat one, or see the card of a player who has it to fill in this page.`);
+    page.add("Back", ICON("back"), back);
+    return page.open(p);
+  }
+  const lines = [f.title, `§7${f.kind}`, "", `§f${f.lore}`, "", "§fForms"];
+  const sets = skillSets(fid).filter((s) => s.key && s.toggle);
+  if (!sets.length) lines.push("§7  None");
+  for (const set of sets) lines.push(`§7  ${set.label} §8· mastery ${MOVES[set.toggle].lv}`);
+  lines.push("", "§fSkills");
+  for (const m of movesOf(fid)) {
+    if (!m.toggle) lines.push(`${m.name}§r §8· mastery ${m.lv}${m.form ? ` · ${formLabel(fid, m.form)}` : ""}`);
+  }
+  const users = everyone().filter((q) => fruitOf(q) === fid);
+  lines.push("", users.length ? `§7Users online: §f${users.map((q) => q.name).join(", ")}` : "§7Nobody online has it.");
+  const page = new Page(shortName(f), lines.join("\n"));
+  page.add("Back", ICON("back"), back);
+  return page.open(p);
+}
+
+function recordsPage(p) {
+  const r = records(p);
+  const page = new Page(
+    "Records",
+    [
+      "§fYour journey so far",
+      "",
+      `§7Skills used: §b${num(r.used)}`,
+      `§7Skill damage dealt: §b${num(r.dmg)}`,
+      `§7Foes defeated: §b${num(r.foes)}`,
+      `§7Players defeated: §b${num(r.players)}`,
+      `§7Transformations: §b${num(r.forms)}`,
+      `§7Time transformed: §b${clock(r.ftime)}`,
+      `§7Highest mastery: §b${r.best || "-"}`,
+      `§7Devil Fruits eaten: §b${num(r.eaten)}`,
+      `§7Deaths: §b${num(r.deaths)}`,
+      `§7Time played: §b${clock(r.play)}`,
+    ].join("\n"),
+  );
+  page.add("Players Online\n§8Compare with others", ICON("players"), () => crew(p));
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function crew(p) {
+  const dex = dexOf(p);
+  const rank = (q) => (fruitOf(q) ? levelOf(q) : 0);
+  const list = everyone().sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name));
+  const page = new Page("Players Online", "§7Everyone on the server now, the strongest first. Pick a player to see their card.");
+  for (const q of list) {
+    const fid = fruitOf(q);
+    const f = FRUITS[fid];
+    let line = "§8No Devil Fruit";
+    let icon = ICON("profile");
+    if (f && (dex[fid] || q.id === p.id)) {
+      line = `§8${shortName(f)} · mastery ${levelOf(q)}`;
+      icon = fruitIcon(fid);
+    } else if (f) {
+      line = `§8A Devil Fruit user · mastery ${levelOf(q)}`;
+      icon = ICON("unknown");
+    }
+    page.add(`${q.name}${q.id === p.id ? " (you)" : ""}\n${line}`, icon, () => card(p, q, () => crew(p)));
+  }
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function card(p, q, back) {
+  if (!valid(q)) {
+    tell(p, "§cThat player left the game.");
+    return back?.();
+  }
+  const fid = fruitOf(q);
+  const f = FRUITS[fid];
+  if (f && q.id !== p.id) see(p, fid, 1);
+  const r = records(q);
+  const lines = [`§l§f${q.name}§r`, f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit"];
+  if (f) lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL}`, `§7Form: §3${formLabel(fid, formOf(q))}`);
+  lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
+  const page = new Page(`${q.name}'s card`, lines.join("\n"));
+  if (isAdmin(p)) page.add("Manage this player\n§8Admin tools", ICON("admin"), () => playerPage(p, q));
+  if (back) page.add("Back", ICON("back"), back);
+  else page.add("Close", ICON("close"), undefined);
+  return page.open(p);
+}
+
+const TOPICS = {
+  start: ["Getting started", "logbook"],
+  fruits: ["Devil Fruits", "fruits"],
+  mastery: ["Mastery", "mastery"],
+  forms: ["Transformations", "forms"],
+  sea: ["The sea", "sea"],
+  pvp: ["Fighting players", "pvp"],
+  commands: ["Commands", "commands"],
+};
+
+function topicText(p, key) {
+  const on = (k) => !!setting(k);
+  const time = (k) => (setting(k) > 0 ? `${setting(k)} seconds` : "no limit");
+  if (key === "start") {
+    return [
+      "§fDevil Fruits are rare fruits that each grant one great power.",
+      "",
+      "§7Hold use to eat one. Its skills appear in your inventory as items: use a skill to cast it. Skills can't be dropped and stay with you when you die.",
+      "",
+      "§7Open this Logbook by using it, by sneaking and using any skill, or with §f/truepiece:fruit§7.",
+      "",
+      `§7Aim the Logbook at a player up to ${AIM} blocks away to see their card.`,
+    ];
+  }
+  if (key === "fruits") {
+    return [
+      "§fOne fruit, one power.",
+      "",
+      "§7You can hold only one Devil Fruit's power. Trying to eat a second fruit is refused: it would tear your body apart.",
+      "",
+      "§7A dropped fruit floats over the ground in 3D. Walk into it to pick it up. It lasts 10 minutes.",
+      "",
+      on("lose_on_death") ? "§cOn this server you lose your fruit when you die§7, and it drops where you fell." : "§7On this server you keep your fruit when you die.",
+    ];
+  }
+  if (key === "mastery") {
+    return [
+      "§fMastery grows as you fight.",
+      "",
+      "§7Hitting foes with your skills gives mastery XP, up to a limit each second. Defeating a foe with a skill gives 12 XP, a player 40.",
+      "",
+      `§7Every level makes your skills 1% stronger, up to mastery ${MAX_LEVEL}, and new skills and forms unlock along the way. The Skill Book shows when.`,
+      "",
+      `§7Mastery XP on this server: §b×${setting("xp_mult")}`,
+    ];
+  }
+  if (key === "forms") {
+    return [
+      "§fTransformations change your body.",
+      "",
+      "§7Use a form's skill to transform and again to change back. While transformed, three skills of the form take the slots of your base skills.",
+      "",
+      "§7Leaving a form starts its recharge. Some forms wear you out when they end.",
+      "",
+      `§7The dragon lasts ${time("dragon_time")}, Monster Point ${time("monster_time")}, Gear Fourth and Gear Fifth ${time("gear_time")}.`,
+    ];
+  }
+  if (key === "sea") {
+    return on("sea_weakness")
+      ? ["§fThe sea hates Devil Fruit users.", "", "§7In deep water you sink, grow weak and can't use your skills, and any form ends. Stay out of the sea, or bring a boat."]
+      : ["§fThe sea is calm here.", "", "§7On this server the sea doesn't drain Devil Fruit users."];
+  }
+  if (key === "pvp") {
+    return on("fruit_pvp") && world.gameRules.pvp
+      ? ["§fFruit skills can hurt players here.", "", `§7They deal §b${Math.round(setting("pvp_mult") * 100)}%§7 of their damage to players. Players in creative can't be hurt.`]
+      : ["§fFruit skills can't hurt players here.", "", "§7Fights between players are switched off for Devil Fruits on this server."];
+  }
+  const lines = ["§f/truepiece:fruit §7or §f/truepiece:logbook", "§7  Open this Logbook."];
+  if (isAdmin(p)) {
+    lines.push(
+      "",
+      "§f/truepiece:admin §7· the admin panel",
+      "§f/truepiece:givefruit <players> <fruit> §7· give fruit items",
+      "§f/truepiece:setfruit <players> <fruit> §7· grant a power",
+      "§f/truepiece:mastery <players> <level> §7· set mastery",
+      "§f/truepiece:removefruit <players> §7· take a power",
+      "§f/truepiece:info <players> §7· see who has what",
+    );
+  }
+  return lines;
+}
+
+function guide(p) {
+  const page = new Page("Guide", "§7Everything about Devil Fruits on this server. Pick a topic.");
+  for (const [key, [label, icon]] of Object.entries(TOPICS)) page.add(label, ICON(icon), () => topic(p, key, () => guide(p)));
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function topic(p, key, back) {
+  const page = new Page(TOPICS[key][0], topicText(p, key).join("\n"));
+  page.add("Back", ICON("back"), back);
+  return page.open(p);
+}
+
+async function settingsPage(p) {
+  const note = (k) => (setting(k) ? "" : " (switched off on this server)");
+  const form = new ModalFormData()
+    .title("Settings")
+    .toggle(`Carry a Logbook in my inventory${note("logbook")}`, { defaultValue: pget(p, "logbook", true) !== false })
+    .toggle("Sneak + use a skill opens the Logbook", { defaultValue: pget(p, "menu_sneak", true) !== false })
+    .toggle(`Play awakening cutscenes${note("cutscenes")}`, { defaultValue: pget(p, "cine_off", false) !== true })
+    .submitButton("Save");
+  const r = await show(p, form);
+  if (r.canceled || !r.formValues || !valid(p)) return () => hub(p);
+  const [book, sneak, cine] = r.formValues;
+  pset(p, "logbook", !!book);
+  pset(p, "menu_sneak", !!sneak);
+  pset(p, "cine_off", !cine);
+  tidyLogbook(p);
+  tell(p, "§aYour settings are saved.");
+  if (!book) tell(p, "§7Open the Logbook any time with /truepiece:fruit.");
+  return () => hub(p);
+}
+
+menuHooks.open = (p) => {
+  if (pget(p, "menu_sneak", true) === false) return false;
+  system.run(() => openHub(p));
+  return true;
+};
+
+function aimedPlayer(p) {
+  try {
+    for (const hit of p.getEntitiesFromViewDirection({ maxDistance: AIM })) {
+      if (isPlayer(hit.entity) && hit.entity.id !== p.id) return hit.entity;
+    }
+  } catch {}
+  return undefined;
+}
+
+world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
+  if (!isPlayer(p) || itemStack?.typeId !== LOGBOOK || blocked(p)) return;
+  const q = aimedPlayer(p);
+  system.run(() => (q ? openCard(p, q) : openHub(p)));
+});

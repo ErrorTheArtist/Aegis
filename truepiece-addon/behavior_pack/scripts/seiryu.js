@@ -459,6 +459,7 @@ const dragonForm = {
   label: "Dragon",
   power: 1.35,
   exitCooldown: 20,
+  limit: "dragon_time",
   enter(p) {
     if (ridingOn(p)) {
       say(p, "§cDismount first.");

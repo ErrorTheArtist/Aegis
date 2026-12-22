@@ -1080,6 +1080,61 @@ FONT = {
 }
 
 
+LOGBOOK_ID = "truepiece:logbook"
+LEATHER = (124, 66, 36)
+LEATHERL = (166, 100, 54)
+LEATHERD = (72, 36, 20)
+GOLD = (236, 184, 70)
+GOLDL = (255, 230, 146)
+GOLDD = (150, 98, 30)
+PAGE = (242, 230, 198)
+PAGED = (198, 178, 138)
+RED = (204, 52, 42)
+
+
+def draw_compass(d, cx, cy, r, ring=True, main=GOLD, light=GOLDL, dark=GOLDD, north=RED):
+    if ring:
+        w = max(3, int(r * 0.18))
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=dark + (255,), width=w)
+        d.ellipse((cx - r + w, cy - r + w, cx + r - w, cy + r - w), outline=light + (255,), width=max(1, w // 2))
+    tip = r * (0.92 if ring else 1.0)
+    side = r * 0.26
+    for ang, col in ((-90, north), (90, main), (0, main), (180, main), (-45, light), (45, light), (135, light), (-135, light)):
+        a = math.radians(ang)
+        k = tip if ang % 90 == 0 else tip * 0.55
+        ex, ey = cx + math.cos(a) * k, cy + math.sin(a) * k
+        px, py = -math.sin(a) * side, math.cos(a) * side
+        if ang % 90 != 0:
+            px, py = px * 0.6, py * 0.6
+        d.polygon([(ex, ey), (cx + px, cy + py), (cx, cy)], fill=col + (255,))
+        d.polygon([(ex, ey), (cx - px, cy - py), (cx, cy)], fill=mix(col, (0, 0, 0), 0.32) + (255,))
+    d.ellipse((cx - r * 0.12, cy - r * 0.12, cx + r * 0.12, cy + r * 0.12), fill=dark + (255,))
+
+
+def icon_logbook():
+    img = canvas()
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((30, 20, 110, 116), 9, fill=PAGED + (255,))
+    d.rounded_rectangle((30, 16, 106, 110), 9, fill=PAGE + (255,))
+    for y in range(26, 106, 7):
+        d.line((98, y, 106, y), fill=PAGED + (255,), width=2)
+    d.rounded_rectangle((18, 10, 98, 106), 11, fill=LEATHER + (255,))
+    d.rounded_rectangle((24, 14, 98, 102), 9, fill=LEATHERL + (255,))
+    d.rounded_rectangle((28, 18, 98, 102), 8, fill=LEATHER + (255,))
+    d.rounded_rectangle((18, 10, 36, 106), 9, fill=LEATHERD + (255,))
+    for y in (24, 54, 84):
+        d.rectangle((18, y, 36, y + 5), fill=GOLD + (255,))
+    d.rounded_rectangle((44, 22, 90, 94), 7, outline=LEATHERD + (255,), width=3)
+    for cy in (10, 106):
+        sy = 1 if cy == 10 else -1
+        d.polygon([(98, cy), (98 - 16, cy), (98, cy + 16 * sy)], fill=GOLD + (255,))
+        d.polygon([(98, cy), (98 - 9, cy), (98, cy + 9 * sy)], fill=GOLDL + (255,))
+    draw_compass(d, 67, 58, 22)
+    d.polygon([(72, 100), (84, 100), (84, 124), (78, 118), (72, 124)], fill=RED + (255,))
+    d.polygon([(72, 100), (76, 100), (76, 120), (72, 124)], fill=mix(RED, (0, 0, 0), 0.3) + (255,))
+    return img
+
+
 def text(d, s, x, y, k, fill, shadow):
     for dx, dy, c in ((k // 2 + 1, k // 2 + 1, shadow), (0, 0, fill)):
         cx = x
@@ -1143,6 +1198,7 @@ DRAW = {
     "nika_bound_head": icon_nika_bound_head, "nika_bound_body": icon_nika_bound_body,
     "nika_sun_head": icon_nika_sun_head, "nika_sun_body": icon_nika_sun_body,
     **{f"nika_sun_{mood}": (lambda mood=mood: icon_nika_sun_head(mood)) for mood in ("sleep", "grin", "laugh")},
+    "logbook": icon_logbook,
 }
 
 
@@ -1208,13 +1264,21 @@ def main():
         }, category="items")
     for iid, (name, lore) in MOVES.items():
         item_json(iid, {
-            "minecraft:display_name": {"value": f"{name}§r\n§7{lore}\n§8Use: cast · Sneak + use: fruit menu"},
+            "minecraft:display_name": {"value": f"{name}§r\n§7{lore}\n§8Use: cast · Sneak + use: Logbook"},
             "minecraft:max_stack_size": 1,
             "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0},
             "minecraft:cooldown": {"category": f"truepiece_{iid}", "duration": 0.1},
             "minecraft:can_destroy_in_creative": False,
             "minecraft:tags": {"tags": ["truepiece:move"]},
         })
+    item_json("logbook", {
+        "minecraft:display_name": {"value": "§6Logbook§r\n§7Your TruePiece journal\n§8Use: open · Aim at a player: their card"},
+        "minecraft:max_stack_size": 1,
+        "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0},
+        "minecraft:cooldown": {"category": "truepiece_logbook", "duration": 0.5},
+        "minecraft:can_destroy_in_creative": False,
+        "minecraft:tags": {"tags": ["truepiece:logbook"]},
+    }, category="items")
     for iid, (name, slot, prot, form) in WEAR.items():
         item_json(iid, {
             "minecraft:display_name": {"value": f"{name}§r\n§7{form}"},

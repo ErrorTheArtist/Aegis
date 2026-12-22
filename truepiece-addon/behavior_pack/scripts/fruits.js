@@ -26,6 +26,20 @@ export const powerMods = [];
 export const cooldownMods = [];
 export const castBlocks = [];
 export const keepForm = [];
+export const castHooks = [];
+export const formHooks = [];
+export const eatHooks = [];
+export const killHooks = [];
+
+function fire(list, ...args) {
+  for (const h of list) {
+    try {
+      h(...args);
+    } catch (e) {
+      console.warn(`[TruePiece] hook: ${e}`);
+    }
+  }
+}
 
 export function blocked(p) {
   for (const b of castBlocks) {
@@ -122,10 +136,25 @@ export function expectedSkills(p) {
   return out;
 }
 
+const HOTBAR = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const BAG = Array.from({ length: 27 }, (_, i) => i + 9);
+
+export const hiddenSkills = (p) => new Set(pjson(p, "hide", []));
+
+export function skillSlot(p, id) {
+  const inv = container(p);
+  if (!inv) return -1;
+  for (let i = 0; i < inv.size; i++) {
+    if (inv.getItem(i)?.typeId === `truepiece:${id}`) return i;
+  }
+  return -1;
+}
+
 export function syncSkills(p, loud = false) {
   const inv = container(p);
   if (!inv) return [];
-  const want = expectedSkills(p);
+  const hidden = hiddenSkills(p);
+  const want = expectedSkills(p).filter((id) => !hidden.has(id));
   const wanted = new Set(want);
   const slots = pjson(p, "slots", {});
   const have = new Set();
@@ -145,7 +174,9 @@ export function syncSkills(p, loud = false) {
   for (const id of want) {
     if (have.has(id)) continue;
     const m = MOVES[id];
-    const picks = [slots[id], m.slotOf ? slots[m.slotOf] : undefined, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+    const home = slots[id];
+    const base = m.slotOf ? slots[m.slotOf] : undefined;
+    const picks = typeof home === "number" && (home < 0 || home >= 9) ? [home, ...BAG] : [home, base, ...HOTBAR];
     let at;
     for (const s of picks) {
       if (typeof s === "number" && s >= 0 && s < inv.size && !inv.getItem(s)) {
@@ -163,9 +194,57 @@ export function syncSkills(p, loud = false) {
   }
   pjsonSet(p, "slots", slots);
   if (missing.length && loud) {
-    tell(p, `§cNo room for ${missing.map((id) => MOVES[id].name).join("§c, ")}§c. Free a slot, then open the fruit menu.`);
+    tell(p, `§cNo room for ${missing.map((id) => MOVES[id].name).join("§c, ")}§c. Free a slot, then open your Logbook.`);
   }
   return missing;
+}
+
+export function arrange(p, plan, reserved = {}) {
+  const inv = container(p);
+  if (!inv) return { clashes: [], blocked: [] };
+  const slots = pjson(p, "slots", {});
+  const hidden = hiddenSkills(p);
+  const taken = new Map(Object.entries(reserved).map(([k, v]) => [Number(k), v]));
+  const mine = new Set();
+  const clashes = [];
+  const blocked = [];
+  for (const [id, to] of Object.entries(plan)) {
+    const m = MOVES[id];
+    if (!m) continue;
+    if (to === "hide" && !m.toggle) {
+      hidden.add(id);
+      continue;
+    }
+    hidden.delete(id);
+    if (typeof to === "number" && to >= 0 && to <= 8) {
+      if (taken.has(to)) {
+        clashes.push([id, taken.get(to)]);
+        slots[id] = -1;
+      } else {
+        taken.set(to, id);
+        mine.add(to);
+        slots[id] = to;
+      }
+    } else if (!(slots[id] >= 9)) slots[id] = -1;
+  }
+  pjsonSet(p, "slots", slots);
+  pjsonSet(p, "hide", [...hidden]);
+  const now = new Set(expectedSkills(p).filter((id) => !hidden.has(id)));
+  for (let i = 0; i < inv.size; i++) {
+    if (inv.getItem(i)?.hasTag(MOVE_TAG)) inv.setItem(i, undefined);
+  }
+  for (const [to, id] of taken) {
+    if (!mine.has(to) || !now.has(id) || !inv.getItem(to)) continue;
+    const free = BAG.find((i) => i < inv.size && !inv.getItem(i));
+    if (free === undefined) {
+      blocked.push(id);
+      continue;
+    }
+    inv.setItem(free, inv.getItem(to));
+    inv.setItem(to, undefined);
+  }
+  syncSkills(p, true);
+  return { clashes, blocked };
 }
 
 export function stripFormItems(p) {
@@ -191,9 +270,11 @@ export function grantFruit(p, fid) {
   pset(p, "xp", 0);
   pset(p, "form", "");
   pjsonSet(p, "slots", undefined);
+  pjsonSet(p, "hide", undefined);
   syncSkills(p, true);
   tell(p, `§b✦ You ate the ${f.title}§b! §7(${f.kind})`);
-  tell(p, "§7Your skills are on your hotbar. Sneak and use any skill to open the fruit menu.");
+  tell(p, "§7Your skills are on your hotbar. Sneak and use any skill, or use your Logbook, to open the menu.");
+  fire(eatHooks, p, fid);
   sound(p.dimension, "beacon.activate", p.location, 1, 1.4);
   try {
     f.onEat?.(p);
@@ -210,6 +291,7 @@ export function clearFruit(p) {
   pset(p, "xp", undefined);
   pset(p, "form", undefined);
   pjsonSet(p, "slots", undefined);
+  pjsonSet(p, "hide", undefined);
   syncSkills(p);
   stripFormItems(p);
 }
@@ -265,6 +347,19 @@ export function setCooldown(p, id, ticks) {
   } catch {}
 }
 
+export function resetCooldowns(p) {
+  let n = 0;
+  for (const id of Object.keys(MOVES)) {
+    if (cooldownLeft(p, id) <= 0) continue;
+    cds.delete(`${p.id}|${id}`);
+    n++;
+    try {
+      p.startItemCooldown(`truepiece_${id}`, 1);
+    } catch {}
+  }
+  return n;
+}
+
 function toggleFor(fid, form) {
   return Object.entries(FRUITS[fid]?.moves ?? {}).find(([, m]) => m.toggle === form)?.[0];
 }
@@ -276,6 +371,7 @@ export function startForm(p, form) {
   if (def.enter(p) === false) return false;
   pset(p, "form", form);
   syncSkills(p, true);
+  fire(formHooks, p, form);
   return true;
 }
 
@@ -360,6 +456,7 @@ export function cast(p, id) {
     }
   }
   setCooldown(p, id, Math.max(1, Math.round(ticks)));
+  fire(castHooks, p, m);
   return true;
 }
 
@@ -388,10 +485,7 @@ export const menuHooks = { open: undefined, extra: [] };
 world.afterEvents.itemUse.subscribe(({ source: p, itemStack }) => {
   if (!isPlayer(p) || !itemStack?.hasTag(MOVE_TAG)) return;
   if (blocked(p)) return;
-  if (p.isSneaking && menuHooks.open) {
-    menuHooks.open(p);
-    return;
-  }
+  if (p.isSneaking && menuHooks.open?.(p)) return;
   cast(p, itemStack.typeId.slice(10));
 });
 
@@ -417,7 +511,9 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
   lastHit.delete(id);
   if (!h || system.currentTick - h.tick > 100) return;
   const killer = world.getEntity(h.by);
-  if (killer && isPlayer(killer) && fruitOf(killer)) addXp(killer, isPlayer(e) ? 40 : 12);
+  if (!killer || !isPlayer(killer)) return;
+  fire(killHooks, killer, e);
+  if (fruitOf(killer)) addXp(killer, isPlayer(e) ? 40 : 12);
 });
 
 world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {

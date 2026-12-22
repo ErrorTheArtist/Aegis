@@ -547,6 +547,7 @@ function gearForm(form, label, power, exitCooldown, rise, hello) {
     label,
     power,
     exitCooldown,
+    limit: "gear_time",
     enter(p) {
       if (form === "sun" && !awoken(p) && cutscenesFor(p)) {
         if (!whyNot(p) && awaken(p)) return false;

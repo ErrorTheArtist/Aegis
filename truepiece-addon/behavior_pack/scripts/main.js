@@ -1,10 +1,12 @@
 import "./core.js";
 import "./drops.js";
 import "./fruits.js";
+import "./records.js";
 import "./seiryu.js";
 import "./hito.js";
 import "./cinematic.js";
 import "./awakening.js";
 import "./nika.js";
+import "./admin.js";
 import "./menu.js";
 import "./commands.js";

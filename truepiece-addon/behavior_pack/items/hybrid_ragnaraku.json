@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§6Ragnaraku§r\n§7Hybrid · Leap and crash down in a shockwave\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§6Ragnaraku§r\n§7Hybrid · Leap and crash down in a shockwave\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

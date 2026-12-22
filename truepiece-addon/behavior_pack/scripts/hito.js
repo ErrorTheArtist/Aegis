@@ -639,6 +639,7 @@ const monsterForm = {
   label: "Monster Point",
   power: 1.6,
   exitCooldown: 60,
+  limit: "monster_time",
   enter(p) {
     if (!rumbling(p)) {
       say(p, "§cMonster Point needs a Rumble Ball in your system.");

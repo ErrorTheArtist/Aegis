@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:logbook",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_logbook"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§6Logbook§r\n§7Your TruePiece journal\n§8Use: open · Aim at a player: their card"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_logbook",
+        "duration": 0.5
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:logbook"
+        ]
+      }
+    }
+  }
+}

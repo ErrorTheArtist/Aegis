@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§dKokutei Cross§r\n§7Cross your hooves and strike in an X\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§dKokutei Cross§r\n§7Cross your hooves and strike in an X\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

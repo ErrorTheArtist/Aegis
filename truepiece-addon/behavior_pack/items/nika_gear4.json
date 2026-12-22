@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§cGear Fourth: Boundman§r\n§7Coat your inflated body in haki and bounce\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§cGear Fourth: Boundman§r\n§7Coat your inflated body in haki and bounce\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§6Guard Point§r\n§7Puff up into a ball of fur that bounces attacks back\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§6Guard Point§r\n§7Puff up into a ball of fur that bounces attacks back\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

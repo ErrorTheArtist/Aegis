@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§eAntler Toss§r\n§7Walk Point · Hook a foe and fling it overhead\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§eAntler Toss§r\n§7Walk Point · Hook a foe and fling it overhead\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§eGomu Gomu no Gatling§r\n§7A storm of stretching punches\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§eGomu Gomu no Gatling§r\n§7A storm of stretching punches\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
 import cine_preview as CP
 import anim_preview as AP
 import fruit_model as FM
+import gen_menu as MN
 import gen_hito as GH
 import gen_seiryu as GS
 import tp_kit as TK
@@ -461,7 +462,7 @@ ITEM_PIVOT = (-6.0, 15.0, 1.0)
 
 
 def held_quads(fid, arm_xf, place, scale):
-    geo, a = FM.held_geometry(fid)
+    geo, a = MN.book_geometry() if fid == "logbook" else FM.held_geometry(fid)
     bones = geo.json()["minecraft:geometry"][0]["bones"]
     hold = FM.held_animations()["animation.truepiece.held.third"]["bones"]
     rot, pos = hold["item"]["rotation"], hold["item"]["position"]
@@ -471,6 +472,8 @@ def held_quads(fid, arm_xf, place, scale):
         r = AP.apply(m, (q[0], q[1] - 24, q[2]))
         return arm_xf((r[0] - pos[0] + ITEM_PIVOT[0], r[1] + pos[1] + ITEM_PIVOT[1], r[2] + pos[2] + ITEM_PIVOT[2]))
     pose = {"base": {"rotation": hold["base"]["rotation"]}}
+    if fid == "logbook":
+        pose["obj"] = {"rotation": list(MN.BOOK_TILT)}
     out = []
     for quad, col in TK.geo_quads(bones, a.img, pose=pose, xform=to_world):
         out.append(([place(q, scale) for q in quad], col[:3], "north", 255))
@@ -489,6 +492,9 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
                       ("hand close", ((-1.1, 1.05, -1.3), (-0.38, 0.7, -0.2))), ("back 3/4", ((-1.6, 1.6, 2.4), (-0.3, 0.8, 0)))):
         c = CP.Camera(cam[0], cam[1], 300, 300, 50)
         frames.append((CP.render(c, [layers], sky=((120, 170, 220), (200, 225, 245)), ground=(70, 110, 70)), name))
+    if fid == "logbook":
+        sheet(frames, 2).save(path)
+        return
     geo, a = FM.drop_geometry(fid)
     bones = geo.json()["minecraft:geometry"][0]["bones"]
     for name, t, cam in (("drop", 0.0, ((1.2, 0.9, -1.6), (0, 0.3, 0))), ("drop, later", 0.9, ((1.2, 0.9, -1.6), (0, 0.3, 0)))):
@@ -953,7 +959,7 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
-    ap.add_argument("--fruit", choices=list(GEAR) + ["nika"], default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook"], default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
@@ -973,7 +979,7 @@ def main():
     elif a.what == "cine":
         cine_sheet(a.out, [(float(t), f"{float(t):.2f}") for t in a.times.split(",")] if a.times else None)
     elif a.what == "fruit":
-        fruit_sheet(a.out, a.skin, f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
+        fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:
         fx_sheet(a.out)
     print("wrote", a.out)

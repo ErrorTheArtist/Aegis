@@ -25,12 +25,13 @@ More fruits will follow on the same system.
   take a bite.
 - Your skills appear on your hotbar as items:
   - **use** casts a skill,
-  - **sneak + use** opens your fruit menu.
+  - **sneak + use** opens your [Logbook](#the-logbook).
 - Skill items show their icon in the inventory, but you hold them **empty-handed**, in first and third person.
   They can't be dropped, and they stay with you when you die.
-- Move skill items anywhere in your inventory. When a form swaps your skills, the new ones take the slots you chose.
+- Move skill items anywhere in your inventory, or choose each one's slot in the Logbook's **Hotbar Layout**. When a
+  form swaps your skills, the new ones take the slots you chose.
 - Lost a skill item or filled your inventory? Free a slot. Your skills come back on their own within a few seconds,
-  or press **Put my skills on the hotbar** in the fruit menu.
+  or press **Put my skills back** on the Logbook's Devil Fruit page.
 - **The sea drains you.** In deep water you can't use skills, any form ends, and you sink, weak and slow.
 
 ### Mastery
@@ -40,7 +41,7 @@ More fruits will follow on the same system.
   player).
 - Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
   Heavy Point 20%, Walk Point 30% and Monster Point 60%, Nika's Gear Fourth 50% and Gear Fifth 80%.
-- New skills unlock as your mastery grows. The fruit menu shows your mastery, your form and every skill's state.
+- New skills unlock as your mastery grows. The Logbook shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
 
@@ -250,10 +251,37 @@ up the sky.
 - Sneak to skip it.
 - It needs room: stand still on open, flat ground, out of the water. Anywhere else, Gear Fifth starts as usual and the
   awakening waits for a better spot.
-- Your fruit menu has a button to watch it again and a switch to turn it off for yourself. An admin can turn it off for
-  everyone in Settings.
+- The Devil Fruit page of your Logbook has a button to watch it again and a switch to turn it off for yourself (also
+  in the Logbook's Settings). An admin can turn it off for everyone in the server settings.
 - If you leave the game during it, your armour goes back on when you return. Whether you die or leave, it plays
   again the next time you use Gear Fifth.
+
+## The Logbook
+
+Every player carries a **Logbook**, a leather-bound book with a gold compass on its cover. It's your TruePiece menu.
+You get one on your last hotbar slot when you join. It can't be dropped and stays with you when you die. Move it
+anywhere in your inventory, or put it away in its Settings.
+
+- **Use** it to open it. **Aim** it at a player up to 8 blocks away to see their card instead.
+- **Sneak + use** any skill opens it too (you can switch that off), and so do `/truepiece:fruit` and
+  `/truepiece:logbook`.
+
+Its pages:
+
+| Page | What's in it |
+|---|---|
+| Front page | Your fruit, mastery bar, form and power, how many skills are ready, your encyclopedia, and a tip |
+| My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my skills back** |
+| Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Pick one to read it, see where you carry it, stop carrying it or change its slot |
+| Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
+| Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
+| Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
+| Players Online | Everyone on the server, the strongest first. Fruits you haven't found stay secret until you open that player's card |
+| Guide | How fruits, mastery, forms, the sea and fighting players work, with this server's own settings, and the commands you can use |
+| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes |
+| Admin Panel | Admins only, see [Admin](#admin) |
+
+A player's card shows their fruit, mastery, form, foes and players defeated, highest mastery and time played.
 
 ## 3D fruits on the ground
 
@@ -264,20 +292,22 @@ up the sky.
 
 ## Admin
 
-Admins are operators, or players with command permission level Game Directors or higher. They see an **Admin
-panel** button in the fruit menu, which can:
+Admins are operators, or players with command permission level Game Directors or higher. They see an **Admin Panel**
+button in the Logbook (or use `/truepiece:admin`):
 
-- give Devil Fruit items,
-- grant or replace a fruit's power,
-- set a player's mastery,
-- take a player's fruit, optionally dropping it at their feet,
-- change the settings.
+- **Players:** everyone online with their fruit and mastery. A player's page shows their records and can give them a
+  Devil Fruit item, grant or swap a fruit's power (a swap asks first), set their mastery, make all their skills ready
+  again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
+  **Manage this player** on the card.
+- **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
+- **Server settings:** the settings below.
 
 Commands (none need cheats):
 
 | Command | Who | What it does |
 |---|---|---|
-| `/truepiece:fruit` | everyone | Opens your fruit menu |
+| `/truepiece:fruit` | everyone | Opens your Logbook |
+| `/truepiece:logbook` | everyone | Opens your Logbook |
 | `/truepiece:admin` | admins | Opens the admin panel |
 | `/truepiece:givefruit <players> <fruit>` | admins | Gives the fruit item (dropped at their feet if their inventory is full) |
 | `/truepiece:setfruit <players> <fruit>` | admins | Gives the fruit's power directly, replacing any other |
@@ -287,7 +317,7 @@ Commands (none need cheats):
 
 Fruit ids for the commands: `seiryu`, `hito`, `nika`.
 
-Settings (admin panel → Settings, saved with the world):
+Settings (Admin Panel → Server settings, saved with the world):
 
 | Setting | Default | Range or notes |
 |---|---|---|
@@ -300,7 +330,8 @@ Settings (admin panel → Settings, saved with the world):
 | Lose your fruit when you die | off | The fruit drops where you fell |
 | The sea drains fruit users | on | |
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |
-| Play the Gear Fifth awakening cutscene | on | Each player can also switch it off in their fruit menu |
+| Play the Gear Fifth awakening cutscene | on | Each player can also switch it off in their Logbook |
+| Give every player a Logbook | on | Off takes every Logbook away; `/truepiece:fruit` still opens it |
 
 ## Playing with other add-ons
 

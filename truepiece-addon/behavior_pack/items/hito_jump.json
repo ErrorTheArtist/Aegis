@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§aJumping Point§r\n§7Spring high on reindeer legs and stomp down\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§aJumping Point§r\n§7Spring high on reindeer legs and stomp down\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

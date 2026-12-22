@@ -110,6 +110,7 @@ const settings = {
   sea_weakness: { label: "The sea drains fruit users", def: true },
   fruit_pvp: { label: "Fruit moves can hurt players", def: true },
   cutscenes: { label: "Play the Gear Fifth awakening cutscene", def: true },
+  logbook: { label: "Give every player a Logbook", def: true },
 };
 
 export const SETTINGS = settings;
@@ -211,6 +212,10 @@ export function hurt(src, e, amount, opts = {}) {
   }
   if (isPlayer(e) && isPlayer(src)) dmg *= setting("pvp_mult");
   if (dmg <= 0) return false;
+  let before = dmg;
+  try {
+    before = e.getComponent("minecraft:health")?.currentValue ?? dmg;
+  } catch {}
   let done = false;
   try {
     done = e.applyDamage(Math.max(0.5, dmg), { cause: opts.cause ?? EntityDamageCause.entityAttack, damagingEntity: src });
@@ -225,7 +230,7 @@ export function hurt(src, e, amount, opts = {}) {
     lastHit.set(e.id, { by: src.id, tick: system.currentTick });
     for (const h of hitHooks) {
       try {
-        h(src, e, dmg);
+        h(src, e, dmg, Math.min(dmg, before));
       } catch {}
     }
   }

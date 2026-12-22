@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:logbook",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/truepiece/logbook"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.held_logbook"
+      },
+      "animations": {
+        "third": "animation.truepiece.held.third",
+        "first": "animation.truepiece.held.first",
+        "tilt": "animation.truepiece.logbook.tilt"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          "tilt"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

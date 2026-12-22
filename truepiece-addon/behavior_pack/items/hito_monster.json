@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§4Monster Point§r\n§7With a Rumble Ball, become a giant raging monster\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§4Monster Point§r\n§7With a Rumble Ball, become a giant raging monster\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

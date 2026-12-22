@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§eThunder Bagua§r\n§7Dash in and smash with thunder\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§eThunder Bagua§r\n§7Dash in and smash with thunder\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

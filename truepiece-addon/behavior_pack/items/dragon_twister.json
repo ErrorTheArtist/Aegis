@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§bDragon Twister§r\n§7Dragon · Spin into a storm that swallows your foes\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§bDragon Twister§r\n§7Dragon · Spin into a storm that swallows your foes\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

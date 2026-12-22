@@ -178,6 +178,9 @@
     },
     "truepiece_nika_sun_laugh": {
       "textures": "textures/items/truepiece/nika_sun_laugh"
+    },
+    "truepiece_logbook": {
+      "textures": "textures/items/truepiece/logbook"
     }
   }
 }

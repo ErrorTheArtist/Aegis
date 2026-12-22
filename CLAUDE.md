@@ -504,7 +504,7 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_particles.py`, `gen_anims.py`,
-`gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`.
+`gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
 
 | File | Makes |
 |---|---|
@@ -519,7 +519,8 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine} [--fruit seiryu\|hito] -o out.png` renders the models (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
@@ -540,6 +541,8 @@ applies bone scale |
 - **Icons rendered from models** (the Nika ones) are drawn straight at 32 px from the real geometry (`crisp()`,
   `render_faces()` in `gen_items.py`), with a cel edge line on every face (`edge`; dark haki faces get a light rim), a
   1-px ink outline (`inked()`), then composed on a badge (`composed()`). Shrinking a 128-px render turns them to mush.
+- **The Logbook is a 3D book in hand** (`gen_menu.py`). It is held like a fruit (the trident pole pose, the `base` bone
+  upright) and sways a little (`animation.truepiece.logbook.tilt`).
 - **Dropped fruits are 3D.** `drops.js` turns every `minecraft:item` entity holding a fruit into a `truepiece:drop`:
   - it spins and bobs, floats, and shows its name on look;
   - players pick it up by walking into it;
@@ -707,8 +710,8 @@ applies bone scale |
 - **Gear:** the head's moods are their own items, `truepiece:nika_sun_sleep`, `_grin` and `_laugh` (one geometry; the
   mood animation shows the sleeping or laughing face plate).
 - **`awakening.js`:** `whyNot(p)` (on the ground, out of water, no form, not riding, room in the inventory, a yaw with
-  room to lie down behind), `awaken(p, replay)`, and the fruit menu's rows (`menuHooks.extra`: watch again, switch
-  off). `fruits.js` asks `castBlocks` before any skill and `keepForm` before taking form pieces away. When it ends,
+  room to lie down behind), `awaken(p, replay)`, and the Logbook's fruit page rows (`menuHooks.extra`: watch again,
+  switch off). `fruits.js` asks `castBlocks` before any skill and `keepForm` before taking form pieces away. When it ends,
   Gear Fifth starts without its usual rise (`quietRise`).
 - **Switches:** the world setting `cutscenes`, the player property `cine_off`. `awoken_sun` marks it seen.
 - **Check every change:** `python3 preview.py cine -o board.png`, then `tests/run.sh` (`test10_awakening` plays the
@@ -728,9 +731,12 @@ applies bone scale |
   - `registerFruit(def)` with `forms` and `moves`: `name`, `lv`, `cd` and `run(p, ctx)`, or `toggle: "<form>"`,
     or `form: "<form>"` with `slotOf` (the base skill whose slot it takes). Optional `onEat(p)`.
   - Each form has `label`, `power`, `exitCooldown`, `enter(p)` (returning `false` cancels), `tick(p, now)` (every 10
-    ticks) and `exit(p, why)`.
+    ticks) and `exit(p, why)`. `limit` names the setting that caps its time (`dragon_time`, `monster_time`,
+    `gear_time`), which the Logbook shows.
   - Hooks other files push into: `powerMods` (`(p) => k`), `cooldownMods` (`(p, move) => k`; not for toggles) and
-    `hurtMods` in `core.js` (`(src, e) => k`).
+    `hurtMods` in `core.js` (`(src, e) => k`). The Logbook's records listen to `castHooks` (`(p, move)`), `formHooks`
+    (`(p, form)`), `eatHooks` (`(p, fid)`), `killHooks` (`(killer, victim)`) and `hitHooks` in `core.js`
+    (`(src, e, dmg, dealt)`; `dealt` is capped by the target's health).
   - Mastery 1-100 with XP from hits and kills.
   - `syncSkills` keeps the right skill items in the inventory, remembering their slots. Skills are locked to the
     inventory and kept on death; form pieces are locked to their slot.
@@ -749,14 +755,58 @@ applies bone scale |
   - Add its README section (the skill tables are checked against the script).
 - **Damage timing:** Bedrock ignores a hit that isn't stronger than the last one within 10 ticks. Space repeated hits
   on the same target at least 10 ticks apart.
-- **`menu.js`** has the fruit menu (sneak + use a skill, or `/truepiece:fruit`) and the admin panel.
-  **`commands.js`** has the `truepiece:` commands.
+- **`commands.js`** has the `truepiece:` commands. `/truepiece:fruit` and `/truepiece:logbook` open the Logbook.
+
+## The Logbook (`gen_menu.py`, `ui.js`, `menu.js`, `records.js`, `admin.js`)
+
+The player's menu, inspired by Asa's status book but our own: `truepiece:logbook`.
+
+- **The item:** locked to the inventory and kept on death. `records.js` gives every player one on hotbar slot 9
+  (`giveLogbook`) and keeps exactly one (`tidyLogbook`, every 5 s, never on a dead player), unless the world setting
+  `logbook` or the player's own pref (`logbook`) is off.
+  - Using it opens the hub. Aimed at a player within 8 blocks (`getEntitiesFromViewDirection`), it opens their card.
+  - Sneak + use on a skill opens it through `menuHooks.open(p)`. That returns `false` when the player switched it off
+    (pref `menu_sneak`), and then the skill casts.
+- **Forms are the classic ActionForm and ModalForm**, no custom JSON UI. Vanilla draws a button light with dark grey
+  text, so:
+  - a button's first line is plain text. Its second line uses only dark codes: §2 ready or on, §1 active, §4
+    recharging or off, §8 anything else. Never §7, §9 or §a–§f on a button. Bodies sit on a dark panel, so bright
+    codes are fine there.
+  - every button has an icon: `ICON(name)` (`textures/ui/truepiece/<name>`), `itemIcon(id)` or `fruitIcon(fid)`.
+    Locked skills use `locked_<id>`, unfound fruits `unknown_<fid>`. A new icon goes in `MENU` in `gen_menu.py`.
+  - no `header`, `label` or `divider` controls in a form.
+- **Navigation (`ui.js`):** a step is a function that returns the next step (or a promise of one), or nothing to close.
+  - `new Page(title, body).add(text, icon, step)`. `page.open(p)` shows it and returns the chosen row's step;
+    `nav(p, start)` runs steps until one returns nothing.
+  - A page function ends with `return page.open(p)`. An action does its work and returns the page to go back to.
+  - `show()` retries a busy player (`UserBusy`) for 10 s.
+  - `PAGES.hub` lets `admin.js` go back to the hub without importing `menu.js`.
+- **Pages (`menu.js`):** the hub, My Devil Fruit (a page per form, with Transform), the Skill Book (a page per skill:
+  carry it or not, change its slot), the Hotbar Layout, the Fruit Encyclopedia, Records, Players Online and player
+  cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
+  - A fruit file adds rows to its fruit page with `menuHooks.extra`: `(p) => [[label, act, icon, stay]]`. With `stay`,
+    the page opens again after `act`.
+- **Hotbar layout (`fruits.js`):** `arrange(p, plan)` takes `{ skill id: 0..8 | "bag" | "hide" }`.
+  - It saves `slots` and `hide`, moves other items out of the chosen hotbar slots and syncs.
+  - Two skills on one slot keep the first and report the clash. Each form has its own layout, and its toggle's slot
+    is taken.
+  - Hidden skills (`hiddenSkills(p)`, player key `hide`) are never given back by `syncSkills`. A form's toggle can't
+    be hidden.
+- **Records (`records.js`):** counters in the player key `rec` (`records(p)`, `bump`), saved every 5 s, from the
+  hooks listed under `fruits.js`. The encyclopedia is the key `dex`: `see(p, fid, 1 | 2)` (seen, eaten). Holding a
+  fruit, eating one or opening a user's card fills its page. Players Online hides fruits the viewer hasn't found.
+- **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set mastery,
+  `resetCooldowns`, take the fruit), Devil Fruits, and `openSettings` (a ModalForm built from `SETTINGS`). An admin's
+  card on a player adds "Manage this player".
 
 ## Tests and build
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene). New vanilla sounds go in the harness's `SOUNDS`; the
+  `test9_nika` for Nika, `test10_awakening` for the cutscene); `test5_admin` and `test11_logbook` test the menus.
+- Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
+  (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
+  button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the
   pack's own sounds are read from `sound_definitions.json`. Tests that turn on Gear Fifth for other reasons switch the
   `cutscenes` setting off.
 - The mock behaves like the game where mistakes hide:

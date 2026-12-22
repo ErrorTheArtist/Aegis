@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§eHorn Point§r\n§7Charge with great antlers and toss your foe\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§eHorn Point§r\n§7Charge with great antlers and toss your foe\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

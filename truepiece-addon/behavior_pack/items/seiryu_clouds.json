@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§dFlame Clouds§r\n§7Walk on burning clouds in mid-air\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§dFlame Clouds§r\n§7Walk on burning clouds in mid-air\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

@@ -1,7 +1,8 @@
 import { system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { isPlayer } from "./core.js";
 import { FRUITS, MAX_LEVEL, clearFruit, fruitOf, grantFruit, levelOf, setLevel } from "./fruits.js";
-import { giveFruitItem, openAdmin, openFruitMenu } from "./menu.js";
+import { giveFruitItem, openAdmin } from "./admin.js";
+import { openHub } from "./menu.js";
 
 const OK = CustomCommandStatus.Success;
 const FAIL = CustomCommandStatus.Failure;
@@ -20,15 +21,17 @@ function each(targets, fn) {
 
 export function registerCommands(reg) {
   reg.registerEnum(FRUIT_ENUM, Object.keys(FRUITS));
-  reg.registerCommand(
-    { name: "truepiece:fruit", description: "Open your Devil Fruit menu", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
-    (origin) => {
+  for (const [name, description] of [
+    ["truepiece:fruit", "Open your TruePiece Logbook"],
+    ["truepiece:logbook", "Open your TruePiece Logbook"],
+  ]) {
+    reg.registerCommand({ name, description, permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false }, (origin) => {
       const p = caller(origin);
-      if (!p) return { status: FAIL, message: "Only a player can open the fruit menu." };
-      system.run(() => openFruitMenu(p));
+      if (!p) return { status: FAIL, message: "Only a player can open the Logbook." };
+      system.run(() => openHub(p));
       return { status: OK };
-    },
-  );
+    });
+  }
   reg.registerCommand(
     { name: "truepiece:admin", description: "Open the TruePiece admin panel", permissionLevel: CommandPermissionLevel.GameDirectors, cheatsRequired: false },
     (origin) => {

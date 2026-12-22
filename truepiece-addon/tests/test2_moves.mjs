@@ -1,4 +1,4 @@
-import { H, answer, boot, check, dmgFrom, done, hold, hp, items, lastBar, look, mkPlayer, press, setBlock, shown, slotOf, spawn, tick, use, world } from "./harness.mjs";
+import { H, boot, check, choose, dmgFrom, done, hold, hp, items, lastBar, look, mkPlayer, press, setBlock, shown, slotOf, spawn, tick, use, world } from "./harness.mjs";
 import { GameMode } from "@minecraft/server";
 
 await boot();
@@ -181,12 +181,15 @@ pet.remove();
 
 const n = shown.length;
 p.isSneaking = true;
-answer({ selection: 1 });
+choose(/^Skill Book/);
 hold(p, "truepiece:seiryu_kaifu", 1);
 await use(p, "truepiece:seiryu_kaifu");
 await tick(3);
-check("sneak + use opens the fruit menu instead of casting", shown.length === n + 1 && shown[n].form._title === "TruePiece");
-check("the menu shows mastery and skills", /Mastery/.test(shown[n].form._body) && /Kaifu/.test(shown[n].form._body) && /locked · mastery 40/.test(shown[n].form._body));
+check("sneak + use opens the Logbook instead of casting", shown.length === n + 2 && shown[n].form._title === "TruePiece Logbook");
+check("the Logbook shows your mastery", /Mastery/.test(shown[n].form._body) && /Uo Uo no Mi/.test(shown[n].form._body));
+const book = shown[n + 1].form;
+check("the Skill Book shows each skill and when it unlocks", book._title === "Skill Book" && book.buttons.some((b) => /^Kaifu\n/.test(b.text))
+  && book.buttons.some((b) => /^Hybrid Form\n§8Unlocks at mastery 40/.test(b.text)), book.buttons.map((b) => b.text));
 p.isSneaking = false;
 
 check("particles get their variables", H.particles.every((x) => Object.values(x.v).every(Number.isFinite)));

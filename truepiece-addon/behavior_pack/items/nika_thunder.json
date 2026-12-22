@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§bThunder Grab§r\n§7Gear Fifth · Catch lightning and hurl it\n§8Use: cast · Sneak + use: fruit menu"
+        "value": "§bThunder Grab§r\n§7Gear Fifth · Catch lightning and hurl it\n§8Use: cast · Sneak + use: Logbook"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:great_buddha",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/great_buddha"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.great_buddha"
+      },
+      "animations": {
+        "move": "animation.truepiece.great_buddha.move"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.grow = q.property('truepiece:grow');",
+          "v.act = q.property('truepiece:act');",
+          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2.0, 0, 1), math.min(1, q.delta_time * 5));",
+          "v.air = math.lerp(v.air ?? 0, q.is_on_ground ? 0 : 1, math.min(1, q.delta_time * 8));",
+          "v.g = q.modified_distance_moved * 15;",
+          "v.t1 = v.act == 1 ? (v.t1 ?? 0) + q.delta_time : 0;",
+          "v.wind = v.t1 > 0 ? math.clamp(v.t1 / 0.2, 0, 1) * (1 - math.clamp((v.t1 - 0.2) / 0.12, 0, 1)) : math.lerp(v.wind ?? 0, 0, math.min(1, q.delta_time * 8));",
+          "v.push = v.t1 > 0 ? math.clamp((v.t1 - 0.2) / 0.12, 0, 1) : math.lerp(v.push ?? 0, 0, math.min(1, q.delta_time * 4));",
+          "v.t2 = v.act == 2 ? (v.t2 ?? 0) + q.delta_time : 0;",
+          "v.open = v.t2 > 0 ? math.clamp(v.t2 / 0.3, 0, 1) * (1 - math.clamp((v.t2 - 0.3) / 0.1, 0, 1)) : math.lerp(v.open ?? 0, 0, math.min(1, q.delta_time * 8));",
+          "v.clap = v.t2 > 0 ? math.clamp((v.t2 - 0.3) / 0.1, 0, 1) : math.lerp(v.clap ?? 0, 0, math.min(1, q.delta_time * 4));",
+          "v.t3 = v.act == 3 ? (v.t3 ?? 0) + q.delta_time : 0;",
+          "v.lift = v.t3 > 0 ? math.clamp(v.t3 / 0.35, 0, 1) * (1 - math.clamp((v.t3 - 0.35) / 0.13, 0, 1)) : math.lerp(v.lift ?? 0, 0, math.min(1, q.delta_time * 8));",
+          "v.press = v.t3 > 0 ? math.clamp((v.t3 - 0.35) / 0.13, 0, 1) : math.lerp(v.press ?? 0, 0, math.min(1, q.delta_time * 4));",
+          "v.both = math.min(1, v.open + v.clap + v.lift + v.press);",
+          "v.calm = 1 - math.min(1, v.both + v.wind + v.push);",
+          "v.lcalm = 1 - v.both;"
+        ],
+        "scale": "v.grow * 1.5",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ],
+      "enable_attachables": false
+    }
+  }
+}

@@ -7,14 +7,16 @@
           "Array.geo": [
             "Geometry.fruit_seiryu",
             "Geometry.fruit_hito",
-            "Geometry.fruit_nika"
+            "Geometry.fruit_nika",
+            "Geometry.fruit_daibutsu"
           ]
         },
         "textures": {
           "Array.tex": [
             "Texture.fruit_seiryu",
             "Texture.fruit_hito",
-            "Texture.fruit_nika"
+            "Texture.fruit_nika",
+            "Texture.fruit_daibutsu"
           ]
         }
       },

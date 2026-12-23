@@ -5,6 +5,7 @@ import random
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import fruit_model as FM
+import gen_daibutsu as GD
 import gen_nika as GN
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
@@ -15,6 +16,7 @@ FRUITS = {
     "fruit_seiryu": ("§bUo Uo no Mi§r\n§3Model: Seiryu\n§8Mythical Zoan · Devil Fruit", "seiryu"),
     "fruit_hito": ("§dHito Hito no Mi§r\n§5Model: Human\n§8Zoan · Devil Fruit", "hito"),
     "fruit_nika": ("§fHito Hito no Mi§r\n§eModel: Nika\n§8Mythical Zoan · Devil Fruit", "nika"),
+    "fruit_daibutsu": ("§6Hito Hito no Mi§r\n§eModel: Daibutsu\n§8Mythical Zoan · Devil Fruit", "daibutsu"),
 }
 
 MOVES = {
@@ -63,6 +65,19 @@ MOVES = {
     "nika_bajrang": ("§eBajrang Gun", "Gear Fifth · Grow a giant fist and drive it through"),
     "nika_thunder": ("§bThunder Grab", "Gear Fifth · Catch lightning and hurl it"),
     "nika_toon": ("§fRubber World", "Gear Fifth · Turn the ground to rubber and bounce your foes"),
+    "dai_palm": ("§6Shockwave Palm", "Thrust a palm and blast a shockwave ahead"),
+    "dai_clap": ("§eTemple Clap", "Clap your hands and ring a shockwave all around"),
+    "dai_drop": ("§dHeaven's Descent", "Leap up and land in a golden shockwave"),
+    "dai_wave": ("§bRolling Shockwave", "Send a shockwave rolling along the ground"),
+    "dai_lotus": ("§aLotus Meditation", "Sit on a lotus to heal and keep foes away"),
+    "dai_golden": ("§6Golden Buddha", "Turn golden: tougher, with mightier shockwaves"),
+    "dai_great": ("§eGreat Buddha", "Become a towering golden Buddha"),
+    "golden_palm": ("§6Buddha Palm", "Golden Buddha · A palm strike that echoes in a ring"),
+    "golden_barrage": ("§eThousand Palms", "Golden Buddha · A flurry of shockwave palms"),
+    "golden_roar": ("§cLion's Roar", "Golden Buddha · A roar that stuns and weakens foes"),
+    "great_palm": ("§6Great Palm", "Great Buddha · A giant palm that flattens the field ahead"),
+    "great_clap": ("§eHeavenly Clap", "Great Buddha · A thunderous clap that launches all around"),
+    "great_press": ("§dGreat Seal", "Great Buddha · Press the earth and send rings rolling out"),
 }
 
 WEAR = {
@@ -77,6 +92,8 @@ WEAR = {
     "nika_sun_sleep": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
     "nika_sun_grin": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
     "nika_sun_laugh": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
+    "daibutsu_head": ("§6Golden Buddha Head", "slot.armor.head", 4, "Golden Buddha"),
+    "daibutsu_body": ("§6Golden Buddha Robe", "slot.armor.chest", 9, "Golden Buddha"),
 }
 
 NAVY = (16, 30, 58)
@@ -830,8 +847,23 @@ def layer():
     return img, ImageDraw.Draw(img)
 
 
+DAI = {}
+
+
+def dai_parts():
+    if not DAI:
+        a = GD.golden_atlas()
+        DAI["golden"] = (a.img, GD.golden_head(a), GD.golden_body(a))
+        ga = GD.giant_atlas()
+        DAI["giant"] = (ga.img, GD.giant_geo(ga))
+        la = GD.fx_atlases()[1]
+        DAI["lotus"] = (la.img, GD.lotus_geo(la))
+        DAI["gold"] = GN.gomu_atlas(GD.PAL, 7750)
+    return DAI
+
+
 def limb(kind, skin, length, k=1.0, thick=1.0):
-    fx = nika_parts()["fx"][0][skin]
+    fx = dai_parts()["gold"] if skin == "gold" else nika_parts()["fx"][0][skin]
     g = GN.Geo("geometry.icon", fx)
     g.bone("root", None, (0, 0, 0))
     g.bone("arm", "root", (0, 0, 0))
@@ -1069,6 +1101,148 @@ def icon_nika_sun_body():
     return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "halo"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
+DAI_RIM = (246, 204, 92)
+DAI_CORE = (84, 44, 14)
+SHINEW = (255, 250, 226)
+
+
+def burst(d, cx, cy, r0, r1, n, col):
+    pts = []
+    for i in range(n * 2):
+        a = math.radians(i * 180 / n - 90)
+        r = r0 if i % 2 == 0 else r1
+        pts.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    d.polygon(pts, fill=col + (255,))
+
+
+def palms(n=1, k=1.0, spread=2.6, yaw=0, length=0):
+    parts = []
+    for sd in ((0,) if n == 1 else (-1, 1)):
+        g, tex = limb("palm", "gold", length, k)
+        parts.append((g, tex, {"root": {"position": [sd * spread, 0, 0], "rotation": [0, -yaw * sd, 0]}}, (), ()))
+    return parts
+
+
+def icon_dai_palm():
+    img, d = badge(rim=DAI_RIM, core=DAI_CORE)
+    radial(img, 64, 64, 46, (255, 214, 120), (96, 52, 18))
+    shock(d, 64, 64, (44, 35), SHINEW, 5, 0, 360)
+    return composed(img, crisp(palms(), 15, view=(-0.2, 0.12, -1.0), edge=0.58), (16, 16))
+
+
+def icon_dai_clap():
+    img, d = badge(rim=(255, 226, 130), core=(96, 56, 20))
+    burst(d, 64, 64, 50, 28, 12, (255, 222, 120))
+    d.ellipse((42, 42, 86, 86), fill=SHINEW + (255,))
+    return composed(img, crisp(palms(2, 1.0, 2.4, 48), 18, view=(-0.1, 0.12, -1.0), edge=0.58), (16, 16))
+
+
+def icon_dai_drop():
+    img, d = badge(rim=(226, 150, 226), core=(64, 26, 66))
+    radial(img, 64, 70, 44, (236, 170, 236), (64, 26, 66))
+    d.ellipse((20, 84, 108, 112), outline=(255, 226, 140, 255), width=7)
+    d.ellipse((40, 92, 88, 106), outline=SHINEW + (255,), width=4)
+    streaks(d, ((42, 14, 42, 34), (64, 8, 64, 28), (86, 14, 86, 34)), SHINEW, 5)
+    g, tex = limb("palm", "gold", 2)
+    art = crisp([(g, tex, {"root": {"rotation": [0, 0, 180]}}, (), ())], 14, view=(-0.2, 0.2, -1.0), edge=0.58)
+    return composed(img, art, (16, 14))
+
+
+def icon_dai_wave():
+    img, d = badge(rim=(120, 190, 240), core=(22, 40, 72))
+    radial(img, 64, 64, 46, (120, 170, 230), (22, 40, 72))
+    for i, r in enumerate((26, 40, 54)):
+        d.arc((40 - r, 64 - r, 40 + r, 64 + r), -52, 52, fill=((255, 230, 140) if i % 2 else SHINEW) + (255,), width=7)
+    return composed(img, crisp(palms(1, 0.9), 12, view=(-0.2, 0.12, -1.0), edge=0.58), (11, 16))
+
+
+def icon_dai_lotus():
+    img, d = badge(rim=(244, 160, 196), core=(30, 66, 54))
+    radial(img, 64, 64, 46, (110, 186, 150), (26, 62, 50))
+    tex, g = dai_parts()["lotus"]
+    pose = {f"q{k}_{i}": {"rotation": [ang, 0, 0]} for k, (count, _, _, _, ang, _) in enumerate(GD.LOTUS) for i in range(count)}
+    return composed(img, crisp([(g, tex, pose, (), ())], 27, view=(-0.3, 0.8, -1.0), edge=0.62), (16, 17))
+
+
+def icon_dai_golden():
+    img, d = badge(rim=DAI_RIM, core=(110, 60, 20))
+    radial(img, 64, 64, 46, (255, 230, 150), (120, 64, 20))
+    tex, hg, _ = dai_parts()["golden"]
+    return composed(img, crisp([(hg, tex, None, (), ())], 23, view=(-0.35, 0.12, -1.0)), (16, 17))
+
+
+def icon_dai_great():
+    img, d = badge(rim=(255, 232, 140), core=(120, 50, 20))
+    radial(img, 64, 64, 46, (230, 110, 50), (90, 34, 14))
+    tex, g = dai_parts()["giant"]
+    art = crisp([(g, tex, None, ("root", "body"), ("leg0", "leg1", "arm_r", "arm_l"))], 24, view=(-0.3, 0.1, -1.0))
+    return composed(img, art, (16, 16))
+
+
+def icon_golden_palm():
+    img, d = badge(rim=DAI_RIM, core=(100, 46, 14))
+    radial(img, 64, 64, 46, (255, 190, 90), (100, 46, 14))
+    d.ellipse((20, 20, 108, 108), outline=(255, 236, 160, 255), width=8)
+    d.ellipse((33, 33, 95, 95), outline=(255, 206, 100, 255), width=3)
+    return composed(img, crisp(palms(1, 1.25), 16, view=(-0.2, 0.12, -1.0), edge=0.58), (16, 16))
+
+
+def icon_golden_barrage():
+    img, d = badge(rim=(255, 220, 110), core=(80, 44, 14))
+    for r in (46, 36):
+        d.ellipse((64 - r, 64 - r, 64 + r, 64 + r), outline=(255, 226, 140, 255), width=4)
+    parts = []
+    for x, y, rz in ((-8.5, 6.5, 20), (8.5, 6.5, -20), (-8.5, -7.0, 34), (8.5, -7.0, -34), (0.0, 0.0, 0)):
+        g, tex = limb("palm", "gold", 0, 0.8)
+        parts.append((g, tex, {"root": {"position": [x, y, 0], "rotation": [0, 0, rz]}}, (), ()))
+    return composed(img, crisp(parts, 23, view=(-0.2, 0.15, -1.0), edge=0.58), (16, 16))
+
+
+def icon_golden_roar():
+    img, d = badge(rim=(236, 96, 66), core=(72, 22, 14))
+    radial(img, 64, 64, 46, (240, 120, 70), (72, 22, 14))
+    for i, r in enumerate((30, 42, 54)):
+        d.arc((48 - r, 64 - r, 48 + r, 64 + r), -46, 46, fill=(SHINEW if i % 2 else (255, 214, 120)) + (255,), width=6)
+    tex, hg, _ = dai_parts()["golden"]
+    return composed(img, crisp([(hg, tex, None, (), ())], 15, view=(-0.8, 0.12, -0.75)), (12, 16))
+
+
+def icon_great_palm():
+    img, d = badge(rim=(255, 200, 70), core=(86, 30, 10))
+    radial(img, 64, 64, 46, (255, 170, 70), (86, 30, 10))
+    streaks(d, ((18, 34, 34, 34), (14, 64, 30, 64), (18, 94, 34, 94), (94, 34, 110, 34), (98, 64, 114, 64),
+                (94, 94, 110, 94)), SHINEW, 5)
+    return composed(img, crisp(palms(1, 1.55), 19, view=(-0.2, 0.12, -1.0), edge=0.58), (16, 16))
+
+
+def icon_great_clap():
+    img, d = badge(rim=(255, 236, 150), core=(100, 56, 18))
+    radial(img, 64, 64, 46, (255, 220, 120), (100, 56, 18))
+    shock(d, 64, 64, (50, 40), SHINEW, 6, 0, 360)
+    return composed(img, crisp(palms(2, 1.3, 3.0, 50), 21, view=(-0.1, 0.12, -1.0), edge=0.58), (16, 16))
+
+
+def icon_great_press():
+    img, d = badge(rim=(230, 150, 220), core=(70, 30, 70))
+    radial(img, 64, 70, 46, (210, 140, 210), (70, 30, 70))
+    for i, (w, h, y) in enumerate(((100, 30, 94), (70, 20, 92), (40, 11, 90))):
+        d.ellipse((64 - w / 2, y - h / 2, 64 + w / 2, y + h / 2), outline=(SHINEW if i % 2 else (255, 214, 110)) + (255,),
+                  width=5)
+    g, tex = limb("palm", "gold", 0, 1.35)
+    art = crisp([(g, tex, {"root": {"rotation": [90, 0, 0]}}, (), ())], 17, view=(-0.3, 0.75, -1.0), edge=0.58)
+    return composed(img, art, (16, 13))
+
+
+def icon_daibutsu_head():
+    tex, hg, _ = dai_parts()["golden"]
+    return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+
+
+def icon_daibutsu_body():
+    tex, _, bg = dai_parts()["golden"]
+    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "halo"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
 FONT = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
@@ -1198,6 +1372,11 @@ DRAW = {
     "nika_bound_head": icon_nika_bound_head, "nika_bound_body": icon_nika_bound_body,
     "nika_sun_head": icon_nika_sun_head, "nika_sun_body": icon_nika_sun_body,
     **{f"nika_sun_{mood}": (lambda mood=mood: icon_nika_sun_head(mood)) for mood in ("sleep", "grin", "laugh")},
+    "fruit_daibutsu": lambda: FM.icon("fruit_daibutsu"), "dai_palm": icon_dai_palm, "dai_clap": icon_dai_clap,
+    "dai_drop": icon_dai_drop, "dai_wave": icon_dai_wave, "dai_lotus": icon_dai_lotus, "dai_golden": icon_dai_golden,
+    "dai_great": icon_dai_great, "golden_palm": icon_golden_palm, "golden_barrage": icon_golden_barrage,
+    "golden_roar": icon_golden_roar, "great_palm": icon_great_palm, "great_clap": icon_great_clap,
+    "great_press": icon_great_press, "daibutsu_head": icon_daibutsu_head, "daibutsu_body": icon_daibutsu_body,
     "logbook": icon_logbook,
 }
 
@@ -1294,7 +1473,8 @@ def main():
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
             "entity.truepiece:monster.name=Monster", "entity.truepiece:toon.name=Rubber Ground",
-            "entity.truepiece:thunder.name=Thunder"]
+            "entity.truepiece:thunder.name=Thunder", "entity.truepiece:great_buddha.name=Great Buddha",
+            "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

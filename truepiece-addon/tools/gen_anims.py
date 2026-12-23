@@ -613,6 +613,56 @@ def reach_data():
     return data
 
 
+GASSHO = {"rightArm": (-74, -30, 0), "leftArm": (-74, 30, 0), "head": (14, 0, 0), "body": (4, 0, 0), "drop": -0.6}
+BLESS = {"rightArm": (-22, 0, 72), "leftArm": (-22, 0, -72), "head": (-12, 0, 0), "body": (-6, 0, 0)}
+GOLDEN_KEYS = [(0.0, "lin", {}), (0.25, "io", GASSHO), (0.75, "lin", GASSHO), (0.95, "out", BLESS), (1.35, "lin", BLESS),
+               (1.65, "io", {})]
+GOLDEN_TREMBLE = (0.25, 0.75, 6.0, 1.5)
+HALF_PRAY = {"leftArm": (-64, 32, 0)}
+DAI_WIND = {**HALF_PRAY, "body": (0, -18, 0), "rightArm": (-28, 0, 18)}
+DAI_THRUST = {**HALF_PRAY, "body": (0, 20, 0), "rightArm": (-94, 12, 0), "rightLeg": (-10, 0, 0), "leftLeg": (12, 0, 0)}
+DAI_PALM_KEYS = [(0.0, "lin", {}), (0.12, "io", DAI_WIND), (0.2, "out", DAI_THRUST), (0.45, "lin", DAI_THRUST),
+                 (0.7, "io", {})]
+WIDE = {"rightArm": (-20, 0, 96), "leftArm": (-20, 0, -96), "body": (-6, 0, 0), "head": (-8, 0, 0)}
+CLAPPED = {"rightArm": (-88, -27, 0), "leftArm": (-88, 27, 0), "body": (6, 0, 0), "head": (6, 0, 0), "drop": -0.4}
+DAI_CLAP_KEYS = [(0.0, "lin", {}), (0.2, "io", WIDE), (0.3, "out", CLAPPED), (0.55, "lin", CLAPPED), (0.8, "io", {})]
+RISE = {"rightArm": (-172, 0, -12), "leftArm": (-172, 0, 12), "head": (-10, 0, 0), "rightLeg": (-28, 0, 0),
+        "leftLeg": (-20, 0, 0), "drop": 0.0}
+DAI_RISE_KEYS = [(0.0, "lin", {}), (0.1, "io", {**CROUCH, "rightArm": (20, 0, -8), "leftArm": (20, 0, 8)}),
+                 (0.22, "out", RISE), (0.5, "lin", RISE)]
+SLAM = {"rightArm": (-48, 0, -22), "leftArm": (-48, 0, 22), "waist": (22, 0, 0), "head": (-6, 0, 0),
+        "rightLeg": (-14, 0, 6), "leftLeg": (-14, 0, -6), "drop": -1.6}
+DAI_SLAM_KEYS = [(0.0, "lin", RISE), (0.08, "in", SLAM), (0.4, "lin", SLAM), (0.7, "io", {})]
+GATHER = {"body": (0, -24, 0), "rightArm": (-22, 0, -8), "leftArm": (-46, -30, 0), "drop": -0.4}
+SHOVE_LOW = {"body": (10, 16, 0), "rightArm": (-74, -12, 0), "leftArm": (-74, 12, 0), "rightLeg": (-16, 0, 0),
+             "leftLeg": (14, 0, 0), "drop": -0.8}
+DAI_WAVE_KEYS = [(0.0, "lin", {}), (0.15, "io", GATHER), (0.28, "out", SHOVE_LOW), (0.5, "lin", SHOVE_LOW), (0.8, "io", {})]
+LOTUS = {"rightLeg": (-90, -22, 0), "leftLeg": (-90, 22, 0), "rightArm": (-40, -20, 0), "leftArm": (-40, 20, 0),
+         "head": (10, 0, 0), "drop": -10.5}
+DAI_LOTUS_KEYS = [(0.0, "lin", {}), (0.4, "io", LOTUS), (0.5, "lin", LOTUS)]
+TWIN_WIND = {"rightArm": (32, 0, -12), "leftArm": (32, 0, 12), "body": (8, 0, 0), "drop": -0.6}
+TWIN = {"rightArm": (-92, -9, 0), "leftArm": (-92, 9, 0), "body": (-4, 0, 0), "rightLeg": (-12, 0, 0), "leftLeg": (14, 0, 0)}
+DAI_TWIN_KEYS = [(0.0, "lin", {}), (0.14, "io", TWIN_WIND), (0.24, "out", TWIN), (0.5, "lin", TWIN), (0.78, "io", {})]
+R_PUSH = {"rightArm": (-94, 10, 0), "leftArm": (-36, 0, 12), "body": (0, 14, 0)}
+L_PUSH = {"rightArm": (-36, 0, -12), "leftArm": (-94, -10, 0), "body": (0, -14, 0)}
+MID = {"rightArm": (-64, 0, -4), "leftArm": (-64, 0, 4), "body": (0, 0, 0)}
+DAI_BARRAGE_KEYS = [(0.0, "lin", R_PUSH), (0.125, "io", MID), (0.25, "io", L_PUSH), (0.375, "io", MID), (0.5, "io", R_PUSH)]
+INHALE = {"head": (18, 0, 0), "body": (6, 0, 0), "rightArm": (22, 0, -20), "leftArm": (22, 0, 20), "drop": -0.6}
+LION = {"head": (-30, 0, 0), "body": (-10, 0, 0), "rightArm": (24, 0, -42), "leftArm": (24, 0, 42), "rightLeg": (-6, 0, 8),
+        "leftLeg": (6, 0, -8)}
+DAI_ROAR_KEYS = [(0.0, "lin", {}), (0.25, "io", INHALE), (0.38, "out", LION), (1.1, "lin", LION), (1.4, "io", {})]
+DAI_ROAR_TREMBLE = (0.38, 1.1, 6.0, 1.8)
+
+
+def daibutsu_animations():
+    sets = {"golden": (GOLDEN_KEYS, 1.65, GOLDEN_TREMBLE, False), "dai_palm": (DAI_PALM_KEYS, 0.7, None, False),
+            "dai_clap": (DAI_CLAP_KEYS, 0.8, None, False), "dai_rise": (DAI_RISE_KEYS, 0.5, None, "hold"),
+            "dai_slam": (DAI_SLAM_KEYS, 0.7, None, False), "dai_wave": (DAI_WAVE_KEYS, 0.8, None, False),
+            "dai_lotus": (DAI_LOTUS_KEYS, 0.5, None, "hold"), "dai_twin": (DAI_TWIN_KEYS, 0.78, None, False),
+            "dai_barrage": (DAI_BARRAGE_KEYS, 0.5, None, True), "dai_roar": (DAI_ROAR_KEYS, 1.4, DAI_ROAR_TREMBLE, False)}
+    return {f"animation.truepiece.player.{k}": build(keys, ln, tr, loop=lp, solid=True) for k, (keys, ln, tr, lp) in sets.items()}
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
@@ -622,6 +672,7 @@ def main():
         "animation.truepiece.player.cross": build(CROSS_KEYS, 0.58),
         "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8),
         **nika_animations(),
+        **daibutsu_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),

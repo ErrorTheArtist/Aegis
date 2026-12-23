@@ -2,6 +2,7 @@
 import math
 import sys
 
+import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
 import gen_seiryu as GS
@@ -156,8 +157,13 @@ def sun_gear():
     return GN.sun_head(a), GN.sun_body(a)
 
 
-GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear}
-MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas())}
+def daibutsu_gear():
+    a = GD.golden_atlas()
+    return GD.golden_head(a), GD.golden_body(a)
+
+
+GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear}
+MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas()), "buddha": lambda: GD.giant_geo(GD.giant_atlas())}
 
 
 def check(name):

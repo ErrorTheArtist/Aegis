@@ -3,11 +3,12 @@
 An original One Piece add-on for Minecraft Bedrock, made by **errorlegend** (Discord: **errorlegend_**).
 
 TruePiece is built from scratch: its own models, textures, particles and scripts. It starts with the Devil Fruit
-system and three fruits:
+system and four fruits:
 
 - the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon);
 - the **Hito Hito no Mi, Model: Human** (Human-Human Fruit);
-- the **Hito Hito no Mi, Model: Nika** (Human-Human Fruit, Model: Nika).
+- the **Hito Hito no Mi, Model: Nika** (Human-Human Fruit, Model: Nika);
+- the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha).
 
 More fruits will follow on the same system.
 
@@ -40,7 +41,8 @@ More fruits will follow on the same system.
 - Hitting with your skills gives XP, up to 24 XP a second. Finishing a foe you hit with a skill gives 12 XP (40 for a
   player).
 - Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
-  Heavy Point 20%, Walk Point 30% and Monster Point 60%, Nika's Gear Fourth 50% and Gear Fifth 80%.
+  Heavy Point 20%, Walk Point 30% and Monster Point 60%, Nika's Gear Fourth 50% and Gear Fifth 80%, Daibutsu's Golden
+  Buddha 25% and Great Buddha 60%.
 - New skills unlock as your mastery grows. The Logbook shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
@@ -256,6 +258,67 @@ up the sky.
 - If you leave the game during it, your armour goes back on when you return. Whether you die or leave, it plays
   again the next time you use Gear Fifth.
 
+## Hito Hito no Mi, Model: Daibutsu
+
+A Mythical Zoan fruit: the Great Buddha. Strike with golden shockwaves from your palms, turn golden in the robes of a
+Buddha, and rise as a towering Great Buddha that flattens the battlefield.
+
+Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
+
+### Base skills
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Shockwave Palm | 1 | 5 s | Thrust a palm forward and blast a shockwave: 8 damage to every foe up to 7 blocks in front of you, hurled back. |
+| Temple Clap | 1 | 10 s | Clap your hands and ring out a shockwave: 6 damage to everything within 6 blocks, pushed outward. |
+| Heaven's Descent | 10 | 11 s | Leap into the air and come down hard: landing sends out a golden shockwave, 10 damage within 7 blocks. No fall damage. |
+| Rolling Shockwave | 20 | 13 s | Send a shockwave rolling about 18 blocks along the ground. It follows slopes, stops at walls and cliffs, and throws every foe it passes into the air (8 damage). |
+| Lotus Meditation | 30 | 35 s | Sit on a golden lotus for 4 seconds: Regeneration II and Resistance II, and foes within 4 blocks are pushed away. Moving or casting another skill stands you up. It needs solid ground. |
+| Golden Buddha | 40 | 5 s after leaving | Turn into the Golden Buddha, or back. |
+| Great Buddha | 70 | 60 s after leaving | Rise as the Great Buddha, or come back down. |
+
+### Golden Buddha
+
+- Your skin turns to gold, with curled hair, a topknot, long earlobes, a calm face and a ring of light behind your
+  head. You wear a saffron robe over one shoulder with a string of prayer beads. You join your hands in prayer as you
+  change.
+- You gain Resistance II and Strength I, and your skills hit 25% harder.
+- The head and robe take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits in
+  your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes to
+  your inventory too.
+- You need free inventory slots for your armour first.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Buddha Palm | 40 | 6 s | A two-handed palm strike: 13 damage to everything up to 10 blocks in front, blasted far away. Half a second later it echoes in a ring on the ground 7 blocks ahead (6 damage within 3.5 blocks). |
+| Thousand Palms | 45 | 10 s | Strike four times in two seconds, each palm a small shockwave: 5 damage a blow to everything up to 5.5 blocks in front. |
+| Lion's Roar | 50 | 14 s | A roar that blasts everything up to 12 blocks in front of you for 9 damage and leaves it with Slowness II and Weakness for 4 seconds. |
+
+### Great Buddha
+
+- You rise as a golden Buddha almost seven blocks tall, in a saffron robe with prayer beads and a ring of light
+  behind its head. It grows from small and claps its hands as it stands up. Your human body is hidden, and in first
+  person you look out through its eyes.
+- Your skills hit 60% harder.
+- You control it like a horse:
+  - move to walk,
+  - jump to leap,
+  - sneak to change back.
+- Damage that hits the Great Buddha reaches you at 50%.
+- It lasts 60 seconds (an admin can change this), and a countdown shows the time left.
+- When it ends or you change back, you are exhausted: Weakness II and Slowness II for 15 seconds. You float down
+  safely. Dying ends it without the exhaustion.
+- It needs about 4.5 blocks of head room.
+- Your armour waits in your inventory and goes back on when you change back.
+- In this form, three skills replace your first three:
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Great Palm | 70 | 8 s | Thrust a giant palm: 18 damage to everything up to 16 blocks ahead, sent flying. |
+| Heavenly Clap | 75 | 12 s | A thunderous clap: 14 damage to every foe within 14 blocks, launched into the air. |
+| Great Seal | 80 | 14 s | Press the earth about 4 blocks ahead and send three rings rolling out, half a second apart, to 4, 10 and 16 blocks. Each foe they reach takes 12 damage once. |
+
 ## The Logbook
 
 Every player carries a **Logbook**, a leather-bound book with a gold compass on its cover. It's your TruePiece menu.
@@ -315,7 +378,7 @@ Commands (none need cheats):
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`, `nika`.
+Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`.
 
 Settings (Admin Panel → Server settings, saved with the world):
 
@@ -327,6 +390,7 @@ Settings (Admin Panel → Server settings, saved with the world):
 | Dragon form time in seconds (0 = no limit) | 120 | 0 – 600 |
 | Monster Point time in seconds (0 = no limit) | 45 | 0 – 300 |
 | Gear Fourth and Fifth time in seconds (0 = no limit) | 60 | 0 – 300 |
+| Great Buddha time in seconds (0 = no limit) | 60 | 0 – 300 |
 | Lose your fruit when you die | off | The fruit drops where you fell |
 | The sea drains fruit users | on | |
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |

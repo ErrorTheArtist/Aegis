@@ -179,6 +179,54 @@
     "truepiece_nika_sun_laugh": {
       "textures": "textures/items/truepiece/nika_sun_laugh"
     },
+    "truepiece_fruit_daibutsu": {
+      "textures": "textures/items/truepiece/fruit_daibutsu"
+    },
+    "truepiece_dai_palm": {
+      "textures": "textures/items/truepiece/dai_palm"
+    },
+    "truepiece_dai_clap": {
+      "textures": "textures/items/truepiece/dai_clap"
+    },
+    "truepiece_dai_drop": {
+      "textures": "textures/items/truepiece/dai_drop"
+    },
+    "truepiece_dai_wave": {
+      "textures": "textures/items/truepiece/dai_wave"
+    },
+    "truepiece_dai_lotus": {
+      "textures": "textures/items/truepiece/dai_lotus"
+    },
+    "truepiece_dai_golden": {
+      "textures": "textures/items/truepiece/dai_golden"
+    },
+    "truepiece_dai_great": {
+      "textures": "textures/items/truepiece/dai_great"
+    },
+    "truepiece_golden_palm": {
+      "textures": "textures/items/truepiece/golden_palm"
+    },
+    "truepiece_golden_barrage": {
+      "textures": "textures/items/truepiece/golden_barrage"
+    },
+    "truepiece_golden_roar": {
+      "textures": "textures/items/truepiece/golden_roar"
+    },
+    "truepiece_great_palm": {
+      "textures": "textures/items/truepiece/great_palm"
+    },
+    "truepiece_great_clap": {
+      "textures": "textures/items/truepiece/great_clap"
+    },
+    "truepiece_great_press": {
+      "textures": "textures/items/truepiece/great_press"
+    },
+    "truepiece_daibutsu_head": {
+      "textures": "textures/items/truepiece/daibutsu_head"
+    },
+    "truepiece_daibutsu_body": {
+      "textures": "textures/items/truepiece/daibutsu_body"
+    },
     "truepiece_logbook": {
       "textures": "textures/items/truepiece/logbook"
     }

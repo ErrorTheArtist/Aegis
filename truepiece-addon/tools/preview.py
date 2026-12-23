@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
 import cine_preview as CP
 import anim_preview as AP
 import fruit_model as FM
+import gen_daibutsu as GD
 import gen_menu as MN
 import gen_hito as GH
 import gen_seiryu as GS
@@ -218,7 +219,9 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
         "bound": ("bound_head", "bound_body", "nika_bound", "animation.truepiece.player.gear4",
                   [("blow 0.4 s", 0.4), ("swell 0.82 s", 0.82), ("flex 1.1 s", 1.1)]),
         "sun": ("sun_head", "sun_body", "nika_sun", "animation.truepiece.player.gear5",
-                [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)])}
+                [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)]),
+        "daibutsu": ("buddha_head", "buddha_body", "daibutsu_golden", "animation.truepiece.player.golden",
+                     [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)])}
 FRUIT_OF = {"bound": "nika", "sun": "nika"}
 PLATES = ("laugh", "sleep")
 
@@ -713,6 +716,9 @@ ANIM_SETS = {
               ("leo", (0.3, 0.6))],
     "sun": [("sun_stance", (0.0, 0.6, 1.2)), ("gear5", (0.3, 1.0)), ("bajrang", (0.6, 1.1)), ("thunder", (0.4, 0.75)),
             ("toon", (0.2, 0.5))],
+    "daibutsu": [("golden", (0.5, 1.2)), ("dai_palm", (0.12, 0.3)), ("dai_clap", (0.2, 0.4)), ("dai_rise", (0.1, 0.5)),
+                 ("dai_slam", (0.2,)), ("dai_wave", (0.15, 0.35)), ("dai_lotus", (0.5,)), ("dai_twin", (0.14, 0.35)),
+                 ("dai_barrage", (0.0, 0.25)), ("dai_roar", (0.25, 0.7))],
 }
 
 
@@ -953,9 +959,104 @@ def cine_sheet(path, times=None, size=(320, 180)):
             sheet(pool.map(cine_job, js), 6).save(out)
 
 
+BUDDHA_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1, "g": 90},
+                 "walk 180": {"move": 1, "g": 180}, "walk 270": {"move": 1, "g": 270},
+                 "palm wind-up": {"wind": 1}, "palm push": {"push": 1}, "clap open": {"open": 1, "both": 1},
+                 "clap": {"clap": 1, "both": 1}, "press lift": {"lift": 1, "both": 1},
+                 "press": {"press": 1, "both": 1}, "jump": {"air": 1}}
+
+
+def buddha_env(state):
+    env = {f"_v_{k}": 0.0 for k in GD.VARS}
+    env["_lt"] = 1.3
+    env.update({f"_v_{k}": float(v) for k, v in BUDDHA_STATES[state].items()})
+    busy = max(env["_v_both"], 0.0)
+    env["_v_calm"] = 1 - min(1, busy + env["_v_wind"] + env["_v_push"])
+    env["_v_lcalm"] = 1 - busy
+    return env
+
+
+def buddha_eye(eye, pitch=-12, yaw=0):
+    s = GD.SEAT
+    pos = (s[0], s[1] + eye, -s[2])
+    p, y = math.radians(pitch), math.radians(yaw)
+    return pos, (pos[0] - math.sin(y) * math.cos(p) * 10, pos[1] + math.sin(p) * 10, pos[2] - math.cos(y) * math.cos(p) * 10)
+
+
+def buddha_job(job):
+    label, state, cam, size = job
+    m = CP.load_geo(RP / "models/entity/great_buddha.geo.json", RP / "textures/entity/truepiece/great_buddha.png")
+    anim = {"bones": eval_bones(GD.giant_bones(), buddha_env(state))}
+    fs = zfaces(m, bound_xforms(m, anim, 0), place((0, 0, 0), GD.SCALE))
+    if label.startswith("next to"):
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((3.6, 0, -1.2)))
+    fov = 70 if label.startswith("rider") else 50
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], fov)
+    return zrender(c, fs, clip=label.startswith("rider")), label
+
+
+def buddha_sheet(path):
+    side = ((-16.0, 4.4, 0.8), (0, 3.6, 0.2))
+    front = ((-7.0, 4.8, -13.0), (0, 3.8, 0))
+    jobs = [("front 3/4, idle", "idle", front), ("front", "idle", ((0.0, 4.2, -14.0), (0, 3.8, 0))),
+            ("side, idle", "idle", side), ("back 3/4", "idle", ((9.0, 6.0, 10.5), (0, 3.8, 0))),
+            ("face", "idle", ((-1.6, 5.6, -6.4), (0, 5.2, -1.4))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
+            ("walk 270", "walk 270", front), ("palm wind-up", "palm wind-up", front), ("palm push", "palm push", front),
+            ("palm push, side", "palm push", side), ("clap open", "clap open", front), ("clap", "clap", front),
+            ("press lift", "press lift", side), ("press", "press", side), ("press, front", "press", front),
+            ("jump", "jump", side), ("next to a player", "idle", ((-3.0, 3.0, -14.0), (1.2, 3.4, 0))),
+            ("from above", "idle", ((2.0, 14.0, -6.0), (0, 3.0, 0))), ("back", "idle", ((0.0, 5.0, 14.0), (0, 4.0, 0)))]
+    rider = []
+    for state in ("idle", "walk 90", "palm wind-up", "palm push", "clap open", "clap", "press lift", "press", "jump"):
+        for eye in (1.0, 1.15, 1.4):
+            rider.append((f"rider +{eye}, {state}", state, buddha_eye(eye)))
+    for eye in (1.0, 1.4):
+        rider += [(f"rider +{eye}, look down", "idle", buddha_eye(eye, -60)), (f"rider +{eye}, look up", "idle", buddha_eye(eye, 45)),
+                  (f"rider +{eye}, look left", "idle", buddha_eye(eye, -10, 75)),
+                  (f"rider +{eye}, look right", "idle", buddha_eye(eye, -10, -75))]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(buddha_job, [j + ((320, 300),) for j in jobs])
+        fp = pool.map(buddha_job, [j + ((240, 180),) for j in rider])
+    sheet(frames, 4).save(path)
+    sheet(fp, 6).save(str(path).replace(".png", "_fp.png"))
+
+
+def dai_fx_job(job):
+    label, which, t, pitch, cam = job
+    if which == "ring":
+        m = CP.load_geo(RP / "models/entity/shockwave.geo.json", RP / "textures/entity/truepiece/shockwave.png")
+        bones = {"root": {"rotation": [pitch, 0, 0]},
+                 "ring": {"scale": [1 + t * 9, max(0.0, 1.5 - t * 2.4), 1 + t * 9]}}
+    else:
+        m = CP.load_geo(RP / "models/entity/lotus.geo.json", RP / "textures/entity/truepiece/lotus.png")
+        anims = json.loads((RP / "animations/daibutsu.animation.json").read_text())["animations"]
+        bones = eval_bones(anims["animation.truepiece.lotus.bloom"]["bones"], {"_lt": t})
+    fs = zfaces(m, bound_xforms(m, {"bones": bones}, 0), place((0, 0.6 if which == "ring" else 0, 0), 1.0))
+    if label.endswith("with a player"):
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
+    c = CP.Camera(cam[0], cam[1], 300, 260, 55)
+    return zrender(c, fs), label
+
+
+def dai_fx_sheet(path):
+    slant = ((-2.6, 2.4, -3.0), (0, 0.4, 0))
+    jobs = [(f"ground ring {t}s", "ring", t, 0, ((-4.0, 4.0, -5.0), (0, 0.4, 0))) for t in (0.0, 0.15, 0.35)]
+    jobs += [(f"palm ring {t}s", "ring", t, 90, ((-3.6, 1.6, -4.6), (0, 0.6, 0))) for t in (0.05, 0.25)]
+    jobs += [("palm ring from behind", "ring", 0.2, 90, ((0.6, 1.2, 4.0), (0, 0.6, 0)))]
+    jobs += [(f"lotus {t}s", "lotus", t, 0, slant) for t in (0.0, 0.3, 0.9, 2.0)]
+    jobs += [("lotus from above", "lotus", 2.0, 0, ((0.2, 3.6, -0.6), (0, 0, 0))),
+             ("lotus with a player", "lotus", 2.0, 0, ((-3.0, 2.0, -4.0), (0.6, 0.6, 0)))]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(dai_fx_job, jobs)
+    sheet(frames, 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach", "cine"])
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach", "cine",
+                                    "buddha", "daifx"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
@@ -972,6 +1073,10 @@ def main():
         beast_sheet(a.out)
     elif a.what == "monster":
         monster_sheet(a.out)
+    elif a.what == "buddha":
+        buddha_sheet(a.out)
+    elif a.what == "daifx":
+        dai_fx_sheet(a.out)
     elif a.what == "anims":
         anim_sheet(a.out, a.fruit)
     elif a.what == "reach":

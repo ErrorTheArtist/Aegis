@@ -503,8 +503,8 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
-Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_particles.py`, `gen_anims.py`,
-`gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
+Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_particles.py`,
+`gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
 
 | File | Makes |
 |---|---|
@@ -512,6 +512,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer and the Monster Point giant (models, animations, ridden entities), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
+| `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha gear (head and chest attachables), the Great Buddha giant (model, animation, ridden entity), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
@@ -520,11 +521,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_part
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun] [daibutsu] [buddha]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster, the Great Buddha) get the coplanar check only. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -679,6 +680,46 @@ applies bone scale |
   - Both Gears come from `gearForm()`: `setting("gear_time")` with a countdown, buffs refreshed every 2 s, and Weakness
     II and Slowness II for 15 s when they end by toggle, time or the sea.
 
+## The Daibutsu forms (`gen_daibutsu.py`, `daibutsu.js`)
+
+- **Golden Buddha** is worn gear, built and checked like the Seiryu hybrid: `truepiece:daibutsu_head` (Head,
+  `geometry.truepiece.buddha_head`) and `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, which also
+  draws the legs and feet), on one 256×256 texture, `daibutsu_golden.png`. Run `python3 geo_check.py daibutsu`,
+  `python3 preview.py leaks --fruit daibutsu` and `python3 preview.py hybrid --fruit daibutsu`.
+  - The face is painted on the skull's front (`paint_face`: curls along the hairline, arched brows, lowered lids over
+    slit eyes, a small smile, the urna). Curls cover the skull (`paint_curls`). The topknot is three stepped boxes with a
+    jewel on top.
+  - The robe is painted per face (`kesa()` with `front_region`, `back_region`…), with rotated trim bands across the
+    chest. The right arm is bare gold, the left one sleeved.
+  - The halo (`halo()`) is a ring of plates behind the head, on the body bone (`HALO_AT`). There are no ray spikes:
+    the hair-card rule covers every spiky shape. `animation.truepiece.buddha.body` spins and bobs it and sways the
+    sash and the skirt flaps.
+- **Great Buddha** is a ridden entity, `truepiece:great_buddha`, like Monster Point. It is drawn at `SCALE` (1.5),
+  about 6.7 blocks tall, on a 512×512 atlas of 64-px tiles.
+  - int property `truepiece:act`: 0 normal (the idle mudras: the right hand raised, the left lowered), 1 palm, 2 clap,
+    3 seal. `PRE` runs a timer for each act, and the script's impacts follow it:
+    - the palm draws back for 0.2 s and pushes until 0.32 s (impact on tick 6);
+    - the clap opens for 0.3 s and meets at 0.4 s (impact on tick 8);
+    - the seal lifts for 0.35 s and slams at 0.48 s (impact on tick 10).
+  - float property `truepiece:grow` (`grow()`): it rises from 0.15 and claps (act 2) at tick 22.
+  - `SEAT` puts the rider's eye inside the skull, behind the face. Every face that would face the camera from in there
+    is skipped (the back and down faces of the urna and the jewel). Check every change with
+    `python3 preview.py buddha -o b.png` and look at `b_fp.png`.
+  - `mountType("truepiece:great_buddha", 0.5)`. Its time is `setting("buddha_time")`, and leaving it leaves the same
+    exhaustion as Monster Point.
+- **Effect models** (family `truepiece_fx`):
+  - `truepiece:shockwave` is a ring of 18 plates. Its float property `truepiece:pitch` stands it up: 90 is upright,
+    facing the way it is turned, and 0 lies flat. `animation.truepiece.shockwave.burst` spreads it.
+    `shockRing(dim, at, size, dir, speed, ticks)` spawns, points and moves one.
+  - `truepiece:lotus` has three layers of petals that open over 0.9 s.
+  - `python3 preview.py daifx -o fx.png` renders both.
+- **Particles:** `truepiece:goldring` (a ring spreading on the ground, reads `size`) and `truepiece:goldshock`
+  (streaks along `dx/dy/dz`).
+- **Script:**
+  - Rolling Shockwave walks a point along the ground (`groundBelow`) and stops at a rise of more than 1.2 blocks.
+  - Lotus Meditation (`seated`, `endLotus`) ends on moving 0.8 blocks, on death, on entering a form and on casting any
+    other skill (a `castHooks` entry, which keeps that skill's pose).
+
 ## The Gear Fifth awakening (`gen_awakening.py`, `gen_sounds.py`, `cinematic.js`, `awakening.js`)
 
 - **What it is:** the first time a player turns on Gear Fifth, a 121 s cutscene plays instead (part one 0–89.5 s, part
@@ -732,7 +773,7 @@ applies bone scale |
     or `form: "<form>"` with `slotOf` (the base skill whose slot it takes). Optional `onEat(p)`.
   - Each form has `label`, `power`, `exitCooldown`, `enter(p)` (returning `false` cancels), `tick(p, now)` (every 10
     ticks) and `exit(p, why)`. `limit` names the setting that caps its time (`dragon_time`, `monster_time`,
-    `gear_time`), which the Logbook shows.
+    `gear_time`, `buddha_time`), which the Logbook shows.
   - Hooks other files push into: `powerMods` (`(p) => k`), `cooldownMods` (`(p, move) => k`; not for toggles) and
     `hurtMods` in `core.js` (`(src, e) => k`). The Logbook's records listen to `castHooks` (`(p, move)`), `formHooks`
     (`(p, form)`), `eatHooks` (`(p, fid)`), `killHooks` (`(killer, victim)`) and `hitHooks` in `core.js`
@@ -749,8 +790,8 @@ applies bone scale |
   - `mount(p, typeId, at, setup)`, `mountOf`, `onMount`, `mountAge`, `dismiss` and `mountType(typeId, share)` for
     ridden forms (a sweeper removes mounts nobody rides);
   - `spawnFx`/`killFx` for effect entities, `cone`, `shake`, `grow`, `holdProp`.
-- **`seiryu.js`** and **`hito.js`** are the fruits. Write a new fruit as its own file with `registerFruit`, import it
-  from `main.js`, and add its items, icons and models to the generators.
+- **`seiryu.js`**, **`hito.js`**, **`nika.js`** and **`daibutsu.js`** are the fruits. Write a new fruit as its own
+  file with `registerFruit`, import it from `main.js`, and add its items, icons and models to the generators.
   - A fruit needs **at least 5 base skills** and **3 skills per form** plus the form's toggle.
   - Add its README section (the skill tables are checked against the script).
 - **Damage timing:** Bedrock ignores a hit that isn't stronger than the last one within 10 ticks. Space repeated hits
@@ -803,7 +844,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene); `test5_admin` and `test11_logbook` test the menus.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu); `test5_admin` and `test11_logbook` test the menus.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

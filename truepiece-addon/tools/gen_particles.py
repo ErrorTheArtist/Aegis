@@ -408,6 +408,30 @@ def awakening_particles():
         **bill([f"0.16 * math.sin({AGE} * 180)"] * 2, 16, 16), **grad(TWINKLE)})
 
 
+HALOC = {"0.0": "#FFFFFCE0", "0.35": "#FFFFDA60", "1.0": "#00FF9A20"}
+
+
+def daibutsu_particles():
+    effect("goldring", "ring", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": 2},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "0.55 + v.particle_random_1 * 0.2"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {},
+        **bill([f"(0.8 + {AGE} * (5.5 + v.particle_random_1 * 2)) * {SIZE}"] * 2, 64, 64, "emitter_transform_xz"),
+        **grad(HALOC)})
+    effect("goldshock", "streak", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(16 * {SIZE}, 8, 40)"},
+        "minecraft:emitter_shape_point": {"direction": ["variable.dx + math.random(-0.35, 0.35)",
+                                                        "variable.dy + math.random(-0.35, 0.35)",
+                                                        "variable.dz + math.random(-0.35, 0.35)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.3, 0.45)"},
+        "minecraft:particle_initial_speed": f"math.random(16, 26) * math.sqrt({SIZE})",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 3},
+        **bill([f"(0.9 + v.particle_random_1 * 0.9) * {SIZE}", f"0.18 * {SIZE}"], 32, 32, "lookat_direction",
+               {"direction": {"mode": "derive_from_velocity"}}), **grad(HALOC)})
+
+
 def main():
     textures()
     pow_texture()
@@ -416,6 +440,7 @@ def main():
     nika_particles()
     moon_texture()
     awakening_particles()
+    daibutsu_particles()
     print("particles written")
 
 

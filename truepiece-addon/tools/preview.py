@@ -598,6 +598,33 @@ def fruit_sheet(path, skin, fid="fruit_seiryu"):
     sheet(frames, 3).save(path)
 
 
+def drops_sheet(path):
+    from gen_drops import SCALE
+    from gen_items import FRUITS
+
+    def shadow(cx, cz, r, n=20):
+        return [([(cx, 0.002, cz), (cx + r * math.cos(2 * math.pi * i / n), 0.002, cz + r * math.sin(2 * math.pi * i / n)),
+                  (cx + r * math.cos(2 * math.pi * (i + 1) / n), 0.002, cz + r * math.sin(2 * math.pi * (i + 1) / n)),
+                  (cx, 0.002, cz)], (20, 20, 20), "up", 120) for i in range(n)]
+
+    def drop(fid, x, t):
+        geo, a = FM.drop_geometry(fid)
+        bones = geo.json()["minecraft:geometry"][0]["bones"]
+        pose = {"obj": {"rotation": [0, t * 80, 0], "position": [0, math.sin(math.radians(t * 150)) * 0.9, 0]}}
+        k = SCALE / 16.0
+        return shadow(x, 0, 0.3) + [([(x + q[0] * k, q[1] * k, q[2] * k) for q in quad], col[:3], "north", 255)
+                                    for quad, col in TK.geo_quads(bones, a.img, pose=pose)]
+    sky, ground = ((120, 170, 220), (200, 225, 245)), (150, 150, 150)
+    frames = []
+    for fid in FRUITS:
+        c = CP.Camera((0.8, 1.05, -1.15), (0, 0.25, 0), 300, 300, 50)
+        frames.append((CP.render(c, [drop(fid, 0, 0.4)], sky=sky, ground=ground), fid))
+    row = [q for i, fid in enumerate(FRUITS) for q in drop(fid, (i - (len(FRUITS) - 1) / 2) * 0.9, 0.3 * i)]
+    c = CP.Camera((0, 2.4, -3.6), (0, 0.2, 0), 300, 300, 62)
+    frames.append((CP.render(c, [row], sky=sky, ground=ground), "side by side"))
+    sheet(frames, 3).save(path)
+
+
 MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
           "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x)),
           "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b)}
@@ -1192,7 +1219,7 @@ def pika_fx_sheet(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach", "cine",
+    ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
                                     "buddha", "daifx", "pikafx", "fp"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
@@ -1226,6 +1253,8 @@ def main():
         reach_sheet(a.out, a.fruit)
     elif a.what == "cine":
         cine_sheet(a.out, [(float(t), f"{float(t):.2f}") for t in a.times.split(",")] if a.times else None)
+    elif a.what == "drops":
+        drops_sheet(a.out)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

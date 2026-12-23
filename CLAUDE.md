@@ -497,6 +497,12 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
     `applyKnockback({x, z}, vertical)` takes a vector, enums are capitalised (`GameMode.Survival`,
     `EquipmentSlot.Head`), and commands are custom commands (`system.beforeEvents.startup`).
   - Before-event and command callbacks run in restricted mode: do world changes in `system.run`.
+  - **Entity and animation JSON must follow the current schema**, or the game refuses the whole file and logs it in
+    the content log. From format 1.26.30, `minecraft:pushable` is gone: `minecraft:pushable_by_block: {}` lets
+    pistons push an entity and `minecraft:pushable_by_entity` lets mobs push it; leave both out for an entity nothing
+    pushes. `minecraft:buoyant` takes `movement_type` (`"waves"`, `"none"`) instead of `simulate_waves`. An
+    animation's `bones` can't be empty (`clear` keeps a `root` key). Check new components against Mojang's
+    `bedrock-samples` entity files of the same format version.
 - The manifests credit errorlegend. Bump the version in **both** manifests, and the BP's dependency on the RP.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`)
@@ -522,7 +528,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
@@ -549,6 +555,10 @@ applies bone scale |
   - it spins and bobs, floats, and shows its name on look;
   - players pick it up by walking into it;
   - it lasts 10 minutes.
+  - If `truepiece:drop` fails to load (a schema error in `drop.json`), the spawn throws and the fruit stays a flat
+    vanilla item. A flat dropped fruit in game means: read the content log.
+  - Each fruit's colours are in `FRUITS` in `fruit_model.py`. Keep every fruit easy to tell apart on the ground:
+    `python3 preview.py drops -o d.png` renders every drop with its shadow, alone and side by side.
   - Its int property `truepiece:kind` is the fruit's index in `DROP_KINDS`, which follows the order of `FRUITS` in
     `gen_items.py`. Drops in players' worlds store that index, so **add new fruits at the end of `FRUITS`**.
 
@@ -1010,6 +1020,6 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   - the 10-tick hurt window, simple gravity and ground;
   - unknown sounds, effects, particles (and their variables), entity properties, events and item cooldown categories
     all throw.
-- `test6_data.mjs` checks every file's references, the manifests and UUIDs, the README tables, and that no file has
-  comments.
+- `test6_data.mjs` checks every file's references, the manifests and UUIDs, the README tables, the schema rules
+  (no `minecraft:pushable`, no `simulate_waves`, no animation without bones), and that no file has comments.
 - `./build.sh` writes `dist/TruePiece_v<version>.mcaddon`.

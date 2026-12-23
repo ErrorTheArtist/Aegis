@@ -22,8 +22,8 @@ FRUITS = {
                    "leaf": (104, 182, 76), "vein": (64, 132, 52), "seed": 7303, "body": (2, 1, 30)},
     "fruit_daibutsu": {"skin": (232, 176, 52), "dark": (150, 92, 20), "light": (255, 232, 150), "stem": (92, 70, 40),
                        "leaf": (104, 182, 76), "vein": (64, 132, 52), "seed": 7304, "body": (0, 1, 26)},
-    "fruit_pika": {"skin": (250, 214, 64), "dark": (200, 124, 22), "light": (255, 248, 186), "stem": (92, 70, 40),
-                   "leaf": (104, 182, 76), "vein": (64, 132, 52), "seed": 7305, "body": (0, 2, 70)},
+    "fruit_pika": {"skin": (255, 242, 168), "dark": (226, 158, 26), "light": (255, 255, 236), "stem": (92, 70, 40),
+                   "leaf": (104, 182, 76), "vein": (64, 132, 52), "seed": 7305, "body": (0, 2, -40, 140)},
 }
 
 
@@ -157,10 +157,11 @@ def icon(fid, size=128):
     quads = [(q, tuple(min(255, int(c * 1.08)) for c in col[:3]) + (255,)) for q, col in quads]
     img = render_quads(quads, 128, view=(1.0, 0.7, -1.35), pad=0.06)
     px = img.load()
-    hi, lo, gap = f["body"]
+    hi, lo, gap, *floor = f["body"]
+    floor = floor[0] if floor else 0
 
     def on_body(c):
-        return c[3] > 200 and c[hi] > c[lo] + gap
+        return c[3] > 200 and c[hi] > c[lo] + gap and c[hi] >= floor
     body = [(x, y) for x in range(128) for y in range(128) if on_body(px[x, y])]
     x0, x1 = min(x for x, _ in body), max(x for x, _ in body)
     y0, y1 = min(y for _, y in body), max(y for _, y in body)

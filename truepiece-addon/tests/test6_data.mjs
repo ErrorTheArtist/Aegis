@@ -112,6 +112,23 @@ check("every fruit: edible, 3D in hand and on the ground, 5+ skills and 3+ per f
 const dropBp = json(join(BP, "entities", "drop.json"))["minecraft:entity"].description.properties["truepiece:kind"];
 check("the drop kind property covers every fruit", dropBp.range[1] >= DROP_KINDS.length - 1);
 
+const schemaBad = [];
+const scan = (o, path, file) => {
+  if (!o || typeof o !== "object") return;
+  for (const [k, v] of Object.entries(o)) {
+    if (k === "minecraft:pushable") schemaBad.push(`${file}: ${path}/${k} (use minecraft:pushable_by_block / _by_entity)`);
+    if (k === "minecraft:buoyant" && v && "simulate_waves" in v) schemaBad.push(`${file}: ${path}/${k}/simulate_waves (use movement_type)`);
+    scan(v, `${path}/${k}`, file);
+  }
+};
+for (const f of walk(join(BP, "entities"))) scan(json(f), "", relative(ROOT, f));
+for (const f of walk(join(RP, "animations"))) {
+  for (const [k, a] of Object.entries(json(f).animations)) {
+    if (!a.bones || !Object.keys(a.bones).length) schemaBad.push(`${relative(ROOT, f)}: ${k} has no bones`);
+  }
+}
+check("entities and animations follow the 1.26.70 schema", !schemaBad.length, schemaBad);
+
 const hand = json(join(RP, "render_controllers", "player_hand.render_controllers.json")).render_controllers["controller.render.player.first_person"];
 const vis = Object.assign({}, ...hand.part_visibility);
 check("first person shows an empty hand for skills",

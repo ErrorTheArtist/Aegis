@@ -29,21 +29,43 @@ RING_SEGS = 18
 RING_R = 8.0
 LOTUS = [(8, 4.0, 13.0, 5.4, 64, 0), (8, 3.0, 10.0, 4.6, 44, 22.5), (6, 1.8, 7.0, 3.6, 22, 15)]
 PAL = {"base": GOLD, "light": GOLD_L, "dark": GOLD_D, "line": GOLD_DEEP, "cuff": GOLD_D}
-EYE_TOP = [(5.4, 15.6), (7.2, 14.7), (9.6, 14.35), (11.9, 14.85), (13.7, 16.1)]
-EYE_BOT = [(5.4, 15.6), (7.5, 16.7), (10.0, 17.05), (12.3, 16.9), (13.7, 16.1)]
-BROW = [(3.4, 10.7), (6.4, 11.0), (9.7, 12.0), (12.6, 13.3), (14.6, 14.4)]
-M_TOP = [(8.2, 25.3), (10.4, 24.45), (13.2, 24.1), (16.0, 24.0), (18.8, 24.1), (21.6, 24.45), (23.8, 25.3)]
-M_MID = [(8.2, 25.3), (10.4, 26.15), (13.2, 26.45), (16.0, 26.5), (18.8, 26.45), (21.6, 26.15), (23.8, 25.3)]
-M_BOT = [(8.2, 25.3), (10.2, 27.5), (12.9, 28.55), (16.0, 28.85), (19.1, 28.55), (21.8, 27.5), (23.8, 25.3)]
-FOLD = [(12.5, 20.4), (11.1, 22.4), (9.9, 24.4), (9.1, 26.6), (8.9, 28.6)]
+FRAME = (-5.0, 33.15, 10.0)
+FK = 32 / FRAME[2]
+FRONT = SKULL[0][2]
+SINK = 0.15
+T_LIT = mix(GOLD, GOLD_L, 0.6)
+T_SIDE = mix(GOLD, GOLD_D, 0.62)
+T_SHADE = mix(GOLD_D, GOLD_DEEP, 0.4)
+T_DEEP = mix(GOLD_DEEP, OLIVE, 0.45)
+RELIEF = [((-2.5, 2.5, 24.4, 25.5), 0.36, 0.0, "shadow", "shadow", "shadow"),
+          ((-3.05, 3.05, 25.6, 26.95), 0.46, 0.0, "skin_up", "shadow", "skin_side"),
+          ((-1.9, 1.9, 23.3, 24.2), 0.56, 0.0, "skin_up", "shadow", "skin_side"),
+          ((-2.6, 2.6, 24.08, 24.48), 0.64, 0.0, "shadow", "shadow", "skin_side"),
+          ((-2.7, 2.7, 25.45, 25.85), 0.68, 0.0, "skin_up", "shadow", "skin_side"),
+          ((-0.55, 0.55, 27.3, 29.05), 0.78, 0.0, "skin_up", "shadow", "skin_side"),
+          ((-1.65, 1.65, 26.9, 27.3), 0.98, 0.0, "skin_up", "shadow", "skin_side"),
+          ((-1.65, 1.65, 26.25, 26.9), 0.98, 0.46, None, "nostrils", "skin_side"),
+          ((-0.7, 0.7, 26.4, 27.75), 1.22, 0.0, "skin_up", "shadow", "skin_side")]
+CHEEK = ((-4.25, -1.55, 26.55, 27.6), 0.52)
+BROW_BOX = (-4.3, -0.42, 29.38, 0.84, 0.7, 15)
+KNOT = (1.5, 1.04, 0.84)
+RIDGE_BOX = (-4.4, -0.3, 29.25, 1.15, 0.42)
+FRINGE = ((-3.3, 3.3, 31.95, 33.05), 0.18)
+TEMPLE = ((-4.92, -3.45, 30.3, 32.95), 0.1)
+SIDELOCK = ((-4.92, -4.36, 25.9, 30.3), 0.14)
+LOCK_TOP = [(-0.95, 31.95), (1.05, 31.95), (1.55, 31.42), (1.88, 30.72), (2.02, 30.08)]
+LOCK_BOT = [(-0.95, 31.95), (0.0, 31.38), (0.85, 30.88), (1.5, 30.42), (2.02, 30.08)]
+TUFTS = [(-2.3, 0.28), (-1.0, -0.22), (0.4, 0.3), (1.75, -0.26)]
+HAIR_BACK = 0.8
+EYE_U = [(-3.62, 28.28), (-3.0, 28.47), (-2.3, 28.52), (-1.65, 28.36), (-1.05, 28.06)]
+EYE_L = [(-3.62, 28.28), (-3.05, 27.94), (-2.35, 27.83), (-1.65, 27.87), (-1.05, 28.06)]
+FOLD = [(-1.62, 27.0), (-2.05, 26.4), (-2.55, 25.8), (-2.92, 25.1), (-3.05, 24.35)]
 AFRO = [(28.15, 30.35, 6.25, -4.15, 5.45), (30.2, 32.45, 6.6, -4.3, 5.85), (32.3, 34.1, 6.2, -4.0, 5.55),
         (33.95, 35.3, 5.3, -3.3, 4.85), (35.15, 36.1, 3.7, -2.1, 3.55), (25.55, 28.45, 5.4, 0.75, 5.2)]
 EAR = ((4.65, 22.4, -2.5), (1.35, 6.8, 3.0))
 LOBE = ((4.7, 21.6, -2.2), (1.55, 1.3, 2.4))
 EAR_PIVOT = (4.65, 25.8, -2.5)
 EAR_FLARE = 20
-NOSE = ((-0.95, 26.6, -5.15), (1.9, 2.0, 0.4))
-RIDGE = ((-4.25, 28.75, -4.97), (8.5, 1.05, 0.22))
 BELLY_C = (14.7, 6.2, 8.1, 6.6)
 BELLY_BACK = -3.1
 BELLY_SLABS = 11
@@ -205,92 +227,154 @@ def paint_hair(tile, rnd):
             hair_at(px, x, y, (x + 0.5) * 32 / n, (y + 0.5) * 32 / n, rnd)
 
 
-def hairline(u, v):
-    edge = min(u, 32 - u)
-    return v < 4.4 + 1.1 * ((u - 16) / 16) ** 2 + 9.0 * smooth((3.2 - edge) / 3.2)
+def fp(x, y):
+    return ((x - FRAME[0]) * FK, (FRAME[1] - y) * FK)
+
+
+def fps(pts):
+    return [fp(x, y) for x, y in pts]
+
+
+def in_lock(x, y):
+    return LOCK_TOP[0][0] <= x <= LOCK_TOP[-1][0] and interp(LOCK_BOT, x) < y < interp(LOCK_TOP, x)
+
+
+def head_hair(x, y):
+    ax = abs(x)
+    side = y > 25.9 and ax > 4.36 + 0.4 * max(0.0, 26.6 - y)
+    return y > 31.95 - 1.65 * smooth((ax - 2.65) / 0.8) or side or in_lock(x, y)
+
+
+def ridge_low(x):
+    x0, x1, yc, t, d = RIDGE_BOX
+    tilt = math.radians(BROW_BOX[5])
+    return yc + ((x0 + x1) / 2 + abs(x)) * math.tan(tilt) - t / 2 / math.cos(tilt)
+
+
+def soft_step(e, n):
+    return clamp01(e * n / FRAME[2] + 0.5)
+
+
+def face_tone(x, y, n):
+    ax = abs(x)
+    c = GOLD
+    c = mix(c, T_LIT, 0.55 * smooth((y - 29.95) / 0.35) * smooth((3.0 - ax) / 0.5))
+    jaw = 3.3 + 0.36 * (y - 23.45) if y < 26.3 else 9.0
+    c = mix(c, T_SIDE, 0.92 * max(soft_step(ax - 4.42, n), soft_step(ax - jaw, n)))
+    c = mix(c, T_SIDE, 0.8 * soft_step(23.72 - y, n))
+    lo = ridge_low(x)
+    eye = soft_step(ax - 0.55, n) * soft_step(4.3 - ax, n)
+    c = mix(c, T_SHADE, 0.55 * soft_step(y - 27.72, n) * soft_step(lo - y, n) * eye)
+    c = mix(c, T_SHADE, 0.5 * soft_step(ax - 1.6, n) * soft_step(2.05 - ax, n) * soft_step(y - 26.3, n) * soft_step(27.3 - y, n))
+    c = mix(c, T_SIDE, 0.55 * soft_step(ax - 2.95, n) * soft_step(26.5 - y, n))
+    c = mix(c, T_DEEP, 0.6 * soft_step(y - lo + 0.25, n) * soft_step(lo + 0.05 - y, n) * eye)
+    c = mix(c, T_SHADE, 0.5 * soft_step(y - 26.3, n) * soft_step(26.55 - y, n) * soft_step(ax - 3.05, n) * soft_step(4.25 - ax, n))
+    c = mix(c, T_SHADE, 0.6 * soft_step(y - 25.85, n) * soft_step(26.25 - y, n) * soft_step(1.5 - ax, n))
+    c = mix(c, T_DEEP, 0.75 * soft_step(y - 23.86, n) * soft_step(24.08 - y, n) * soft_step(2.2 - ax, n))
+    return c
 
 
 def paint_face(tile, rnd):
+    rnd = random.Random(7781)
     n = tile.size[0]
-    s = n / 32
-    paint_gold(shine=0.14)(tile, rnd)
     px = tile.load()
-    for x in range(n):
-        for y in range(n):
-            u, v = (x + 0.5) / s, (y + 0.5) / s
-            if hairline(u, v):
-                hair_at(px, x, y, u, v, rnd)
-            elif hairline(u, v - 1.2):
-                blend(px, x, y, GOLD_DEEP, 0.4)
+    for tx in range(n):
+        for ty in range(n):
+            x, y = FRAME[0] + (tx + 0.5) / n * FRAME[2], FRAME[1] - (ty + 0.5) / n * FRAME[2]
+            put(px, tx, ty, jitter(face_tone(x, y, n) + (255,), rnd, 0.01))
     W = 32
-    lines(px, n, W, W, [(20.6, 2.6), (19.9, 5.4), (19.0, 8.2), (18.4, 10.2)], 1.05, OLIVE)
-    lines(px, n, W, W, [(18.4, 10.2), (18.1, 11.6)], 0.6, OLIVE, 0.9)
-    lines(px, n, W, W, [(21.4, 3.4), (20.9, 6.0)], 0.5, OLIVE_L, 0.5)
-    for vv, k in ((7.6, 0.32), (9.1, 0.24)):
-        lines(px, n, W, W, [(9.4, vv + 0.5), (12.6, vv), (16.0, vv + 0.25), (19.4, vv), (22.6, vv + 0.5)], 0.32, GOLD_DEEP, k)
-    band(px, n, W, W, [(4.2, 13.4), (9.0, 13.0), (13.9, 15.3)], [(4.2, 13.4), (8.6, 15.7), (13.9, 15.3)], GOLD_D, 0.45, 32)
-    lines(px, n, W, W, [(x, y + 1.25) for x, y in BROW], 0.45, SHINE, 0.22, 32)
-    lines(px, n, W, W, BROW, 1.05, OLIVE, 1.0, 32)
-    lines(px, n, W, W, BROW[2:], 1.3, OLIVE, 1.0, 32)
-    for i in range(6):
-        bu = 4.4 + i * 1.75
-        bv = interp(BROW, bu)
-        lines(px, n, W, W, [(bu, bv - 0.8), (bu + 0.9, bv - 1.7)], 0.28, OLIVE, 0.8, 32)
-    lines(px, n, W, W, [(15.0, 12.9), (15.35, 15.2)], 0.34, OLIVE, 0.75, 32)
-    lines(px, n, W, W, [(14.0, 11.9), (16.0, 13.1), (18.0, 11.9)], 0.3, GOLD_DEEP, 0.45)
-    band(px, n, W, W, EYE_TOP, EYE_BOT, IVORY, 1.0, 32)
-    oval(px, n, W, W, 10.1, 15.75, 1.05, 1.05, OLIVE, 0.95, mirror=32)
-    for gx in (9.75, 21.55):
-        oval(px, n, W, W, gx, 15.4, 0.34, 0.34, SHINE, 0.9)
-    lines(px, n, W, W, EYE_TOP, 0.6, OLIVE, 1.0, 32)
-    lines(px, n, W, W, EYE_BOT, 0.32, OLIVE, 0.75, 32)
-    lines(px, n, W, W, [(6.6, 18.3), (9.4, 18.8), (12.2, 18.5)], 0.3, GOLD_DEEP, 0.4, 32)
-    oval(px, n, W, W, 6.4, 20.8, 3.4, 2.6, GOLD_D, 0.3, soft=1.0, mirror=32)
-    oval(px, n, W, W, 7.0, 18.9, 1.8, 0.9, SHINE, 0.2, soft=1.0, mirror=32)
-    lines(px, n, W, W, [(16.0, 14.4), (16.0, 19.6)], 0.7, SHINE, 0.32)
-    lines(px, n, W, W, [(17.6, 15.0), (18.3, 20.2)], 0.8, GOLD_D, 0.35)
-    lines(px, n, W, W, [(12.8, 19.9), (13.5, 21.3), (15.0, 21.85), (16.0, 21.55), (17.0, 21.85), (18.5, 21.3), (19.2, 19.9)],
-          0.45, OLIVE, 0.7)
-    oval(px, n, W, W, 14.5, 21.0, 0.62, 0.45, OLIVE, 0.9, mirror=32)
-    lines(px, n, W, W, [(x - 0.55, y) for x, y in FOLD], 0.4, SHINE, 0.2, 32)
-    lines(px, n, W, W, FOLD, 0.45, OLIVE, 0.75, 32)
-    band(px, n, W, W, M_TOP, M_MID, IVORY)
-    band(px, n, W, W, M_MID, M_BOT, IVORY)
-    band(px, n, W, W, M_TOP, [(x, y + 0.5) for x, y in M_TOP], GOLD, 0.25)
-    for x0 in (16.0, 14.1, 17.9, 12.2, 19.8, 10.4, 21.6):
-        lines(px, n, W, W, [(x0, interp(M_TOP, x0) + 0.15), (x0, interp(M_MID, x0) - 0.1)], 0.2, OLIVE, 0.75)
-    for x0 in (15.05, 16.95, 13.15, 18.85, 11.3, 20.7, 9.6, 22.4):
-        lines(px, n, W, W, [(x0, interp(M_MID, x0) + 0.1), (x0, interp(M_BOT, x0) - 0.15)], 0.2, OLIVE, 0.75)
-    lines(px, n, W, W, M_MID, 0.3, OLIVE, 0.9)
-    lines(px, n, W, W, M_TOP, 0.55, OLIVE)
-    lines(px, n, W, W, M_BOT, 0.55, OLIVE)
-    lines(px, n, W, W, [(8.2, 25.3), (7.5, 26.8)], 0.42, OLIVE, 0.9, 32)
-    lines(px, n, W, W, [(12.4, 29.9), (16.0, 30.35), (19.6, 29.9)], 0.38, GOLD_DEEP, 0.5)
-    oval(px, n, W, W, 16.0, 31.0, 0.9, 0.5, GOLD_D, 0.45)
-    oval(px, n, W, W, 1.6, 31.0, 4.0, 3.0, GOLD_D, 0.3, soft=1.0, mirror=32)
+    oval(px, n, W, W, *fp(0, 23.85), 0.85 * FK, 0.22 * FK, T_LIT, 0.6)
+    band(px, n, W, W, fps(EYE_U), fps(EYE_L), mix(IVORY, (255, 255, 255), 0.5), 1.0, 32)
+    oval(px, n, W, W, *fp(-2.15, 28.12), 0.21 * FK, 0.21 * FK, OLIVE, 1.0, mirror=32)
+    lines(px, n, W, W, fps([(-3.85, 28.2)] + EYE_U), 0.075 * FK, OLIVE, 1.0, 32)
+    lines(px, n, W, W, fps(EYE_L), 0.035 * FK, OLIVE, 0.8, 32)
+    lines(px, n, W, W, fps([(-3.7, 27.5), (-3.0, 27.35), (-2.2, 27.38), (-1.65, 27.5)]), 0.045 * FK, OLIVE, 0.85, 32)
+    lines(px, n, W, W, fps([(-3.4, 27.2), (-2.6, 27.08), (-2.0, 27.12)]), 0.035 * FK, OLIVE, 0.6, 32)
+    for a, b in (((-3.68, 28.32), (-4.18, 28.58)), ((-3.7, 28.22), (-4.24, 28.18)), ((-3.62, 28.1), (-4.08, 27.82))):
+        lines(px, n, W, W, fps([a, b]), 0.035 * FK, OLIVE, 0.8, 32)
+    lines(px, n, W, W, fps([(-0.38, 28.45), (0.38, 28.45)]), 0.035 * FK, OLIVE, 0.7)
+    lines(px, n, W, W, fps([(0, 27.85), (0, 28.95)]), 0.09 * FK, SHINE, 0.55)
+    oval(px, n, W, W, *fp(0, 27.25), 0.3 * FK, 0.2 * FK, SHINE, 0.55)
+    oval(px, n, W, W, *fp(-1.05, 26.4), 0.32 * FK, 0.12 * FK, OLIVE, 0.95, mirror=32)
+    lines(px, n, W, W, fps([(-1.58, 27.05), (-1.45, 26.6), (-1.2, 26.32)]), 0.045 * FK, OLIVE, 0.85, 32)
+    lines(px, n, W, W, fps([(-1.75, 27.15)] + FOLD[1:]), 0.1 * FK, OLIVE, 1.0, 32)
+    lines(px, n, W, W, fps([(-2.55, 24.6), (-2.45, 24.0), (-2.1, 23.58), (-1.5, 23.33)]), 0.065 * FK, OLIVE, 0.9, 32)
+    band(px, n, W, W, fps([(-2.48, 25.47), (2.48, 25.47)]), fps([(-2.48, 24.45), (2.48, 24.45)]), IVORY)
+    band(px, n, W, W, fps([(-2.48, 25.47), (2.48, 25.47)]), fps([(-2.48, 25.3), (2.48, 25.3)]), GOLD_D, 0.25)
+    oval(px, n, W, W, *fp(-2.4, 24.95), 0.35 * FK, 0.5 * FK, T_SHADE, 0.5, soft=1.0, mirror=32)
+    for x0 in (0.0, 0.8, -0.8, 1.58, -1.58, 2.22, -2.22):
+        lines(px, n, W, W, fps([(x0, 24.98), (x0, 25.47)]), 0.035 * FK, OLIVE, 0.9)
+    for x0 in (0.4, -0.4, 1.2, -1.2, 1.95, -1.95):
+        lines(px, n, W, W, fps([(x0, 24.45), (x0, 24.95)]), 0.035 * FK, OLIVE, 0.9)
+    lines(px, n, W, W, fps([(-2.48, 24.96), (2.48, 24.96)]), 0.045 * FK, OLIVE)
+    lines(px, n, W, W, fps([(-2.48, 24.45), (-2.48, 25.47), (2.48, 25.47), (2.48, 24.45), (-2.48, 24.45)]), 0.06 * FK, OLIVE)
+    lines(px, n, W, W, fps([(-2.5, 25.2), (-2.8, 25.42)]), 0.04 * FK, OLIVE, 0.8, 32)
+    lines(px, n, W, W, fps([(-2.5, 24.65), (-2.78, 24.4)]), 0.04 * FK, OLIVE, 0.8, 32)
+    lines(px, n, W, W, fps([(0, 23.42), (0, 23.75)]), 0.045 * FK, OLIVE, 0.75)
+    lines(px, n, W, W, fps([(0, 29.2), (0, 30.25)]), 0.055 * FK, OLIVE)
+    lines(px, n, W, W, fps([(0, 30.25), (-0.7, 30.85)]), 0.05 * FK, OLIVE, 0.9, 32)
+    lines(px, n, W, W, fps([(-0.32, 29.25), (-0.36, 29.85)]), 0.035 * FK, OLIVE, 0.7, 32)
+    for tx in range(n):
+        for ty in range(n):
+            u, v = (tx + 0.5) * W / n, (ty + 0.5) * W / n
+            x, y = FRAME[0] + u / FK, FRAME[1] - v / FK
+            if head_hair(x, y):
+                hair_at(px, tx, ty, u, v, rnd)
+            elif head_hair(x, y + 0.22) or head_hair(x + 0.22, y) or head_hair(x - 0.22, y):
+                blend(px, tx, ty, T_DEEP, 0.5)
+    for tx in range(n):
+        for ty in range(n):
+            x, y = FRAME[0] + (tx + 0.5) / n * FRAME[2], FRAME[1] - (ty + 0.5) / n * FRAME[2]
+            if in_lock(x, y):
+                t = (y - interp(LOCK_BOT, x)) / max(0.01, interp(LOCK_TOP, x) - interp(LOCK_BOT, x))
+                blend(px, tx, ty, OLIVE_L, 0.35 * smooth(1 - abs(t - 0.55) / 0.25))
+    lines(px, n, W, W, fps(LOCK_BOT), 0.04 * FK, OLIVE)
+    lines(px, n, W, W, fps(LOCK_TOP[1:]), 0.04 * FK, OLIVE)
+    for x0, lean in TUFTS:
+        for k in range(4):
+            t0, t1 = k / 4, (k + 1) / 4
+            lines(px, n, W, W, fps([(x0 + lean * t0, 32.0 - 0.42 * t0), (x0 + lean * t1, 32.0 - 0.42 * t1)]),
+                  (0.16 - 0.1 * t1) * FK, OLIVE)
+
+
+def side_hair(z, y):
+    if z > 0.75 or (z > -4.15 and y > 28.15) or (z < -3.95 and y > 25.9):
+        return True
+    return z < -2.9 and y > 25.9 + 1.2 * ((z + 3.95) / 1.05) ** 2
 
 
 def paint_side(tile, rnd):
+    rnd = random.Random(7782)
     n = tile.size[0]
-    s = n / 32
-    paint_gold(shine=0.14)(tile, rnd)
     px = tile.load()
+    for tx in range(n):
+        for ty in range(n):
+            u, v = (tx + 0.5) * 32 / n, (ty + 0.5) * 32 / n
+            z, y = SKULL[0][2] + SKULL[1][2] * (1 - u / 32), SKULL[0][1] + SKULL[1][1] * (1 - v / 32)
+            if side_hair(z, y):
+                hair_at(px, tx, ty, u, v, rnd)
+                continue
+            c = T_SIDE
+            jaw = 23.72 + 0.32 * (z + 4.75)
+            c = mix(c, T_SHADE, 0.85 * clamp01((jaw - y) * n / SKULL[1][1] + 0.5))
+            d = math.hypot((z + 1.0) / 1.9, (y - 25.8) / 3.6)
+            c = mix(c, T_SHADE, 0.45 * smooth((1 - d) / 0.6))
+            put(px, tx, ty, jitter(c + (255,), rnd, 0.01))
+            if side_hair(z, y + 0.22) or side_hair(z + 0.22, y):
+                blend(px, tx, ty, T_DEEP, 0.5)
 
-    def hair(u, v):
-        if v < 16.6 or u < 13.6:
-            return True
-        return 20.4 < u < 25.6 and v < 22.8 - 2.4 * abs(u - 23.0) / 2.6
 
+def paint_nostrils(tile, rnd):
+    noise_fill(tile, rnd, T_SHADE, 0.04)
+    n = tile.size[0]
+    px = tile.load()
     for x in range(n):
         for y in range(n):
-            u, v = (x + 0.5) / s, (y + 0.5) / s
-            if hair(u, v):
-                hair_at(px, x, y, u, v, rnd)
-            elif v > 27.4 + 2.6 * smooth((u - 16.5) / 15.3) and u > 13.6:
-                blend(px, x, y, GOLD_D, 0.32)
-    lines(px, n, 32, 32, [(31.8, 30.2), (27.5, 29.4), (22.0, 28.2), (16.5, 27.6)], 0.45, GOLD_DEEP, 0.55)
-    oval(px, n, 32, 32, 30.6, 22.0, 2.5, 5.0, GOLD_D, 0.25, soft=1.0)
-    lines(px, n, 32, 32, [(31.9, 25.3), (30.9, 26.1)], 0.35, OLIVE, 0.8)
+            u, v = (x + 0.5) / n, (y + 0.5) / n
+            for cx in (0.3, 0.7):
+                d = math.hypot((u - cx) / 0.13, (v - 0.5) / 0.42)
+                if d < 1:
+                    blend(px, x, y, OLIVE, clamp01((1 - d) * 8))
 
 
 def paint_ear(tile, rnd):
@@ -611,6 +695,11 @@ def golden_atlas():
     a.swatch("belly", paint_belly)
     a.swatch("belly_w", paint_belly_side(False))
     a.swatch("belly_e", paint_belly_side(True))
+    a.swatch("shadow", paint_gold(T_SHADE, mix(T_SHADE, GOLD_D, 0.4), T_DEEP, 0.0))
+    a.swatch("nostrils", paint_nostrils)
+    a.swatch("skin", lambda t, r: noise_fill(t, r, GOLD, 0.012))
+    a.swatch("skin_up", paint_gold(T_LIT, mix(T_LIT, GOLD_L, 0.5), GOLD, 0.0))
+    a.swatch("skin_side", paint_gold(T_SIDE, mix(T_SIDE, GOLD, 0.35), T_SHADE, 0.0))
     return a
 
 
@@ -625,8 +714,9 @@ def proj(a, tile, u0, v0, w, h, frame, flip=False):
     return fixed_flip(a, tile, u, v, uw, vh) if flip else a.fixed(tile, u, v, uw, vh)
 
 
-def face_win(a, o, s):
-    return proj(a, "face", o[0], SKULL[0][1] + SKULL[1][1] - (o[1] + s[1]), s[0], s[1], (SKULL[0][0], SKULL[1][0], SKULL[1][1]))
+def front_win(a, o, s):
+    k = TILE / FRAME[2]
+    return a.fixed("face", (o[0] - FRAME[0]) * k, (FRAME[1] - o[1] - s[1]) * k, s[0] * k, s[1] * k)
 
 
 def limbs(g, a, bone, sx, parts, inset=0.0):
@@ -652,15 +742,51 @@ def bevelled(g, bone, x, y0, y1, z0, z1, bev, bevx, faces, back=True):
         faces(-(x - bevx), y0 + 0.04, y1 - 0.04, z0, z2))
 
 
+def relief(g, a, h, rect, d, base, faces, back=None):
+    x0, x1, y0, y1 = rect
+    z1 = FRONT + SINK if base == 0 else FRONT - base + 0.1
+    o, s = (x0, y0, FRONT - d), (x1 - x0, y1 - y0, (back if back is not None else z1) - (FRONT - d))
+    f = {"north": front_win(a, o, s), **faces}
+    box(g, h, o, s, {k: v for k, v in f.items() if v is not None})
+
+
 def buddha_head(a):
+    keep, a.pick = a.pick, random.Random(7790)
     g = Geo("geometry.truepiece.buddha_head", a, bounds=(4.5, 5), offset=(0, 2.4, 0))
     h = g.bone("head", None, (0, 24, 0))
-    box(g, h, SKULL[0], SKULL[1], {"north": a.fixed("face", 0, 0, TILE, TILE), "east": fixed_flip(a, "side", 0, 0, TILE, TILE),
-                                  "west": a.fixed("side", 0, 0, TILE, TILE), "south": "hair", "up": "hair", "down": "gold_dk"})
-    o, s = NOSE
-    box(g, h, o, s, {"north": face_win(a, o, s), "east": "gold_dk", "west": "gold", "up": "gold", "down": "gold_dk"})
-    o, s = RIDGE
-    box(g, h, o, s, {"north": face_win(a, o, s), "east": "hair", "west": "hair", "up": "gold", "down": "gold_dk"})
+    box(g, h, SKULL[0], SKULL[1], {"north": front_win(a, SKULL[0], SKULL[1]), "east": fixed_flip(a, "side", 0, 0, TILE, TILE),
+                                  "west": a.fixed("side", 0, 0, TILE, TILE), "south": "hair", "up": "hair", "down": "shadow"})
+    for sx in (-1, 1):
+        for (x0, x1, yc, t, d), faces in ((RIDGE_BOX, {"north": "skin", "up": "skin_up", "down": "shadow", "east": "skin_side",
+                                                       "west": "skin_side"}),
+                                          (BROW_BOX[:5], {"north": "hair", "up": "hair", "down": "shadow", "east": "hair",
+                                                          "west": "hair"})):
+            o = (x0 if sx < 0 else -x1, yc - t / 2, FRONT - d)
+            box(g, h, o, (x1 - x0, t, d + SINK), faces, rotation=(0, 0, -BROW_BOX[5] * sx),
+                pivot=(o[0] + (x1 - x0) / 2, yc, FRONT))
+        x0, x1, yc, t, d, tilt = BROW_BOX
+        ln, th, kd = KNOT
+        r = (x1 - x0) / 2 - ln / 2 + 0.08
+        cx, cy = (x0 + x1) / 2 + r * math.cos(math.radians(tilt)), yc - r * math.sin(math.radians(tilt))
+        cx = cx if sx < 0 else -cx
+        box(g, h, (cx - ln / 2, cy - th / 2, FRONT - kd), (ln, th, kd + SINK),
+            {"north": "hair", "up": "hair", "down": "shadow", "east": "hair", "west": "hair"},
+            rotation=(0, 0, -tilt * sx), pivot=(cx, cy, FRONT))
+    for rect, d, base, up, down, side in RELIEF:
+        down = a.fixed("nostrils", 0, 0, TILE, TILE) if down == "nostrils" else down
+        relief(g, a, h, rect, d, base, {"up": up, "down": down, "east": side, "west": side})
+    for sx in (-1, 1):
+        (x0, x1, y0, y1), d = CHEEK
+        rect = (x0, x1, y0, y1) if sx < 0 else (-x1, -x0, y0, y1)
+        relief(g, a, h, rect, d, 0.0, {"up": "skin_up", "down": "shadow", "east": "skin_side", "west": "skin_side"})
+        (x0, x1, y0, y1), d = TEMPLE
+        rect = (x0, x1, y0, y1) if sx < 0 else (-x1, -x0, y0, y1)
+        relief(g, a, h, rect, d, 0.0, {"up": "hair", "down": "hair", "east": "hair", "west": "hair"}, FRONT + HAIR_BACK)
+        (x0, x1, y0, y1), d = SIDELOCK
+        rect = (x0, x1, y0, y1) if sx < 0 else (-x1, -x0, y0, y1)
+        relief(g, a, h, rect, d, 0.0, {"down": "hair", "east": "hair", "west": "hair"}, FRONT + HAIR_BACK)
+    rect, d = FRINGE
+    relief(g, a, h, rect, d, 0.0, {"up": "hair", "down": "hair", "east": "hair", "west": "hair"}, FRONT + HAIR_BACK)
     for y0, y1, hx, z0, z1 in AFRO:
         bevelled(g, h, hx, y0, y1, z0, z1, 0.9, 0.9, lambda *_: {"north": "afro", "south": "afro", "east": "afro",
                                                                 "west": "afro", "up": "afro", "down": "hair"})
@@ -672,6 +798,7 @@ def buddha_head(a):
             f = {"north": "gold", "south": "gold_dk", "up": "gold", "down": "gold_dk",
                  "east": outer if sx > 0 else "gold_dk", "west": "gold_dk" if sx > 0 else outer}
             box(g, h, o, s, f, rotation=(0, EAR_FLARE * sx, 0), pivot=piv)
+    a.pick = keep
     return g
 
 

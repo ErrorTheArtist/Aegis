@@ -688,9 +688,21 @@ the shoulders.
 
 - **Both forms are worn gear** over the player's own skin, built and checked like the Seiryu hybrid, on one 512×512
   texture of 64-px tiles, `daibutsu_golden.png` (`golden_atlas()`, boxes at `DENS` 4):
-  - `truepiece:daibutsu_head` (Head, `geometry.truepiece.buddha_head`, `buddha_head()`) is shared by both forms. The
-    face is painted on the skull's front (`paint_face`), the afro is a stack of bevelled slabs (`AFRO`) with a curl
-    texture, the ears flare out (`EAR_FLARE`), and the nose and brow ridge are thin boxes.
+  - `truepiece:daibutsu_head` (Head, `geometry.truepiece.buddha_head`, `buddha_head()`) is shared by both forms.
+    - **The face is sculpted, not painted flat.** The user found the flat painted face looked like "a copy paste sheet
+      in the head". The face is built from boxes in front of the skull (each a depth in `RELIEF`):
+      - two slanted brow ridges, with the brows and their knots on them (`RIDGE_BOX`, `BROW_BOX`, `KNOT`), all
+        turned by the same tilt;
+      - cheekbones (`CHEEK`);
+      - the nose (bridge, wings, tip; the nostrils on the wings' underside), the muzzle, the lips framing recessed
+        teeth, and the chin.
+    - Every box's front samples one painted front view (`paint_face`) through `front_win()`. Its frame (`FRAME`) is a
+      little larger than the skull, so the paint lines up across the boxes. The paint is only cel shading and lines.
+    - The dark hair frames the face in 3D (`FRINGE`, `TEMPLE`, `SIDELOCK`) and continues on the sides (`paint_side`),
+      so there is no seam at the head's corners.
+    - The head picks its texture windows from its own seed (`a.pick` is swapped while it is built), and the face and
+      side painters use their own seeds, so changing the head doesn't move the body's texture windows or noise.
+    - The afro is a stack of bevelled slabs (`AFRO`) with a curl texture, and the ears flare out (`EAR_FLARE`).
   - `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, `golden_body()`) is the Golden Buddha: chest,
     rope sash, trousers and shoes, and a coat on the shoulders (bone `cape`) carrying its sleeves.
   - `truepiece:daibutsu_great` (Chest, `geometry.truepiece.buddha_great`, `great_body()`) is the Great Buddha's body at

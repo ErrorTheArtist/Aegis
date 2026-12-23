@@ -227,6 +227,9 @@
     "truepiece_daibutsu_body": {
       "textures": "textures/items/truepiece/daibutsu_body"
     },
+    "truepiece_daibutsu_great": {
+      "textures": "textures/items/truepiece/daibutsu_great"
+    },
     "truepiece_logbook": {
       "textures": "textures/items/truepiece/logbook"
     }

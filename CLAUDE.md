@@ -512,7 +512,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer and the Monster Point giant (models, animations, ridden entities), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
-| `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha gear (head and chest attachables), the Great Buddha giant (model, animation, ridden entity), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
+| `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
@@ -521,11 +521,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant's poses and writes a second sheet, `<out>_fp.png`, of what its rider sees in first person in every pose (it clips faces at the near plane, `zrender(clip=True)`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun] [daibutsu] [buddha]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster, the Great Buddha) get the coplanar check only. Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun] [daibutsu] [great]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Entity models in `MODELS` (the monster) get the coplanar check only. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -682,31 +682,58 @@ applies bone scale |
 
 ## The Daibutsu forms (`gen_daibutsu.py`, `daibutsu.js`)
 
-- **Golden Buddha** is worn gear, built and checked like the Seiryu hybrid: `truepiece:daibutsu_head` (Head,
-  `geometry.truepiece.buddha_head`) and `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, which also
-  draws the legs and feet), on one 256×256 texture, `daibutsu_golden.png`. Run `python3 geo_check.py daibutsu`,
-  `python3 preview.py leaks --fruit daibutsu` and `python3 preview.py hybrid --fruit daibutsu`.
-  - The face is painted on the skull's front (`paint_face`: curls along the hairline, arched brows, lowered lids over
-    slit eyes, a small smile, the urna). Curls cover the skull (`paint_curls`). The topknot is three stepped boxes with a
-    jewel on top.
-  - The robe is painted per face (`kesa()` with `front_region`, `back_region`…), with rotated trim bands across the
-    chest. The right arm is bare gold, the left one sleeved.
-  - The halo (`halo()`) is a ring of plates behind the head, on the body bone (`HALO_AT`). There are no ray spikes:
-    the hair-card rule covers every spiky shape. `animation.truepiece.buddha.body` spins and bobs it and sways the
-    sash and the skirt flaps.
-- **Great Buddha** is a ridden entity, `truepiece:great_buddha`, like Monster Point. It is drawn at `SCALE` (1.5),
-  about 6.7 blocks tall, on a 512×512 atlas of 64-px tiles.
-  - int property `truepiece:act`: 0 normal (the idle mudras: the right hand raised, the left lowered), 1 palm, 2 clap,
-    3 seal. `PRE` runs a timer for each act, and the script's impacts follow it:
-    - the palm draws back for 0.2 s and pushes until 0.32 s (impact on tick 6);
-    - the clap opens for 0.3 s and meets at 0.4 s (impact on tick 8);
-    - the seal lifts for 0.35 s and slams at 0.48 s (impact on tick 10).
-  - float property `truepiece:grow` (`grow()`): it rises from 0.15 and claps (act 2) at tick 22.
-  - `SEAT` puts the rider's eye inside the skull, behind the face. Every face that would face the camera from in there
-    is skipped (the back and down faces of the urna and the jewel). Check every change with
-    `python3 preview.py buddha -o b.png` and look at `b_fp.png`.
-  - `mountType("truepiece:great_buddha", 0.5)`. Its time is `setting("buddha_time")`, and leaving it leaves the same
-    exhaustion as Monster Point.
+The look follows a reference the user sent: lemon-yellow gold with dark olive cel shading, a ring of curls around dark
+hair, fierce brows, gritted teeth, long earlobes, a rope sash, dark trousers, and a coat whose empty sleeves rise behind
+the shoulders.
+
+- **Both forms are worn gear** over the player's own skin, built and checked like the Seiryu hybrid, on one 512×512
+  texture of 64-px tiles, `daibutsu_golden.png` (`golden_atlas()`, boxes at `DENS` 4):
+  - `truepiece:daibutsu_head` (Head, `geometry.truepiece.buddha_head`, `buddha_head()`) is shared by both forms. The
+    face is painted on the skull's front (`paint_face`), the afro is a stack of bevelled slabs (`AFRO`) with a curl
+    texture, the ears flare out (`EAR_FLARE`), and the nose and brow ridge are thin boxes.
+  - `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, `golden_body()`) is the Golden Buddha: chest,
+    rope sash, trousers and shoes, and a coat on the shoulders (bone `cape`) carrying its sleeves.
+  - `truepiece:daibutsu_great` (Chest, `geometry.truepiece.buddha_great`, `great_body()`) is the Great Buddha's body at
+    player size:
+    - the belly is a stack of bevelled slabs shaped like an ellipsoid and toon-shaded (`BELLY_C`, `belly_slabs()`,
+      `toon()`);
+    - the rope wraps follow the belly (`rope_wraps()`);
+    - the coat's blades are columns carrying one painted wing image, measured from the reference (`WING_TOP`,
+      `WING_BOT`, `wing()`);
+    - the empty sleeves are two-segment bones (`SLEEVE`, `sleeve()`);
+    - the right hand is open (palm forward, fingers down), the left is a fist.
+  - Run `python3 geo_check.py daibutsu great`, `python3 preview.py leaks --fruit daibutsu` (and `great`) and
+    `python3 preview.py hybrid --fruit daibutsu` (and `great`).
+  - In first person `animation.truepiece.buddha.head_fp` hides the head and `body_fp` the body and legs, so the coat
+    and sleeves don't fill the view. The arm bones have no parent, so the gold arms stay.
+  - `animation.truepiece.buddha.body` and `.great` sway the coats, the sleeves and the sash ends.
+- **The Great Buddha is a transformation, not a mount.** This is the user's rule for every form: "we don't ride
+  transformations, we should be transformed". The player's own model grows. `gen_anims.py` scales the player's `root`
+  bone, and worn gear follows the player's bones, so the skin and the suit grow together.
+  - `great_rise` (1.5 s, holds its last frame) and `great` (loops) do the following:
+    - scale the root by `GIANT` (3) and the head by `GIANT_HEAD`;
+    - spread the arms (`GIANT_ARM`) and reach them forward a little (`GIANT_REACH`), and spread the legs (`GIANT_LEG`);
+    - replace the vanilla walk swing with a slow, long stride (`SLOW`).
+  - `GIANT_BLEND` turns both off in first person and in the paperdoll.
+  - The skill poses `great_palm`, `great_clap` and `great_seal`, and the rise's `great_pray`, are the Golden Buddha's
+    poses slowed by `GIANT_TEMPO` and written as offsets from the giant stance (`giant_pose()`).
+    - They add to the stance instead of replacing it (no `-this`), so they look the same whatever order the game
+      applies the two controllers in.
+    - A pose's `drop` is multiplied by `GIANT`.
+  - `daibutsu.js` plays the giant animations on the controller `truepiece_giant` (`giant()`), with a `stopExpression`
+    that ends them once the chest piece is off.
+    - The rise starts 2 ticks after the suit goes on, so the client already has the chest piece when it first checks
+      that expression.
+    - A played animation isn't replayed for clients that load the player later. So players who come within `SIGHT`
+      (128 blocks) afterwards get `great` sent to them alone (`keepGiant()`, the `players` option).
+  - Only the look grows. The hitbox, the first-person camera (eye height 1.62) and the name tag stay player-sized, and
+    in third person the giant fills the view. Sneaking bows the whole giant.
+  - Skills strike from `chestOf(p)`, 3.6 blocks up. The impacts match the poses: the palm lands on tick 6, the clap on
+    tick 9, and the seal's rings on ticks 10, 20 and 30.
+  - The form gives Resistance III and Strength II (`GREAT_BUFFS`), refreshed every 2 s. Riding anything ends it (`why`
+    `"ride"`). Its time is `setting("buddha_time")`. Leaving it any way but death leaves Weakness II and Slowness II
+    (`EXHAUST_TICKS`).
+  - `python3 preview.py buddha -o b.png` renders the giant: its views, the rise, the walk and the skill poses.
 - **Effect models** (family `truepiece_fx`):
   - `truepiece:shockwave` is a ring of 18 plates. Its float property `truepiece:pitch` stands it up: 90 is upright,
     facing the way it is turned, and 0 lies flat. `animation.truepiece.shockwave.burst` spreads it.

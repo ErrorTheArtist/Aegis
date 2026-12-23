@@ -1,0 +1,32 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:daibutsu_great",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_daibutsu_great"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§eGreat Buddha Body§r\n§7Great Buddha"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 9
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:form"
+        ]
+      }
+    }
+  }
+}

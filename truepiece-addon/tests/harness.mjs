@@ -418,8 +418,12 @@ export class Ent {
     for (const k of Object.keys(opts)) {
       if (!["blendOutTime", "controller", "nextState", "players", "stopExpression"].includes(k)) fail(`bad playAnimation option ${k}`);
     }
+    if (opts.players !== undefined && !(Array.isArray(opts.players) && opts.players.every((n) => typeof n === "string"))) {
+      fail("playAnimation players must be a list of player names");
+    }
+    if (opts.stopExpression !== undefined && typeof opts.stopExpression !== "string") fail("bad stopExpression");
     this._anims.push([name, now()]);
-    H.played.push([this.id, name, now(), opts.controller]);
+    H.played.push([this.id, name, now(), opts.controller, opts.players, opts.stopExpression]);
   }
   getHeadLocation() {
     this._alive("getHeadLocation");

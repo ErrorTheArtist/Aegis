@@ -92,8 +92,9 @@ WEAR = {
     "nika_sun_sleep": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
     "nika_sun_grin": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
     "nika_sun_laugh": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
-    "daibutsu_head": ("§6Golden Buddha Head", "slot.armor.head", 4, "Golden Buddha"),
-    "daibutsu_body": ("§6Golden Buddha Robe", "slot.armor.chest", 9, "Golden Buddha"),
+    "daibutsu_head": ("§6Buddha Head", "slot.armor.head", 4, "Golden Buddha · Great Buddha"),
+    "daibutsu_body": ("§6Golden Buddha Body", "slot.armor.chest", 9, "Golden Buddha"),
+    "daibutsu_great": ("§eGreat Buddha Body", "slot.armor.chest", 9, "Great Buddha"),
 }
 
 NAVY = (16, 30, 58)
@@ -853,9 +854,8 @@ DAI = {}
 def dai_parts():
     if not DAI:
         a = GD.golden_atlas()
-        DAI["golden"] = (a.img, GD.golden_head(a), GD.golden_body(a))
-        ga = GD.giant_atlas()
-        DAI["giant"] = (ga.img, GD.giant_geo(ga))
+        DAI["golden"] = (a.img, GD.buddha_head(a), GD.golden_body(a))
+        DAI["great"] = GD.great_body(a)
         la = GD.fx_atlases()[1]
         DAI["lotus"] = (la.img, GD.lotus_geo(la))
         DAI["gold"] = GN.gomu_atlas(GD.PAL, 7750)
@@ -1174,8 +1174,9 @@ def icon_dai_golden():
 def icon_dai_great():
     img, d = badge(rim=(255, 232, 140), core=(120, 50, 20))
     radial(img, 64, 64, 46, (230, 110, 50), (90, 34, 14))
-    tex, g = dai_parts()["giant"]
-    art = crisp([(g, tex, None, ("root", "body"), ("leg0", "leg1", "arm_r", "arm_l"))], 24, view=(-0.3, 0.1, -1.0))
+    tex, hg, _ = dai_parts()["golden"]
+    art = crisp([(hg, tex, None, (), ()), (dai_parts()["great"], tex, None, (), ("rightLeg", "leftLeg"))], 27,
+                view=(-0.3, 0.1, -1.0))
     return composed(img, art, (16, 16))
 
 
@@ -1240,7 +1241,12 @@ def icon_daibutsu_head():
 
 def icon_daibutsu_body():
     tex, _, bg = dai_parts()["golden"]
-    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "halo"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
+def icon_daibutsu_great():
+    tex = dai_parts()["golden"][0]
+    return crisp([(dai_parts()["great"], tex, None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
 FONT = {
@@ -1377,6 +1383,7 @@ DRAW = {
     "dai_great": icon_dai_great, "golden_palm": icon_golden_palm, "golden_barrage": icon_golden_barrage,
     "golden_roar": icon_golden_roar, "great_palm": icon_great_palm, "great_clap": icon_great_clap,
     "great_press": icon_great_press, "daibutsu_head": icon_daibutsu_head, "daibutsu_body": icon_daibutsu_body,
+    "daibutsu_great": icon_daibutsu_great,
     "logbook": icon_logbook,
 }
 
@@ -1473,7 +1480,7 @@ def main():
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
             "entity.truepiece:monster.name=Monster", "entity.truepiece:toon.name=Rubber Ground",
-            "entity.truepiece:thunder.name=Thunder", "entity.truepiece:great_buddha.name=Great Buddha",
+            "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))

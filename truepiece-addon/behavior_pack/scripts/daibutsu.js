@@ -11,7 +11,6 @@ import {
   mul,
   noFall,
   rayBlock,
-  safeLanding,
   say,
   setting,
   sound,
@@ -23,16 +22,8 @@ import { castHooks, endForm, formOf, registerFruit } from "./fruits.js";
 import {
   UP,
   cone,
-  dismiss,
   feet,
-  grow,
-  holdProp,
   killFx,
-  mount,
-  mountAge,
-  mountOf,
-  mountType,
-  onMount,
   ridingOn,
   shake,
   shed,
@@ -43,10 +34,18 @@ import {
 } from "./kit.js";
 
 const seated = new Map();
-const ALL_SLOTS = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
 const LOWER = [EquipmentSlot.Legs, EquipmentSlot.Feet];
 const GOLDEN = [[EquipmentSlot.Head, "truepiece:daibutsu_head"], [EquipmentSlot.Chest, "truepiece:daibutsu_body"],
   ...LOWER.map((s) => [s, null])];
+const GREAT_CHEST = "truepiece:daibutsu_great";
+const GREAT = [[EquipmentSlot.Head, "truepiece:daibutsu_head"], [EquipmentSlot.Chest, GREAT_CHEST], ...LOWER.map((s) => [s, null])];
+const GIANT_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${GREAT_CHEST}')`;
+const GREAT_BUFFS = [["resistance", 2], ["strength", 1]];
+const CHEST = 3.6;
+const SIGHT = 128;
+const RISE_TICKS = 30;
+const started = new Map();
+const viewers = new Map();
 const LOW = { x: 0, y: 0.2, z: 0 };
 const RING_TICKS = 14;
 const LOTUS_TICKS = 80;
@@ -343,44 +342,82 @@ function lionsRoar(p, c) {
   });
 }
 
-function giantOf(p) {
-  const d = mountOf(p);
-  return d && onMount(p) ? d : undefined;
+function giant(p, name, to) {
+  try {
+    p.playAnimation(`animation.truepiece.player.${name}`, {
+      blendOutTime: 0.35,
+      controller: "truepiece_giant",
+      stopExpression: GIANT_STOP,
+      ...(to ? { players: to.map((o) => o.name) } : {}),
+    });
+  } catch {}
 }
 
-function greatRise(d) {
-  grow(d, 0.15, 30);
-  const dim = d.dimension;
-  const l = d.location;
-  fx(dim, "truepiece:pulse", l, { size: 3 }, true);
+function audience(p) {
+  try {
+    return p.dimension.getPlayers({ location: p.location, maxDistance: SIGHT });
+  } catch {
+    return [];
+  }
+}
+
+function seenBy(p, near) {
+  viewers.set(p.id, { dim: p.dimension.id, ids: new Set(near.map((o) => o.id)) });
+}
+
+function keepGiant(p) {
+  const near = audience(p);
+  const seen = viewers.get(p.id);
+  const fresh = seen && seen.dim === p.dimension.id ? near.filter((o) => !seen.ids.has(o.id)) : near;
+  if (fresh.length) giant(p, "great", fresh);
+  seenBy(p, near);
+}
+
+function greatBuffs(p) {
+  for (const [id, amp] of GREAT_BUFFS) {
+    try {
+      p.addEffect(id, 60, { amplifier: amp, showParticles: false });
+    } catch {}
+  }
+}
+
+const chestOf = (p) => add(p.location, { x: 0, y: CHEST, z: 0 });
+const giantNow = (p) => alive(p) && formOf(p) === "great";
+
+function greatRise(p) {
+  const dim = p.dimension;
+  const l = p.location;
+  fx(dim, "truepiece:pulse", add(l, UP), { size: 3 }, true);
   fx(dim, "truepiece:goldring", add(l, LOW), { size: 2.6 }, true);
   sound(dim, "beacon.activate", l, 1.5, 0.6);
   shake(dim, l, 0.4, 1, 20);
   task((t) => {
-    if (!valid(d)) return false;
-    if (t === 22) holdProp(d, "truepiece:act", 2, 0, 14);
-    if (t < 30) return;
-    const at = d.location;
-    shockRing(d.dimension, add(at, LOW), 3.2);
-    fx(d.dimension, "truepiece:goldring", add(at, LOW), { size: 3.4 }, true);
-    bell(d.dimension, at, 0.5, 2);
+    if (!giantNow(p)) return false;
+    if (t === 2) {
+      giant(p, "great_rise");
+      pose(p, "great_pray");
+      seenBy(p, audience(p));
+    }
+    if (t === 14) bell(p.dimension, p.location, 0.9, 1.2);
+    if (t < RISE_TICKS) return;
+    const at = p.location;
+    shockRing(p.dimension, add(at, LOW), 3.2);
+    fx(p.dimension, "truepiece:goldring", add(at, LOW), { size: 3.4 }, true);
+    bell(p.dimension, at, 0.5, 2);
     return false;
-  }, 32);
+  }, RISE_TICKS + 2);
 }
 
 function greatPalm(p, c) {
-  const d = giantOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 1, 0, 14);
-  sound(c.dim, "game.player.attack.strong", d.location, 1.2, 0.5);
+  pose(p, "great_palm");
+  sound(c.dim, "game.player.attack.strong", p.location, 1.2, 0.5);
   task((t) => {
-    const m = giantOf(p);
-    if (!alive(p) || !m) return false;
+    if (!giantNow(p)) return false;
     if (t < 6) return;
     const dir = flat(p.getViewDirection());
-    const chest = add(m.location, { x: 0, y: 4.2, z: 0 });
+    const chest = chestOf(p);
     const at = add(chest, mul(dir, 3.5));
-    const dim = m.dimension;
+    const dim = p.dimension;
     shockRing(dim, at, 1.5, dir, 0.9);
     fx(dim, "truepiece:goldshock", at, { size: 2.6, dx: dir.x, dy: 0, dz: dir.z }, true);
     bell(dim, at, 0.45, 2);
@@ -388,51 +425,46 @@ function greatPalm(p, c) {
     sound(dim, "random.explode", at, 0.8, 0.6);
     shake(dim, at, 0.6, 0.8, 22);
     const foes = new Map();
-    for (const f of [...cone(p, chest, dir, 16, 0.8), ...cone(p, add(m.location, UP), dir, 14, 0.85)]) foes.set(f.id, f);
+    for (const f of [...cone(p, chest, dir, 16, 0.8), ...cone(p, add(p.location, UP), dir, 14, 0.85)]) foes.set(f.id, f);
     for (const e of foes.values()) hurt(p, e, 18 * c.pow, { push: { dir, h: 2.2, v: 0.6 } });
     return false;
   }, 8);
 }
 
 function heavenlyClap(p, c) {
-  const d = giantOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 2, 0, 16);
-  sound(c.dim, "mob.evocation_illager.cast_spell", d.location, 1, 0.8);
+  pose(p, "great_clap");
+  sound(c.dim, "mob.evocation_illager.cast_spell", p.location, 1, 0.8);
   task((t) => {
-    const m = giantOf(p);
-    if (!alive(p) || !m) return false;
-    if (t < 8) return;
-    const at = m.location;
-    const dim = m.dimension;
+    if (!giantNow(p)) return false;
+    if (t < 9) return;
+    const at = p.location;
+    const dim = p.dimension;
+    const dir = flat(p.getViewDirection());
     shockRing(dim, add(at, LOW), 4);
-    shockRing(dim, add(at, { x: 0, y: 4.6, z: 0 }), 1.6, flat(p.getViewDirection()));
+    shockRing(dim, add(chestOf(p), mul(dir, 1.6)), 1.6, dir);
     fx(dim, "truepiece:goldring", add(at, LOW), { size: 3.6 }, true);
-    fx(dim, "truepiece:pulse", at, { size: 3 }, true);
+    fx(dim, "truepiece:pulse", chestOf(p), { size: 3 }, true);
     bell(dim, at, 0.5, 2);
     sound(dim, "mob.warden.sonic_boom", at, 1.2, 0.9);
     shake(dim, at, 0.6, 1, 26);
     for (const e of around(p, at, 14)) hurt(p, e, 14 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 1.5, v: 1.2 } });
     return false;
-  }, 10);
+  }, 11);
 }
 
 function greatSeal(p, c) {
-  const d = giantOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 3, 0, 20);
-  sound(c.dim, "beacon.activate", d.location, 1.2, 0.5);
+  pose(p, "great_seal");
+  sound(c.dim, "beacon.activate", p.location, 1.2, 0.5);
   const hit = new Set();
   let center;
   task((t) => {
-    const m = giantOf(p);
-    if (!alive(p) || !m) return false;
+    if (!giantNow(p)) return false;
     if (t < 10 || (t - 10) % 10 !== 0) return t < 32;
     const k = (t - 10) / 10;
-    const dim = m.dimension;
+    const dim = p.dimension;
     if (!center) {
-      const front = add(m.location, mul(flat(p.getViewDirection()), 4));
-      center = groundBelow(dim, add(front, { x: 0, y: 2, z: 0 }), 8) ?? m.location;
+      const front = add(p.location, mul(flat(p.getViewDirection()), 4));
+      center = groundBelow(dim, add(front, { x: 0, y: 2, z: 0 }), 8) ?? p.location;
       fx(dim, "truepiece:dust", center, { size: 2.4 }, true);
       sound(dim, "random.explode", center, 1, 0.6);
       sound(dim, "random.anvil_land", center, 0.6, 0.5);
@@ -498,63 +530,56 @@ const greatForm = {
       return false;
     }
     endLotus(p);
-    if (!wear(p, ALL_SLOTS.map((s) => [s, null]))) return false;
-    const l = p.location;
-    const d = mount(p, "truepiece:great_buddha", { x: l.x, y: l.y + 0.1, z: l.z });
-    if (!d) {
-      unwear(p, true);
-      say(p, "§cThere's no room for the Great Buddha here.");
-      return false;
-    }
-    try {
-      p.addEffect("invisibility", 999999, { amplifier: 0, showParticles: false });
-    } catch {}
-    greatRise(d);
-    say(p, "§eGreat Buddha! §7Move to walk · jump to leap · sneak to change back");
+    if (!wear(p, GREAT)) return false;
+    started.set(p.id, system.currentTick);
+    greatBuffs(p);
+    greatRise(p);
+    say(p, "§eGreat Buddha! §7Use it again to change back");
     return true;
   },
   tick(p, now) {
-    const d = mountOf(p);
-    if (!d || !onMount(p)) {
-      endForm(p, "dismount");
-      return;
-    }
     const limit = setting("buddha_time");
-    const age = mountAge(p, now) / 20;
+    const age = (now - (started.get(p.id) ?? now)) / 20;
     if (limit > 0 && age >= limit) {
       endForm(p, "time");
       return;
     }
+    if (ridingOn(p)) {
+      endForm(p, "ride");
+      return;
+    }
     if (limit > 0 && now % 20 < 10) say(p, `§eGreat Buddha §7· ${Math.ceil(limit - age)}s`);
-    if (now % 40 < 10) shed(p, ALL_SLOTS, "§7Armour won't fit the Great Buddha.");
+    if (now % 40 < 10) {
+      greatBuffs(p);
+      shed(p, LOWER, "§7Armour won't fit the Great Buddha.");
+    }
+    if (age * 20 >= RISE_TICKS) keepGiant(p);
     let speed = 0;
     try {
-      const v = d.getVelocity();
+      const v = p.getVelocity();
       speed = Math.hypot(v.x, v.z);
     } catch {}
-    if (speed > 0.1 && now % 20 < 10) {
-      sound(d.dimension, "mob.ravager.step", d.location, 1, 0.5);
-      fx(d.dimension, "truepiece:dust", d.location, { size: 1 });
+    if (speed > 0.08 && p.isOnGround && now % 20 < 10) {
+      sound(p.dimension, "mob.ravager.step", p.location, 1, 0.5);
+      fx(p.dimension, "truepiece:dust", p.location, { size: 1 });
     }
   },
   exit(p, why) {
-    const d = dismiss(p);
-    if (d) {
-      fx(d.dimension, "truepiece:pulse", add(d.location, { x: 0, y: 2.5, z: 0 }), { size: 3 }, true);
-      fx(d.dimension, "truepiece:goldring", add(d.location, LOW), { size: 2.4 }, true);
+    started.delete(p.id);
+    viewers.delete(p.id);
+    unwear(p, why !== "death");
+    giant(p, "clear");
+    pose(p, "clear");
+    for (const [id, amp] of GREAT_BUFFS) {
       try {
-        d.remove();
+        if (p.getEffect(id)?.amplifier === amp) p.removeEffect(id);
       } catch {}
     }
-    if (!valid(p)) return;
-    try {
-      p.removeEffect("invisibility");
-    } catch {}
-    unwear(p, why !== "death");
-    if (why === "death") return;
-    noFall(p, 60);
-    safeLanding(p);
-    if (!["toggle", "dismount", "time", "sea"].includes(why)) return;
+    if (why === "death" || !valid(p)) return;
+    fx(p.dimension, "truepiece:pulse", chestOf(p), { size: 3 }, true);
+    fx(p.dimension, "truepiece:goldring", add(p.location, LOW), { size: 2.4 }, true);
+    sound(p.dimension, "block.bell.hit", p.location, 0.8, 0.6);
+    if (!["toggle", "ride", "time", "sea"].includes(why)) return;
     try {
       p.addEffect("weakness", EXHAUST_TICKS, { amplifier: 1, showParticles: false });
       p.addEffect("slowness", EXHAUST_TICKS, { amplifier: 1, showParticles: false });
@@ -563,7 +588,6 @@ const greatForm = {
   },
 };
 
-mountType("truepiece:great_buddha", 0.5);
 castHooks.push((p, m) => {
   if (m.run !== lotusMeditation) endLotus(p, true);
 });
@@ -585,8 +609,8 @@ registerFruit({
     dai_drop: { name: "§dHeaven's Descent", lv: 10, cd: 11, run: heavensDescent, info: "Leap up and come down hard, landing in a golden shockwave." },
     dai_wave: { name: "§bRolling Shockwave", lv: 20, cd: 13, run: rollingShockwave, info: "Send a shockwave rolling 18 blocks along the ground, throwing up every foe it passes." },
     dai_lotus: { name: "§aLotus Meditation", lv: 30, cd: 35, run: lotusMeditation, info: "Sit on a lotus for 4 seconds: you heal fast, take less damage, and foes are pushed away. Moving stands you up." },
-    dai_golden: { name: "§6Golden Buddha", lv: 40, cd: 1, toggle: "golden", info: "Turn golden in the robes of a Buddha: tougher, stronger, and three new skills." },
-    dai_great: { name: "§eGreat Buddha", lv: 70, cd: 1, toggle: "great", info: "Rise as a towering golden Buddha for a short time. It takes only half the damage dealt to it and leaves you exhausted." },
+    dai_golden: { name: "§6Golden Buddha", lv: 40, cd: 1, toggle: "golden", info: "Turn into a golden Buddha: tougher, stronger, and three new skills." },
+    dai_great: { name: "§eGreat Buddha", lv: 70, cd: 1, toggle: "great", info: "Grow into a towering golden Buddha for a short time: Resistance III, Strength II and three giant skills. It leaves you exhausted." },
     golden_palm: { name: "§6Buddha Palm", lv: 40, cd: 6, form: "golden", slotOf: "dai_palm", run: buddhaPalm, info: "A two-handed palm strike that blasts far ahead, then echoes in a ring where it lands." },
     golden_barrage: { name: "§eThousand Palms", lv: 45, cd: 10, form: "golden", slotOf: "dai_clap", run: thousandPalms, info: "Strike four times in two seconds, each palm a small shockwave." },
     golden_roar: { name: "§cLion's Roar", lv: 50, cd: 14, form: "golden", slotOf: "dai_drop", run: lionsRoar, info: "A roar that blasts everything in front of you and leaves foes slow and weak." },

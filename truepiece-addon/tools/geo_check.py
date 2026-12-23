@@ -159,11 +159,17 @@ def sun_gear():
 
 def daibutsu_gear():
     a = GD.golden_atlas()
-    return GD.golden_head(a), GD.golden_body(a)
+    return GD.buddha_head(a), GD.golden_body(a)
 
 
-GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear}
-MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas()), "buddha": lambda: GD.giant_geo(GD.giant_atlas())}
+def great_gear():
+    a = GD.golden_atlas()
+    return GD.buddha_head(a), GD.great_body(a)
+
+
+GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear,
+         "great": great_gear}
+MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas())}
 
 
 def check(name):

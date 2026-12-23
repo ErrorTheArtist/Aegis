@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§6Golden Buddha Robe§r\n§7Golden Buddha"
+        "value": "§6Golden Buddha Body§r\n§7Golden Buddha"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {

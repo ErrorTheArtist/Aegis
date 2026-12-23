@@ -260,8 +260,8 @@ up the sky.
 
 ## Hito Hito no Mi, Model: Daibutsu
 
-A Mythical Zoan fruit: the Great Buddha. Strike with golden shockwaves from your palms, turn golden in the robes of a
-Buddha, and rise as a towering Great Buddha that flattens the battlefield.
+A Mythical Zoan fruit: the Great Buddha. Strike with golden shockwaves from your palms, turn into a golden Buddha, and
+grow into a towering Great Buddha that flattens the battlefield.
 
 Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
 
@@ -275,17 +275,17 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Rolling Shockwave | 20 | 13 s | Send a shockwave rolling about 18 blocks along the ground. It follows slopes, stops at walls and cliffs, and throws every foe it passes into the air (8 damage). |
 | Lotus Meditation | 30 | 35 s | Sit on a golden lotus for 4 seconds: Regeneration II and Resistance II, and foes within 4 blocks are pushed away. Moving or casting another skill stands you up. It needs solid ground. |
 | Golden Buddha | 40 | 5 s after leaving | Turn into the Golden Buddha, or back. |
-| Great Buddha | 70 | 60 s after leaving | Rise as the Great Buddha, or come back down. |
+| Great Buddha | 70 | 60 s after leaving | Grow into the Great Buddha, or shrink back. |
 
 ### Golden Buddha
 
-- Your skin turns to gold, with curled hair, a topknot, long earlobes, a calm face and a ring of light behind your
-  head. You wear a saffron robe over one shoulder with a string of prayer beads. You join your hands in prayer as you
-  change.
+- Your skin turns to gold with dark cel shading: a ring of curls around your hair, long earlobes, fierce brows and
+  gritted teeth. You wear a rope sash, dark trousers and a coat over your shoulders whose sleeves rise behind them. You
+  join your hands in prayer as you change.
 - You gain Resistance II and Strength I, and your skills hit 25% harder.
-- The head and robe take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits in
-  your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes to
-  your inventory too.
+- The head and body take your helmet and chestplate slots, and they cover your legs and feet too. Your own armour waits
+  in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes
+  to your inventory too.
 - You need free inventory slots for your armour first.
 - In this form, three skills replace your first three:
 
@@ -297,20 +297,20 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Great Buddha
 
-- You rise as a golden Buddha almost seven blocks tall, in a saffron robe with prayer beads and a ring of light
-  behind its head. It grows from small and claps its hands as it stands up. Your human body is hidden, and in first
-  person you look out through its eyes.
-- Your skills hit 60% harder.
-- You control it like a horse:
-  - move to walk,
-  - jump to leap,
-  - sneak to change back.
-- Damage that hits the Great Buddha reaches you at 50%.
-- It lasts 60 seconds (an admin can change this), and a countdown shows the time left.
-- When it ends or you change back, you are exhausted: Weakness II and Slowness II for 15 seconds. You float down
-  safely. Dying ends it without the exhaustion.
-- It needs about 4.5 blocks of head room.
-- Your armour waits in your inventory and goes back on when you change back.
+- You become the giant. Nothing is summoned and there is nothing to ride: you grow to three times your height, about
+  5.5 blocks tall, with a huge round belly and shoulders, a rope sash and a coat that sweeps out into two blades, its
+  empty sleeves rising behind your shoulders. You join your hands in prayer as you grow.
+- You walk, jump and fight as yourself, with long, slow strides that shake the ground.
+- You gain Resistance III and Strength II, and your skills hit 60% harder. They strike from the giant's chest.
+- It lasts 60 seconds (an admin can change this), and a countdown shows the time left. Use Great Buddha again to
+  shrink back.
+- When it ends or you shrink back, you are exhausted: Weakness II and Slowness II for 15 seconds. Getting on a mount
+  or a boat ends it the same way. Dying ends it without the exhaustion.
+- It needs about 4.5 blocks of head room to start.
+- The head and body take your helmet and chestplate slots. Your own armour waits in your inventory and goes back on
+  when you shrink back.
+- Only your look grows. Your hitbox stays the size of a player, and so does your first-person view: the giant's body
+  is hidden there so it doesn't block your sight. In third person the giant fills the screen.
 - In this form, three skills replace your first three:
 
 | Skill | Mastery | Cooldown | What it does |

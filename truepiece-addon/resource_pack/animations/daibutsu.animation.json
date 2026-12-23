@@ -4,154 +4,123 @@
     "animation.truepiece.buddha.body": {
       "loop": true,
       "bones": {
-        "halo": {
+        "cape": {
           "rotation": [
+            "6 + q.modified_move_speed * 46 + math.sin(q.life_time * 110) * 2.5",
             "0",
-            "0",
-            "q.life_time * 18"
-          ],
-          "position": [
-            "0",
-            "math.sin(q.life_time * 60) * 0.25",
-            "0"
+            "math.sin(q.life_time * 80) * 1.5"
           ]
         },
-        "sash0": {
+        "sleeve_r": {
           "rotation": [
-            "q.modified_move_speed * 20 + math.sin(q.life_time * 150) * 4",
+            "math.sin(q.life_time * 110) * 3",
             "0",
-            "-q.modified_move_speed * 26 - math.sin(q.life_time * 120) * 3"
+            "-2 + math.sin(q.life_time * 80) * -3"
           ]
         },
-        "sash1": {
+        "sleeve_l": {
           "rotation": [
-            "q.modified_move_speed * 26 + math.sin(q.life_time * 190) * 4",
+            "math.sin(q.life_time * 150) * 3",
             "0",
-            "-q.modified_move_speed * 18 - math.sin(q.life_time * 150) * 3"
+            "2 + math.sin(q.life_time * 110) * 3"
           ]
         },
-        "skirt_r": {
+        "tail0": {
           "rotation": [
-            "q.modified_move_speed * 18 + math.sin(q.life_time * 160) * 2",
+            "-q.modified_move_speed * 30 + math.sin(q.life_time * 150) * 5",
             "0",
-            "0"
+            "math.sin(q.life_time * 120) * 4"
           ]
         },
-        "skirt_l": {
+        "tail1": {
           "rotation": [
-            "q.modified_move_speed * 18 + math.sin(q.life_time * 175) * 2",
+            "-q.modified_move_speed * 38 + math.sin(q.life_time * 180) * 5",
             "0",
-            "0"
+            "math.sin(q.life_time * 145) * 4"
           ]
         }
       }
     },
-    "animation.truepiece.great_buddha.move": {
+    "animation.truepiece.buddha.great": {
       "loop": true,
       "bones": {
-        "root": {
-          "position": [
-            "0",
-            "math.abs(math.cos(v.g)) * 0.9 * v.move * (1 - v.air) - 2.5 * v.press",
-            "0"
-          ]
-        },
-        "body": {
+        "coat_r": {
           "rotation": [
-            "math.sin(q.life_time * 60) * 1.0 * (1 - v.move) + 4 * v.move - 3 * v.lift + 8 * v.press - 2 * v.wind + 2 * v.push",
-            "math.sin(v.g) * 3 * v.move",
-            "math.sin(v.g) * 2.5 * v.move"
+            "math.sin(q.life_time * 52) * 2",
+            "1 * (q.modified_move_speed * 12 - math.sin(q.life_time * 45) * 3)",
+            "-1 * math.sin(q.life_time * 70 + 30) * 3"
           ]
         },
+        "sleeve_r": {
+          "rotation": [
+            "math.sin(q.life_time * 49) * 3",
+            "0",
+            "-1 * math.sin(q.life_time * 75) * 4"
+          ]
+        },
+        "sleeve_r2": {
+          "rotation": [
+            "0",
+            "0",
+            "-1 * math.sin(q.life_time * 90 + 40) * 6"
+          ]
+        },
+        "coat_l": {
+          "rotation": [
+            "math.sin(q.life_time * 68) * 2",
+            "-1 * (q.modified_move_speed * 12 - math.sin(q.life_time * 45) * 3)",
+            "1 * math.sin(q.life_time * 70 + 30) * 3"
+          ]
+        },
+        "sleeve_l": {
+          "rotation": [
+            "math.sin(q.life_time * 61) * 3",
+            "0",
+            "1 * math.sin(q.life_time * 75) * 4"
+          ]
+        },
+        "sleeve_l2": {
+          "rotation": [
+            "0",
+            "0",
+            "1 * math.sin(q.life_time * 90 + 40) * 6"
+          ]
+        },
+        "tail0": {
+          "rotation": [
+            "-q.modified_move_speed * 30 + math.sin(q.life_time * 150) * 5",
+            "0",
+            "math.sin(q.life_time * 120) * 4"
+          ]
+        },
+        "tail1": {
+          "rotation": [
+            "-q.modified_move_speed * 38 + math.sin(q.life_time * 180) * 5",
+            "0",
+            "math.sin(q.life_time * 145) * 4"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.buddha.head_fp": {
+      "loop": true,
+      "bones": {
         "head": {
-          "rotation": [
-            "math.sin(q.life_time * 40) * 1.2 - 2 * v.move - 8 * v.press + 2 * v.lift",
-            "math.sin(q.life_time * 17) * 2.5 * v.calm * (1 - v.move)",
-            "0"
-          ]
+          "scale": 0
+        }
+      }
+    },
+    "animation.truepiece.buddha.body_fp": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "scale": 0
         },
-        "halo": {
-          "rotation": [
-            "0",
-            "0",
-            "q.life_time * 14"
-          ],
-          "position": [
-            "0",
-            "math.sin(q.life_time * 55) * 0.5",
-            "0"
-          ],
-          "scale": "1 + 0.08 * (v.push + v.clap + v.press)"
+        "rightLeg": {
+          "scale": 0
         },
-        "arm_r": {
-          "rotation": [
-            "(-14 - math.cos(v.g) * 6 * v.move + math.sin(q.life_time * 60) * 1.2) * v.calm + 26 * v.wind - 84 * v.push - 16 * v.open - 84 * v.clap - 168 * v.lift - 52 * v.press - 30 * v.air",
-            "-6 * v.push - 26 * v.clap",
-            "76 * v.open"
-          ]
-        },
-        "arm_r_k": {
-          "rotation": [
-            "-128 * v.calm - 40 * v.wind - 10 * v.open - 10 * v.clap - 10 * v.press",
-            "0",
-            "0"
-          ]
-        },
-        "hand_r": {
-          "rotation": [
-            "24 * v.calm - 20 * v.wind + 84 * v.push - 30 * v.press",
-            "90 * v.clap",
-            "0"
-          ]
-        },
-        "arm_l": {
-          "rotation": [
-            "(-10 + math.cos(v.g) * 8 * v.move + math.sin(q.life_time * 60 + 90) * 1.2) * v.lcalm - 16 * v.open - 84 * v.clap - 168 * v.lift - 52 * v.press - 30 * v.air",
-            "26 * v.clap",
-            "-76 * v.open"
-          ]
-        },
-        "arm_l_k": {
-          "rotation": [
-            "-22 * v.lcalm - 10 * v.open - 10 * v.clap - 10 * v.press",
-            "0",
-            "0"
-          ]
-        },
-        "hand_l": {
-          "rotation": [
-            "8 * v.lcalm - 30 * v.press",
-            "90 * v.clap + 180 * v.press",
-            "0"
-          ]
-        },
-        "leg0": {
-          "rotation": [
-            "math.cos(v.g + 0) * 20 * v.move * (1 - v.air) - 22 * v.air - 10 * v.press",
-            "0",
-            "0"
-          ]
-        },
-        "leg0_k": {
-          "rotation": [
-            "math.max(0, math.sin(v.g + 0)) * 30 * v.move * (1 - v.air) + 34 * v.air + 18 * v.press",
-            "0",
-            "0"
-          ]
-        },
-        "leg1": {
-          "rotation": [
-            "math.cos(v.g + 180) * 20 * v.move * (1 - v.air) - 22 * v.air - 10 * v.press",
-            "0",
-            "0"
-          ]
-        },
-        "leg1_k": {
-          "rotation": [
-            "math.max(0, math.sin(v.g + 180)) * 30 * v.move * (1 - v.air) + 34 * v.air + 18 * v.press",
-            "0",
-            "0"
-          ]
+        "leftLeg": {
+          "scale": 0
         }
       }
     },

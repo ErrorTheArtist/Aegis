@@ -18,7 +18,6 @@ sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
 import cine_preview as CP
 import anim_preview as AP
 import fruit_model as FM
-import gen_daibutsu as GD
 import gen_menu as MN
 import gen_hito as GH
 import gen_seiryu as GS
@@ -221,8 +220,10 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
         "sun": ("sun_head", "sun_body", "nika_sun", "animation.truepiece.player.gear5",
                 [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)]),
         "daibutsu": ("buddha_head", "buddha_body", "daibutsu_golden", "animation.truepiece.player.golden",
-                     [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)])}
-FRUIT_OF = {"bound": "nika", "sun": "nika"}
+                     [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
+        "great": ("buddha_head", "buddha_great", "daibutsu_golden", "animation.truepiece.player.golden",
+                  [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)])}
+FRUIT_OF = {"bound": "nika", "sun": "nika", "great": "daibutsu"}
 PLATES = ("laugh", "sleep")
 
 
@@ -527,6 +528,7 @@ def molang(expr, env):
                  ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("math.mod(", "_mod("), ("q.life_time", "_lt"),
                  ("q.anim_time", "_at"), ("q.target_x_rotation", "_tx"), ("q.target_y_rotation", "_ty")):
         py = py.replace(k, v)
+    py = py.replace("??", " or ")
     py = re.sub(r"\bthis\b", "_this", py)
     py = re.sub(r"\bv\.(\w+)", r"_v_\1", py)
     py = re.sub(r"\bq\.(\w+)", r"_q_\1", py)
@@ -959,67 +961,58 @@ def cine_sheet(path, times=None, size=(320, 180)):
             sheet(pool.map(cine_job, js), 6).save(out)
 
 
-BUDDHA_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1, "g": 90},
-                 "walk 180": {"move": 1, "g": 180}, "walk 270": {"move": 1, "g": 270},
-                 "palm wind-up": {"wind": 1}, "palm push": {"push": 1}, "clap open": {"open": 1, "both": 1},
-                 "clap": {"clap": 1, "both": 1}, "press lift": {"lift": 1, "both": 1},
-                 "press": {"press": 1, "both": 1}, "jump": {"air": 1}}
+WALK = {"bones": {"rightArm": {"rotation": ["-v.tcos0", 0, 0]}, "leftArm": {"rotation": ["v.tcos0", 0, 0]},
+                  "rightLeg": {"rotation": ["v.tcos0 * 1.4", 0, 0]}, "leftLeg": {"rotation": ["v.tcos0 * -1.4", 0, 0]}}}
+GIANT_POSES = {"palm": "great_palm", "clap": "great_clap", "press": "great_seal", "rise": "great_pray"}
 
 
-def buddha_env(state):
-    env = {f"_v_{k}": 0.0 for k in GD.VARS}
-    env["_lt"] = 1.3
-    env.update({f"_v_{k}": float(v) for k, v in BUDDHA_STATES[state].items()})
-    busy = max(env["_v_both"], 0.0)
-    env["_v_calm"] = 1 - min(1, busy + env["_v_wind"] + env["_v_push"])
-    env["_v_lcalm"] = 1 - busy
-    return env
+def giant_anims(kind, t):
+    anims = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    env = {"_v_gliding_speed_value": 1.0, "_q_modified_move_speed": 0.0, "_q_modified_distance_moved": 0.0, "_lt": 1.3}
+    if kind == "walk":
+        env.update(_q_modified_move_speed=0.6, _q_modified_distance_moved=t / (38.17 / 3))
+    env["_v_tcos0"] = math.cos(math.radians(env["_q_modified_distance_moved"] * 38.17)) * env["_q_modified_move_speed"] * 57.3
+    out = [(WALK, 0)]
+    out.append((anims["animation.truepiece.player.great_rise"], t) if kind == "rise" else
+               (anims["animation.truepiece.player.great"], 0))
+    if kind in GIANT_POSES:
+        out.append((anims[f"animation.truepiece.player.{GIANT_POSES[kind]}"], t))
+    return out, env
 
 
-def buddha_eye(eye, pitch=-12, yaw=0):
-    s = GD.SEAT
-    pos = (s[0], s[1] + eye, -s[2])
-    p, y = math.radians(pitch), math.radians(yaw)
-    return pos, (pos[0] - math.sin(y) * math.cos(p) * 10, pos[1] + math.sin(p) * 10, pos[2] - math.cos(y) * math.cos(p) * 10)
-
-
-def buddha_job(job):
-    label, state, cam, size = job
-    m = CP.load_geo(RP / "models/entity/great_buddha.geo.json", RP / "textures/entity/truepiece/great_buddha.png")
-    anim = {"bones": eval_bones(GD.giant_bones(), buddha_env(state))}
-    fs = zfaces(m, bound_xforms(m, anim, 0), place((0, 0, 0), GD.SCALE))
+def giant_job(job):
+    label, kind, t, cam, size = job
+    body = rider_model(SKIN_REF)
+    anims, env = giant_anims(kind, t)
+    xf = bound_xforms(body, anims, 0, None, env)
+    pl = place()
+    fs = zfaces(body, xf, pl)
+    for g in gear_models("great"):
+        g.scale = body.scale
+        fs += zfaces(g, bound_xforms(g, anims, 0, xf, env), pl)
     if label.startswith("next to"):
-        body = rider_model(SKIN_REF)
-        fs += zfaces(body, bound_xforms(body, None, 0), place((3.6, 0, -1.2)))
-    fov = 70 if label.startswith("rider") else 50
-    c = CP.Camera(cam[0], cam[1], size[0], size[1], fov)
-    return zrender(c, fs, clip=label.startswith("rider")), label
+        fs += zfaces(body, bound_xforms(body, None, 0), place((3.2, 0, -1.0)))
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
+    return zrender(c, fs), label
 
 
 def buddha_sheet(path):
-    side = ((-16.0, 4.4, 0.8), (0, 3.6, 0.2))
-    front = ((-7.0, 4.8, -13.0), (0, 3.8, 0))
-    jobs = [("front 3/4, idle", "idle", front), ("front", "idle", ((0.0, 4.2, -14.0), (0, 3.8, 0))),
-            ("side, idle", "idle", side), ("back 3/4", "idle", ((9.0, 6.0, 10.5), (0, 3.8, 0))),
-            ("face", "idle", ((-1.6, 5.6, -6.4), (0, 5.2, -1.4))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
-            ("walk 270", "walk 270", front), ("palm wind-up", "palm wind-up", front), ("palm push", "palm push", front),
-            ("palm push, side", "palm push", side), ("clap open", "clap open", front), ("clap", "clap", front),
-            ("press lift", "press lift", side), ("press", "press", side), ("press, front", "press", front),
-            ("jump", "jump", side), ("next to a player", "idle", ((-3.0, 3.0, -14.0), (1.2, 3.4, 0))),
-            ("from above", "idle", ((2.0, 14.0, -6.0), (0, 3.0, 0))), ("back", "idle", ((0.0, 5.0, 14.0), (0, 4.0, 0)))]
-    rider = []
-    for state in ("idle", "walk 90", "palm wind-up", "palm push", "clap open", "clap", "press lift", "press", "jump"):
-        for eye in (1.0, 1.15, 1.4):
-            rider.append((f"rider +{eye}, {state}", state, buddha_eye(eye)))
-    for eye in (1.0, 1.4):
-        rider += [(f"rider +{eye}, look down", "idle", buddha_eye(eye, -60)), (f"rider +{eye}, look up", "idle", buddha_eye(eye, 45)),
-                  (f"rider +{eye}, look left", "idle", buddha_eye(eye, -10, 75)),
-                  (f"rider +{eye}, look right", "idle", buddha_eye(eye, -10, -75))]
+    front = ((0.0, 4.0, -15.0), (0, 3.4, 0))
+    three = ((-8.0, 4.6, -12.5), (0, 3.4, 0))
+    side = ((-15.0, 4.0, 0.6), (0, 3.4, 0.2))
+    jobs = [("front", "idle", 0, front), ("front 3/4", "idle", 0, three), ("side", "idle", 0, side),
+            ("back", "idle", 0, ((0.0, 5.0, 15.0), (0, 3.6, 0))), ("back 3/4", "idle", 0, ((8.5, 5.5, 11.5), (0, 3.6, 0))),
+            ("face", "idle", 0, ((-1.2, 5.0, -6.0), (0, 4.8, -1.0))), ("from above", "idle", 0, ((2.0, 13.0, -6.0), (0, 3.0, 0))),
+            ("next to a player", "idle", 0, ((-2.0, 3.2, -14.0), (1.2, 3.0, 0))),
+            ("rise 0.2 s", "rise", 0.2, three), ("rise 0.5 s", "rise", 0.5, three), ("rise 0.9 s", "rise", 0.9, three),
+            ("rise 1.5 s", "rise", 1.5, three), ("walk 0", "walk", 0, side), ("walk 90", "walk", 90, side),
+            ("walk 180", "walk", 180, three), ("walk 270", "walk", 270, front),
+            ("palm wind-up", "palm", 0.18, three), ("palm push", "palm", 0.35, three), ("palm, side", "palm", 0.35, side),
+            ("clap open", "clap", 0.3, front), ("clap", "clap", 0.5, three), ("press lift", "press", 0.38, side),
+            ("press", "press", 0.6, side), ("press, front", "press", 0.6, front)]
     with Pool(min(4, cpu_count())) as pool:
-        frames = pool.map(buddha_job, [j + ((320, 300),) for j in jobs])
-        fp = pool.map(buddha_job, [j + ((240, 180),) for j in rider])
+        frames = pool.map(giant_job, [j + ((320, 300),) for j in jobs])
     sheet(frames, 4).save(path)
-    sheet(fp, 6).save(str(path).replace(".png", "_fp.png"))
 
 
 def dai_fx_job(job):

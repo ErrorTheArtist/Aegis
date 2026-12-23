@@ -258,7 +258,10 @@ p._equip.Feet = undefined;
 for (let i = 0; i < 36; i++) if ([helmet, boots].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
 await tick(110);
 
-const giants = () => live("truepiece:great_buddha");
+const GIANT = "truepiece_giant";
+const giantPlays = (e, name, from = 0) => H.played.slice(from).filter(([id, n, , k]) => id === e.id && k === GIANT &&
+  n === `animation.truepiece.player.${name}`);
+const rides = () => live("truepiece:great_buddha").length;
 F.setLevel(p, 80);
 await tick(2);
 check("Great Buddha unlocks at mastery 70", slotOf(p, "dai_great") >= 0, items(p));
@@ -270,55 +273,79 @@ clear(cow);
 setBlock(BX, 67, 0, "minecraft:stone");
 check("the Great Buddha needs head room", F.cast(p, "dai_great") === false && /no room for the Great Buddha/.test(lastBar(p)), lastBar(p));
 H.blocks.clear();
-H.noRoom = true;
-check("a failed mount is handled", F.cast(p, "dai_great") === false && giants().length === 0 && !p.getEffect("invisibility"));
-H.noRoom = false;
 check("a refusal costs no cooldown", F.cooldownLeft(p, "dai_great") === 0);
 
 const plate = new ItemStack("minecraft:iron_chestplate", 1);
+const greaves2 = new ItemStack("minecraft:iron_leggings", 1);
 p._equip.Chest = plate;
+p._equip.Legs = greaves2;
 const t0 = system.currentTick;
 s0 = H.sounds.length;
 f0 = H.particles.length;
+let a0 = H.played.length;
 check("Great Buddha starts", F.cast(p, "dai_great") && F.formOf(p) === "great");
-const m = giants()[0];
-check("you rise as a towering Buddha", !!m && p._ridingOn === m && m.getDynamicProperty("tp:owner") === p.id);
-check("it grows from small", m._eprops["truepiece:grow"] < 0.5, m._eprops);
-check("your own body is hidden", !!p.getEffect("invisibility") && !p._equip.Chest && p._inv._s.includes(plate));
+check("you are transformed, not mounted", !p._ridingOn && rides() === 0 && !p.getEffect("invisibility"));
+check("you wear the Great Buddha's head and body", p._equip.Head?.typeId === "truepiece:daibutsu_head" &&
+  p._equip.Chest?.typeId === "truepiece:daibutsu_great" && !p._equip.Legs && !p._equip.Feet,
+  [p._equip.Head?.typeId, p._equip.Chest?.typeId, p._equip.Legs?.typeId]);
+check("your armour is kept", p._inv._s.includes(plate) && p._inv._s.includes(greaves2));
+check("Resistance III and Strength II", p.getEffect("resistance")?.amplifier === 2 && p.getEffect("strength")?.amplifier === 1);
 check("its skills take the base skills' slots",
   slotOf(p, "great_palm") === base.palm && slotOf(p, "great_clap") === base.clap && slotOf(p, "great_press") === base.drop, items(p));
 check("Golden Buddha is hidden while you're giant", slotOf(p, "dai_golden") < 0 && slotOf(p, "dai_great") >= 0, items(p));
-await tick(24);
-check("it claps as it rises", m._eprops["truepiece:act"] === 2);
-await tick(14);
-check("and stands at full height", m._eprops["truepiece:grow"] === 1 && m._eprops["truepiece:act"] === 0, m._eprops);
+check("you don't grow before the body is on", giantPlays(p, "great_rise", a0).length === 0);
+await tick(3);
+const rose = giantPlays(p, "great_rise", a0);
+check("then you grow into a giant", rose.length === 1 && rose[0][4] === undefined, rose);
+check("the giant stops by itself once the body comes off",
+  rose[0][5] === "!q.is_item_name_any('slot.armor.chest', 0, 'truepiece:daibutsu_great')", rose[0]);
+check("praying as you rise", plays(p, "great_pray") === 1 && ctl(p, "great_pray") === "truepiece_form");
+await tick(32);
 check("a bell tolls", heard("block.bell.hit", s0) >= 1);
+check("a golden ring spreads at full height", fxSince("truepiece:goldring", f0).length >= 2);
 check("a countdown shows the time left", p._bars.some((b) => /Great Buddha §7· \d+s/.test(b)), p._bars.slice(-3));
+check("players who saw you rise aren't sent it again", giantPlays(p, "great", a0).length === 0);
+const late = mkPlayer("Garp", at(30, 30));
+await join(late);
+a0 = H.played.length;
+await tick(12);
+const shown = giantPlays(p, "great", a0);
+check("a player who comes near sees you as a giant", shown.length === 1 && shown[0][4]?.length === 1 && shown[0][4][0] === "Garp", shown);
+await tick(12);
+check("only once", giantPlays(p, "great", a0).length === 1);
+late._loc = at(400, 0);
+await tick(12);
+late._loc = at(20, 0);
+a0 = H.played.length;
+await tick(12);
+check("and again when they come back", giantPlays(p, "great", a0).length === 1 && giantPlays(p, "great", a0)[0][4][0] === "Garp");
+late._loc = at(600, 0);
 
 pow = F.power(p);
 check("the Great Buddha is strong", near(pow, 1.79 * 1.6), pow);
-home(m, { ...ORIGIN });
+home(p, { ...ORIGIN });
 front = still("minecraft:iron_golem", at(0, 12));
 back = still("minecraft:iron_golem", at(0, -8));
 f0 = H.particles.length;
 let c0 = H.cmds.length;
-check("Great Palm casts", F.cast(p, "great_palm") && m._eprops["truepiece:act"] === 1);
+check("Great Palm casts", F.cast(p, "great_palm") && plays(p, "great_palm") === 1 && ctl(p, "great_palm") === "truepiece_form");
 await tick(4);
 check("the palm is still drawing back", hitsOn(front, p).length === 0);
 await tick(4);
 check("the giant palm flattens what is ahead", hitsOn(front, p).length === 1 && near(hitsOn(front, p)[0].amount, 18 * pow), front._dmg);
 check("hitting it only once", front._kb.length === 1, front._kb);
 check("not what is behind", hitsOn(back, p).length === 0);
-check("the rider feels it", shook(p, c0));
+check("the shockwave starts at the giant's chest", fxSince("truepiece:goldshock", f0).some((x) => x.l.y > ORIGIN.y + 3),
+  fxSince("truepiece:goldshock", f0).map((x) => x.l));
+check("you feel it", shook(p, c0));
 check("Great Palm recharges in 8s", p._cds.truepiece_great_palm?.ticks === 160);
-await tick(10);
-check("the arm comes back", m._eprops["truepiece:act"] === 0);
 clear(front, back);
+await tick(10);
 
 golems = around(12);
 distant = still("minecraft:iron_golem", at(0, -17));
-check("Heavenly Clap casts", F.cast(p, "great_clap") && m._eprops["truepiece:act"] === 2);
-await tick(6);
+check("Heavenly Clap casts", F.cast(p, "great_clap") && plays(p, "great_clap") === 1);
+await tick(7);
 check("the hands are still apart", golems.every((g) => g._dmg.length === 0));
 await tick(4);
 check("the clap launches every foe within 14 blocks", golems.every((g) => hitsOn(g, p).length === 1 && near(hitsOn(g, p)[0].amount, 14 * pow) &&
@@ -328,12 +355,12 @@ check("Heavenly Clap recharges in 12s", p._cds.truepiece_great_clap?.ticks === 2
 clear(...golems, distant);
 await tick(20);
 
-home(m, { ...ORIGIN });
+home(p, { ...ORIGIN });
 const near1 = still("minecraft:iron_golem", at(0, 6));
 const mid1 = still("minecraft:iron_golem", at(0, 12));
 const far1 = still("minecraft:iron_golem", at(0, 18));
 const out1 = still("minecraft:iron_golem", at(0, 24));
-check("Great Seal casts", F.cast(p, "great_press") && m._eprops["truepiece:act"] === 3);
+check("Great Seal casts", F.cast(p, "great_press") && plays(p, "great_seal") === 1);
 await tick(12);
 check("the first ring catches what is close", hitsOn(near1, p).length === 1 && hitsOn(mid1, p).length === 0, [near1._dmg, mid1._dmg]);
 await tick(10);
@@ -347,34 +374,51 @@ check("Great Seal recharges in 14s", p._cds.truepiece_great_press?.ticks === 280
 clear(near1, mid1, far1, out1);
 await tick(10);
 
-const biter = still("minecraft:zombie", { x: ORIGIN.x + 2, y: 64, z: ORIGIN.z + 1 });
-p._lastHurt = -99;
-const before2 = hp(p);
-const took = m.applyDamage(10, { cause: "entityAttack", damagingEntity: biter });
-await tick(2);
-check("the Buddha itself takes no damage", !took && m._hp === 800, m._hp);
-check("you take only half of it", near(before2 - hp(p), 5, 0.01), [before2, hp(p)]);
-clear(biter);
-p._hp = p._max;
+s0 = H.sounds.length;
+p._vel = { x: 0.2, y: 0, z: 0 };
+p._ground = true;
+p._physics = false;
+await tick(20);
+check("the ground shakes under your steps", heard("mob.ravager.step", s0) >= 1);
+p._vel = { x: 0, y: 0, z: 0 };
+p._physics = true;
+home(p, { ...ORIGIN });
+p._equip.Legs = greaves2;
+for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === greaves2) p._inv.setItem(i, undefined);
+await tick(40);
+check("armour won't fit the Great Buddha", !p._equip.Legs && p._inv._s.includes(greaves2) && /fit the Great Buddha/.test(p._bars.join("|")));
 
 check("still the Great Buddha before the time runs out", F.formOf(p) === "great" && system.currentTick - t0 < 1180);
+a0 = H.played.length;
 for (let i = 0; i < 1300 && F.formOf(p) === "great"; i++) await tick(1);
 const lasted = system.currentTick - t0;
 check("the Great Buddha lasts 60 seconds", F.formOf(p) === "" && lasted >= 1200 && lasted <= 1212, lasted);
-check("the giant is gone", !m._valid && giants().length === 0 && !p._ridingOn);
-check("you are yourself again", !p.getEffect("invisibility") && p._equip.Chest === plate);
+check("you shrink back to your own size", giantPlays(p, "clear", a0).length === 1);
+check("you are yourself again", p._equip.Chest === plate && p._equip.Legs === greaves2 && !p._equip.Head &&
+  !p._inv._s.some((s) => s && /daibutsu_/.test(s.typeId)), [p._equip.Chest?.typeId, items(p)]);
+check("the giant's buffs go", !p.getEffect("resistance") && !p.getEffect("strength"));
 check("it leaves you exhausted", p.getEffect("weakness")?.amplifier === 1 && p.getEffect("slowness")?.amplifier === 1);
 check("and says so", /The Great Buddha fades/.test(p._bars.join("|")));
 check("leaving starts a 60s cooldown", p._cds.truepiece_dai_great?.ticks === 1200, p._cds.truepiece_dai_great);
-await tick(30);
-check("you land safely", p._ground && hp(p) === p._max, [p._loc, hp(p)]);
 p._equip.Chest = undefined;
-for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === plate) p._inv.setItem(i, undefined);
+p._equip.Legs = undefined;
+for (let i = 0; i < 36; i++) if ([plate, greaves2].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
+
+F.resetCooldowns(p);
+p._effects = {};
+check("Great Buddha again", F.cast(p, "dai_great") && F.formOf(p) === "great");
+await tick(12);
+const horse = spawn("minecraft:cow", { ...ORIGIN });
+p._ridingOn = horse;
+await tick(12);
+check("riding something ends it", F.formOf(p) === "" && p.getEffect("weakness")?.amplifier === 1, F.formOf(p));
+p._ridingOn = undefined;
+clear(horse);
 
 C.setSetting("buddha_time", 15);
 F.resetCooldowns(p);
 p._effects = {};
-check("Great Buddha again", F.cast(p, "dai_great") && giants().length === 1);
+check("Great Buddha once again", F.cast(p, "dai_great") && F.formOf(p) === "great");
 const t1 = system.currentTick;
 for (let i = 0; i < 400 && F.formOf(p) === "great"; i++) await tick(1);
 check("the time limit follows the setting", F.formOf(p) === "" && system.currentTick - t1 <= 312 && system.currentTick - t1 >= 300, system.currentTick - t1);
@@ -383,14 +427,15 @@ C.setSetting("buddha_time", 60);
 F.resetCooldowns(p);
 p._effects = {};
 await tick(2);
-check("Great Buddha once more", F.cast(p, "dai_great") && giants().length === 1);
+check("Great Buddha once more", F.cast(p, "dai_great") && F.formOf(p) === "great");
 await tick(5);
 await kill(p);
 await tick(2);
-check("dying ends the form", F.formOf(p) === "" && giants().length === 0);
+check("dying ends the form", F.formOf(p) === "");
 await respawn(p);
 await tick(5);
-check("you come back as yourself", !p.getEffect("invisibility") && !p._ridingOn && F.fruitOf(p) === "daibutsu");
+check("you come back as yourself", p._equip.Chest?.typeId !== "truepiece:daibutsu_great" && !p._ridingOn && rides() === 0 &&
+  F.fruitOf(p) === "daibutsu");
 
 F.resetCooldowns(p);
 home(p, { ...ORIGIN });
@@ -401,7 +446,7 @@ check("dying ends the golden form too", F.formOf(p) === "");
 await respawn(p);
 await tick(5);
 check("and the robe is gone", p._equip.Head?.typeId !== "truepiece:daibutsu_head" && p._equip.Chest?.typeId !== "truepiece:daibutsu_body");
-check("no form pieces are left in the inventory", !p._inv._s.some((s) => s && /daibutsu_(head|body)/.test(s.typeId)), items(p));
+check("no form pieces are left in the inventory", !p._inv._s.some((s) => s && /daibutsu_/.test(s.typeId)), items(p));
 check("no effect models are left behind", live("truepiece:shockwave").length === 0 && live("truepiece:lotus").length === 0);
 
 done();

@@ -663,6 +663,63 @@ def daibutsu_animations():
     return {f"animation.truepiece.player.{k}": build(keys, ln, tr, loop=lp, solid=True) for k, (keys, ln, tr, lp) in sets.items()}
 
 
+GIANT = 3.0
+GIANT_HEAD = 0.85
+GIANT_ARM = 17
+GIANT_LEG = 8
+GIANT_REACH = (-16, -9)
+GIANT_RISE = 1.5
+GIANT_BLEND = "(v.is_first_person || (v.is_paperdoll ?? 0.0)) ? 0.0 : 1.0"
+SLOW = f"math.cos(q.modified_distance_moved * {38.17 / GIANT:.3f}) * q.modified_move_speed / v.gliding_speed_value * 57.3"
+
+
+def giant_bones(k):
+    def f(x):
+        return x if k == "1" else f"({x}) * {k}"
+    s, h = f"1 + {GIANT - 1:g} * {k}", f"1 - {1 - GIANT_HEAD:g} * {k}"
+    return {"root": {"scale": [s, s, s]}, "head": {"scale": [h, h, h]},
+            "rightArm": {"rotation": [f(f"{GIANT_REACH[0]} + v.tcos0 - 0.5 * {SLOW}"), 0, f(str(GIANT_ARM))]},
+            "leftArm": {"rotation": [f(f"{GIANT_REACH[1]} + 0.5 * {SLOW} - v.tcos0"), 0, f(str(-GIANT_ARM))]},
+            "rightLeg": {"rotation": [f(f"1.4 * {SLOW} - 1.4 * v.tcos0"), 0, f(str(GIANT_LEG))]},
+            "leftLeg": {"rotation": [f(f"1.4 * v.tcos0 - 1.4 * {SLOW}"), 0, f(str(-GIANT_LEG))]}}
+
+
+GIANT_TEMPO = 1.5
+GIANT_BASE = {"rightArm": (GIANT_REACH[0], GIANT_ARM), "leftArm": (GIANT_REACH[1], -GIANT_ARM), "rightLeg": (0, GIANT_LEG),
+              "leftLeg": (0, -GIANT_LEG)}
+GREAT_SEAL_KEYS = [(0.0, "lin", {}), (0.1, "io", {**CROUCH, "rightArm": (20, 0, -8), "leftArm": (20, 0, 8)}),
+                   (0.22, "out", RISE), (0.27, "lin", RISE), (0.34, "in", SLAM), (0.6, "lin", SLAM), (0.9, "io", {})]
+
+
+def giant_pose(pose):
+    out = dict(pose)
+    for bone, (bx, bz) in GIANT_BASE.items():
+        if bone in out:
+            x, y, z = out[bone]
+            out[bone] = (x - bx, y, z - bz)
+    if "drop" in out:
+        out["drop"] = out["drop"] * GIANT
+    return out
+
+
+def giant_keys(keys, tempo=GIANT_TEMPO):
+    return [(round(t * tempo, 3), ease, giant_pose(p)) for t, ease, p in keys]
+
+
+def giant_animations():
+    k = f"(1 - math.pow(1 - math.min(q.anim_time / {GIANT_RISE}, 1), 3))"
+    poses = {"great_pray": (giant_keys(GOLDEN_KEYS, 1.0), 1.65, GOLDEN_TREMBLE),
+             "great_palm": (giant_keys(DAI_PALM_KEYS), round(0.7 * GIANT_TEMPO, 3), None),
+             "great_clap": (giant_keys(DAI_CLAP_KEYS), round(0.8 * GIANT_TEMPO, 3), None),
+             "great_seal": (giant_keys(GREAT_SEAL_KEYS), round(0.9 * GIANT_TEMPO, 3), None)}
+    out = {f"animation.truepiece.player.{name}": build(keys, ln, tr, blend=GIANT_BLEND) for name, (keys, ln, tr) in poses.items()}
+    out["animation.truepiece.player.great_rise"] = {"loop": "hold_on_last_frame", "animation_length": GIANT_RISE,
+                                                    "blend_weight": GIANT_BLEND, "bones": giant_bones(k)}
+    out["animation.truepiece.player.great"] = {"loop": True, "animation_length": 2.0, "blend_weight": GIANT_BLEND,
+                                               "bones": giant_bones("1")}
+    return out
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
@@ -673,6 +730,7 @@ def main():
         "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8),
         **nika_animations(),
         **daibutsu_animations(),
+        **giant_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),

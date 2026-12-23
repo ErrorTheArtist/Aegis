@@ -18,11 +18,15 @@
         "controller.render.armor"
       ],
       "animations": {
+        "fp": "animation.truepiece.buddha.body_fp",
         "sway": "animation.truepiece.buddha.body"
       },
       "scripts": {
         "animate": [
-          "sway"
+          "sway",
+          {
+            "fp": "c.is_first_person"
+          }
         ]
       }
     }

@@ -1,4 +1,4 @@
-import { H, boot, check, dismount, done, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, use, hp } from "./harness.mjs";
+import { H, boot, check, done, items, join, kill, lastBar, look, mkPlayer, msgs, press, respawn, setBlock, slotOf, spawn, steer, tick, use, hp } from "./harness.mjs";
 import { ItemStack, ItemLockMode } from "@minecraft/server";
 
 await boot();
@@ -120,38 +120,135 @@ check("the sea ends a form", F.formOf(p) === "");
 p._water = false;
 H.blocks.clear();
 
+const GIANT = "truepiece_giant";
+const STOP = "!q.is_item_name_any('slot.armor.chest', 0, 'truepiece:seiryu_dragon_body')";
+const giantPlays = (e, name, from = 0) => H.played.slice(from).filter(([id, n, , k]) => id === e.id && k === GIANT &&
+  n === `animation.truepiece.player.${name}`);
+const head = (e) => e._equip.Head?.typeId;
+const roaring = (e) => head(e) === "truepiece:seiryu_dragon_roar";
+const calm = (e) => head(e) === "truepiece:seiryu_dragon_head";
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+const HOVER = 64 + 4.5;
+
 const d = mkPlayer("Yamato", { x: 100.5, y: 64, z: 0.5 });
 look(d, { x: 0, y: 0, z: 1 });
 F.grantFruit(d, "seiryu");
 F.setLevel(d, 80);
 await tick(2);
+const cap = new ItemStack("minecraft:golden_helmet", 1);
+const shirt = new ItemStack("minecraft:leather_chestplate", 1);
+d._equip.Head = cap;
+d._equip.Chest = shirt;
+let a0 = H.played.length;
+const f0 = H.particles.length;
 check("Dragon Form starts", F.cast(d, "seiryu_dragon") && F.formOf(d) === "dragon");
-const dragon = H.entities.find((e) => e._valid && e.typeId === "truepiece:seiryu");
-check("a dragon appears and you ride it", !!dragon && d._ridingOn === dragon);
-check("the dragon knows its owner", dragon.getDynamicProperty("tp:owner") === d.id);
-check("the dragon starts small with its jaws open", dragon._eprops["truepiece:grow"] < 0.5 && dragon._eprops["truepiece:breath"] === true, dragon._eprops);
-check("a great storm rises with it", H.particles.some((x) => x.id === "truepiece:storm" && x.v["variable.radius"] === 6));
-await tick(40);
-check("the dragon grows to full size", dragon._eprops["truepiece:grow"] === 1, dragon._eprops["truepiece:grow"]);
-check("its jaws close after the roar", dragon._eprops["truepiece:breath"] === false);
-check("the dragon's roar shakes the rider", H.cmds.some(([id, c]) => id === d.id && /^camerashake add @s/.test(c)));
-check("dragon speed follows mastery and the setting", Math.abs(dragon._comps.flying.value - 0.07 * 1.08) < 1e-9, dragon._comps.flying.value);
+check("you become the dragon instead of riding one", !d._ridingOn && !H.defs["truepiece:seiryu"] &&
+  !H.entities.some((e) => e._valid && e.typeId === "truepiece:seiryu"));
+check("you wear the dragon, jaws open as it roars", roaring(d) && d._equip.Chest?.typeId === "truepiece:seiryu_dragon_body" &&
+  !d._equip.Legs && !d._equip.Feet, [head(d), d._equip.Chest?.typeId]);
+check("your own armour is kept", d._inv._s.includes(cap) && d._inv._s.includes(shirt));
+const rose = giantPlays(d, "dragon_rise", a0);
+check("you grow into the dragon at once", rose.length === 1 && rose[0][5] === "0" && rose[0][4] === undefined, rose);
+check("a great storm rises with you", H.particles.slice(f0).some((x) => x.id === "truepiece:storm" && x.v["variable.radius"] === 6));
+check("scales: Resistance II, Fire Resistance and Slow Falling", d.getEffect("resistance")?.amplifier === 1 &&
+  !!d.getEffect("fire_resistance") && !!d.getEffect("slow_falling"));
 check("dragon skills replace the base ones",
   slotOf(d, "dragon_bolo") >= 0 && slotOf(d, "dragon_rajin") >= 0 && slotOf(d, "dragon_twister") >= 0 && slotOf(d, "seiryu_bolo") < 0, items(d));
 check("the hybrid toggle is hidden in dragon form", slotOf(d, "seiryu_hybrid") < 0 && F.cast(d, "seiryu_hybrid") === false);
+await tick(31);
+check("the dragon lifts you to its flying height", near(d._loc.y, HOVER, 1.2), d._loc.y);
+const stance = giantPlays(d, "dragon", a0);
+check("then holds its stance until the body comes off", stance.length === 1 && stance[0][5] === STOP, stance);
+check("the roar shakes the camera", H.cmds.some(([id, c]) => id === d.id && /^camerashake add @s/.test(c)));
+await tick(6);
+check("the jaws close after the roar", calm(d), head(d));
+await tick(80);
+check("and it hovers there", near(d._loc.y, HOVER, 0.25), d._loc.y);
 
-dragon.teleport({ x: 100.5, y: 80, z: 0.5 });
+const speed = 0.75 * 1.08;
+let z0 = d._loc.z;
+steer(d, 1, 0);
+await tick(30);
+check("flying forward where you look", d._loc.z - z0 > speed * 20, d._loc.z - z0);
+check("at the dragon's speed", near(d.getVelocity().z, speed, 0.02), d.getVelocity());
+check("level flight keeps its height", near(d._loc.y, HOVER, 0.3), d._loc.y);
+steer(d, 0, 1);
+const x0 = d._loc.x;
+await tick(20);
+check("strafing to the left", d._loc.x - x0 > 4, d._loc.x - x0);
+steer(d, 0, 0);
+await tick(30);
+check("letting go glides to a stop", Math.hypot(d.getVelocity().x, d.getVelocity().z) < 0.05, d.getVelocity());
+await press(d, "Jump");
+let y0 = d._loc.y;
+await tick(20);
+check("jump climbs", d._loc.y - y0 > 8, d._loc.y - y0);
+await press(d, "Jump", "Released");
+await tick(15);
+const y1 = d._loc.y;
+await tick(40);
+check("letting go holds the new height", near(d._loc.y, y1, 0.3) && d._loc.y > HOVER + 8, [y1, d._loc.y]);
+look(d, { x: 0, y: -0.7, z: 0.7 });
+steer(d, 1, 0);
+await tick(60);
+check("diving where you look stops at the flying height", near(d._loc.y, HOVER, 0.6), d._loc.y);
+steer(d, 0, 0);
+look(d, { x: 0, y: 0, z: 1 });
+d.isSneaking = true;
+await tick(40);
+check("sneaking dips lower", near(d._loc.y, 64 + 3.4, 0.5), d._loc.y);
+d.isSneaking = false;
+await tick(80);
+check("and the dragon rises back up", near(d._loc.y, HOVER, 0.4), d._loc.y);
+const cx = Math.floor(d._loc.x);
+const cz = Math.floor(d._loc.z);
+for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) setBlock(x, 72, z, "minecraft:stone");
+await press(d, "Jump");
+await tick(30);
+check("a ceiling stops the climb", d._loc.y + 1.8 < 72, d._loc.y);
+await press(d, "Jump", "Released");
+H.blocks.clear();
+await tick(60);
+for (let x = cx - 2; x <= cx + 2; x++) for (let z = cz - 2; z <= cz + 2; z++) {
+  setBlock(x, 64, z, "minecraft:water");
+  setBlock(x, 65, z, "minecraft:water");
+}
+await tick(60);
+check("it flies over water without touching it", F.formOf(d) === "dragon" && near(d._loc.y, 66 + 4.5, 0.6), d._loc.y);
+H.blocks.clear();
+await tick(60);
+
+const late = mkPlayer("Kaido", { x: d._loc.x + 30, y: 64, z: d._loc.z });
+await join(late);
+a0 = H.played.length;
+await tick(12);
+const resent = giantPlays(d, "dragon", a0);
+check("players who arrive later see the dragon too", resent.length === 1 && resent[0][4]?.join() === "Kaido" && resent[0][5] === STOP, resent);
+late.remove();
+
+const fallHp0 = hp(d);
+d._lastHurt = -99;
+d.applyDamage(8, { cause: "fall" });
 await tick(1);
-check("you fly with the dragon", d._loc.y > 80, d._loc.y);
+check("falls can't hurt the dragon", hp(d) === fallHp0);
+
 look(d, { x: 0, y: -0.3, z: 1 });
-const target = spawn("minecraft:iron_golem", { x: 100.5, y: 72, z: 31.7 });
+const v = d.getViewDirection();
+const vl = Math.hypot(v.x, v.y, v.z);
+const sp0 = Math.atan2(0.3, 1) * 0.55;
+const mouth = { x: d._loc.x, y: d._loc.y + 1.406 - Math.sin(sp0) * 5.2 - Math.cos(sp0) * 2, z: d._loc.z + Math.cos(sp0) * 5.2 - Math.sin(sp0) * 2 };
+const tgt = { x: mouth.x + (v.x / vl) * 12, y: mouth.y + (v.y / vl) * 12 - 1, z: mouth.z + (v.z / vl) * 12 };
+const target = spawn("minecraft:iron_golem", tgt);
 target._physics = false;
+const f1 = H.particles.length;
 check("Full Power Bolo Breath casts", F.cast(d, "dragon_bolo"));
 await tick(1);
-check("the dragon opens its jaws", dragon._eprops["truepiece:breath"] === true);
+check("the dragon opens its jaws", roaring(d), head(d));
+const beam = H.particles.slice(f1).find((x) => x.id === "truepiece:beam");
+check("the beam pours from the dragon's mouth", !!beam && Math.hypot(beam.l.x - mouth.x, beam.l.y - mouth.y, beam.l.z - mouth.z) < 0.6, [beam?.l, mouth]);
 await tick(45);
 check("the beam reaches far", target._dmg.length >= 2, target._dmg.length);
-check("the jaws close again", dragon._eprops["truepiece:breath"] === false);
+check("the jaws close again", calm(d), head(d));
 target._valid && target.remove();
 
 look(d, { x: 0, y: 0, z: 1 });
@@ -161,55 +258,42 @@ const big = H.entities.filter((e) => e._valid && e.typeId === "truepiece:kaifu")
 check("five giant blades", big.length === 5 && big.every((e) => e._eprops["truepiece:size"] === 2.2));
 await tick(40);
 
-const under = spawn("minecraft:iron_golem", { x: 100.5, y: 73, z: 0.5 });
+const under = spawn("minecraft:iron_golem", { x: d._loc.x, y: 64, z: d._loc.z });
 under._physics = false;
 check("Dragon Twister casts", F.cast(d, "dragon_twister"));
 await tick(2);
 const storm = H.entities.find((e) => e._valid && e.typeId === "truepiece:tatsumaki");
-check("a storm swirls under the dragon", !!storm && Math.abs(storm._loc.y - 73) < 0.01, storm?._loc);
-dragon.teleport({ x: 104.5, y: 80, z: 0.5 });
-await tick(2);
-check("the storm follows the dragon", Math.abs(storm._loc.x - 104.5) < 0.01);
+check("a storm swirls under the dragon", !!storm && near(storm._loc.y, d._loc.y - 6, 0.7), [storm?._loc, d._loc]);
+steer(d, 1, 0);
+await tick(20);
+steer(d, 0, 0);
+check("the storm follows the dragon", near(storm._loc.z, d._loc.z, 1.5), [storm._loc.z, d._loc.z]);
 await tick(30);
-check("the storm hurts", under._dmg.length >= 2);
+check("the storm hurts", under._dmg.length >= 2, under._dmg.length);
 under._valid && under.remove();
+await tick(60);
 
-const zombie = spawn("minecraft:zombie", { x: 101, y: 80, z: 2 });
-const before = hp(d);
-d._lastHurt = -99;
-const took = dragon.applyDamage(10, { cause: "entityAttack", damagingEntity: zombie });
+check("using the toggle again changes you back", F.cast(d, "seiryu_dragon") && F.formOf(d) === "");
 await tick(2);
-check("the dragon itself takes no damage", !took && dragon._hp === 1000);
-check("the rider takes part of it", Math.abs(before - hp(d) - 6) < 0.01, [before, hp(d)]);
-d._lastHurt = -99;
-const mid = hp(d);
-dragon.applyDamage(10, { cause: "entityAttack", damagingEntity: d });
-await tick(2);
-check("you can't hurt yourself through your dragon", hp(d) === mid);
-dragon.applyDamage(10, { cause: "fall" });
-await tick(2);
-check("other damage doesn't reach you", hp(d) === mid);
-zombie._valid && zombie.remove();
-
-await tick(40);
-check("the sweeper leaves a ridden dragon alone", dragon._valid);
-await dismount(d);
-check("leaving the dragon makes it vanish", !dragon._valid);
-await tick(10);
-check("dismounting ends the form", F.formOf(d) === "");
+check("you are yourself again", d._equip.Head === cap && d._equip.Chest === shirt, [head(d), d._equip.Chest?.typeId]);
+check("the stance is cleared", H.played.slice(-4).some(([id, n, , k]) => id === d.id && k === GIANT && n === "animation.truepiece.player.clear"));
 check("you float down safely", !!d.getEffect("slow_falling"));
 check("dragon skills are put away", slotOf(d, "dragon_bolo") < 0 && slotOf(d, "seiryu_bolo") >= 0, items(d));
 check("leaving starts the dragon cooldown", d._cds.truepiece_seiryu_dragon?.ticks === 400);
 const fallHp = hp(d);
 await tick(300);
 check("no fall damage after the dragon", hp(d) === fallHp && d._ground, [fallHp, hp(d)]);
+check("the floating stops once you land", !d.getEffect("slow_falling") && d.getEffect("resistance") === undefined);
 
-await tick(400);
+await tick(150);
+d._equip.Head = undefined;
+d._equip.Chest = undefined;
+d._inv._s = d._inv._s.map((x) => (x === cap || x === shirt ? undefined : x));
 check("Dragon Form for a long flight", F.cast(d, "seiryu_dragon"));
-const high = H.entities.find((e) => e._valid && e.typeId === "truepiece:seiryu");
-high.teleport({ x: 100.5, y: 150, z: 0.5 });
+await tick(40);
+d.teleport({ x: d._loc.x, y: 150, z: d._loc.z });
 await tick(2);
-await dismount(d);
+F.cast(d, "seiryu_dragon");
 const highHp = hp(d);
 let landedAt = 0;
 for (let i = 0; i < 3000 && !landedAt; i++) {
@@ -217,52 +301,52 @@ for (let i = 0; i < 3000 && !landedAt; i++) {
   if (d._ground) landedAt = i;
 }
 check("even from high up you land safely", landedAt > 0 && hp(d) === highHp && d._loc.y === 64, [landedAt, highHp, hp(d), d._loc.y]);
-await tick(40);
-check("the floating stops once you land", !d.getEffect("slow_falling"));
 
 await tick(400);
 C.setSetting("dragon_time", 30);
 C.setSetting("dragon_speed", 2);
 F.setLevel(d, 100);
 check("Dragon Form again", F.cast(d, "seiryu_dragon"));
-const dragon2 = H.entities.find((e) => e._valid && e.typeId === "truepiece:seiryu");
-check("speed setting and mastery speed up the dragon", Math.abs(dragon2._comps.flying.value - 0.07 * 2 * 1.16) < 1e-9, dragon2._comps.flying.value);
-await tick(300);
+await tick(40);
+steer(d, 1, 0);
+await tick(40);
+steer(d, 0, 0);
+check("the speed setting and mastery speed up the flight", near(d.getVelocity().z, 0.75 * 2 * 1.16, 0.03), d.getVelocity());
+await tick(260);
 check("a countdown is shown", d._bars.some((b) => /Dragon Form §7· \d+s/.test(b)));
 await tick(320);
-check("the time limit ends the form", F.formOf(d) === "" && !dragon2._valid && /fades/.test(d._bars.join("|")));
+check("the time limit ends the form", F.formOf(d) === "" && !head(d) && /fades/.test(d._bars.join("|")));
 C.setSetting("dragon_time", 120);
 C.setSetting("dragon_speed", 1);
 
 await tick(400);
 F.cast(d, "seiryu_dragon");
-const dragon3 = H.entities.find((e) => e._valid && e.typeId === "truepiece:seiryu");
 await join(d);
 await tick(12);
-check("rejoining ends the dragon form", F.formOf(d) === "" && !dragon3._valid);
+check("rejoining ends the dragon form", F.formOf(d) === "" && !head(d) && !d._equip.Chest);
 
-const stray = H.dim().spawnEntity("truepiece:seiryu", { x: 200, y: 70, z: 0 });
-await tick(40);
-check("stray dragons are swept away", !stray._valid);
+await tick(400);
+F.cast(d, "seiryu_dragon");
+await tick(4);
+const cow = spawn("minecraft:cow", { x: d._loc.x, y: 64, z: d._loc.z });
+d._ridingOn = cow;
+await tick(12);
+check("riding something ends the dragon form", F.formOf(d) === "" && !head(d));
+await tick(400);
+check("you can't become a dragon while riding", F.cast(d, "seiryu_dragon") === false && /Dismount first/.test(lastBar(d)));
+d._ridingOn = undefined;
+cow.remove();
+
 const fxLeft = H.dim().spawnEntity("truepiece:kaifu", { x: 200, y: 70, z: 0 });
 await tick(40);
 check("stray effect models are swept away", !fxLeft._valid);
 
-await tick(400);
-const boat = spawn("minecraft:cow", { x: 100.5, y: 64, z: 0.5 });
-d._ridingOn = boat;
-check("you can't become a dragon while riding", F.cast(d, "seiryu_dragon") === false && /Dismount first/.test(lastBar(d)));
-d._ridingOn = undefined;
-H.noRoom = true;
-check("no room for the dragon is handled", F.cast(d, "seiryu_dragon") === false && /no room/.test(lastBar(d)));
-check("and the failed dragon is removed", !H.entities.some((e) => e._valid && e.typeId === "truepiece:seiryu"));
-H.noRoom = false;
-
 await tick(10);
 F.cast(d, "seiryu_dragon");
+await tick(4);
 await kill(d);
 await tick(2);
-check("dying ends the dragon form", F.formOf(d) === "" && !H.entities.some((e) => e._valid && e.typeId === "truepiece:seiryu"));
+check("dying ends the dragon form", F.formOf(d) === "" && !head(d));
 await respawn(d);
 await tick(12);
 check("respawned with base skills", slotOf(d, "seiryu_bolo") >= 0 && slotOf(d, "dragon_bolo") < 0, items(d));

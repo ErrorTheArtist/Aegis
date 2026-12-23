@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:seiryu_dragon_head",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/models/armor/truepiece/seiryu_dragon"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.dragon_head"
+      },
+      "animations": {
+        "fly": "animation.truepiece.dragon.head",
+        "fp": "animation.truepiece.dragon.head_fp",
+        "ui": "animation.truepiece.dragon.head_ui",
+        "near": "animation.truepiece.dragon.head_near"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
+          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 180 * v.spd, 7200);",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
+          "v.hov = 1 - v.fast;"
+        ],
+        "animate": [
+          "fly",
+          {
+            "fp": "c.is_first_person"
+          },
+          {
+            "ui": "q.is_in_ui"
+          },
+          {
+            "near": "q.distance_from_camera < 6"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

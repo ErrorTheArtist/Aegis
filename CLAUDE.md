@@ -509,7 +509,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | File | Makes |
 |---|---|
 | `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, a small renderer (`geo_quads`, `render_quads`) for icons, and the modelling helpers both fruits use (`bx`, `smooth`, `mirror`, `turned`, `fixed_flip`…) |
-| `gen_seiryu.py` | The Azure Dragon (model, flying animation, entity), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
+| `gen_seiryu.py` | The Azure Dragon (head, roaring head and body attachables, `animations/seiryu_dragon.animation.json`), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, animation, ridden entity), the Monster Point suit (a head, a snarling head and a body attachable), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
@@ -521,11 +521,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [hito] [monster] [bound] [sun] [daibutsu] [great]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
 
 ## How the items look
 
@@ -578,20 +578,53 @@ applies bone scale |
     player looks up or down.
 - **The roar** (`gen_anims.py`, `ROAR`) keeps the waist upright. Attachables can't see a pose played by script, so an
   arched waist pushed the body's tail into the legs and the ground.
-- **The dragon:**
-  - `DRAGON_SCALE` (1.6) scales the whole model in the client entity (`v.grow * DRAGON_SCALE`). Enlarge
-    `visible_bounds` with it.
-  - Its flight is Molang (`PRE` and `fly_bones()`):
-    - a wave runs down the body, faster with `q.ground_speed`;
-    - it bends into turns from the yaw rate (`v.bend`);
-    - it pitches as it climbs or dives, and the pitch follows down the body (`v.f<i>`);
-    - it hovers when slow and stretches out when fast (`v.fast`).
-  - Its head hides while the camera is within `HIDE_DIST` blocks, so the rider can see past it.
-  - Entity properties: `truepiece:grow` (0–1; `grow()` raises it from 0.15 as the dragon appears) and
-    `truepiece:breath` (the jaws open; `openJaw(d, ticks)`).
-  - Breath and blades start at `mouthOf(p)`, 5 blocks ahead of and 1.2 below the rider's eyes, where the jaws are.
-- **Check before shipping:** `python3 geo_check.py`, `python3 preview.py leaks -o leaks.png` and
-  `python3 preview.py hybrid -o hybrid.png`.
+- **The Dragon Form is a transformation, like the giants** (the user's rule: "we don't ride transformations"). Nothing
+  is summoned or ridden: the player wears the dragon and flies.
+  - **The gear** is worn like the hybrid, on the dragon's own atlas (`dragon_atlas()`): `truepiece:seiryu_dragon_head`
+    (`geometry.truepiece.dragon_head`, `dragon_head()`), `truepiece:seiryu_dragon_roar` (the same geometry, the jaw
+    open) and `truepiece:seiryu_dragon_body` (`geometry.truepiece.dragon_body`, `dragon_body()`). The body piece
+    encloses the player's body, arms and legs (`dragon_limbs()`) and carries the body segments `b0`…`b13` from the
+    `neck` bone.
+  - It is modelled in the coordinates of the old ridden dragon and moved onto the player by `to_model()`: scaled by
+    `K_DRAGON` (`DRAGON_SCALE` 1.6 over the old entity's 0.9375), with the crown (`CROWN`) at the player's eye height
+    (`EYE_Y`). The `head`, `skull`, `body` and `neck` bones pivot at `HEAD_PIVOT`, the player's neck. Enlarge the
+    bounds (`dragon_body()` uses 80×40) if the dragon grows.
+  - The skull follows the look at 55% (`LOOK_X`, clamped to ±70°). The neck turns with `q.target_y_rotation` and the
+    first segments unwind that turn (`NECK_FOLLOW`), so the body trails behind the head.
+  - Its flight is Molang (`FLY_PRE`, `BODY_PRE`, `body_rotations()`):
+    - a wave travels down the body (`wave_x`, `wave_y`, faster with `q.ground_speed`). Each segment turns by the
+      difference between its wave and the previous segment's, so the body snakes along a curve. Adding each
+      segment's full wave to its parent's whipped the tail many blocks up and down;
+    - it bends into turns from the yaw rate (`v.bend`), pitches as it climbs or dives with the pitch following down the
+      body (`v.f<i>`), coils when hovering (`v.hov`, `COIL_X`) and stretches out when fast (`v.fast`). `BASE_X` is
+      the resting curve. Hovering, the lowest coil hangs about 2.2 blocks and the claws 4 blocks below the player's
+      feet, which is why the flight hovers 4.5 blocks up.
+  - `NEAR` (`q.distance_from_camera < 6`) hides the mane and cheeks (`NEAR_HEAD`) and the first `SKIN_SEGS` segments,
+    so the owner's third-person camera sees past the back of the skull. First person hides the head, body and legs
+    (`head_fp`, `body_fp`), leaving the clawed arms. The paperdoll hides it all (`head_ui`, `body_ui`).
+  - **The player animations** (`gen_anims.py`, `dragon_bones()`): `dragon_rise` (1.5 s, holds its last frame) grows
+    the root from `DRAGON_FROM` (0.15) about the eyes (`DRAGON_EYE`), and `dragon` (loops) holds the full size. Both
+    cancel the walk's root, body and head motion, so the gear's own Molang drives the body, and both use
+    `GIANT_BLEND`.
+  - **The script** (`seiryu.js`, `dragonForm`) plays them on `truepiece_giant` (`giant()`, `seenBy()`, `keepGiant()`
+    with `DRAGON_STOP`), the rise as soon as the suit goes on (it starts with the roaring head). `roar(p, ticks)`
+    swaps the head to the roaring piece and back with `wear()`, like Monster Point's `snarl()`.
+    - **Flight** (`startFlight`, `fly`, `FLIGHT`): every tick it eases the player's velocity toward a target and sets
+      it with `applyKnockback`. The movement vector (`p.inputInfo.getMovementVector()`) moves the player along the
+      look; flying forward while looking more than a little up or down follows the look's pitch; jump climbs
+      (`p.inputInfo.getButtonState(InputButton.Jump)`, with `isJumping` as a fallback); sneak sinks to `FLIGHT.low`;
+      otherwise it holds its height (`st.alt`). It never sinks below `FLIGHT.hover` over the ground or water
+      (`clearance()` rays down, liquids included) and stops climbing under a ceiling. Slow Falling keeps gravity small
+      between ticks. The speed is `flightSpeed(p)` (the `dragon_speed` setting and mastery), read every 2 s.
+    - `DRAGON_BUFFS` (Resistance II, Fire Resistance, Slow Falling) are refreshed every 2 s, and a
+      `beforeEvents.entityHurt` subscription cancels fall damage in the form. Riding anything ends it (`why`
+      `"ride"`). It lasts `setting("dragon_time")` seconds, and ends with `noFall` and `safeLanding`.
+    - Breath and blades start at `mouthOf(p)`: `NECK` blocks above the feet, then `SNOUT` along the skull's pitch and
+      `JAW_DROP` below it, where the jaws are.
+  - Only the look changes. The hitbox, the first-person camera and the name tag stay the player's. Bedrock may stop
+    drawing the dragon for other players once the player's own position leaves their screen.
+- **Check before shipping:** `python3 geo_check.py seiryu dragon`, `python3 preview.py leaks -o leaks.png` (and
+  `--fruit dragon`), `python3 preview.py hybrid -o hybrid.png` and `python3 preview.py dragon -o dragon.png`.
 
 ## The Hito forms (`gen_hito.py`, `hito.js`)
 
@@ -600,7 +633,7 @@ applies bone scale |
   the legs and feet). Run `python3 geo_check.py hito` and `python3 preview.py leaks --fruit hito -o leaks.png`.
   - The antlers are chains of bones: `antler(g, a, parent, base, sx, tag, beam, tines, f0)` with per-segment
     `(width, length, rotation)` lists (`HEAVY_BEAM`, `HEAVY_TINES`; the reindeer's are `WALK_BEAM`, `WALK_TINES`).
-- **Walk Point** is a ridden entity, `truepiece:reindeer`, like the dragon:
+- **Walk Point** is a ridden entity, `truepiece:reindeer`:
   - int property `truepiece:act` picks a pose: 0 normal, 1 rear, 2 toss, 3 charge. Skills set it with
     `holdProp(d, "truepiece:act", n, 0, ticks)`. The client eases into each pose in `WALK_PRE`.
   - float property `truepiece:grow` (0–1, `grow()`).

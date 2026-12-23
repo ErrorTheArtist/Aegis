@@ -9,6 +9,7 @@ import {
   EasingType,
   GameMode,
   HudVisibility,
+  InputButton,
   InputPermissionCategory,
   ItemStack,
 } from "@minecraft/server";
@@ -196,6 +197,9 @@ export class Ent {
   }
   get isSneaking() {
     return this._sneak;
+  }
+  get isJumping() {
+    return this._buttons?.Jump === "Pressed";
   }
   set isSneaking(v) {
     this._sneak = !!v;
@@ -533,6 +537,17 @@ export class PlayerEnt extends Ent {
     this._cam = [];
     this._music = [];
     this._heard = [];
+    this._move = { x: 0, y: 0 };
+    this._buttons = {};
+    this.inputInfo = {
+      getMovementVector() {
+        return { ...self._move };
+      },
+      getButtonState(b) {
+        if (!Object.values(InputButton).includes(b)) fail(`bad input button ${b}`);
+        return self._buttons[b] ?? "Released";
+      },
+    };
     this.onScreenDisplay = {
       setActionBar(t) {
         __guard("setActionBar");
@@ -948,7 +963,12 @@ export async function eat(p, typeId) {
 }
 
 export async function press(p, button = "Jump", state = "Pressed") {
+  p._buttons[button] = state;
   await fire("w.playerButtonInput", { player: p, button, newButtonState: state });
+}
+
+export function steer(p, forward = 0, left = 0) {
+  p._move = { x: left, y: forward };
 }
 
 export async function dismount(p) {

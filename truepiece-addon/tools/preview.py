@@ -46,10 +46,7 @@ def sheet(frames, cols, label_h=16):
 
 SKY = ((120, 170, 220), (200, 225, 245))
 GROUND = (70, 110, 70)
-DRAGON_UP = 3.0
-SEAT = (GS.SEAT[0], DRAGON_UP + GS.SEAT[1], -GS.SEAT[2])
-RIDE = {"rightLeg": {"rotation": [-81.0, 18.0, 0.0]}, "leftLeg": {"rotation": [-81.0, -18.0, 0.0]},
-        "rightArm": {"rotation": [-36.0, 0.0, 0.0]}, "leftArm": {"rotation": [-36.0, 0.0, 0.0]}}
+HOVER = 4.5
 
 
 def anim_list(anim, t):
@@ -75,18 +72,23 @@ def bound_xforms(model, anim, t, bound=None, env=None):
         bind = b.get("rotation", [0, 0, 0])
         M = AP.rot_matrix(r[0] + bind[0], r[1] + bind[1], r[2] + bind[2])
         piv = b.get("pivot", [0, 0, 0])
+        par0 = xf.get(b.get("parent"))
+        psc = getattr(par0, "scale", (1, 1, 1))
+        tot = tuple(psc[i] * sc[i] for i in range(3))
 
-        def f(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
+        def f(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=par0):
             loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             q2 = (loc[0] + piv[0] + off[0], loc[1] + piv[1] + off[1], loc[2] + piv[2] + off[2])
             return par(q2) if par else q2
 
-        def g(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=xf.get(b.get("parent"))):
+        def g(q, M=M, piv=piv, sc=tot, off=(-p[0], p[1], p[2]), par=par0):
             loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             base = (piv[0] + off[0], piv[1] + off[1], piv[2] + off[2])
             base = par(base) if par else base
             return (base[0] + loc[0], base[1] + loc[1], base[2] + loc[2])
-        xf[b["name"]] = g if ch.get("entity") else f
+        fn = g if ch.get("entity") else f
+        fn.scale = tot
+        xf[b["name"]] = fn
     return xf
 
 
@@ -140,8 +142,10 @@ def culled(qs, eye):
 
 
 @lru_cache(maxsize=None)
-def dragon_model():
-    return CP.load_geo(RP / "models/entity/seiryu.geo.json", RP / "textures/entity/truepiece/seiryu.png")
+def dragon_gear():
+    tex = RP / "textures/models/armor/truepiece/seiryu_dragon.png"
+    return (CP.load_geo(RP / "models/entity/dragon_head.geo.json", tex),
+            CP.load_geo(RP / "models/entity/dragon_body.geo.json", tex))
 
 
 @lru_cache(maxsize=None)
@@ -149,66 +153,118 @@ def rider_model(skin):
     return CP.humanoid(skin)
 
 
-def dragon_quads(pose, step, hide=()):
-    m = dragon_model()
-    rots = GS.eval_rotations(**pose)
-    anim = {"bones": {b: {"rotation": r} for b, r in rots.items()}}
-    return fast_quads(m, bound_xforms(m, anim, 0), place((0, DRAGON_UP, 0), GS.DRAGON_SCALE), step, hide=hide)
+@lru_cache(maxsize=None)
+def dragon_anims():
+    gear = json.loads((RP / "animations/seiryu_dragon.animation.json").read_text())["animations"]
+    player = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    return gear, player
 
 
-def rider_quads(skin, drop, step):
-    m = rider_model(skin)
-    return fast_quads(m, bound_xforms(m, {"bones": RIDE}, 0), place((SEAT[0], SEAT[1] - drop, SEAT[2])), step,
-                      tint=(1.0, 0.35, 0.35))
+def dragon_env(st):
+    env = {"_v_ph": st.get("ph", 30), "_v_fast": st.get("fast", 0), "_v_bend": st.get("bend", 0),
+           "_v_pitch": st.get("pitch", 0), "_v_open": 1 if st.get("roar") else 0, "_tx": st.get("tx", 0),
+           "_ty": st.get("ty", 0), "_lt": 1.3}
+    env["_v_hov"] = 1 - env["_v_fast"]
+    lag = st.get("lag")
+    for i in range(len(GS.SEGMENTS)):
+        env[f"_v_f{i}"] = env["_v_pitch"] if lag is None else lag[i]
+    return env
+
+
+def dragon_faces(st, skin, at, near=False):
+    gear, player = dragon_anims()
+    env = dragon_env(st)
+    body = shell_model() if skin == "shell" else rider_model(skin)
+    look = {"bones": {"head": {"rotation": [env["_tx"], env["_ty"], 0], "relative_to": {"rotation": "entity"}}}}
+    pose = [(look, 0), (POSES[st["pose"]] and {"bones": POSES[st["pose"]]}, 0)] if st.get("pose") else [(look, 0)]
+    if not st.get("bare"):
+        pose.append((player["animation.truepiece.player.dragon_rise"], st["rise"]) if "rise" in st else
+                    (player["animation.truepiece.player.dragon"], 0))
+    xf = bound_xforms(body, pose, 0, None, env)
+    pl = place(at)
+    fs = zfaces(body, xf, pl)
+    for g, name in zip(dragon_gear(), ("roar" if st.get("roar") else "head", "body")):
+        g.scale = body.scale
+        anims = [(gear[f"animation.truepiece.dragon.{name}"], 0)]
+        if near:
+            anims.append((gear[f"animation.truepiece.dragon.{'body' if name == 'body' else 'head'}_near"], 0))
+        fs += zfaces(g, bound_xforms(g, anims, 0, xf, env), pl)
+    return fs
+
+
+def wearer_camera(st, at):
+    p = math.radians(st["tx"])
+    eye = (0, at[1] + 1.62, 0)
+    pos = (0, eye[1] + 4 * math.sin(p), 4 * math.cos(p))
+    return (pos, eye, 70), math.dist(pos, at) < 6
 
 
 def dragon_job(job):
-    name, cam, pose, rider, step, skin, size = job
-    pose = {"ph": 30, **pose}
-    near = math.dist(cam[0], (0, DRAGON_UP, 0)) < GS.HIDE_DIST
-    qs = dragon_quads(pose, step, ("head",) if near else ())
-    if rider is not None:
-        qs += rider_quads(skin, rider, step)
-    qs = culled(qs, cam[0])
-    c = CP.Camera(cam[0], cam[1], size[0], size[1], cam[2] if len(cam) > 2 else 60)
-    return CP.render(c, [qs], sky=SKY, ground=GROUND), name
-
-
-def eye(drop):
-    return (SEAT[0], SEAT[1] - drop + 1.62, SEAT[2])
+    name, cam, st, skin, size = job
+    at = (0, st.get("up", HOVER), 0)
+    near = False
+    if "wearer" in st:
+        cam, near = wearer_camera(st, at)
+    fs = dragon_faces(st, skin, at, near)
+    if name.startswith("next to"):
+        fs += zfaces(rider_model(skin), bound_xforms(rider_model(skin), None, 0), place((3.0, 0, -3.0)))
+    c = CP.Camera(cam[0], cam[1], size[0], size[1], cam[2] if len(cam) > 2 else 55)
+    return zrender(c, fs, clip=True), name
 
 
 def lagged(pitch, k):
     return [pitch * max(0.0, 1 - i * k) for i in range(len(GS.SEGMENTS))]
 
 
-def dragon_sheet(path, skin, step=2):
-    S = GS.DRAGON_SCALE
-    side = ((38, 9, 14), (0, 4, 14))
-    top = ((0.5, 50, 16), (0, 4, 16))
-    head = ((-10, 8.5, -10), (0, 6.6, 0.4))
-    e0, e6 = eye(0.0), eye(0.6)
-    jobs = [
-        ("side, hovering (coiled)", side, {}, None),
-        ("side, flying fast", side, {"fast": 1}, None),
-        ("top, hovering (coiled)", top, {}, None),
-        ("top, flying fast", top, {"fast": 1}, None),
-        ("front 3/4", ((-17, 10, -22), (0, 5, 5)), {"fast": 0.5}, None),
-        ("head close", head, {}, None),
-        ("head: breath", head, {"jaw": 34}, None),
-        ("climb starts: body follows the head", side, {"fast": 1, "pitch": -28, "lag": lagged(-28, 0.16)}, None),
-        ("fast right turn (banking)", ((-14, 30, 30), (0, 4, 10)), {"fast": 1, "bend": 9}, None),
-        ("rider (red) seat +0: hidden?", ((-8.5, 7.5, -2.5), (0, 6.5, 1.0)), {}, 0.0),
-        ("rider seat -0.6, climbing: hidden?", ((8.5, 6.5, -2.5), (0, 6.0, 1.0)), {"pitch": -30}, 0.6),
-        ("rider seat +0, diving: hidden?", ((-8.5, 7.5, -2.5), (0, 6.5, 1.0)), {"pitch": 30}, 0.0),
-        ("first person (head hidden)", (e0, (0, e0[1] - 0.8, -10), 70), {"fast": 1}, None),
-        ("third person (16 back)", ((0, e0[1] + 3.5, e0[2] + 16), (0, e0[1], -6), 70), {"fast": 1}, None),
-        ("third person, hovering", ((0, e0[1] + 3.5, e0[2] + 16), (0, e0[1], -6), 70), {}, None),
-    ]
-    jobs = [j + (step, skin, (480, 300)) for j in jobs]
+def dragon_sheet(path, skin):
+    side = ((-30, 6, 10), (0, 2.5, 10), 60)
+    top = ((0.5, 62, 15), (0, 0, 15), 60)
+    near_side = ((-16, 4.5, -2), (0, 3.4, 1), 55)
+    head = ((-9, 6.5, -9.5), (0, 4.3, -1.5), 55)
+    jobs = [("side, hovering (coiled)", side, {}), ("side, flying fast", side, {"fast": 1}),
+            ("top, hovering (coiled)", top, {}), ("top, flying fast", top, {"fast": 1}),
+            ("front 3/4", ((-17, 9, -22), (0, 3, 4), 55), {"fast": 0.5}), ("head", head, {}),
+            ("head: roar", head, {"roar": 1}), ("climbing: the body follows", side,
+                                                {"fast": 1, "pitch": -28, "lag": lagged(-28, 0.16), "tx": -28}),
+            ("fast right turn", ((-12, 34, 26), (0, 2, 10), 60), {"fast": 1, "bend": 9}),
+            ("looking down 60", near_side, {"tx": 60}), ("looking up 45", near_side, {"tx": -45}),
+            ("head turned 50", ((0.5, 24, 2), (0, 2, 2), 55), {"ty": 50}),
+            ("your view: level", None, {"wearer": 1, "tx": 0, "fast": 1}),
+            ("your view: looking down 30", None, {"wearer": 1, "tx": 30, "fast": 1}),
+            ("your view: looking up 25", None, {"wearer": 1, "tx": -25, "fast": 1}),
+            ("your view: looking up 50", None, {"wearer": 1, "tx": -50}),
+            ("next to a player", ((-7, 4.5, -17), (1.5, 3, 0), 55), {}),
+            ("rise 0.2 s", ((-9, 6, -12), (0, 4, 0), 55), {"rise": 0.2}),
+            ("rise 0.7 s", ((-12, 7, -16), (0, 4, 2), 55), {"rise": 0.7}),
+            ("lowest hover, side", ((-30, 4, 12), (0, 2.2, 12), 55), {"up": 3.4})]
+    jobs = [j + (skin, (420, 300)) for j in jobs]
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(dragon_job, jobs)
-    sheet(frames, 3).save(path)
+    sheet(frames, 4).save(path)
+
+
+DRAGON_LEAK_VIEWS = {"front": ((1, 4, -16), (0, 4, 0)), "back": ((1, 6, 16), (0, 4, 0)), "left": ((16, 4.5, 0.5), (0, 4, 0)),
+                     "right": ((-16, 4.5, 0.5), (0, 4, 0)), "above": ((1, 18, -3), (0, 4, 0)),
+                     "below": ((1.5, 0.3, -10), (0, 4, 0)), "front 3/4": ((-11, 6, -11), (0, 4, 0)),
+                     "back 3/4": ((11, 7, 11), (0, 4, 0))}
+DRAGON_LEAK_STATES = {"rest": {}, "look down 90": {"tx": 90}, "look up 90": {"tx": -90}, "turn head 70": {"ty": 70},
+                      "look down 60, turned 40": {"tx": 60, "ty": 40}, "attack": {"pose": "attack"},
+                      "walk": {"pose": "walk"}, "arms up": {"pose": "arms up"}, "sneak, no stance": {"pose": "sneak", "bare": 1},
+                      "rise 0.2 s": {"rise": 0.2}, "rise 0.9 s": {"rise": 0.9}}
+
+
+def dragon_leaks(path):
+    jobs = [(f"{state} / {view}", cam + (50,), dict(st), "shell", (220, 220)) for state, st in DRAGON_LEAK_STATES.items()
+            for view, cam in DRAGON_LEAK_VIEWS.items()]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(dragon_job, jobs)
+    worst = sorted(((leak_pixels(img), name, img) for img, name in frames), key=lambda w: -w[0])
+    worst = [w for w in worst if w[0]]
+    for n, name, _ in worst:
+        print(f"{n:6d}  {name}")
+    print(f"views with skin showing: {len(worst)} of {len(frames)}")
+    if worst:
+        sheet([(img, f"{n} {name}") for n, name, img in worst[:16]], 4).save(path)
 
 
 GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.truepiece.player.roar",
@@ -1026,13 +1082,15 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
-    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook"], default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon"], default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
-        dragon_sheet(a.out, a.skin, a.step or 2)
+        dragon_sheet(a.out, a.skin)
     elif a.what == "hybrid":
         hybrid_sheet(a.out, a.skin, a.step or 1, a.fruit)
+    elif a.what == "leaks" and a.fruit == "dragon":
+        dragon_leaks(a.out)
     elif a.what == "leaks":
         leak_check(a.out, a.step or 1, a.fruit)
     elif a.what == "beast":

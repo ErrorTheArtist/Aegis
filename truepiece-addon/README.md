@@ -61,7 +61,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Thunder Bagua | 20 | 9 s | Dash forward and smash the ground with a thunderclap (12 damage around the impact). |
 | Tatsumaki | 30 | 16 s | A tornado rises where you look, up to 22 blocks away. It pulls foes in and lifts them for 5 seconds (3 damage every half second), then flings them away (6 damage). |
 | Hybrid Form | 40 | 3 s after leaving | Turn into the hybrid form, or back. |
-| Dragon Form | 60 | 20 s after leaving | Turn into the Azure Dragon and fly, or land. |
+| Dragon Form | 60 | 20 s after leaving | Turn into the Azure Dragon and fly, or change back. |
 
 ### Hybrid Form
 
@@ -83,15 +83,22 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Dragon Form
 
-- The Azure Dragon is a long eastern dragon, nearly 28 blocks from snout to tail. It bursts out of a storm with a
-  roar and swims through the air in waves.
-- You ride it:
-  - look to steer,
-  - jump to climb,
-  - sneak to leave the dragon and float down (this ends the form).
-- Damage that hits the dragon reaches you at 60%.
-- The form lasts 120 seconds by default, with a countdown on screen.
-- When it ends you float down safely.
+- You become the Azure Dragon. Nothing is summoned and there is nothing to ride: a long eastern dragon, nearly 28
+  blocks from snout to tail, bursts out of you in a storm with a roar and lifts you into the sky, where you swim
+  through the air in waves.
+- You fly as the dragon:
+  - your movement keys fly you forward, back and sideways, the way you look;
+  - flying forward while looking up or down climbs or dives;
+  - hold jump to climb, and hold sneak to sink lower;
+  - let go and you hover where you are, about 4.5 blocks above the ground or the water.
+- Your scales give you Resistance II and Fire Resistance, you take no fall damage, and your skills hit 35% harder.
+- The form lasts 120 seconds by default, with a countdown on screen. Use Dragon Form again to change back.
+- When it ends you float down safely. Getting on a mount or a boat ends it too.
+- The head and body take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits in
+  your inventory and goes back on when you change back. You need free inventory slots for your armour first.
+- Only your look changes. Your hitbox stays the size of a player, and so does your first-person view, where only your
+  clawed arm shows. In third person the camera sits just behind the dragon's head, so the horns and mane frame the
+  view.
 - In this form, three skills replace your first three:
 
 | Skill | Mastery | Cooldown | What it does |

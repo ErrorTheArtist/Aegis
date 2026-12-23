@@ -32,6 +32,15 @@
     "truepiece_seiryu_scales": {
       "textures": "textures/items/truepiece/seiryu_scales"
     },
+    "truepiece_seiryu_dragon_head": {
+      "textures": "textures/items/truepiece/seiryu_dragon_head"
+    },
+    "truepiece_seiryu_dragon_roar": {
+      "textures": "textures/items/truepiece/seiryu_dragon_roar"
+    },
+    "truepiece_seiryu_dragon_body": {
+      "textures": "textures/items/truepiece/seiryu_dragon_body"
+    },
     "truepiece_hybrid_ragnaraku": {
       "textures": "textures/items/truepiece/hybrid_ragnaraku"
     },

@@ -1,34 +1,36 @@
 {
   "format_version": "1.10.0",
-  "minecraft:client_entity": {
+  "minecraft:attachable": {
     "description": {
-      "identifier": "truepiece:seiryu",
+      "identifier": "truepiece:seiryu_dragon_body",
       "materials": {
         "default": "entity"
       },
       "textures": {
-        "default": "textures/entity/truepiece/seiryu"
+        "default": "textures/models/armor/truepiece/seiryu_dragon"
       },
       "geometry": {
-        "default": "geometry.truepiece.seiryu"
+        "default": "geometry.truepiece.dragon_body"
       },
       "animations": {
-        "fly": "animation.truepiece.seiryu.fly"
+        "fly": "animation.truepiece.dragon.body",
+        "fp": "animation.truepiece.dragon.body_fp",
+        "ui": "animation.truepiece.dragon.body_ui",
+        "near": "animation.truepiece.dragon.body_near"
       },
       "scripts": {
         "pre_animation": [
           "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
           "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 180 * v.spd, 7200);",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
+          "v.hov = 1 - v.fast;",
           "v.yaw = q.body_y_rotation;",
-          "v.dy = v.yaw - (v.ly ?? v.yaw);",
+          "v.dy = v.yaw - (v.lyaw ?? v.yaw);",
           "v.dy = v.dy > 180 ? v.dy - 360 : (v.dy < -180 ? v.dy + 360 : v.dy);",
-          "v.ly = v.yaw;",
+          "v.lyaw = v.yaw;",
           "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
           "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.06, -9, 9), math.min(1, q.delta_time * 4));",
           "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
-          "v.jaw = math.lerp(v.jaw ?? 0, q.property('truepiece:breath') ? 34 : 0, math.min(1, q.delta_time * 10));",
-          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
-          "v.hov = 1 - v.fast;",
           "v.f0 = math.lerp(v.f0 ?? 0, v.pitch, math.min(1, q.delta_time * 7));",
           "v.f1 = math.lerp(v.f1 ?? 0, v.f0, math.min(1, q.delta_time * 7));",
           "v.f2 = math.lerp(v.f2 ?? 0, v.f1, math.min(1, q.delta_time * 7));",
@@ -42,19 +44,24 @@
           "v.f10 = math.lerp(v.f10 ?? 0, v.f9, math.min(1, q.delta_time * 7));",
           "v.f11 = math.lerp(v.f11 ?? 0, v.f10, math.min(1, q.delta_time * 7));",
           "v.f12 = math.lerp(v.f12 ?? 0, v.f11, math.min(1, q.delta_time * 7));",
-          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));",
-          "v.grow = math.lerp(v.grow ?? q.property('truepiece:grow'), q.property('truepiece:grow'), math.min(1, q.delta_time * 10));"
+          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));"
         ],
-        "scale": "v.grow * 1.6",
         "animate": [
-          "fly"
-        ],
-        "should_update_bones_and_effects_offscreen": true
+          "fly",
+          {
+            "fp": "c.is_first_person"
+          },
+          {
+            "ui": "q.is_in_ui"
+          },
+          {
+            "near": "q.distance_from_camera < 6"
+          }
+        ]
       },
       "render_controllers": [
         "controller.render.truepiece.default"
-      ],
-      "enable_attachables": false
+      ]
     }
   }
 }

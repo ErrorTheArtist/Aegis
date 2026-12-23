@@ -806,6 +806,29 @@ def monster_animations():
     return out
 
 
+DRAGON_EYE = 1.62 / SCALE * 16
+DRAGON_RISE = 1.5
+DRAGON_FROM = 0.15
+
+
+def dragon_bones(s):
+    still = ["-this", "-this", "-this"]
+    root = {"rotation": ["-this", 0, 0], "position": still}
+    if s != "1":
+        root["scale"] = [s, s, s]
+        root["position"] = ["-this", f"-this + {DRAGON_EYE:.3f} * (1 - {s})", "-this"]
+    return {"root": root, "body": {"rotation": [0, "-this", 0], "position": still}, "head": {"position": still}}
+
+
+def dragon_animations():
+    k = f"(1 - math.pow(1 - math.min(q.anim_time / {DRAGON_RISE}, 1), 3))"
+    s = f"({DRAGON_FROM} + {1 - DRAGON_FROM:.2f} * {k})"
+    return {"animation.truepiece.player.dragon_rise": {"loop": "hold_on_last_frame", "animation_length": DRAGON_RISE,
+                                                       "blend_weight": GIANT_BLEND, "bones": dragon_bones(s)},
+            "animation.truepiece.player.dragon": {"loop": True, "animation_length": 2.0, "blend_weight": GIANT_BLEND,
+                                                  "bones": dragon_bones("1")}}
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
@@ -818,6 +841,7 @@ def main():
         **daibutsu_animations(),
         **giant_animations(),
         **monster_animations(),
+        **dragon_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),

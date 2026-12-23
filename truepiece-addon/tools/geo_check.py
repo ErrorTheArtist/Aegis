@@ -167,13 +167,18 @@ def great_gear():
     return GD.buddha_head(a), GD.great_body(a)
 
 
+def dragon_gear():
+    a = GS.dragon_atlas()
+    return GS.dragon_head(a), GS.dragon_body(a)
+
+
 def monster_gear():
     a = GH.monster_atlas()
     return GH.monster_head(a), GH.monster_body(a)
 
 
 GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear,
-         "great": great_gear, "monster": monster_gear}
+         "great": great_gear, "monster": monster_gear, "dragon": dragon_gear}
 
 
 def check(name):

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:seiryu_dragon_body",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_seiryu_dragon_body"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§9Azure Dragon Body§r\n§7Dragon Form"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 9
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:form"
+        ]
+      }
+    }
+  }
+}

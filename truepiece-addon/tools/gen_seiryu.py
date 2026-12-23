@@ -4,7 +4,7 @@ import math
 from PIL import Image
 
 from tp_kit import (BP, RP, ENTITY_FORMAT, FACES6, Atlas, Geo, blend, bx, clamp01, fixed_flip, flip_x, jitter, mirror, mix,
-                    paint_fur, paint_plates, paint_solid, put, save, shade, smooth, solid, turned, wjson)
+                    paint_fur, paint_plates, paint_solid, put, r2, save, shade, smooth, solid, turned, wjson)
 
 T = Image.Transpose
 
@@ -32,20 +32,17 @@ SPINE = (24, 54, 108)
 SPINE_TIP = (88, 156, 220)
 FIN = (104, 182, 232)
 
-PIVOT = (0, 24, 12)
 DRAGON_SCALE = 1.6
-SEAT = [0.0, 2.15, -1.25]
-HIDE_DIST = 5.2
 HY = 30
 NECK_Z = 20
-SEGMENTS = [(24, 22, 24), (26, 25, 27), (28, 28, 30), (28, 30, 31), (28, 30, 31), (28, 29, 30), (28, 28, 29),
+SEGMENTS = [(24, 22, 24), (26, 25, 27), (28, 28, 30), (28, 30, 31), (28, 29.6, 30.6), (28, 29, 30), (28, 28, 29),
             (27, 26, 27), (26, 23, 24), (25, 20, 21), (24, 17, 18), (22, 14, 15), (20, 11, 12), (18, 8, 9)]
-BASE_X = [-14, -6, 6, 6, 5, 3, 0, 0, 0, 0, 2, 3, 4, 5]
+BASE_X = [-4, 2, 4, 2, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2]
 LEGS = {0: (2, -1), 1: (2, 1), 2: (7, -1), 3: (7, 1)}
 WHISKER_SEGS = 6
 WAVE_X = 36
 WAVE_Y = 32
-COIL_X = [0, 0, -6, -6, -4, 4, 8, 8, 6, 0, -4, -6, -4, 0]
+COIL_X = [0, 0, 6, 6, 2, -4, -8, -8, -4, 0, 4, 6, 4, 2]
 COIL_Y = [0, 0, 10, 12, 12, 8, -10, -14, -14, -10, 6, 10, 10, 6]
 OVERLAP = 6
 MANE_ROLLS = [-105, -75, -45, -15, 15, 45, 75, 105]
@@ -53,6 +50,20 @@ NECK_TUFTS = [(0, 0.15), (0, 0.6), (1, 0.15), (1, 0.6), (2, 0.2)]
 NECK_ROLLS = [-40, 0, 40]
 TUFT_ROLLS = [-70, -35, 0, 35, 70]
 SCALED = ("sc", "bk", "br")
+K_DRAGON = DRAGON_SCALE / 0.9375
+CROWN = (0, 43.35, 8)
+EYE_Y = 1.62 / 0.9375 * 16
+HEAD_PIVOT = (0, 24, 0)
+LOOK_PITCH = 0.55
+LOOK_CLAMP = 70
+LOOK_X = f"math.clamp(q.target_x_rotation, -{LOOK_CLAMP}, {LOOK_CLAMP}) * {LOOK_PITCH}"
+NECK_FOLLOW = (0.6, 0.25, 0.15)
+NEAR = "q.distance_from_camera < 6"
+SKIN_SEGS = 2
+NEAR_HEAD = [f"mane{k}" for k in range(8)] + ["cheek_l", "cheek_r"]
+MANE_PITCH = -18
+NMANE_PITCH = 2
+ROAR_JAW = 34
 
 
 def whisker_rot(k, sx):
@@ -222,8 +233,7 @@ BELLY_F = {"east": "belly_v", "west": "belly_v", "north": "belly_v", "south": "b
 
 
 def build_head(g, a):
-    h = "head"
-    g.bone(h, "root", PIVOT)
+    h = "skull"
     bx(g, h, (-15, 12, -4), (30, 32, 28), F("sc", "bk", "belly"))
     bx(g, h, (-12, 44, -2), (24, 3, 22), F("bk", "bk", None))
     bx(g, h, (-13, 9, 0), (26, 3, 22), BELLY_F)
@@ -246,7 +256,7 @@ def build_head(g, a):
         bx(g, h, (15 if sx > 0 else -17, 30, 10), (2, 15, 16), solid("fin"), rotation=(0, sx * 22, 0), pivot=(sx * 16, 37, 10))
         bx(g, h, (15 if sx > 0 else -17, 18, 12), (2, 10, 12), solid("fin"), rotation=(0, sx * 32, 0), pivot=(sx * 16, 23, 12))
         for k in range(7):
-            g.box(h, (sx * 9 - 1, 19, -41 + k * 5), (2, 3, 2), "teeth", {"up": None})
+            g.box(h, (sx * 8.7 - 1, 19, -41 + k * 5), (2, 3, 2), "teeth", {"up": None})
         g.box(h, (sx * 9.5 - 1.3, 14.5, -44), (2.6, 7.5, 2.6), "teeth", {"up": None})
         g.box(h, (sx * 3 - 1, 19.5, -42), (2, 2.5, 2), "teeth", {"up": None})
         build_horn(g, sx)
@@ -258,7 +268,7 @@ def build_head(g, a):
 
 def build_jaw(g):
     j = "jaw"
-    g.bone(j, "head", (0, 20, -4))
+    g.bone(j, "skull", (0, 20, -4))
     bx(g, j, (-10, 12, -30), (20, 9, 26), F("sc", "mouth", "belly", None, "sc"))
     bx(g, j, (-8, 12, -43), (16, 8.5, 13), F("sc", "mouth", "belly", "side", None))
     g.box(j, (-5.5, 21, -38), (11, 0.6, 30), "tongue", only=("up",))
@@ -281,18 +291,18 @@ def build_horn(g, sx):
     for k, (t, ang) in enumerate(zip(thick, angles)):
         rad = math.radians(ang)
         cx, cy, cz = x + sx * 0.45, y + math.sin(rad) * seg / 2, z + math.cos(rad) * seg / 2
-        bx(g, "head", (cx - t / 2, cy - t / 2, cz - seg / 2 - 0.6), (t, t, seg + 1.2), HORN_F,
+        bx(g, "skull", (cx - t / 2, cy - t / 2, cz - seg / 2 - 0.6), (t, t, seg + 1.2), HORN_F,
            rotation=(ang, 0, 0), pivot=(cx, cy, cz))
         if k in (1, 3, 5):
-            bx(g, "head", (cx - t / 2 - 0.35, cy - t / 2 - 0.35, cz - seg / 2 - 0.1), (t + 0.7, t + 0.7, 1.3), solid("ring"),
+            bx(g, "skull", (cx - t / 2 - 0.35, cy - t / 2 - 0.35, cz - seg / 2 - 0.1), (t + 0.7, t + 0.7, 1.3), solid("ring"),
                rotation=(ang, 0, 0), pivot=(cx, cy, cz))
         if k == 2:
-            bx(g, "head", (cx - 1.4, cy, cz - 1.4), (2.8, 9, 2.8), HORN_F, rotation=(-18, 0, 0), pivot=(cx, cy, cz))
+            bx(g, "skull", (cx - 1.4, cy, cz - 1.4), (2.8, 9, 2.8), HORN_F, rotation=(-18, 0, 0), pivot=(cx, cy, cz))
         x, y, z = x + sx * 0.9, y + math.sin(rad) * seg, z + math.cos(rad) * seg
 
 
 def build_whisker(g, sx):
-    parent = "head"
+    parent = "skull"
     tag = "l" if sx > 0 else "r"
     px, py, pz = sx * 11.5, 31.0, -42.0
     for k in range(WHISKER_SEGS):
@@ -306,7 +316,7 @@ def build_whisker(g, sx):
 def build_cheek(g, sx):
     tag = "l" if sx > 0 else "r"
     x = sx * 17
-    g.bone(f"cheek_{tag}", "head", (x, 20, 4), (8, sx * 30, 0))
+    g.bone(f"cheek_{tag}", "skull", (x, 20, 4), (8, sx * 30, 0))
     bx(g, f"cheek_{tag}", (x - 2.5, 16, 4), (5, 8, 18), MANE_F)
     g.bone(f"cheek_{tag}t", f"cheek_{tag}", (x, 20, 21), (0, sx * 14, 0))
     bx(g, f"cheek_{tag}t", (x - 1.8, 17, 20), (3.6, 6, 14), MANE_F)
@@ -317,7 +327,7 @@ def build_mane(g):
     for k, roll in enumerate(MANE_ROLLS):
         name = f"mane{k}"
         w = 11 if abs(roll) < 60 else 9
-        g.bone(name, "head", (0, cy, cz), (16, 0, roll))
+        g.bone(name, "skull", (0, cy, cz), (MANE_PITCH, 0, roll))
         bx(g, name, (-w / 2, cy + r - 2.5, cz), (w, 5, 22), MANE_F)
         g.bone(name + "t", name, (0, cy + r, cz + 20), (-10, 0, 0))
         bx(g, name + "t", (-w * 0.36, cy + r - 2, cz + 18), (w * 0.72, 4, 18), MANE_F)
@@ -325,20 +335,21 @@ def build_mane(g):
 
 def build_body(g):
     zs = [NECK_Z]
-    parent = "root"
+    parent = "neck"
     for i, (ln, w, h) in enumerate(SEGMENTS):
         name, z0 = f"b{i}", zs[-1]
         g.bone(name, parent, (0, HY, z0), (BASE_X[i], 0, 0))
-        bx(g, name, (-w / 2, HY - h / 2, z0 - OVERLAP), (w, h, ln + OVERLAP), F("sc", "bk", None))
+        sk = g.bone(f"s{i}", name, (0, HY, z0)) if i < SKIN_SEGS else name
+        bx(g, sk, (-w / 2, HY - h / 2, z0 - OVERLAP), (w, h, ln + OVERLAP), F("sc", "bk", None))
         cw = w * 0.72
-        bx(g, name, (-cw / 2, HY + h / 2 - 0.5, z0 - OVERLAP + 1), (cw, 3, ln + OVERLAP - 2), F("bk", "bk", None))
-        bx(g, name, (-w / 2 - 0.4, HY - h / 2 - 0.6, z0 - OVERLAP + 0.4), (w + 0.8, h * 0.34, ln + OVERLAP - 0.8), BELLY_F)
+        bx(g, sk, (-cw / 2, HY + h / 2 - 0.5, z0 - OVERLAP + 1), (cw, 3, ln + OVERLAP - 2), F("bk", "bk", None))
+        bx(g, sk, (-w / 2 - 0.4, HY - h / 2 - 0.6, z0 - OVERLAP + 0.4), (w + 0.8, h * 0.34, ln + OVERLAP - 0.8), BELLY_F)
         if 3 <= i <= 12:
             s = w / 28
             sy = HY + h / 2 + 2
-            bx(g, name, (-1.8 * s, sy, z0 + ln * 0.2), (3.6 * s, 5 * s, ln * 0.5), solid("spine", ("down",)))
-            bx(g, name, (-1.3 * s, sy + 5 * s, z0 + ln * 0.32), (2.6 * s, 4 * s, ln * 0.32), solid("spine", ("down",)))
-            bx(g, name, (-0.8 * s, sy + 9 * s, z0 + ln * 0.45), (1.6 * s, 3.2 * s, ln * 0.16), solid("spine_tip", ("down",)))
+            bx(g, sk, (-1.8 * s, sy, z0 + ln * 0.2), (3.6 * s, 5 * s, ln * 0.5), solid("spine", ("down",)))
+            bx(g, sk, (-1.3 * s, sy + 5 * s, z0 + ln * 0.32), (2.6 * s, 4 * s, ln * 0.32), solid("spine", ("down",)))
+            bx(g, sk, (-0.8 * s, sy + 9 * s, z0 + ln * 0.45), (1.6 * s, 3.2 * s, ln * 0.16), solid("spine_tip", ("down",)))
         zs.append(z0 + ln)
         parent = name
     for j, (seg, f) in enumerate(NECK_TUFTS):
@@ -346,9 +357,9 @@ def build_body(g):
         zt = zs[seg] + ln * f
         for q, roll in enumerate(NECK_ROLLS):
             name = f"nmane{j}_{q}"
-            tw = w * (0.45 if roll == 0 else 0.32)
+            tw = w * (0.45 if roll == 0 else 0.32) * (0.92 if j % 2 else 1)
             r = h / 2 + 1.5
-            g.bone(name, f"b{seg}", (0, HY, zt), (14, 0, roll))
+            g.bone(name, f"s{seg}" if seg < SKIN_SEGS else f"b{seg}", (0, HY, zt), (NMANE_PITCH, 0, roll))
             bx(g, name, (-tw / 2, HY + r - 2, zt), (tw, 4.5, ln * 0.75), MANE_F)
             bx(g, name, (-tw * 0.32, HY + r - 1.6, zt + ln * 0.7), (tw * 0.64, 3.4, ln * 0.5), MANE_F)
     last = len(SEGMENTS) - 1
@@ -383,33 +394,106 @@ def build_leg(g, i, seg, side, w, h, z):
     bx(g, knee, (px - 0.7, py - 30, z + 3.2), (1.4, 1.6, 3), solid("claw"))
 
 
-def build_dragon():
-    a = dragon_atlas()
-    g = Geo("geometry.truepiece.seiryu", a, bounds=(96, 48), offset=(0, 4, 0))
-    g.bone("root", None, PIVOT)
+def dragon_limbs(g):
+    bx(g, "body", (-4.4, 11.6, -2.4), (8.8, 12.8, 4.8), F("sc", "bk", "belly"))
+    for arm, x0, px in (("rightArm", -8.4, -5), ("leftArm", 3.6, 5)):
+        g.bone(arm, None, (px, 22, 0))
+        bx(g, arm, (x0, 11.6, -2.4), (4.8, 12.8, 4.8), F("sc", "bk", "belly", leg=True))
+        bx(g, arm, (x0 - 0.3, 11.2, -2.7), (5.4, 2.4, 5.4), MANE_F)
+        for c in range(3):
+            cx = x0 + 0.9 + c * 1.5
+            bx(g, arm, (cx - 0.45, 8.5, -2.6), (0.9, 2.9, 0.9), solid("claw"), rotation=(-28, 0, 0), pivot=(cx, 11.2, -2.15))
+        tx = x0 + (4.5 if px < 0 else 0.3)
+        bx(g, arm, (tx - 0.45, 9.0, -0.45), (0.9, 2.5, 0.9), solid("claw"), rotation=(0, 0, 20 if px < 0 else -20),
+           pivot=(tx, 11.2, 0))
+    for leg, origin, size, px in (("rightLeg", (-4.3, -0.45, -2.4), (4.8, 12.9, 4.8), -1.9),
+                                  ("leftLeg", (-0.4, -0.35, -2.3), (4.7, 12.7, 4.6), 1.9)):
+        g.bone(leg, None, (px, 12, 0))
+        bx(g, leg, origin, size, F("sc", "bk", "belly", leg=True))
+
+
+def to_model(p):
+    return tuple((p[i] - CROWN[i]) * K_DRAGON + (EYE_Y if i == 1 else 0) for i in range(3))
+
+
+def to_old(p):
+    return tuple((p[i] - (EYE_Y if i == 1 else 0)) / K_DRAGON + CROWN[i] for i in range(3))
+
+
+def remapped(g, pinned):
+    out = []
+    for b in g.json()["minecraft:geometry"][0]["bones"]:
+        nb = dict(b, pivot=list(HEAD_PIVOT) if b["name"] in pinned else [r2(v) for v in to_model(b["pivot"])])
+        cubes = []
+        for c in b.get("cubes", []):
+            nc = dict(c, origin=[r2(v) for v in to_model(c["origin"])], size=[r2(v * K_DRAGON) for v in c["size"]])
+            if "pivot" in c:
+                nc["pivot"] = [r2(v) for v in to_model(c["pivot"])]
+            if "inflate" in c:
+                nc["inflate"] = r2(c["inflate"] * K_DRAGON)
+            cubes.append(nc)
+        if cubes:
+            nb["cubes"] = cubes
+        out.append(nb)
+    return out
+
+
+def merged(bones, g):
+    by = {b["name"]: b for b in bones}
+    for b in g.json()["minecraft:geometry"][0]["bones"]:
+        if b["name"] in by:
+            by[b["name"]].setdefault("cubes", []).extend(b.get("cubes", []))
+        else:
+            bones.append(b)
+    return bones
+
+
+class Built:
+    def __init__(self, ident, atlas, bones, bounds, offset):
+        self.data = {"format_version": "1.16.0", "minecraft:geometry": [{
+            "description": {"identifier": ident, "texture_width": atlas.size, "texture_height": atlas.size,
+                            "visible_bounds_width": bounds[0], "visible_bounds_height": bounds[1],
+                            "visible_bounds_offset": list(offset)},
+            "bones": bones}]}
+
+    def json(self):
+        return self.data
+
+
+def dragon_head(a):
+    ident = "geometry.truepiece.dragon_head"
+    g = Geo(ident, a)
+    g.bone("head", None, to_old(HEAD_PIVOT))
+    g.bone("skull", "head", to_old(HEAD_PIVOT))
     build_head(g, a)
+    core = Geo(ident, a)
+    core.bone("head", None, HEAD_PIVOT)
+    bx(core, "head", (-4.6, 23.4, -4.6), (9.2, 9.2, 9.2), F("sc", "bk", "belly"))
+    return Built(ident, a, merged(remapped(g, ("head", "skull")), core), (24, 20), (0, 0.5, 0))
+
+
+def dragon_body(a):
+    ident = "geometry.truepiece.dragon_body"
+    g = Geo(ident, a)
+    g.bone("body", None, to_old(HEAD_PIVOT))
+    g.bone("neck", "body", to_old(HEAD_PIVOT))
     build_body(g)
-    return g, a
+    limbs = Geo(ident, a)
+    limbs.bone("body", None, HEAD_PIVOT)
+    dragon_limbs(limbs)
+    return Built(ident, a, merged(remapped(g, ("body", "neck")), limbs), (80, 40), (0, 0, 0))
 
 
-FREQ = {"lat": 0.8, "head": 0.8, "leg": 1.3, "whisker": 1.6, "sway": 1.1, "jaw": 0.9, "roll": 0.5, "mane": 1.4}
+FREQ = {"lat": 0.8, "leg": 1.3, "whisker": 1.6, "sway": 1.1, "jaw": 0.9, "mane": 1.4}
 
 
-def dragon_bone_rotations():
-    out = {"root": ["v.pitch", "0", f"math.sin(v.ph * {FREQ['roll']}) * 3 - v.bend * 1.4"],
-           "head": ["math.sin(v.ph + 40) * 2 - v.pitch * 0.25", f"math.sin(v.ph * {FREQ['head']} + 90) * 2 + v.bend * 0.6", "0"],
-           "jaw": [f"v.jaw + math.sin(v.ph * {FREQ['jaw']}) * 1.5", "0", "0"],
-           "beard": ["math.sin(v.ph * 1.2) * 6 - v.jaw * 0.3", "math.sin(v.ph * 0.9 + 40) * 4", "0"]}
-    for i in range(len(SEGMENTS)):
-        prev = "v.pitch" if i == 0 else f"v.f{i - 1}"
-        out[f"b{i}"] = [f"math.sin(v.ph - {i * WAVE_X}) * {amp_x(i):.2f} * (0.75 + v.fast * 0.45) + v.f{i} - {prev}"
-                        f" + v.hov * {coil_x(i):.2f}",
-                        f"math.sin(v.ph * {FREQ['lat']} - {i * WAVE_Y} + 60) * {amp_y(i):.2f} * (1.2 - v.fast * 0.5)"
-                        f" - v.bend * {bend_k(i):.2f} + v.hov * {coil_y(i):.2f}", "0"]
-    for leg in LEGS:
-        ph = leg * 90
-        out[f"leg{leg}"] = [f"math.sin(v.ph * {FREQ['leg']} + {ph}) * 12 * (1 - v.fast * 0.6) + v.fast * 35", "0", "0"]
-        out[f"leg{leg}k"] = [f"math.sin(v.ph * {FREQ['leg']} + {ph + 50}) * 10 + v.fast * 20", "0", "0"]
+def head_rotations(roar=False):
+    jaw = (f"{ROAR_JAW} * v.open + math.sin(q.life_time * 2400) * 1.5" if roar
+           else f"math.sin(v.ph * {FREQ['jaw']}) * 1.5")
+    out = {"skull": [f"{LOOK_X} - q.target_x_rotation", "0", "0"],
+           "jaw": [jaw, "0", "0"],
+           "beard": [f"math.sin(v.ph * 1.2) * 6{f' - {ROAR_JAW * 0.3:g} * v.open' if roar else ''}",
+                     "math.sin(v.ph * 0.9 + 40) * 4", "0"]}
     for tag, k0, sx in (("l", 0, 1), ("r", 90, -1)):
         for k in range(WHISKER_SEGS):
             amp = 4 + k * 1.2
@@ -422,6 +506,30 @@ def dragon_bone_rotations():
         out[f"mane{k}"] = [f"math.sin(v.ph * {FREQ['mane']} - {k * 45}) * 4 - v.fast * 10", "0",
                            f"math.sin(v.ph * 0.9 - {k * 35}) * 3"]
         out[f"mane{k}t"] = [f"math.sin(v.ph * {FREQ['mane']} - {k * 45 + 60}) * 9", f"math.sin(v.ph * 1.1 - {k * 30}) * 5", "0"]
+    return out
+
+
+def wave_x(i):
+    return f"math.sin(v.ph - {i * WAVE_X}) * {ramp(i) * (13 + i * 0.6):.2f}"
+
+
+def wave_y(i):
+    return f"math.sin(v.ph * {FREQ['lat']} - {i * WAVE_Y} + 60) * {ramp(i) * (10 + i * 0.6):.2f}"
+
+
+def body_rotations():
+    out = {"neck": [LOOK_X, "q.target_y_rotation", "0"]}
+    for i in range(len(SEGMENTS)):
+        prev = LOOK_X if i == 0 else f"v.f{i - 1}"
+        follow = f" - q.target_y_rotation * {NECK_FOLLOW[i]}" if i < len(NECK_FOLLOW) else ""
+        wx = wave_x(i) if i == 0 else f"{wave_x(i)} - {wave_x(i - 1)}"
+        wy = wave_y(i) if i == 0 else f"{wave_y(i)} - {wave_y(i - 1)}"
+        out[f"b{i}"] = [f"({wx}) * (1 - v.fast * 0.25) + v.f{i} - {prev} + v.hov * {coil_x(i):.2f}",
+                        f"({wy}) * (1.2 - v.fast * 0.5) - v.bend * {bend_k(i):.2f} + v.hov * {coil_y(i):.2f}{follow}", "0"]
+    for leg in LEGS:
+        ph = leg * 90
+        out[f"leg{leg}"] = [f"math.sin(v.ph * {FREQ['leg']} + {ph}) * 12 * (1 - v.fast * 0.6) + v.fast * 35", "0", "0"]
+        out[f"leg{leg}k"] = [f"math.sin(v.ph * {FREQ['leg']} + {ph + 50}) * 10 + v.fast * 20", "0", "0"]
     for j in range(len(NECK_TUFTS)):
         for q in range(len(NECK_ROLLS)):
             out[f"nmane{j}_{q}"] = [f"math.sin(v.ph * {FREQ['mane']} - {j * 50 + q * 25}) * 7 - v.fast * 8", "0",
@@ -432,103 +540,66 @@ def dragon_bone_rotations():
     return out
 
 
-HIDE_NEAR = f"q.distance_from_camera < {HIDE_DIST} ? 0 : 1"
-
-
-def fly_bones():
-    bones = {b: {"rotation": r} for b, r in dragon_bone_rotations().items()}
-    bones["head"]["scale"] = HIDE_NEAR
-    return bones
-
-
-PRE = [
+FLY_PRE = [
     "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
     "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 180 * v.spd, 7200);",
-    "v.yaw = q.body_y_rotation;",
-    "v.dy = v.yaw - (v.ly ?? v.yaw);",
-    "v.dy = v.dy > 180 ? v.dy - 360 : (v.dy < -180 ? v.dy + 360 : v.dy);",
-    "v.ly = v.yaw;",
-    "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
-    "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.06, -9, 9), math.min(1, q.delta_time * 4));",
-    "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
-    "v.jaw = math.lerp(v.jaw ?? 0, q.property('truepiece:breath') ? 34 : 0, math.min(1, q.delta_time * 10));",
     "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1),"
     " math.min(1, q.delta_time * 2));",
     "v.hov = 1 - v.fast;",
-] + [f"v.f{i} = math.lerp(v.f{i} ?? 0, {'v.pitch' if i == 0 else f'v.f{i - 1}'}, math.min(1, q.delta_time * 7));"
-     for i in range(len(SEGMENTS))] + [
-    "v.grow = math.lerp(v.grow ?? q.property('truepiece:grow'), q.property('truepiece:grow'), math.min(1, q.delta_time * 10));",
 ]
+ROAR_PRE = FLY_PRE + ["v.open = math.min(1, (v.open ?? 0) + q.delta_time * 7);"]
+BODY_PRE = FLY_PRE + [
+    "v.yaw = q.body_y_rotation;",
+    "v.dy = v.yaw - (v.lyaw ?? v.yaw);",
+    "v.dy = v.dy > 180 ? v.dy - 360 : (v.dy < -180 ? v.dy + 360 : v.dy);",
+    "v.lyaw = v.yaw;",
+    "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
+    "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.06, -9, 9), math.min(1, q.delta_time * 4));",
+    "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
+] + [f"v.f{i} = math.lerp(v.f{i} ?? 0, {'v.pitch' if i == 0 else f'v.f{i - 1}'}, math.min(1, q.delta_time * 7));"
+     for i in range(len(SEGMENTS))]
 
 
-def eval_rotations(ph, bend=0.0, pitch=0.0, jaw=0.0, fast=0.0, lag=None):
-    env = {"v.ph": ph, "v.bend": bend, "v.pitch": pitch, "v.jaw": jaw, "v.fast": fast, "v.hov": 1 - fast}
-    for i in range(len(SEGMENTS)):
-        env[f"v.f{i}"] = pitch if lag is None else lag[i]
-    env = dict(sorted(env.items(), key=lambda kv: -len(kv[0])))
-    out = {}
-    for bone, exprs in dragon_bone_rotations().items():
-        vals = []
-        for e in exprs:
-            s = e
-            for k, v in env.items():
-                s = s.replace(k, f"({v})")
-            s = s.replace("math.sin(", "_sin(")
-            vals.append(eval(s, {"_sin": lambda d: math.sin(math.radians(d))}))
-        out[bone] = vals
-    return out
+def dragon_animations():
+    hide = {"scale": 0}
+    rot = lambda bones: {b: {"rotation": r} for b, r in bones.items()}
+    body = rot(body_rotations())
+    body["neck"]["relative_to"] = {"rotation": "entity"}
+    return {"animation.truepiece.dragon.head": {"loop": True, "bones": rot(head_rotations())},
+            "animation.truepiece.dragon.roar": {"loop": True, "bones": rot(head_rotations(True))},
+            "animation.truepiece.dragon.body": {"loop": True, "bones": body},
+            "animation.truepiece.dragon.head_fp": {"loop": True, "bones": {"head": hide}},
+            "animation.truepiece.dragon.body_fp": {"loop": True, "bones": {"body": hide, "rightLeg": hide, "leftLeg": hide}},
+            "animation.truepiece.dragon.head_near": {"loop": True, "bones": {b: hide for b in NEAR_HEAD}},
+            "animation.truepiece.dragon.body_near": {"loop": True, "bones": {f"s{i}": hide for i in range(SKIN_SEGS)}},
+            "animation.truepiece.dragon.head_ui": {"loop": True, "bones": {"head": hide}},
+            "animation.truepiece.dragon.body_ui": {"loop": True, "bones": {b: hide for b in
+                                                                           ("body", "rightArm", "leftArm", "rightLeg", "leftLeg")}}}
+
+
+DRAGON_ITEMS = (("seiryu_dragon_head", "head", "head", FLY_PRE), ("seiryu_dragon_roar", "head", "roar", ROAR_PRE),
+                ("seiryu_dragon_body", "body", "body", BODY_PRE))
 
 
 def dragon_files():
-    g, a = build_dragon()
-    wjson(RP / "models" / "entity" / "seiryu.geo.json", g.json(), compact=True)
-    save(a.img, RP / "textures" / "entity" / "truepiece" / "seiryu.png")
-    wjson(RP / "animations" / "seiryu.animation.json", {"format_version": "1.10.0", "animations": {
-        "animation.truepiece.seiryu.fly": {"loop": True, "bones": fly_bones()}}})
-    wjson(RP / "entity" / "seiryu.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-        "identifier": "truepiece:seiryu",
-        "materials": {"default": "entity"},
-        "textures": {"default": "textures/entity/truepiece/seiryu"},
-        "geometry": {"default": "geometry.truepiece.seiryu"},
-        "animations": {"fly": "animation.truepiece.seiryu.fly"},
-        "scripts": {"pre_animation": PRE, "scale": f"v.grow * {DRAGON_SCALE}", "animate": ["fly"], "should_update_bones_and_effects_offscreen": True},
-        "render_controllers": ["controller.render.truepiece.default"],
-        "enable_attachables": False}}})
-    immune = ["fall", "suffocation", "fly_into_wall", "fire", "fire_tick", "lava", "drowning", "in_wall", "magma",
-              "freezing", "lightning", "campfire", "soul_campfire"]
-    wjson(BP / "entities" / "seiryu.json", {"format_version": ENTITY_FORMAT, "minecraft:entity": {
-        "description": {"identifier": "truepiece:seiryu", "is_spawnable": False, "is_summonable": True,
-                        "properties": {"truepiece:breath": {"type": "bool", "default": False, "client_sync": True},
-                                       "truepiece:grow": {"type": "float", "range": [0.0, 1.0], "default": 1.0,
-                                                          "client_sync": True}}},
-        "component_groups": {"truepiece:gone": {"minecraft:instant_despawn": {}}},
-        "events": {"truepiece:vanish": {"add": {"component_groups": ["truepiece:gone"]}}},
-        "components": {
-            "minecraft:type_family": {"family": ["truepiece_dragon"]},
-            "minecraft:collision_box": {"width": 4.0, "height": 4.0},
-            "minecraft:health": {"value": 1000, "max": 1000},
-            "minecraft:physics": {"has_gravity": False},
-            "minecraft:can_fly": {},
-            "minecraft:jump.static": {},
-            "minecraft:is_tamed": {},
-            "minecraft:fire_immune": {},
-            "minecraft:knockback_resistance": {"value": 1.0},
-            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
-            "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True},
-            "minecraft:movement": {"value": 0.07},
-            "minecraft:flying_speed": {"value": 0.07},
-            "minecraft:navigation.float": {"can_path_over_water": True, "avoid_water": False},
-            "minecraft:body_rotation_always_follows_head": {},
-            "minecraft:damage_sensor": {"triggers": [{"cause": c, "deals_damage": "no"} for c in immune]},
-            "minecraft:rideable": {
-                "seat_count": 1, "crouching_skip_interact": True, "pull_in_entities": False, "family_types": ["player"],
-                "interact_text": "", "on_rider_exit_event": "truepiece:vanish",
-                "seats": {"position": SEAT, "third_person_camera_radius": 16.0,
-                          "camera_relax_distance_smoothing": 6.0}},
-            "minecraft:free_camera_controlled": {"strafe_speed_modifier": 0.8, "backwards_movement_modifier": 0.5},
-            "minecraft:vertical_movement_action": {"vertical_velocity": 0.6},
-            "minecraft:behavior.player_ride_tamed": {"priority": 0},
-        }}})
+    a = dragon_atlas()
+    wjson(RP / "models" / "entity" / "dragon_head.geo.json", dragon_head(a).json(), compact=True)
+    wjson(RP / "models" / "entity" / "dragon_body.geo.json", dragon_body(a).json(), compact=True)
+    save(a.img, RP / "textures" / "models" / "armor" / "truepiece" / "seiryu_dragon.png")
+    wjson(RP / "animations" / "seiryu_dragon.animation.json", {"format_version": "1.10.0", "animations": dragon_animations()})
+    for item, part, anim, pre in DRAGON_ITEMS:
+        anims = {"fly": f"animation.truepiece.dragon.{anim}", "fp": f"animation.truepiece.dragon.{part}_fp",
+                 "ui": f"animation.truepiece.dragon.{part}_ui"}
+        anims["near"] = f"animation.truepiece.dragon.{part}_near"
+        animate = ["fly", {"fp": "c.is_first_person"}, {"ui": "q.is_in_ui"}, {"near": NEAR}]
+        desc = {"identifier": f"truepiece:{item}",
+                "materials": {"default": "entity"},
+                "textures": {"default": "textures/models/armor/truepiece/seiryu_dragon"},
+                "geometry": {"default": f"geometry.truepiece.dragon_{part}"},
+                "animations": anims,
+                "scripts": {"pre_animation": pre, "animate": animate},
+                "render_controllers": ["controller.render.truepiece.default"]}
+        wjson(RP / "attachables" / f"{item}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": desc}})
 
 
 HY_SCALES = (124, 138, 184)

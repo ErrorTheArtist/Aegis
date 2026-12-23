@@ -1,4 +1,4 @@
-import { world, system, EquipmentSlot, InputButton, ButtonState } from "@minecraft/server";
+import { world, system, EntityDamageCause, EquipmentSlot, InputButton, ButtonState } from "@minecraft/server";
 import {
   add,
   around,
@@ -25,17 +25,13 @@ import { drained, endForm, formOf, levelOf, registerFruit } from "./fruits.js";
 import {
   UP,
   cone,
-  dismiss,
   feet,
-  grow,
-  holdProp,
+  forgetGiant,
+  giant,
+  keepGiant,
   killFx,
-  mount,
-  mountAge,
-  mountOf,
-  mountType,
-  onMount,
   ridingOn,
+  seenBy,
   shake,
   shed,
   spawnFx,
@@ -45,7 +41,19 @@ import {
 } from "./kit.js";
 
 const clouds = new Map();
-const openJaw = (d, ticks) => holdProp(d, "truepiece:breath", true, false, ticks);
+const DRAGON_HEAD = "truepiece:seiryu_dragon_head";
+const DRAGON_ROAR = "truepiece:seiryu_dragon_roar";
+const DRAGON_BODY = "truepiece:seiryu_dragon_body";
+const DRAGON_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${DRAGON_BODY}')`;
+const DRAGON = [[EquipmentSlot.Head, DRAGON_ROAR], [EquipmentSlot.Chest, DRAGON_BODY], [EquipmentSlot.Legs, null], [EquipmentSlot.Feet, null]];
+const DRAGON_BUFFS = [["resistance", 1], ["fire_resistance", 0], ["slow_falling", 0]];
+const DRAGON_RISE = 30;
+const FLIGHT = { cruise: 0.75, hover: 4.5, low: 3.4, climb: 0.6, sink: 0.55, ease: 0.2, lift: 0.3, level: 0.25, look: 16 };
+const NECK = 1.406;
+const SNOUT = 5.2;
+const JAW_DROP = 2.0;
+const dragons = new Map();
+const jaws = new Map();
 
 function blades(p, c, o) {
   const origin = o.from ?? add(c.eye, mul(c.dir, 1.2));
@@ -293,7 +301,15 @@ function dragonTail(p, c) {
 }
 
 function mouthOf(p) {
-  return add(add(p.getHeadLocation(), { x: 0, y: -1.2, z: 0 }), mul(p.getViewDirection(), 5));
+  const v = p.getViewDirection();
+  const h = Math.hypot(v.x, v.z);
+  const fx = h > 1e-6 ? v.x / h : 0;
+  const fz = h > 1e-6 ? v.z / h : 0;
+  const pitch = Math.max(-70, Math.min(70, (Math.atan2(-v.y, h) * 180) / Math.PI));
+  const sp = (pitch * 0.55 * Math.PI) / 180;
+  const f = { x: fx * Math.cos(sp), y: -Math.sin(sp), z: fz * Math.cos(sp) };
+  const u = { x: fx * Math.sin(sp), y: Math.cos(sp), z: fz * Math.sin(sp) };
+  return add(add(p.location, { x: 0, y: NECK, z: 0 }), add(mul(f, SNOUT), mul(u, -JAW_DROP)));
 }
 
 function hybridRise(p) {
@@ -326,11 +342,38 @@ function hybridRise(p) {
   }, 16);
 }
 
-function dragonRise(d) {
-  const dim = d.dimension;
-  const l = d.location;
-  openJaw(d, 34);
-  grow(d);
+const dragonNow = (p) => valid(p) && formOf(p) === "dragon";
+
+function roar(p, ticks, worn = false) {
+  if (!worn && !dragonNow(p)) return;
+  const now = system.currentTick;
+  const was = jaws.get(p.id) ?? 0;
+  jaws.set(p.id, Math.max(was, now + ticks));
+  if (was <= now && !worn) wear(p, [[EquipmentSlot.Head, DRAGON_ROAR]]);
+  task(() => {
+    const until = jaws.get(p.id);
+    if (until === undefined || !dragonNow(p)) return false;
+    if (system.currentTick < until) return;
+    jaws.delete(p.id);
+    wear(p, [[EquipmentSlot.Head, DRAGON_HEAD]]);
+    return false;
+  }, ticks + 80);
+}
+
+function dragonBuffs(p) {
+  for (const [id, amp] of DRAGON_BUFFS) {
+    try {
+      p.addEffect(id, 60, { amplifier: amp, showParticles: false });
+    } catch {}
+  }
+}
+
+function dragonRise(p) {
+  const dim = p.dimension;
+  const l = p.location;
+  giant(p, "dragon_rise", "0");
+  seenBy(p);
+  roar(p, 34, true);
   fx(dim, "truepiece:storm", l, { radius: 6, height: 11 }, true);
   fx(dim, "truepiece:cloud", l, { size: 5.5 }, true);
   fx(dim, "truepiece:smoke", l, { size: 4.5 }, true);
@@ -340,44 +383,134 @@ function dragonRise(d) {
   sound(dim, "ambient.weather.thunder", l, 1.5, 0.9);
   shake(dim, l, 0.6, 1, 32);
   task((t) => {
-    if (!valid(d)) return false;
-    const at = d.location;
+    if (!dragonNow(p)) return false;
+    const at = p.location;
     if (t === 2 || t === 8 || t === 14) {
       for (let i = 0; i < 2; i++) {
         const a = Math.random() * Math.PI * 2;
         const r = 4 + Math.random() * 7;
-        fx(d.dimension, "truepiece:bolt", { x: at.x + Math.cos(a) * r, y: at.y + 3.5, z: at.z + Math.sin(a) * r }, { size: 1.6 }, true);
+        fx(p.dimension, "truepiece:bolt", { x: at.x + Math.cos(a) * r, y: at.y + 3.5, z: at.z + Math.sin(a) * r }, { size: 1.6 }, true);
       }
-      sound(d.dimension, "item.trident.thunder", at, 1.2, 0.8 + t * 0.02);
+      sound(p.dimension, "item.trident.thunder", at, 1.2, 0.8 + t * 0.02);
     }
     if (t === 10) {
-      fx(d.dimension, "truepiece:scales", add(at, { x: 0, y: 3, z: 0 }), { size: 4 }, true);
-      fx(d.dimension, "truepiece:ember", add(at, { x: 0, y: 1.6, z: 0 }), { size: 4 }, true);
+      fx(p.dimension, "truepiece:scales", add(at, { x: 0, y: 1.5, z: 0 }), { size: 4 }, true);
+      fx(p.dimension, "truepiece:ember", at, { size: 4 }, true);
     }
-    if (t >= 18) {
-      fx(d.dimension, "truepiece:ring", at, { size: 6 }, true);
-      sound(d.dimension, "mob.enderdragon.growl", at, 2.5, 0.9);
+    if (t === 18) {
+      fx(p.dimension, "truepiece:ring", at, { size: 6 }, true);
+      sound(p.dimension, "mob.enderdragon.growl", at, 2.5, 0.9);
+    }
+    if (t >= DRAGON_RISE) {
+      giant(p, "dragon", DRAGON_STOP);
+      seenBy(p);
       return false;
     }
-  }, 20);
+  }, DRAGON_RISE + 2);
+}
+
+function inputOf(p) {
+  let fwd = 0;
+  let left = 0;
+  let jump = false;
+  try {
+    const m = p.inputInfo.getMovementVector();
+    fwd = m.y;
+    left = m.x;
+    jump = p.inputInfo.getButtonState(InputButton.Jump) === ButtonState.Pressed;
+  } catch {}
+  return { fwd, left, jump: jump || !!p.isJumping, sneak: !!p.isSneaking };
+}
+
+function clearance(p) {
+  try {
+    const hit = p.dimension.getBlockFromRay(add(p.location, { x: 0, y: 0.1, z: 0 }), { x: 0, y: -1, z: 0 },
+      { maxDistance: FLIGHT.look, includeLiquidBlocks: true, includePassableBlocks: false });
+    if (hit) return p.location.y - (hit.block.location.y + hit.faceLocation.y);
+  } catch {}
+  return Infinity;
+}
+
+function flightSpeed(p) {
+  return FLIGHT.cruise * setting("dragon_speed") * (1 + (levelOf(p) - 60) * 0.004);
+}
+
+function fly(p, st) {
+  const v = p.getViewDirection();
+  const h = Math.hypot(v.x, v.z) || 1;
+  const f = { x: v.x / h, z: v.z / h };
+  const r = { x: -f.z, z: f.x };
+  const io = inputOf(p);
+  const speed = st.speed;
+  let fw = io.fwd;
+  let side = -io.left * 0.7;
+  const k = Math.hypot(fw, side);
+  if (k > 1) {
+    fw /= k;
+    side /= k;
+  }
+  const want = { x: (f.x * fw + r.x * side) * speed, y: 0, z: (f.z * fw + r.z * side) * speed };
+  const y = p.location.y;
+  if (io.jump) {
+    want.y = FLIGHT.climb;
+    st.alt = undefined;
+  } else if (io.sneak) {
+    want.y = -FLIGHT.sink;
+    st.alt = undefined;
+  } else if (fw > 0.1 && Math.abs(v.y) > FLIGHT.level) {
+    want.y = v.y * speed * fw;
+    st.alt = undefined;
+  } else {
+    if (st.alt === undefined) st.alt = y + (st.v.y * (1 - FLIGHT.lift)) / FLIGHT.lift;
+    want.y = Math.max(-0.25, Math.min(0.25, (st.alt - y) * 0.05));
+  }
+  const gap = clearance(p);
+  const floor = io.sneak ? FLIGHT.low : FLIGHT.hover;
+  if (gap < floor) {
+    want.y = Math.max(want.y, Math.min(0.5, (floor - gap) * 0.12));
+    if (st.alt !== undefined) st.alt = Math.max(st.alt, y + floor - gap);
+  }
+  if ((want.y > 0 || st.v.y > 0) && rayBlock(p.dimension, add(p.location, { x: 0, y: 1.8, z: 0 }), UP, 1.2)) {
+    want.y = Math.min(want.y, 0);
+    st.v.y = Math.min(st.v.y, 0);
+    if (st.alt !== undefined) st.alt = Math.min(st.alt, y);
+  }
+  const e = FLIGHT.ease;
+  const l = FLIGHT.lift;
+  st.v = { x: st.v.x + (want.x - st.v.x) * e, y: st.v.y + (want.y - st.v.y) * l, z: st.v.z + (want.z - st.v.z) * e };
+  try {
+    const now = p.getVelocity();
+    if (Math.hypot(now.x, now.z) > speed * 2.5 + 0.5) return;
+  } catch {}
+  try {
+    p.applyKnockback({ x: st.v.x, z: st.v.z }, st.v.y + 0.01);
+  } catch {}
+}
+
+function startFlight(p) {
+  const st = { v: { x: 0, y: 0, z: 0 }, alt: undefined, speed: flightSpeed(p) };
+  task((t) => {
+    if (!dragonNow(p)) return false;
+    if (t % 40 === 0) st.speed = flightSpeed(p);
+    fly(p, st);
+  }, 20 * 3600);
 }
 
 function fullBreath(p, c) {
-  const d = mountOf(p);
-  if (!d) return false;
-  openJaw(d, 42);
+  if (!dragonNow(p)) return false;
+  roar(p, 44);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 2, 0.8);
   sound(c.dim, "mob.blaze.shoot", c.eye, 1.5, 0.5);
   task((t) => {
-    const dd = mountOf(p);
-    if (!valid(p) || !dd) return false;
+    if (!dragonNow(p)) return false;
+    const dim = p.dimension;
     const dir = p.getViewDirection();
     const mouth = mouthOf(p);
-    const hit = rayBlock(dd.dimension, mouth, dir, 48);
+    const hit = rayBlock(dim, mouth, dir, 48);
     const reach = hit ? hit.dist : 48;
-    if (t % 2 === 0) fx(dd.dimension, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
-    if (t % 4 === 0 && hit) fx(dd.dimension, "truepiece:blast", hit.at, { size: 1.9 });
-    if (t % 10 === 0) sound(dd.dimension, "fire.fire", mouth, 1.2, 0.8);
+    if (t % 2 === 0) fx(dim, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
+    if (t % 4 === 0 && hit) fx(dim, "truepiece:blast", hit.at, { size: 1.9 });
+    if (t % 10 === 0) sound(dim, "fire.fire", mouth, 1.2, 0.8);
     if (t % 10 === 0) {
       const seen = new Set();
       for (let s = 2; s <= reach; s += 3) {
@@ -393,7 +526,8 @@ function fullBreath(p, c) {
 }
 
 function rajin(p, c) {
-  if (!mountOf(p)) return false;
+  if (!dragonNow(p)) return false;
+  roar(p, 12);
   const mouth = mouthOf(p);
   sound(c.dim, "item.trident.thunder", mouth, 1.2, 1.1);
   sound(c.dim, "breeze_wind_charge.burst", mouth, 1.5, 0.7);
@@ -402,11 +536,12 @@ function rajin(p, c) {
 }
 
 function twister(p, c) {
-  if (!mountOf(p)) return false;
+  if (!dragonNow(p)) return false;
+  roar(p, 20);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 1.5, 0.9);
   whirl(p, c, {
-    centre: () => add(mountOf(p).location, { x: 0, y: -7, z: 0 }),
-    alive: () => !!mountOf(p),
+    centre: () => add(p.location, { x: 0, y: -6, z: 0 }),
+    alive: () => dragonNow(p),
     follow: true,
     size: 2.4,
     radius: 11,
@@ -465,56 +600,60 @@ const dragonForm = {
       say(p, "§cDismount first.");
       return false;
     }
-    const l = p.location;
-    const d = mount(p, "truepiece:seiryu", { x: l.x, y: l.y + 0.2, z: l.z }, (e) => {
-      e.getComponent("minecraft:flying_speed").value = 0.07 * setting("dragon_speed") * (1 + (levelOf(p) - 60) * 0.004);
-    });
-    if (!d) {
-      say(p, "§cThere's no room for the dragon here.");
-      return false;
-    }
-    try {
-      p.addEffect("fire_resistance", 999999, { amplifier: 0, showParticles: false });
-    } catch {}
-    dragonRise(d);
-    say(p, "§9Dragon Form! §7Look to steer · jump to climb · sneak to land");
+    if (!wear(p, DRAGON)) return false;
+    dragons.set(p.id, system.currentTick);
+    dragonBuffs(p);
+    dragonRise(p);
+    startFlight(p);
+    say(p, "§9Dragon Form! §7Move to fly where you look · jump to climb · sneak to sink");
     return true;
   },
   tick(p, now) {
-    const d = mountOf(p);
-    if (!d || !onMount(p)) {
-      endForm(p, "dismount");
-      return;
-    }
     const limit = setting("dragon_time");
-    const age = mountAge(p, now) / 20;
+    const age = (now - (dragons.get(p.id) ?? now)) / 20;
     if (limit > 0 && age >= limit) {
       endForm(p, "time");
       return;
     }
+    if (ridingOn(p)) {
+      endForm(p, "ride");
+      return;
+    }
     if (limit > 0 && now % 20 < 10) say(p, `§9Dragon Form §7· ${Math.ceil(limit - age)}s`);
-    if (Math.random() < 0.35) fx(d.dimension, "truepiece:cloud", add(d.location, { x: 0, y: -0.5, z: 0 }), { size: 2.2 });
+    if (now % 40 < 10) {
+      dragonBuffs(p);
+      shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit the dragon.");
+    }
+    if (age * 20 >= DRAGON_RISE) keepGiant(p, "dragon", DRAGON_STOP);
+    if (Math.random() < 0.35) fx(p.dimension, "truepiece:cloud", add(p.location, { x: 0, y: -1.5, z: 0 }), { size: 2.2 });
   },
   exit(p, why) {
-    const d = dismiss(p);
-    if (d) {
-      fx(d.dimension, "truepiece:scales", add(d.location, { x: 0, y: 2.4, z: 0 }), { size: 3.5 }, true);
-      fx(d.dimension, "truepiece:smoke", d.location, { size: 3.5 }, true);
+    dragons.delete(p.id);
+    jaws.delete(p.id);
+    forgetGiant(p);
+    if (!valid(p)) return;
+    unwear(p, why !== "death");
+    giant(p, "clear", DRAGON_STOP);
+    for (const [id, amp] of DRAGON_BUFFS) {
       try {
-        d.remove();
+        if (p.getEffect(id)?.amplifier === amp) p.removeEffect(id);
       } catch {}
     }
-    if (why === "death" || !valid(p)) return;
-    try {
-      p.removeEffect("fire_resistance");
-    } catch {}
-    noFall(p, 40);
+    if (why === "death") return;
+    fx(p.dimension, "truepiece:scales", add(p.location, { x: 0, y: 1.2, z: 0 }), { size: 3.5 }, true);
+    fx(p.dimension, "truepiece:smoke", p.location, { size: 3.5 }, true);
+    noFall(p, 60);
     safeLanding(p);
     if (why === "time") say(p, "§9Your dragon form fades.");
   },
 };
 
-mountType("truepiece:seiryu", 0.6);
+world.beforeEvents.entityHurt.subscribe(
+  (ev) => {
+    if (formOf(ev.hurtEntity) === "dragon") ev.cancel = true;
+  },
+  { allowedDamageCauses: [EntityDamageCause.fall], entityFilter: { type: "minecraft:player" } },
+);
 
 registerFruit({
   id: "seiryu",
@@ -534,7 +673,7 @@ registerFruit({
     seiryu_thunder: { name: "§eThunder Bagua", lv: 20, cd: 9, run: thunderBagua, info: "Dash forward and smash the ground with a thunderclap." },
     seiryu_hybrid: { name: "§3Hybrid Form", lv: 40, cd: 1, toggle: "hybrid", info: "Horns, scales and a dragon's tail. Stronger, faster, and three new skills." },
     seiryu_tatsumaki: { name: "§fTatsumaki", lv: 30, cd: 16, run: tatsumaki, info: "Raise a tornado where you look. It pulls foes in, lifts them, then flings them away." },
-    seiryu_dragon: { name: "§9Dragon Form", lv: 60, cd: 1, toggle: "dragon", info: "Become the Azure Dragon and fly. Damage to the dragon reaches you weakened." },
+    seiryu_dragon: { name: "§9Dragon Form", lv: 60, cd: 1, toggle: "dragon", info: "Become the Azure Dragon and fly. Your scales take the edge off every blow." },
     hybrid_ragnaraku: { name: "§6Ragnaraku", lv: 40, cd: 8, form: "hybrid", slotOf: "seiryu_bolo", run: ragnaraku, info: "Leap high and crash down in a shockwave." },
     hybrid_kamaitachi: { name: "§aKamaitachi", lv: 45, cd: 7, form: "hybrid", slotOf: "seiryu_kaifu", run: kamaitachi, info: "A wide fan of seven wind scythes." },
     hybrid_tail: { name: "§3Dragon Tail", lv: 50, cd: 6, form: "hybrid", slotOf: "seiryu_clouds", run: dragonTail, info: "Sweep your tail around you and knock everything away." },

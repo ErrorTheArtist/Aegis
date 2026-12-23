@@ -8,6 +8,7 @@ import fruit_model as FM
 import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
+import gen_seiryu as GS
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
 S = 128
@@ -84,6 +85,9 @@ MOVES = {
 WEAR = {
     "seiryu_horns": ("§bSeiryu Horns", "slot.armor.head", 4, "Hybrid Form"),
     "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9, "Hybrid Form"),
+    "seiryu_dragon_head": ("§9Azure Dragon Head", "slot.armor.head", 4, "Dragon Form"),
+    "seiryu_dragon_roar": ("§9Azure Dragon Head", "slot.armor.head", 4, "Dragon Form"),
+    "seiryu_dragon_body": ("§9Azure Dragon Body", "slot.armor.chest", 9, "Dragon Form"),
     "hito_antlers": ("§6Heavy Point Antlers", "slot.armor.head", 4, "Heavy Point"),
     "hito_fur": ("§6Heavy Point Fur", "slot.armor.chest", 9, "Heavy Point"),
     "hito_monster_head": ("§4Monster Point Head", "slot.armor.head", 4, "Monster Point"),
@@ -1259,6 +1263,29 @@ def icon_hito_monster_body():
     return crisp([(m["body"], m["tex"], None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
+DRG = {}
+
+
+def drg_parts():
+    if not DRG:
+        a = GS.dragon_atlas()
+        DRG.update(tex=a.img, head=GS.dragon_head(a), body=GS.dragon_body(a))
+    return DRG
+
+
+def icon_dragon_head(roar=False):
+    m = drg_parts()
+    pose = {"jaw": {"rotation": [GS.ROAR_JAW, 0, 0]}} if roar else None
+    return crisp([(m["head"], m["tex"], pose, (), ())], 32, view=(-0.6, 0.25, -1.0), ink=False)
+
+
+def icon_dragon_body():
+    m = drg_parts()
+    coil = {f"b{i}": {"rotation": [0, 32 if i else 0, 0]} for i in range(len(GS.SEGMENTS))}
+    return crisp([(m["body"], m["tex"], coil, ("body", "rightArm", "leftArm"), ("rightLeg", "leftLeg")),
+                  (m["head"], m["tex"], None, (), ())], 32, view=(0.2, 1.0, -0.6), ink=False)
+
+
 def icon_daibutsu_head():
     tex, hg, _ = dai_parts()["golden"]
     return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
@@ -1386,6 +1413,8 @@ DRAW = {
     "fruit_seiryu": lambda: FM.icon("fruit_seiryu"), "seiryu_bolo": icon_bolo, "seiryu_kaifu": icon_kaifu, "seiryu_clouds": icon_clouds,
     "seiryu_thunder": icon_thunder, "seiryu_hybrid": icon_hybrid, "seiryu_tatsumaki": icon_tatsumaki,
     "seiryu_dragon": icon_dragon, "seiryu_horns": icon_horns, "seiryu_scales": icon_scales,
+    "seiryu_dragon_head": icon_dragon_head, "seiryu_dragon_roar": lambda: icon_dragon_head(True),
+    "seiryu_dragon_body": icon_dragon_body,
     "hybrid_ragnaraku": icon_ragnaraku, "hybrid_kamaitachi": icon_kamaitachi, "hybrid_tail": icon_tail,
     "dragon_bolo": icon_dragon_bolo, "dragon_rajin": icon_rajin, "dragon_twister": icon_twister,
     "fruit_hito": lambda: FM.icon("fruit_hito"), "hito_cross": icon_hito_cross, "hito_guard": icon_hito_guard,
@@ -1502,7 +1531,7 @@ def main():
     icon = pack_icon()
     save(icon, BP / "pack_icon.png")
     save(icon, RP / "pack_icon.png")
-    lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
+    lang = ["entity.truepiece:tatsumaki.name=Tatsumaki",
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
             "entity.truepiece:toon.name=Rubber Ground",

@@ -113,6 +113,15 @@
     "truepiece_monster_rampage": {
       "textures": "textures/items/truepiece/monster_rampage"
     },
+    "truepiece_hito_monster_head": {
+      "textures": "textures/items/truepiece/hito_monster_head"
+    },
+    "truepiece_hito_monster_roar": {
+      "textures": "textures/items/truepiece/hito_monster_roar"
+    },
+    "truepiece_hito_monster_body": {
+      "textures": "textures/items/truepiece/hito_monster_body"
+    },
     "truepiece_fruit_nika": {
       "textures": "textures/items/truepiece/fruit_nika"
     },

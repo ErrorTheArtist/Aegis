@@ -23,8 +23,12 @@ import {
   UP,
   cone,
   feet,
+  forgetGiant,
+  giant,
+  keepGiant,
   killFx,
   ridingOn,
+  seenBy,
   shake,
   shed,
   spawnFx,
@@ -42,10 +46,8 @@ const GREAT = [[EquipmentSlot.Head, "truepiece:daibutsu_head"], [EquipmentSlot.C
 const GIANT_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${GREAT_CHEST}')`;
 const GREAT_BUFFS = [["resistance", 2], ["strength", 1]];
 const CHEST = 3.6;
-const SIGHT = 128;
 const RISE_TICKS = 30;
 const started = new Map();
-const viewers = new Map();
 const LOW = { x: 0, y: 0.2, z: 0 };
 const RING_TICKS = 14;
 const LOTUS_TICKS = 80;
@@ -342,37 +344,6 @@ function lionsRoar(p, c) {
   });
 }
 
-function giant(p, name, to) {
-  try {
-    p.playAnimation(`animation.truepiece.player.${name}`, {
-      blendOutTime: 0.35,
-      controller: "truepiece_giant",
-      stopExpression: GIANT_STOP,
-      ...(to ? { players: to.map((o) => o.name) } : {}),
-    });
-  } catch {}
-}
-
-function audience(p) {
-  try {
-    return p.dimension.getPlayers({ location: p.location, maxDistance: SIGHT });
-  } catch {
-    return [];
-  }
-}
-
-function seenBy(p, near) {
-  viewers.set(p.id, { dim: p.dimension.id, ids: new Set(near.map((o) => o.id)) });
-}
-
-function keepGiant(p) {
-  const near = audience(p);
-  const seen = viewers.get(p.id);
-  const fresh = seen && seen.dim === p.dimension.id ? near.filter((o) => !seen.ids.has(o.id)) : near;
-  if (fresh.length) giant(p, "great", fresh);
-  seenBy(p, near);
-}
-
 function greatBuffs(p) {
   for (const [id, amp] of GREAT_BUFFS) {
     try {
@@ -394,9 +365,9 @@ function greatRise(p) {
   task((t) => {
     if (!giantNow(p)) return false;
     if (t === 2) {
-      giant(p, "great_rise");
+      giant(p, "great_rise", GIANT_STOP);
       pose(p, "great_pray");
-      seenBy(p, audience(p));
+      seenBy(p);
     }
     if (t === 14) bell(p.dimension, p.location, 0.9, 1.2);
     if (t < RISE_TICKS) return;
@@ -553,7 +524,7 @@ const greatForm = {
       greatBuffs(p);
       shed(p, LOWER, "§7Armour won't fit the Great Buddha.");
     }
-    if (age * 20 >= RISE_TICKS) keepGiant(p);
+    if (age * 20 >= RISE_TICKS) keepGiant(p, "great", GIANT_STOP);
     let speed = 0;
     try {
       const v = p.getVelocity();
@@ -566,9 +537,9 @@ const greatForm = {
   },
   exit(p, why) {
     started.delete(p.id);
-    viewers.delete(p.id);
+    forgetGiant(p);
     unwear(p, why !== "death");
-    giant(p, "clear");
+    giant(p, "clear", GIANT_STOP);
     pose(p, "clear");
     for (const [id, amp] of GREAT_BUFFS) {
       try {

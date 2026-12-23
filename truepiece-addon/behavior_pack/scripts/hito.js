@@ -1,4 +1,4 @@
-import { world, system, EquipmentSlot } from "@minecraft/server";
+import { world, system, EntityDamageCause, EquipmentSlot } from "@minecraft/server";
 import {
   add,
   around,
@@ -26,15 +26,18 @@ import {
   cone,
   dismiss,
   feet,
+  forgetGiant,
+  giant,
   grow,
   holdProp,
+  keepGiant,
   killFx,
   mount,
-  mountAge,
   mountOf,
   mountType,
   onMount,
   ridingOn,
+  seenBy,
   shake,
   shed,
   spawnFx,
@@ -50,6 +53,17 @@ const GUARD_TICKS = 100;
 const SCOPE_TICKS = 200;
 const RUMBLE_TICKS = 800;
 const EXHAUST_TICKS = 300;
+const LOWER = [EquipmentSlot.Legs, EquipmentSlot.Feet];
+const MONSTER_HEAD = "truepiece:hito_monster_head";
+const MONSTER_SNARL = "truepiece:hito_monster_roar";
+const MONSTER_CHEST = "truepiece:hito_monster_body";
+const MONSTER = [[EquipmentSlot.Head, MONSTER_HEAD], [EquipmentSlot.Chest, MONSTER_CHEST], ...LOWER.map((s) => [s, null])];
+const MONSTER_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${MONSTER_CHEST}')`;
+const MONSTER_BUFFS = [["resistance", 2], ["strength", 1], ["speed", 0], ["jump_boost", 1]];
+const MONSTER_RISE = 30;
+const MOUTH = 4.2;
+const monsters = new Map();
+const snarls = new Map();
 
 function pose(p, name) {
   try {
@@ -454,30 +468,73 @@ function antlerToss(p, c) {
   }, 8);
 }
 
-function monsterRise(d) {
-  grow(d, 0.2, 30);
-  holdProp(d, "truepiece:act", 1, 0, 36);
-  const l = d.location;
-  const dim = d.dimension;
+const monsterNow = (p) => alive(p) && formOf(p) === "monster";
+
+function snarl(p, ticks) {
+  if (!monsterNow(p)) return;
+  const now = system.currentTick;
+  const was = snarls.get(p.id) ?? 0;
+  snarls.set(p.id, Math.max(was, now + ticks));
+  if (was <= now) wear(p, [[EquipmentSlot.Head, MONSTER_SNARL]]);
+  task(() => {
+    const until = snarls.get(p.id);
+    if (until === undefined || !monsterNow(p)) return false;
+    if (system.currentTick < until) return;
+    snarls.delete(p.id);
+    wear(p, [[EquipmentSlot.Head, MONSTER_HEAD]]);
+    return false;
+  }, ticks + 80);
+}
+
+function monsterBuffs(p) {
+  for (const [id, amp] of MONSTER_BUFFS) {
+    try {
+      p.addEffect(id, 60, { amplifier: amp, showParticles: false });
+    } catch {}
+  }
+}
+
+function monsterRise(p) {
+  const dim = p.dimension;
+  const l = p.location;
   fx(dim, "truepiece:fur", add(l, { x: 0, y: 2.5, z: 0 }), { size: 3 }, true);
   fx(dim, "truepiece:smoke", l, { size: 3 }, true);
-  fx(dim, "truepiece:ring", add(l, { x: 0, y: 0.15, z: 0 }), { size: 2.6 }, true);
-  sound(dim, "mob.ravager.roar", l, 1.5, 0.6);
-  sound(dim, "mob.warden.roar", l, 1, 0.9);
-  shake(dim, l, 0.5, 1, 20);
+  sound(dim, "mob.ravager.roar", l, 1.2, 0.7);
+  shake(dim, l, 0.4, 1, 20);
+  task((t) => {
+    if (!monsterNow(p)) return false;
+    if (t === 2) {
+      giant(p, "monster_rise", MONSTER_STOP);
+      pose(p, "monster_burst");
+      seenBy(p);
+    }
+    if (t === 12) snarl(p, 18);
+    if (t === 13) {
+      const at = add(p.location, { x: 0, y: MOUTH, z: 0 });
+      sound(p.dimension, "mob.ravager.roar", at, 1.5, 0.5);
+      sound(p.dimension, "mob.warden.roar", at, 1, 0.9);
+      fx(p.dimension, "truepiece:ring", at, { size: 3 }, true);
+      shake(p.dimension, at, 0.5, 1, 24);
+    }
+    if (t < MONSTER_RISE) return;
+    const at = p.location;
+    fx(p.dimension, "truepiece:ring", add(at, { x: 0, y: 0.15, z: 0 }), { size: 2.6 }, true);
+    fx(p.dimension, "truepiece:dust", at, { size: 2.2 }, true);
+    sound(p.dimension, "mob.ravager.stun", at, 1, 0.6);
+    return false;
+  }, MONSTER_RISE + 2);
 }
 
 function monsterSmash(p, c) {
-  const d = steedOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 2, 0, 18);
-  sound(c.dim, "mob.ravager.roar", d.location, 1, 1.1);
+  if (!monsterNow(p)) return false;
+  pose(p, "monster_smash");
+  snarl(p, 20);
+  sound(c.dim, "mob.ravager.roar", p.location, 1, 1.1);
   task((t) => {
-    const m = steedOf(p);
-    if (!alive(p) || !m) return false;
+    if (!monsterNow(p)) return false;
     if (t < 9) return;
-    const at = add(m.location, mul(flat(p.getViewDirection()), 3));
-    const dim = m.dimension;
+    const at = add(p.location, mul(flat(p.getViewDirection()), 3));
+    const dim = p.dimension;
     sound(dim, "random.explode", at, 1, 0.7);
     sound(dim, "mob.ravager.stun", at, 1, 0.6);
     sound(dim, "random.anvil_land", at, 0.6, 0.5);
@@ -491,23 +548,23 @@ function monsterSmash(p, c) {
 }
 
 function monsterRoar(p, c) {
-  const d = steedOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 1, 0, 30);
+  if (!monsterNow(p)) return false;
+  pose(p, "monster_roar");
+  snarl(p, 30);
   task((t) => {
-    const m = steedOf(p);
-    if (!alive(p) || !m) return false;
+    if (!monsterNow(p)) return false;
     if (t < 6) return;
     const dir = flat(p.getViewDirection());
-    const head = add(m.location, { x: dir.x * 1.6, y: 4.2, z: dir.z * 1.6 });
-    const dim = m.dimension;
+    const at = p.location;
+    const head = add(at, { x: dir.x * 1.6, y: MOUTH, z: dir.z * 1.6 });
+    const dim = p.dimension;
     sound(dim, "mob.ravager.roar", head, 2, 0.5);
     sound(dim, "mob.warden.roar", head, 1.5, 0.8);
     fx(dim, "truepiece:ring", head, { size: 3.4 }, true);
     fx(dim, "truepiece:wind", add(head, mul(dir, 2)), { size: 2.2, dx: dir.x, dy: 0, dz: dir.z }, true);
     shake(dim, head, 0.5, 1.2, 24);
-    for (const e of around(p, m.location, 10)) {
-      if (!hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, m.location)), h: 1.6, v: 0.5 } })) continue;
+    for (const e of around(p, at, 10)) {
+      if (!hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 1.6, v: 0.5 } })) continue;
       try {
         e.addEffect("weakness", 120, { amplifier: 0, showParticles: true });
         e.addEffect("slowness", 120, { amplifier: 1, showParticles: true });
@@ -518,18 +575,17 @@ function monsterRoar(p, c) {
 }
 
 function rampage(p, c) {
-  const d = steedOf(p);
-  if (!d) return false;
-  holdProp(d, "truepiece:act", 3, 0, 60);
-  sound(c.dim, "mob.ravager.roar", d.location, 1.2, 0.9);
+  if (!monsterNow(p)) return false;
+  pose(p, "monster_rampage");
+  snarl(p, 60);
+  sound(c.dim, "mob.ravager.roar", p.location, 1.2, 0.9);
   task((t) => {
-    const m = steedOf(p);
-    if (!alive(p) || !m) return false;
+    if (!monsterNow(p)) return false;
     if (t >= 5 && (t - 5) % 10 === 0) {
       const dir = flat(p.getViewDirection());
       const side = ((t - 5) / 10) % 2 === 0 ? { x: dir.z, y: 0, z: -dir.x } : { x: -dir.z, y: 0, z: dir.x };
-      const o = add(m.location, { x: 0, y: 2, z: 0 });
-      const dim = m.dimension;
+      const o = add(p.location, { x: 0, y: 2, z: 0 });
+      const dim = p.dimension;
       sound(dim, "mob.ravager.bite", o, 1, 0.7);
       sound(dim, "game.player.attack.strong", o, 1, 0.6);
       fx(dim, "truepiece:wind", add(o, mul(dir, 3)), { size: 1.8, dx: side.x, dy: 0, dz: side.z }, true);
@@ -540,13 +596,20 @@ function rampage(p, c) {
   }, 60);
 }
 
-function trample(p, m) {
-  const at = m.location;
+function trample(p) {
+  const at = p.location;
   const foes = around(p, at, 2.6);
   if (!foes.length) return;
   const pow = power(p);
   for (const e of foes) hurt(p, e, 2 * pow, { push: { dir: flat(sub(e.location, at)), h: 0.8, v: 0.35 } });
 }
+
+world.beforeEvents.entityHurt.subscribe(
+  (ev) => {
+    if (formOf(ev.hurtEntity) === "monster") ev.cancel = true;
+  },
+  { allowedDamageCauses: [EntityDamageCause.fall], entityFilter: { type: "minecraft:player" } },
+);
 
 const heavyForm = {
   label: "Heavy Point",
@@ -649,69 +712,71 @@ const monsterForm = {
       say(p, "§cDismount first.");
       return false;
     }
-    if (rayBlock(p.dimension, add(p.location, UP), UP, 2.6)) {
+    if (rayBlock(p.dimension, add(p.location, UP), UP, 3.6)) {
       say(p, "§cThere's no room for the monster here.");
       return false;
     }
     endGuard(p);
-    if (!wear(p, ALL_SLOTS.map((s) => [s, null]))) return false;
-    const l = p.location;
-    const d = mount(p, "truepiece:monster", { x: l.x, y: l.y + 0.1, z: l.z });
-    if (!d) {
-      unwear(p, true);
-      say(p, "§cThere's no room for the monster here.");
-      return false;
-    }
+    if (!wear(p, MONSTER)) return false;
     endRumble(p);
-    try {
-      p.addEffect("invisibility", 999999, { amplifier: 0, showParticles: false });
-    } catch {}
-    monsterRise(d);
-    say(p, "§4Monster Point! §7Move to stomp · jump to leap · sneak to change back");
+    monsters.set(p.id, system.currentTick);
+    monsterBuffs(p);
+    monsterRise(p);
+    say(p, "§4Monster Point! §7Use it again to change back");
     return true;
   },
   tick(p, now) {
-    const d = mountOf(p);
-    if (!d || !onMount(p)) {
-      endForm(p, "dismount");
-      return;
-    }
     const limit = setting("monster_time");
-    const age = mountAge(p, now) / 20;
+    const age = (now - (monsters.get(p.id) ?? now)) / 20;
     if (limit > 0 && age >= limit) {
       endForm(p, "time");
       return;
     }
+    if (ridingOn(p)) {
+      endForm(p, "ride");
+      return;
+    }
     if (limit > 0 && now % 20 < 10) say(p, `§4Monster Point §7· ${Math.ceil(limit - age)}s`);
-    if (now % 40 < 10) shed(p, ALL_SLOTS, "§7Armour won't fit the monster.");
+    if (now % 40 < 10) {
+      monsterBuffs(p);
+      shed(p, LOWER, "§7Armour won't fit the monster.");
+    }
+    if (age * 20 >= MONSTER_RISE) keepGiant(p, "monster", MONSTER_STOP);
     let speed = 0;
     try {
-      const v = d.getVelocity();
+      const v = p.getVelocity();
       speed = Math.hypot(v.x, v.z);
     } catch {}
-    if (speed > 0.1) {
-      sound(d.dimension, "mob.ravager.step", d.location, 1, 0.6);
-      trample(p, d);
+    if (speed > 0.08 && p.isOnGround) {
+      if (now % 20 < 10) {
+        sound(p.dimension, "mob.ravager.step", p.location, 1, 0.6);
+        fx(p.dimension, "truepiece:dust", p.location, { size: 1.2 });
+      }
+      trample(p);
     }
   },
   exit(p, why) {
-    const d = dismiss(p);
-    if (d) {
-      fx(d.dimension, "truepiece:fur", add(d.location, { x: 0, y: 2.5, z: 0 }), { size: 3 }, true);
-      fx(d.dimension, "truepiece:smoke", d.location, { size: 3 }, true);
+    monsters.delete(p.id);
+    snarls.delete(p.id);
+    forgetGiant(p);
+    if (!valid(p)) return;
+    unwear(p, why !== "death");
+    giant(p, "clear", MONSTER_STOP);
+    pose(p, "clear");
+    for (const [id, amp] of MONSTER_BUFFS) {
       try {
-        d.remove();
+        if (p.getEffect(id)?.amplifier === amp) p.removeEffect(id);
       } catch {}
     }
-    if (!valid(p)) return;
     try {
-      p.removeEffect("invisibility");
+      if ((p.getEffect("invisibility")?.duration ?? 0) > 100000) p.removeEffect("invisibility");
     } catch {}
-    unwear(p, why !== "death");
     if (why === "death") return;
+    fx(p.dimension, "truepiece:fur", add(p.location, { x: 0, y: 2.5, z: 0 }), { size: 3 }, true);
+    fx(p.dimension, "truepiece:smoke", p.location, { size: 3 }, true);
     noFall(p, 60);
     safeLanding(p);
-    if (!["toggle", "dismount", "time", "sea"].includes(why)) return;
+    if (!["toggle", "ride", "time", "sea"].includes(why)) return;
     try {
       p.addEffect("weakness", EXHAUST_TICKS, { amplifier: 1, showParticles: false });
       p.addEffect("slowness", EXHAUST_TICKS, { amplifier: 1, showParticles: false });
@@ -721,7 +786,6 @@ const monsterForm = {
 };
 
 mountType("truepiece:reindeer", 0.75);
-mountType("truepiece:monster", 0.5);
 
 registerFruit({
   id: "hito",
@@ -743,7 +807,7 @@ registerFruit({
     hito_heavy: { name: "§4Heavy Point", lv: 40, cd: 1, toggle: "heavy", info: "Become a huge reindeer-man: stronger, tougher, and three new skills." },
     hito_rumble: { name: "§6Rumble Ball", lv: 50, cd: 90, run: rumbleBall, info: "For 40 seconds your skills recharge twice as fast and hit 15% harder. Monster Point needs one." },
     hito_walk: { name: "§2Walk Point", lv: 60, cd: 1, toggle: "walk", info: "Become a swift reindeer. Damage to the reindeer reaches you weakened." },
-    hito_monster: { name: "§4Monster Point", lv: 85, cd: 1, toggle: "monster", info: "With a Rumble Ball in your system, become a giant raging monster for a short time. It uses up the Rumble Ball, takes only half the damage dealt to it and leaves you exhausted." },
+    hito_monster: { name: "§4Monster Point", lv: 85, cd: 1, toggle: "monster", info: "With a Rumble Ball in your system, grow into a giant raging monster for a short time: Resistance III, Strength II, Speed and higher jumps, and no fall damage. It uses up the Rumble Ball and leaves you exhausted." },
     heavy_gong: { name: "§6Heavy Gong", lv: 40, cd: 7, form: "heavy", slotOf: "hito_cross", run: heavyGong, info: "A crushing hoof punch that rings like a gong and sends foes flying." },
     heavy_roseo: { name: "§dKokutei Roseo", lv: 45, cd: 9, form: "heavy", slotOf: "hito_guard", run: kokuteiRoseo, info: "Rush in and strike twice, leaving blossom-shaped hoof marks that slow foes." },
     heavy_palme: { name: "§bKokutei Palme", lv: 50, cd: 8, form: "heavy", slotOf: "hito_jump", run: kokuteiPalme, info: "A palm strike that blasts the air and pushes everything in front far away." },

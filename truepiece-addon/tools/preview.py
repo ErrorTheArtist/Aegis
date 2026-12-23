@@ -222,8 +222,10 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
         "daibutsu": ("buddha_head", "buddha_body", "daibutsu_golden", "animation.truepiece.player.golden",
                      [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
         "great": ("buddha_head", "buddha_great", "daibutsu_golden", "animation.truepiece.player.golden",
-                  [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)])}
-FRUIT_OF = {"bound": "nika", "sun": "nika", "great": "daibutsu"}
+                  [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
+        "monster": ("monster_head", "monster_body", "hito_monster", "animation.truepiece.player.monster_burst",
+                    [("curl 0.35 s", 0.35), ("bellow 0.55 s", 0.55), ("bellow 1.0 s", 1.0)])}
+FRUIT_OF = {"bound": "nika", "sun": "nika", "great": "daibutsu", "monster": "hito"}
 PLATES = ("laugh", "sleep")
 
 
@@ -639,60 +641,6 @@ def beast_sheet(path):
     sheet(frames, 4).save(path)
 
 
-MONSTER_VARS = ("g", "move", "air", "roar", "wind", "slam", "rage", "sw")
-MONSTER_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1, "g": 90},
-                  "walk 180": {"move": 1, "g": 180}, "walk 270": {"move": 1, "g": 270}, "roar": {"roar": 1},
-                  "smash wind-up": {"wind": 1}, "smash slam": {"slam": 1}, "rampage right": {"rage": 1, "sw": 1},
-                  "rampage left": {"rage": 1, "sw": -1}, "jump": {"air": 1}}
-
-
-def first_person(eye, pitch=-12, yaw=0):
-    s = GH.MONSTER_SEAT
-    pos = (s[0], s[1] + eye, -s[2])
-    p, y = math.radians(pitch), math.radians(yaw)
-    return pos, (pos[0] - math.sin(y) * math.cos(p) * 10, pos[1] + math.sin(p) * 10, pos[2] - math.cos(y) * math.cos(p) * 10)
-
-
-def monster_job(job):
-    label, state, cam, size = job
-    m = CP.load_geo(RP / "models/entity/monster.geo.json", RP / "textures/entity/truepiece/monster.png")
-    env = {f"_v_{k}": 0.0 for k in MONSTER_VARS}
-    env["_lt"] = 1.3
-    env.update({f"_v_{k}": float(v) for k, v in MONSTER_STATES[state].items()})
-    anim = {"bones": eval_bones(GH.monster_bones(), env)}
-    fs = zfaces(m, bound_xforms(m, anim, 0), place((0, 0, 0), GH.MONSTER_SCALE))
-    if label.startswith("next to"):
-        body = rider_model(SKIN_REF)
-        fs += zfaces(body, bound_xforms(body, None, 0), place((3.4, 0, -1.0)))
-    fov = 70 if label.startswith("rider") else 50
-    c = CP.Camera(cam[0], cam[1], size[0], size[1], fov)
-    return zrender(c, fs, clip=label.startswith("rider")), label
-
-
-def monster_sheet(path):
-    side = ((-14.0, 4.2, 0.8), (0, 3.6, 0.2))
-    front = ((-6.4, 4.6, -12.0), (0, 3.7, 0))
-    jobs = [("front 3/4, idle", "idle", front), ("side, idle", "idle", side), ("back 3/4", "idle", ((8.5, 6.0, 9.5), (0, 3.6, 0))),
-            ("face", "idle", ((-1.8, 5.0, -6.2), (0, 4.6, -1.4))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
-            ("walk 180", "walk 180", side), ("walk 270", "walk 270", side), ("Monster Roar", "roar", front),
-            ("Monster Smash: wind-up", "smash wind-up", side), ("Monster Smash: slam", "smash slam", side),
-            ("Rampage: right swipe", "rampage right", front), ("Rampage: left swipe", "rampage left", front),
-            ("jump", "jump", side), ("next to a player", "idle", ((-3.0, 3.0, -13.0), (1.2, 3.2, 0))),
-            ("from above", "idle", ((2.0, 13.0, -6.0), (0, 3.0, 0)))]
-    rider = []
-    for state in ("idle", "walk 90", "roar", "smash wind-up", "smash slam", "rampage right", "rampage left", "jump"):
-        for eye in (1.0, 1.15, 1.4):
-            rider.append((f"rider +{eye}, {state}", state, first_person(eye)))
-    for eye in (1.0, 1.4):
-        rider += [(f"rider +{eye}, look down", "idle", first_person(eye, -60)), (f"rider +{eye}, look up", "idle", first_person(eye, 45)),
-                  (f"rider +{eye}, look left", "idle", first_person(eye, -10, 75))]
-    with Pool(min(4, cpu_count())) as pool:
-        frames = pool.map(monster_job, [j + ((320, 300),) for j in jobs])
-        fp = pool.map(monster_job, [j + ((240, 180),) for j in rider])
-    sheet(frames, 4).save(path)
-    sheet(fp, 6).save(str(path).replace(".png", "_fp.png"))
-
-
 def anim_job(job):
     label, name, t, fruit, cam = job
     body = rider_model(SKIN_REF)
@@ -963,33 +911,39 @@ def cine_sheet(path, times=None, size=(320, 180)):
 
 WALK = {"bones": {"rightArm": {"rotation": ["-v.tcos0", 0, 0]}, "leftArm": {"rotation": ["v.tcos0", 0, 0]},
                   "rightLeg": {"rotation": ["v.tcos0 * 1.4", 0, 0]}, "leftLeg": {"rotation": ["v.tcos0 * -1.4", 0, 0]}}}
-GIANT_POSES = {"palm": "great_palm", "clap": "great_clap", "press": "great_seal", "rise": "great_pray"}
+GIANTS = {"great": ("great_rise", "great", {"palm": "great_palm", "clap": "great_clap", "press": "great_seal",
+                                            "rise": "great_pray"}),
+          "monster": ("monster_rise", "monster", {"smash": "monster_smash", "roar": "monster_roar",
+                                                  "rampage": "monster_rampage", "rise": "monster_burst"})}
+SNARL = {"bones": {"jaw": {"rotation": [36, 0, 0]}}}
 
 
-def giant_anims(kind, t):
+def giant_anims(kind, t, which="great"):
+    rise, stance, poses = GIANTS[which]
     anims = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
     env = {"_v_gliding_speed_value": 1.0, "_q_modified_move_speed": 0.0, "_q_modified_distance_moved": 0.0, "_lt": 1.3}
     if kind == "walk":
         env.update(_q_modified_move_speed=0.6, _q_modified_distance_moved=t / (38.17 / 3))
     env["_v_tcos0"] = math.cos(math.radians(env["_q_modified_distance_moved"] * 38.17)) * env["_q_modified_move_speed"] * 57.3
     out = [(WALK, 0)]
-    out.append((anims["animation.truepiece.player.great_rise"], t) if kind == "rise" else
-               (anims["animation.truepiece.player.great"], 0))
-    if kind in GIANT_POSES:
-        out.append((anims[f"animation.truepiece.player.{GIANT_POSES[kind]}"], t))
+    out.append((anims[f"animation.truepiece.player.{rise}"], t) if kind == "rise" else
+               (anims[f"animation.truepiece.player.{stance}"], 0))
+    if kind in poses:
+        out.append((anims[f"animation.truepiece.player.{poses[kind]}"], t))
     return out, env
 
 
 def giant_job(job):
-    label, kind, t, cam, size = job
+    label, kind, t, cam, size, which = job
     body = rider_model(SKIN_REF)
-    anims, env = giant_anims(kind, t)
+    anims, env = giant_anims(kind, t, which)
     xf = bound_xforms(body, anims, 0, None, env)
     pl = place()
     fs = zfaces(body, xf, pl)
-    for g in gear_models("great"):
+    snarl = [(SNARL, 0)] if which == "monster" and kind in GIANTS[which][2] else []
+    for g in gear_models(which):
         g.scale = body.scale
-        fs += zfaces(g, bound_xforms(g, anims, 0, xf, env), pl)
+        fs += zfaces(g, bound_xforms(g, anims + snarl, 0, xf, env), pl)
     if label.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((3.2, 0, -1.0)))
     c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
@@ -1011,7 +965,26 @@ def buddha_sheet(path):
             ("clap open", "clap", 0.3, front), ("clap", "clap", 0.5, three), ("press lift", "press", 0.38, side),
             ("press", "press", 0.6, side), ("press, front", "press", 0.6, front)]
     with Pool(min(4, cpu_count())) as pool:
-        frames = pool.map(giant_job, [j + ((320, 300),) for j in jobs])
+        frames = pool.map(giant_job, [j + ((320, 300), "great") for j in jobs])
+    sheet(frames, 4).save(path)
+
+
+def monster_sheet(path):
+    front = ((0.0, 4.0, -15.0), (0, 3.2, 0))
+    three = ((-8.0, 4.6, -12.5), (0, 3.2, 0))
+    side = ((-15.0, 4.0, 0.6), (0, 3.2, 0.2))
+    jobs = [("front", "idle", 0, front), ("front 3/4", "idle", 0, three), ("side", "idle", 0, side),
+            ("back", "idle", 0, ((0.0, 5.0, 15.0), (0, 3.4, 0))), ("back 3/4", "idle", 0, ((8.5, 5.5, 11.5), (0, 3.4, 0))),
+            ("face", "idle", 0, ((-1.4, 4.7, -7.5), (0, 4.4, -1.2))), ("from above", "idle", 0, ((2.0, 13.0, -6.0), (0, 3.0, 0))),
+            ("next to a player", "idle", 0, ((-2.0, 3.2, -14.0), (1.2, 3.0, 0))),
+            ("rise 0.2 s", "rise", 0.2, three), ("rise 0.5 s", "rise", 0.5, three), ("rise 0.9 s", "rise", 0.9, three),
+            ("rise 1.5 s", "rise", 1.5, three), ("walk 0", "walk", 0, side), ("walk 90", "walk", 90, side),
+            ("walk 180", "walk", 180, three), ("walk 270", "walk", 270, front),
+            ("smash: fists up", "smash", 0.31, side), ("smash: slam", "smash", 0.5, side), ("smash, front", "smash", 0.5, front),
+            ("roar: inhale", "roar", 0.18, three), ("roar", "roar", 0.6, front), ("roar, side", "roar", 0.6, side),
+            ("rampage: right swat", "rampage", 0.25, front), ("rampage: left swat", "rampage", 0.75, front)]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(giant_job, [j + ((320, 300), "monster") for j in jobs])
     sheet(frames, 4).save(path)
 
 

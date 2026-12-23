@@ -535,7 +535,7 @@ function topicText(p, key) {
       "",
       "§7Leaving a form starts its recharge. Some forms wear you out when they end.",
       "",
-      `§7The dragon lasts ${time("dragon_time")}, Monster Point ${time("monster_time")}, Gear Fourth and Gear Fifth ${time("gear_time")}.`,
+      `§7The dragon lasts ${time("dragon_time")}, Monster Point ${time("monster_time")}, the Great Buddha ${time("buddha_time")}, Gear Fourth and Gear Fifth ${time("gear_time")}.`,
     ];
   }
   if (key === "sea") {

@@ -6,6 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import fruit_model as FM
 import gen_daibutsu as GD
+import gen_hito as GH
 import gen_nika as GN
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
@@ -85,6 +86,9 @@ WEAR = {
     "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9, "Hybrid Form"),
     "hito_antlers": ("§6Heavy Point Antlers", "slot.armor.head", 4, "Heavy Point"),
     "hito_fur": ("§6Heavy Point Fur", "slot.armor.chest", 9, "Heavy Point"),
+    "hito_monster_head": ("§4Monster Point Head", "slot.armor.head", 4, "Monster Point"),
+    "hito_monster_roar": ("§4Monster Point Head", "slot.armor.head", 4, "Monster Point"),
+    "hito_monster_body": ("§4Monster Point Body", "slot.armor.chest", 9, "Monster Point"),
     "nika_bound_head": ("§cBoundman Head", "slot.armor.head", 4, "Gear Fourth"),
     "nika_bound_body": ("§cBoundman Body", "slot.armor.chest", 9, "Gear Fourth"),
     "nika_sun_head": ("§fSun God Hair", "slot.armor.head", 4, "Gear Fifth"),
@@ -1234,6 +1238,27 @@ def icon_great_press():
     return composed(img, art, (16, 13))
 
 
+MON = {}
+
+
+def mon_parts():
+    if not MON:
+        a = GH.monster_atlas()
+        MON.update(tex=a.img, head=GH.monster_head(a), body=GH.monster_body(a))
+    return MON
+
+
+def icon_hito_monster_head(snarl=False):
+    m = mon_parts()
+    pose = {"jaw": {"rotation": [36, 0, 0]}} if snarl else None
+    return crisp([(m["head"], m["tex"], pose, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+
+
+def icon_hito_monster_body():
+    m = mon_parts()
+    return crisp([(m["body"], m["tex"], None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
 def icon_daibutsu_head():
     tex, hg, _ = dai_parts()["golden"]
     return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
@@ -1369,7 +1394,8 @@ DRAW = {
     "heavy_palme": icon_heavy_palme, "walk_stampede": icon_walk_stampede, "walk_quake": icon_walk_quake,
     "walk_toss": icon_walk_toss, "hito_antlers": icon_hito_antlers, "hito_fur": icon_hito_fur,
     "hito_monster": icon_hito_monster, "monster_smash": icon_monster_smash, "monster_roar": icon_monster_roar,
-    "monster_rampage": icon_monster_rampage,
+    "monster_rampage": icon_monster_rampage, "hito_monster_head": icon_hito_monster_head,
+    "hito_monster_roar": lambda: icon_hito_monster_head(True), "hito_monster_body": icon_hito_monster_body,
     "fruit_nika": lambda: FM.icon("fruit_nika"), "nika_pistol": icon_nika_pistol, "nika_gatling": icon_nika_gatling,
     "nika_rocket": icon_nika_rocket, "nika_bazooka": icon_nika_bazooka, "nika_gear2": icon_nika_gear2,
     "nika_elephant": icon_nika_elephant, "nika_gear4": icon_nika_gear4, "nika_gear5": icon_nika_gear5,
@@ -1479,7 +1505,7 @@ def main():
     lang = ["entity.truepiece:seiryu.name=Seiryu", "entity.truepiece:tatsumaki.name=Tatsumaki",
             "entity.truepiece:kaifu.name=Kaifu", "entity.truepiece:drop.name=Devil Fruit",
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
-            "entity.truepiece:monster.name=Monster", "entity.truepiece:toon.name=Rubber Ground",
+            "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")

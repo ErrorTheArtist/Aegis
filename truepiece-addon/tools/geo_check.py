@@ -167,9 +167,13 @@ def great_gear():
     return GD.buddha_head(a), GD.great_body(a)
 
 
+def monster_gear():
+    a = GH.monster_atlas()
+    return GH.monster_head(a), GH.monster_body(a)
+
+
 GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear,
-         "great": great_gear}
-MODELS = {"monster": lambda: GH.monster_geo(GH.monster_atlas())}
+         "great": great_gear, "monster": monster_gear}
 
 
 def check(name):
@@ -188,17 +192,8 @@ def check(name):
     return ok and not hits
 
 
-def check_model(name):
-    fs, ss = faces(MODELS[name]().json()["minecraft:geometry"][0]["bones"], name)
-    hits = zfight(fs, ss)
-    for h in hits:
-        print(name, "coplanar", h)
-    print(f"{name} visible coplanar faces: {len(hits)}")
-    return not hits
-
-
 def main():
-    results = [check(n) if n in GEARS else check_model(n) for n in (sys.argv[1:] or list(GEARS) + list(MODELS))]
+    results = [check(n) for n in (sys.argv[1:] or list(GEARS))]
     return 0 if all(results) else 1
 
 

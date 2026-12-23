@@ -152,89 +152,12 @@
         }
       }
     },
-    "animation.truepiece.monster.move": {
+    "animation.truepiece.monster.head": {
       "loop": true,
       "bones": {
-        "root": {
-          "position": [
-            "0",
-            "math.abs(math.cos(v.g)) * 1.2 * v.move * (1 - v.air) - 3.0 * v.slam",
-            "0"
-          ]
-        },
-        "body": {
-          "rotation": [
-            "math.sin(q.life_time * 80) * 1.5 * (1 - v.move) + 6 * v.move - 4 * v.roar - 6 * v.wind + 12 * v.slam + 4 * v.rage",
-            "math.sin(v.g) * 5 * v.move - 10 * v.sw * v.rage",
-            "math.sin(v.g) * 4 * v.move"
-          ]
-        },
-        "head": {
-          "rotation": [
-            "math.sin(v.g * 2) * 3 * v.move - 6 * v.move - 8 * v.roar - 2 * v.wind - 10 * v.slam - 4 * v.rage + math.sin(q.life_time * 2400) * 1.5 * v.roar",
-            "math.sin(q.life_time * 24) * 10 * (1 - v.move) * (1 - v.roar) * (1 - v.rage) + 7 * v.sw * v.rage",
-            "-math.sin(v.g) * 3 * v.move"
-          ]
-        },
         "jaw": {
           "rotation": [
-            "math.max(0, math.sin(q.life_time * 50)) * 4 + 38 * v.roar + 14 * v.wind + 26 * v.slam + 24 * v.rage",
-            "0",
-            "0"
-          ]
-        },
-        "arm_r": {
-          "rotation": [
-            "-math.cos(v.g + 0) * 22 * v.move * (1 - v.air) + math.sin(q.life_time * 70 + 0) * 2.5 * (1 - v.move) - 60 * v.roar - 166 * v.wind - 32 * v.slam - 74 * v.rage - 35 * v.air",
-            "v.rage * (30 + -85 * math.max(0, v.sw))",
-            "50 * v.roar + math.sin(q.life_time * 2000 + 0) * 3 * v.roar"
-          ]
-        },
-        "arm_r_k": {
-          "rotation": [
-            "-math.max(0, -math.cos(v.g + 0)) * 16 * v.move - 30 * v.roar - 14 * v.wind - 20 * v.rage * (1 - math.max(0, v.sw))",
-            "0",
-            "0"
-          ]
-        },
-        "arm_l": {
-          "rotation": [
-            "-math.cos(v.g + 180) * 22 * v.move * (1 - v.air) + math.sin(q.life_time * 70 + 180) * 2.5 * (1 - v.move) - 60 * v.roar - 166 * v.wind - 32 * v.slam - 74 * v.rage - 35 * v.air",
-            "v.rage * (-30 + 85 * math.max(0, -v.sw))",
-            "-50 * v.roar + math.sin(q.life_time * 2000 + 180) * 3 * v.roar"
-          ]
-        },
-        "arm_l_k": {
-          "rotation": [
-            "-math.max(0, -math.cos(v.g + 180)) * 16 * v.move - 30 * v.roar - 14 * v.wind - 20 * v.rage * (1 - math.max(0, -v.sw))",
-            "0",
-            "0"
-          ]
-        },
-        "leg0": {
-          "rotation": [
-            "math.cos(v.g + 0) * 24 * v.move * (1 - v.air) - 28 * v.air - 18 * v.slam + 6 * v.roar",
-            "0",
-            "0"
-          ]
-        },
-        "leg0_k": {
-          "rotation": [
-            "math.max(0, math.sin(v.g + 0)) * 34 * v.move * (1 - v.air) + 42 * v.air + 36 * v.slam",
-            "0",
-            "0"
-          ]
-        },
-        "leg1": {
-          "rotation": [
-            "math.cos(v.g + 180) * 24 * v.move * (1 - v.air) - 28 * v.air - 18 * v.slam + 6 * v.roar",
-            "0",
-            "0"
-          ]
-        },
-        "leg1_k": {
-          "rotation": [
-            "math.max(0, math.sin(v.g + 180)) * 34 * v.move * (1 - v.air) + 42 * v.air + 36 * v.slam",
+            "3 + math.max(0, math.sin(q.life_time * 50)) * 4",
             "0",
             "0"
           ]
@@ -243,70 +166,144 @@
           "rotation": [
             "0",
             "0",
-            "-1 * (math.max(0, math.sin(q.life_time * 41 + 0) - 0.95) * 500 + math.sin(q.life_time * 75 + 0) * 4 - 22 * v.roar)"
+            "-1 * (math.max(0, math.sin(q.life_time * 41 + 0) - 0.95) * 500 + math.sin(q.life_time * 75 + 0) * 4)"
           ]
         },
         "ear_r": {
           "rotation": [
             "0",
             "0",
-            "1 * (math.max(0, math.sin(q.life_time * 41 + 130) - 0.95) * 500 + math.sin(q.life_time * 75 + 130) * 4 - 22 * v.roar)"
+            "1 * (math.max(0, math.sin(q.life_time * 41 + 130) - 0.95) * 500 + math.sin(q.life_time * 75 + 130) * 4)"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.monster.roar": {
+      "loop": true,
+      "bones": {
+        "jaw": {
+          "rotation": [
+            "36 * math.min(1, q.anim_time / 0.12) + math.sin(q.life_time * 2400) * 2",
+            "0",
+            "0"
+          ]
+        },
+        "ear_l": {
+          "rotation": [
+            "0",
+            "0",
+            "22 - 1 * math.sin(q.life_time * 900 + 0) * 3"
+          ]
+        },
+        "ear_r": {
+          "rotation": [
+            "0",
+            "0",
+            "-22 - -1 * math.sin(q.life_time * 900 + 130) * 3"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.monster.body": {
+      "loop": true,
+      "bones": {
+        "tail": {
+          "rotation": [
+            "math.sin(q.life_time * 300) * 4 + q.modified_move_speed * 14",
+            "math.sin(q.life_time * 520) * 9",
+            "0"
           ]
         },
         "mane0": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 0) * 4 + math.sin(v.g * 2 - 0) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 0) * 4 + math.sin(q.modified_distance_moved * 13 - 0) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 0) * 5",
             "0"
           ]
         },
         "mane1": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 40) * 4 + math.sin(v.g * 2 - 30) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 40) * 4 + math.sin(q.modified_distance_moved * 13 - 30) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 50) * 5",
             "0"
           ]
         },
         "mane2": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 80) * 4 + math.sin(v.g * 2 - 60) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 80) * 4 + math.sin(q.modified_distance_moved * 13 - 60) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 100) * 5",
             "0"
           ]
         },
         "mane3": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 120) * 4 + math.sin(v.g * 2 - 90) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 120) * 4 + math.sin(q.modified_distance_moved * 13 - 90) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 150) * 5",
             "0"
           ]
         },
         "mane4": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 160) * 4 + math.sin(v.g * 2 - 120) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 160) * 4 + math.sin(q.modified_distance_moved * 13 - 120) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 200) * 5",
             "0"
           ]
         },
         "mane5": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 200) * 4 + math.sin(v.g * 2 - 150) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 200) * 4 + math.sin(q.modified_distance_moved * 13 - 150) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 250) * 5",
             "0"
           ]
         },
         "mane6": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 240) * 4 + math.sin(v.g * 2 - 180) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 240) * 4 + math.sin(q.modified_distance_moved * 13 - 180) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 300) * 5",
             "0"
           ]
         },
         "mane7": {
           "rotation": [
-            "math.sin(q.life_time * 90 - 280) * 4 + math.sin(v.g * 2 - 210) * 7 * v.move - 14 * v.roar + 10 * v.slam",
+            "math.sin(q.life_time * 90 - 280) * 4 + math.sin(q.modified_distance_moved * 13 - 210) * 7 * math.min(1, q.modified_move_speed * 2)",
             "math.sin(q.life_time * 60 - 350) * 5",
             "0"
+          ]
+        }
+      }
+    },
+    "animation.truepiece.monster.head_fp": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.truepiece.monster.body_fp": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "scale": 0
+        },
+        "rightLeg": {
+          "scale": 0
+        },
+        "leftLeg": {
+          "scale": 0
+        },
+        "rFore": {
+          "position": [
+            0,
+            6.0,
+            0
+          ]
+        },
+        "lFore": {
+          "position": [
+            0,
+            6.0,
+            0
           ]
         }
       }

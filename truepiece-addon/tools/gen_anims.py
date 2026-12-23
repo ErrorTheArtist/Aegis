@@ -720,6 +720,92 @@ def giant_animations():
     return out
 
 
+MON = GIANT
+MON_HEAD = 0.85
+MON_HUNCH = 12
+MON_NECK = (-1.4, -2.2)
+MON_OUT = 4.4
+MON_ARM = 9
+MON_REACH = -24
+MON_LEG = 6
+MON_RISE = 1.5
+MON_BASE = {"waist": (MON_HUNCH, 0, 0), "head": (-MON_HUNCH, 0, 0), "rightArm": (MON_REACH, 0, MON_ARM),
+            "leftArm": (MON_REACH, 0, -MON_ARM), "rightLeg": (0, 0, MON_LEG), "leftLeg": (0, 0, -MON_LEG)}
+M_CURL = {"waist": (30, 0, 0), "head": (-14, 0, 0), "rightArm": (-58, -28, -4), "leftArm": (-58, 28, 4),
+          "rightLeg": (-12, 0, 8), "leftLeg": (-12, 0, -8), "drop": -0.6}
+M_BELLOW = {"waist": (-6, 0, 0), "head": (-34, 0, 0), "rightArm": (-38, 0, 128), "leftArm": (-38, 0, -128),
+            "rightLeg": (0, 0, 12), "leftLeg": (0, 0, -12), "drop": 0.0}
+MON_BURST_KEYS = [(0.0, "lin", {}), (0.35, "io", M_CURL), (0.55, "out", M_BELLOW), (1.25, "lin", M_BELLOW), (1.6, "io", {})]
+MON_BURST_TREMBLE = (0.55, 1.25, 6.0, 2.0)
+M_UP = {"waist": (-8, 0, 0), "head": (-18, 0, 0), "rightArm": (-172, 0, -6), "leftArm": (-172, 0, 6), "drop": 0.2}
+M_SLAM = {"waist": (30, 0, 0), "head": (-26, 0, 0), "rightArm": (-52, 0, -2), "leftArm": (-52, 0, 2), "rightLeg": (-10, 0, 8),
+          "leftLeg": (-10, 0, -8), "drop": -0.8}
+MON_SMASH_KEYS = [(0.0, "lin", {}), (0.28, "io", M_UP), (0.34, "lin", M_UP), (0.45, "in", M_SLAM), (0.72, "lin", M_SLAM),
+                  (1.0, "io", {})]
+M_INHALE = {"waist": (22, 0, 0), "head": (2, 0, 0), "rightArm": (14, 0, 14), "leftArm": (14, 0, -14), "drop": -0.4}
+M_ROAR = {"waist": (-4, 0, 0), "head": (-30, 0, 0), "rightArm": (-44, 0, 124), "leftArm": (-44, 0, -124), "rightLeg": (0, 0, 11),
+          "leftLeg": (0, 0, -11), "drop": 0.0}
+MON_ROAR_KEYS = [(0.0, "lin", {}), (0.18, "io", M_INHALE), (0.3, "out", M_ROAR), (1.2, "lin", M_ROAR), (1.5, "io", {})]
+MON_ROAR_TREMBLE = (0.3, 1.2, 7.0, 2.2)
+R_COCK = {"body": (0, -32, 0), "waist": (16, 0, 0), "rightArm": (-44, 0, 82), "leftArm": (-30, 0, -16)}
+R_SWAT = {"body": (0, 32, 0), "waist": (20, 0, 0), "rightArm": (-86, 0, -14), "leftArm": (-16, 0, -22)}
+
+
+def swapped(pose):
+    out = dict(pose)
+    out["rightArm"], out["leftArm"] = ((x, -y, -z) for x, y, z in (pose["leftArm"], pose["rightArm"]))
+    x, y, z = pose["body"]
+    out["body"] = (x, -y, -z)
+    return out
+
+
+def rampage_keys():
+    keys = [(0.0, "lin", {}), (0.12, "out", R_COCK)]
+    for i in range(3):
+        keys += [(i + 0.25, "in", R_SWAT), (i + 0.5, "io", swapped(R_COCK)), (i + 0.75, "in", swapped(R_SWAT))]
+        if i < 2:
+            keys.append((i + 1.0, "io", R_COCK))
+    return keys + [(3.05, "io", {})]
+
+
+def monster_pose(pose):
+    out = dict(pose)
+    for bone, base in MON_BASE.items():
+        if bone in out:
+            out[bone] = tuple(v - b for v, b in zip(out[bone], base))
+    if "drop" in out:
+        out["drop"] = out["drop"] * MON
+    return out
+
+
+def monster_stance(k):
+    def f(x):
+        return x if k == "1" else f"({x}) * {k}"
+    s, h = f"1 + {MON - 1:g} * {k}", f"1 - {1 - MON_HEAD:g} * {k}"
+    return {"root": {"scale": [s, s, s]}, "waist": {"rotation": [f(str(MON_HUNCH)), 0, 0]},
+            "head": {"scale": [h, h, h], "rotation": [f(str(-MON_HUNCH)), 0, 0],
+                     "position": [0, f(str(MON_NECK[0])), f(str(MON_NECK[1]))]},
+            "rightArm": {"rotation": [f(f"{MON_REACH} + v.tcos0 - 0.5 * {SLOW}"), 0, f(str(MON_ARM))],
+                         "position": [f(str(MON_OUT)), 0, 0]},
+            "leftArm": {"rotation": [f(f"{MON_REACH} + 0.5 * {SLOW} - v.tcos0"), 0, f(str(-MON_ARM))],
+                        "position": [f(str(-MON_OUT)), 0, 0]},
+            "rightLeg": {"rotation": [f(f"1.4 * {SLOW} - 1.4 * v.tcos0"), 0, f(str(MON_LEG))]},
+            "leftLeg": {"rotation": [f(f"1.4 * v.tcos0 - 1.4 * {SLOW}"), 0, f(str(-MON_LEG))]}}
+
+
+def monster_animations():
+    k = f"(1 - math.pow(1 - math.min(q.anim_time / {MON_RISE}, 1), 3))"
+    poses = {"monster_burst": (MON_BURST_KEYS, 1.6, MON_BURST_TREMBLE), "monster_smash": (MON_SMASH_KEYS, 1.0, None),
+             "monster_roar": (MON_ROAR_KEYS, 1.5, MON_ROAR_TREMBLE), "monster_rampage": (rampage_keys(), 3.05, None)}
+    out = {f"animation.truepiece.player.{name}": build([(t, e, monster_pose(p)) for t, e, p in keys], ln, tr, blend=GIANT_BLEND)
+           for name, (keys, ln, tr) in poses.items()}
+    out["animation.truepiece.player.monster_rise"] = {"loop": "hold_on_last_frame", "animation_length": MON_RISE,
+                                                      "blend_weight": GIANT_BLEND, "bones": monster_stance(k)}
+    out["animation.truepiece.player.monster"] = {"loop": True, "animation_length": 2.0, "blend_weight": GIANT_BLEND,
+                                                 "bones": monster_stance("1")}
+    return out
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
@@ -731,6 +817,7 @@ def main():
         **nika_animations(),
         **daibutsu_animations(),
         **giant_animations(),
+        **monster_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),

@@ -159,18 +159,23 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 ### Monster Point
 
 - It needs a Rumble Ball in your system, and uses it up.
-- You grow into a giant, shaggy monster about three times a player's height, with huge antlers, fangs, red eyes, fists
-  like boulders and torn red shorts. Your human body is hidden, and in first person you look out through its eyes.
-- You control it like a horse:
-  - move to stomp along, trampling foes underfoot (2 damage, pushed aside),
-  - jump to leap,
-  - sneak to change back.
-- Damage that hits the monster reaches you at 50%.
-- It lasts 45 seconds (an admin can change this), and a countdown shows the time left.
-- When it ends or you change back, you are exhausted: Weakness II and Slowness II for 15 seconds. You float down
-  safely.
-- It needs about 3.5 blocks of head room.
-- Your armour waits in your inventory and goes back on when you change back.
+- You become the monster. Nothing is summoned and there is nothing to ride: you grow to three times your height, a
+  hunched, shaggy giant with huge antlers, fangs, red eyes, long arms ending in hooves like boulders, and torn red
+  shorts. You burst out of your body with a roar, and you bare your fangs whenever you strike.
+- You walk, jump and fight as yourself, with long, heavy strides. Walking into foes tramples them (2 damage, pushed
+  aside).
+- You gain Resistance III, Strength II, Speed I and Jump Boost II, you take no fall damage, and your skills hit 60%
+  harder.
+- It lasts 45 seconds (an admin can change this), and a countdown shows the time left. Use Monster Point again to
+  shrink back.
+- When it ends or you shrink back, you are exhausted: Weakness II and Slowness II for 15 seconds. Getting on a mount
+  or a boat ends it the same way. Dying ends it without the exhaustion.
+- It needs about 4.5 blocks of head room to start.
+- The head and body take your helmet and chestplate slots. Your own armour waits in your inventory and goes back on
+  when you shrink back.
+- Only your look grows. Your hitbox stays the size of a player, and so does your first-person view: the monster's
+  body is hidden there so it doesn't block your sight, and you see its furry arms and hooves. In third person the
+  giant fills the screen.
 - In this form, three skills replace your first three:
 
 | Skill | Mastery | Cooldown | What it does |

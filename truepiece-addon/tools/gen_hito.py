@@ -694,26 +694,33 @@ def walk_files():
             "animation.truepiece.furball.wobble": {"loop": True, "bones": BALL_BONES}}
 
 
-MONSTER_SCALE = 1.5
-MONSTER_SEAT = [0.0, 3.85, 1.2]
+MON_DENS = 4
 MAW = (112, 30, 38)
 MAW_DARK = (46, 10, 16)
 FANG = (246, 238, 218)
 FANG_DARK = (200, 184, 150)
 TONGUE = (206, 98, 110)
 VEIN = (204, 54, 54)
-MONSTER_BEAM = [(4.0, 4.6, (-10, 0, 40)), (3.6, 6.3, (0, 0, 22)), (3.25, 6.3, (6, 0, -20)), (2.9, 5.8, (8, 0, -22)),
-                (2.5, 5.2, (6, 0, -18)), (2.1, 4.6, (4, 0, -14)), (1.75, 3.7, (2, 0, -10))]
-MONSTER_TINES = {0: [(2.4, 4.1, (64, 0, 14)), (1.6, 2.8, (24, 0, 6))],
-                 1: [(2.5, 5.3, (-22, 0, -62)), (1.75, 3.0, (-10, 0, -12))],
-                 2: [(2.25, 4.8, (32, 0, -28)), (1.5, 2.5, (16, 0, 0))],
-                 3: [(2.0, 4.1, (-36, 0, 34)), (1.4, 2.3, (-10, 0, 10))],
-                 4: [(1.75, 3.5, (26, 0, 40))],
-                 5: [(1.5, 2.8, (-22, 0, -30))]}
-MANE_TUFTS = [(-9.6, 48.4, 6.0, -38, 14, 4.4), (-4.8, 48.8, 7.0, -44, 6, 4.6), (0.0, 49.0, 7.4, -46, 0, 4.8),
-              (4.8, 48.8, 7.0, -44, -6, 4.6), (9.6, 48.4, 6.0, -38, -14, 4.4), (-7.0, 42.8, 9.6, -64, 10, 4.2),
-              (0.0, 43.2, 9.8, -68, 0, 4.4), (7.0, 42.8, 9.6, -64, -10, 4.2)]
-RAGS = [(-12.6, 3.8, 2.6), (-7.4, 3.0, 1.6), (-2.8, 4.2, 3.0), (2.2, 3.2, 1.8), (6.4, 3.6, 2.4), (10.6, 2.6, 1.4)]
+MONSTER_BEAM = [(2.4, 2.76, (-10, 0, 40)), (2.16, 3.78, (0, 0, 22)), (1.95, 3.78, (6, 0, -20)), (1.74, 3.48, (8, 0, -22)),
+                (1.5, 3.12, (6, 0, -18)), (1.26, 2.76, (4, 0, -14)), (1.05, 2.22, (2, 0, -10))]
+MONSTER_TINES = {0: [(1.44, 2.46, (64, 0, 14)), (0.96, 1.68, (24, 0, 6))],
+                 1: [(1.5, 3.18, (-22, 0, -62)), (1.05, 1.8, (-10, 0, -12))],
+                 2: [(1.35, 2.88, (32, 0, -28)), (0.9, 1.5, (16, 0, 0))],
+                 3: [(1.2, 2.46, (-36, 0, 34)), (0.84, 1.38, (-10, 0, 10))],
+                 4: [(1.05, 2.1, (26, 0, 40))],
+                 5: [(0.9, 1.68, (-22, 0, -30))]}
+MON_SKULL = ((-5.15, 23.3, -5.2), (10.3, 9.8, 10.2))
+MANE_TUFTS = [(-5.3, 27.0, 3.7, -38, 14, 2.4), (-2.65, 27.2, 4.1, -44, 6, 2.55), (0.0, 27.3, 4.3, -46, 0, 2.65),
+              (2.65, 27.2, 4.1, -44, -6, 2.55), (5.3, 27.0, 3.7, -38, -14, 2.4), (-3.85, 23.7, 5.55, -64, 10, 2.3),
+              (0.0, 23.9, 5.6, -68, 0, 2.4), (3.85, 23.7, 5.55, -64, -10, 2.3)]
+RAGS = [(-6.9, 2.1, 1.4), (-4.1, 1.65, 0.9), (-1.55, 2.3, 1.65), (1.2, 1.75, 1.0), (3.5, 2.0, 1.3), (5.8, 1.45, 0.8)]
+MON_ARM = [((-9.7, 16.3, -3.2), (6.6, 8.6, 6.3), "pelt"), ((-9.45, 11.45, -2.95), (6.1, 5.1, 5.8), "pelt")]
+MON_FORE = [((-9.35, 5.5, -2.85), (5.9, 6.2, 5.6), "pelt"), ((-9.95, 3.9, -3.35), (7.1, 1.9, 6.7), "cream"),
+            ((-9.7, 0.5, -3.75), (6.6, 3.65, 6.93), "hoof")]
+MON_LEG = [((-6.2, 7.0, -3.4), (6.62, 5.6, 6.8), "shorts"), ((-5.9, 2.9, -3.1), (6.36, 4.45, 6.2), "pelt_dk"),
+           ((-6.15, 1.85, -3.35), (6.65, 1.4, 6.7), "cream"), ((-6.05, -0.45, -4.7), (6.49, 2.65, 7.7), "hoof")]
+FORE_PIVOT = (-6.4, 11.6, 0)
+FP_LIFT = 6.0
 
 
 def paint_monster_face(tile, rnd):
@@ -918,192 +925,146 @@ def sides(sx, face):
     return ("west" if sx > 0 else "east") if face == "in" else ("east" if sx > 0 else "west")
 
 
-def monster_geo(a):
-    g = Geo("geometry.truepiece.monster", a, bounds=(14, 12), offset=(0, 5.0, 0))
-    g.bone("root", None, (0, 0, 0))
-    for name, sx in (("leg0", -1), ("leg1", 1)):
-        x = 7.6 * sx
-        g.bone(name, "root", (x, 20, 1))
-        bx(g, name, (x - 5.3, 10.6, -4.6), (10.6, 11.6, 11.2), F())
-        kn = f"{name}_k"
-        g.bone(kn, name, (x, 11.2, 0.8))
-        bx(g, kn, (x - 4.3, 4.2, -3.5), (8.6, 7.6, 8.6), F("pelt_dk", "pelt_dk", "pelt_dk"))
-        bx(g, kn, (x - 5.4, 3.0, -4.4), (10.8, 2.8, 10.4), F("cream", "cream", "cream_dk"))
-        bx(g, kn, (x - 5.0, 0.0, -7.6), (10.0, 3.5, 11.6), {**kind("hoof"), "north": a.fixed("mhoof", 0, 0, 20, 7)})
-    g.bone("body", "root", (0, 21, 1))
-    bx(g, "body", (-13.4, 15.8, -6.6), (26.8, 9.2, 15.4), F("shorts", "shorts_dk", "shorts_dk"))
-    bx(g, "body", (-13.8, 23.4, -7.0), (27.6, 1.8, 16.2), F("shorts_dk", "shorts_dk", "shorts_dk"))
-    for x0, w, drop in RAGS:
-        bx(g, "body", (x0, 15.9 - drop, -6.9), (w, drop + 0.3, 0.7), F("shorts", "shorts_dk", "shorts_dk"))
-        bx(g, "body", (-x0 - w, 15.9 - drop * 0.8, 8.4), (w, drop * 0.8 + 0.3, 0.7), F("shorts", "shorts_dk", "shorts_dk"))
-    bx(g, "body", (-12.6, 23.0, -9.6), (25.2, 12.4, 17.2), {**F(), "north": a.fixed("belly", 0, 0, 50.4, 24.8)})
-    bx(g, "body", (-15.2, 33.4, -11.2), (30.4, 13.2, 19.0), {**F(), "north": a.fixed("chest", 0, 0, 60.8, 26.4)})
-    bx(g, "body", (-13.6, 37.0, -2.2), (27.2, 12.6, 12.6), F("pelt", "shag", "pelt_dk", south="shag"))
-    bx(g, "body", (-11.4, 44.2, -12.4), (22.8, 5.6, 12.4), F("shag", "shag", "pelt_dk"))
-    bx(g, "body", (-2.2, 16.6, 8.6), (4.4, 5.0, 2.8), F("pelt_l", "pelt_l", "pelt_dk"))
-    for k, (x, y, z, rx, ry, w) in enumerate(MANE_TUFTS):
-        name = f"mane{k}"
-        g.bone(name, "body", (x, y, z), (rx, ry, 0))
-        bx(g, name, (x - w / 2, y - 1.0, z - w / 2 + 0.4), (w, 6.4, w - 0.8), F("shag", "pelt_l", "shag_dk"))
-    for arm, sx in (("arm_r", -1), ("arm_l", 1)):
-        x = 19.8 * sx
-        bx(g, "body", (x - 7.0, 37.6, -8.6), (14.0, 11.0, 14.0), F("shag", "shag", "pelt_dk"))
-        g.bone(arm, "body", (x, 44.0, -1.6), (-4, 0, -5 * sx))
-        bx(g, arm, (x - 5.8, 24.6, -7.3), (11.6, 15.6, 11.0), F())
-        bx(g, arm, (x - 3.8, 24.0, 3.1), (7.6, 4.2, 2.4), F("shag", "shag", "shag_dk"))
-        kn = f"{arm}_k"
-        g.bone(kn, arm, (x, 26.0, -1.8))
-        bx(g, kn, (x - 5.6, 9.2, -7.0), (11.2, 17.6, 10.4), F())
-        o, s = (25.4, 12.0, -5.6), (1.6, 12.4, 7.2)
-        bx(g, kn, o if sx > 0 else mirror(o, s), s, F("shag", "shag", "shag_dk"))
-        bx(g, kn, (x - 6.5, 7.6, -8.0), (13.0, 3.8, 12.4), F("cream", "cream", "cream_dk"))
-        bx(g, kn, (x - 5.8, 1.0, -8.6), (11.6, 7.6, 12.0), {**kind("hoof"), "north": a.fixed("mhoof", 24, 0, 23.2, 15.2)})
-    g.bone("head", "body", (0, 50.0, -10.0))
-    bx(g, "head", (-8.0, 43.0, -16.6), (16.0, 15.6, 12.6), F("pelt", "pelt_dk", "pelt_dk", north=a.fixed("mface", 0, 0, 32, 31.2)))
-    bx(g, "head", (-6.6, 38.8, -16.8), (13.2, 4.8, 10.6), F("pelt_dk", "pelt_dk", "pelt_dk"))
-    bx(g, "head", (-6.0, 41.0, -23.0), (12.0, 7.4, 6.6), {"north": a.fixed("msnout", 0, 0, 24, 14.8),
-                                                         "east": a.fixed("mside", 0, 0, 13.2, 14.8),
-                                                         "west": fixed_flip(a, "mside", 0, 0, 13.2, 14.8),
-                                                         "up": "muz", "down": "muz_dk", "south": "muz_dk"})
-    bx(g, "head", (-3.8, 45.0, -23.8), (7.6, 3.8, 1.2), {"north": a.fixed("nose", 0, 0, 15.2, 7.6), "up": "nose",
-                                                        "down": "nose", "east": "nose", "west": "nose"})
-    bx(g, "head", (-5.2, 38.8, -22.0), (10.4, 2.4, 6.0), solid("maw"))
+def mb(g, bone, o, s, faces, **kw):
+    return bx(g, bone, o, s, faces, dens=MON_DENS, **kw)
+
+
+def monster_head(a):
+    g = Geo("geometry.truepiece.monster_head", a, bounds=(5, 6), offset=(0, 2.6, 0))
+    h = g.bone("head", None, (0, 24, 0))
+    mb(g, h, MON_SKULL[0], MON_SKULL[1], F("pelt", "pelt_dk", "pelt_dk", north=a.fixed("mface", 0, 0, 32, 31.2)))
+    mb(g, h, (-3.9, 21.0, -5.6), (7.8, 2.6, 6.2), F("pelt_dk", "pelt_dk", "pelt_dk", skip=("up",)))
+    mb(g, h, (-3.7, 22.4, -9.0), (7.4, 4.3, 4.0), {"north": a.fixed("msnout", 0, 0, 24, 14.8),
+                                                  "east": a.fixed("mside", 0, 0, 13.2, 14.8),
+                                                  "west": fixed_flip(a, "mside", 0, 0, 13.2, 14.8),
+                                                  "up": "muz", "down": "muz_dk"})
+    mb(g, h, (-2.35, 24.6, -9.55), (4.7, 2.3, 0.75), {"north": a.fixed("nose", 0, 0, 15.2, 7.6), "up": "nose",
+                                                     "down": "nose", "east": "nose", "west": "nose"})
+    mb(g, h, (-3.2, 21.1, -8.5), (6.4, 1.4, 3.6), solid("maw", skip=("south",)))
     for sx in (-1, 1):
-        o, s = (3.0, 39.4, -23.2), (1.6, 1.8, 1.6)
-        bx(g, "head", o if sx > 0 else mirror(o, s), s, solid("fang"))
-        o, s = (3.3, 37.9, -22.9), (1.0, 1.7, 1.0)
-        bx(g, "head", o if sx > 0 else mirror(o, s), s, solid("fang"))
+        side = (lambda o, s: o if sx > 0 else mirror(o, s))
+        for o, s in (((1.7, 21.5, -8.95), (1.0, 1.1, 1.0)), ((1.85, 20.6, -8.85), (0.7, 1.0, 0.7))):
+            mb(g, h, side(o, s), s, solid("fang", skip=("up",)))
         d = 0.06 if sx > 0 else 0.0
-        o, s = (0.0, 53.8, -17.4 - d), (8.4, 2.4, 0.8 + d)
-        bx(g, "head", o if sx > 0 else mirror(o, s), s, solid("brow", skip=("south", "up", "down", sides(sx, "in"))), rotation=(0, 0, -10 * sx),
-           pivot=(8.4 * sx, 53.8, -17.0))
-        o, s = (8.0, 42.0, -15.8), (2.6, 9.4, 8.6)
-        bx(g, "head", o if sx > 0 else mirror(o, s), s, F("shag", "shag", "shag_dk", skip=(sides(sx, "in"),)))
+        o, s = (0.0, 30.0, -5.65 - d), (5.3, 1.45, 0.6 + d)
+        mb(g, h, side(o, s), s, solid("brow", skip=("south", sides(sx, "in"))), rotation=(0, 0, -10 * sx),
+           pivot=(5.3 * sx, 30.0, -5.4))
+        o, s = (5.15, 23.0, -5.0), (1.5, 5.3, 4.9)
+        mb(g, h, side(o, s), s, F("shag", "shag", "shag_dk", skip=(sides(sx, "in"),)))
         ear = "ear_l" if sx > 0 else "ear_r"
-        g.bone(ear, "head", (8.0 * sx, 53.6, -11.0), (0, -18 * sx, 28 * sx))
-        o, s = (8.0, 52.4, -12.4), (6.4, 2.4, 3.4)
-        bx(g, ear, o if sx > 0 else mirror(o, s), s, F(north="earin", skip=(sides(sx, "in"),)))
-        o, s = (13.6, 52.0, -12.8), (2.2, 3.2, 4.2)
-        bx(g, ear, o if sx > 0 else mirror(o, s), s, F("pelt_dk", "pelt_dk", "pelt_dk"))
+        g.bone(ear, h, (5.15 * sx, 29.4, -1.8), (0, -18 * sx, 28 * sx))
+        o, s = (5.15, 28.75, -2.7), (3.9, 1.45, 2.05)
+        mb(g, ear, side(o, s), s, F(north="earin", skip=(sides(sx, "in"),)))
+        o, s = (8.55, 28.5, -2.95), (1.35, 1.95, 2.55)
+        mb(g, ear, side(o, s), s, F("pelt_dk", "pelt_dk", "pelt_dk"))
         tag = "ant_l" if sx > 0 else "ant_r"
-        antler(g, a, "head", (5.2, 58.4, -7.2), sx, tag, MONSTER_BEAM, MONSTER_TINES, 0.05)
+        antler(g, a, h, (3.35, 33.0, 0.4), sx, tag, MONSTER_BEAM, MONSTER_TINES, 0.05)
         for c in g.by[f"{tag}0"]["cubes"]:
             c["uv"].pop("down", None)
-    bx(g, "head", (-3.6, 58.4, -9.8), (7.2, 2.4, 5.4), F("pelt_l", "pelt_l", "pelt_dk", skip=("down",)))
-    g.bone("jaw", "head", (0, 40.4, -15.0))
-    bx(g, "jaw", (-5.6, 37.4, -22.4), (11.2, 3.6, 9.0), F("muz", "muz", "muz_dk", north="muz"))
-    bx(g, "jaw", (-3.4, 40.4, -21.4), (6.8, 0.7, 6.2), solid("tongue"))
-    bx(g, "jaw", (-5.0, 36.6, -21.6), (10.0, 1.0, 7.6), F("pelt_l", "pelt_l", "pelt_l", skip=("up",)))
+    mb(g, h, (-2.3, 33.0, -3.6), (4.6, 1.4, 3.3), F("pelt_l", "pelt_l", "pelt_dk", skip=("down",)))
+    g.bone("jaw", h, (0, 22.0, -5.6))
+    mb(g, "jaw", (-3.4, 20.0, -8.8), (6.8, 2.0, 4.4), F("muz", "muz", "muz_dk"))
+    mb(g, "jaw", (-2.0, 21.95, -8.3), (4.0, 0.35, 3.4), solid("tongue", skip=("down",)))
+    mb(g, "jaw", (-3.0, 19.6, -8.4), (6.0, 0.6, 3.8), F("pelt_l", "pelt_l", "pelt_l", skip=("up",)))
     for sx in (-1, 1):
-        o, s = (2.0, 40.6, -22.3), (1.2, 1.6, 1.2)
-        bx(g, "jaw", o if sx > 0 else mirror(o, s), s, solid("fang"))
+        o, s = (1.05, 21.9, -8.75), (0.65, 0.85, 0.65)
+        mb(g, "jaw", o if sx > 0 else mirror(o, s), s, solid("fang", skip=("down",)))
     return g
 
 
-MONSTER_PRE = [
-    "v.grow = q.property('truepiece:grow');",
-    "v.act = q.property('truepiece:act');",
-    "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2.0, 0, 1), math.min(1, q.delta_time * 5));",
-    "v.air = math.lerp(v.air ?? 0, q.is_on_ground ? 0 : 1, math.min(1, q.delta_time * 8));",
-    "v.g = q.modified_distance_moved * 20;",
-    "v.roar = math.lerp(v.roar ?? 0, v.act == 1 ? 1 : 0, math.min(1, q.delta_time * 7));",
-    "v.t2 = v.act == 2 ? (v.t2 ?? 0) + q.delta_time : 0;",
-    "v.wind = v.t2 > 0 ? math.clamp(v.t2 / 0.3, 0, 1) * (1 - math.clamp((v.t2 - 0.35) / 0.12, 0, 1))"
-    " : math.lerp(v.wind ?? 0, 0, math.min(1, q.delta_time * 8));",
-    "v.slam = v.t2 > 0 ? math.clamp((v.t2 - 0.35) / 0.12, 0, 1) : math.lerp(v.slam ?? 0, 0, math.min(1, q.delta_time * 4));",
-    "v.t3 = v.act == 3 ? (v.t3 ?? 0) + q.delta_time : 0;",
-    "v.rage = math.lerp(v.rage ?? 0, v.act == 3 ? 1 : 0, math.min(1, q.delta_time * 8));",
-    "v.sw = math.sin(v.t3 * 360);",
-]
+def monster_body(a):
+    g = Geo("geometry.truepiece.monster_body", a, bounds=(6, 5.5), offset=(0, 2.2, 0))
+    b = g.bone("body", None, (0, 24, 0))
+    for name, piv in (("rightArm", (-5, 22, 0)), ("leftArm", (5, 22, 0)), ("rightLeg", (-1.9, 12, 0)),
+                      ("leftLeg", (1.9, 12, 0))):
+        g.bone(name, None, piv)
+    mb(g, b, (-7.0, 9.6, -3.9), (14.0, 4.6, 8.0), kind("shorts"))
+    mb(g, b, (-7.25, 13.5, -4.15), (14.5, 1.1, 8.5), solid("shorts_dk"))
+    for x0, w, drop in RAGS:
+        mb(g, b, (x0, 9.7 - drop, -3.95), (w, drop + 0.3, 0.4), kind("shorts"))
+        mb(g, b, (-x0 - w, 9.7 - drop * 0.8, 3.75), (w, drop * 0.8 + 0.3, 0.4), kind("shorts"))
+    mb(g, b, (-6.6, 13.0, -5.0), (13.2, 6.8, 9.0), {**F(), "north": a.fixed("belly", 0, 0, 50.4, 24.8)})
+    mb(g, b, (-7.8, 18.6, -5.9), (15.6, 7.0, 10.0), {**F(), "north": a.fixed("chest", 0, 0, 60.8, 26.4)})
+    mb(g, b, (-7.0, 20.4, -0.6), (14.0, 6.9, 6.6), F("pelt", "shag", "pelt_dk", south="shag"))
+    mb(g, b, (-5.9, 24.4, -6.5), (11.8, 3.0, 6.3), F("shag", "shag", "pelt_dk"))
+    for sx in (-1, 1):
+        o, s = (-14.2, 20.6, -4.4), (7.4, 6.2, 7.6)
+        mb(g, b, o if sx < 0 else mirror(o, s), s, F("shag", "shag", "pelt_dk"))
+    for k, (x, y, z, rx, ry, w) in enumerate(MANE_TUFTS):
+        name = f"mane{k}"
+        g.bone(name, b, (x, y, z), (rx, ry, 0))
+        mb(g, name, (x - w / 2, y - 0.55, z - w / 2 + 0.22), (w, 3.5, w - 0.44), F("shag", "pelt_l", "shag_dk"))
+    g.bone("tail", b, (0, 11.8, 4.0), (28, 0, 0))
+    mb(g, "tail", (-1.25, 10.6, 3.9), (2.5, 2.4, 1.9), F("cream", "pelt", "cream_dk"))
+    mb(g, "tail", (-0.85, 10.9, 5.6), (1.7, 1.7, 0.9), F("cream", "pelt", "cream_dk"))
+    for arm, sx in (("rightArm", -1), ("leftArm", 1)):
+        side = (lambda o, s: o if sx < 0 else mirror(o, s))
+        for o, s, k in MON_ARM:
+            mb(g, arm, side(o, s), s, kind(k))
+        o, s = (-8.65, 14.9, 2.8), (4.3, 2.9, 1.0)
+        mb(g, arm, side(o, s), s, F("shag", "shag", "shag_dk", skip=("north",)))
+        fore = "rFore" if sx < 0 else "lFore"
+        g.bone(fore, arm, (FORE_PIVOT[0] * -sx, FORE_PIVOT[1], FORE_PIVOT[2]))
+        for o, s, k in MON_FORE:
+            f = kind(k)
+            if k == "hoof":
+                f["north"] = a.fixed("mhoof", 24, 0, 23.2, 15.2) if sx < 0 else fixed_flip(a, "mhoof", 24, 0, 23.2, 15.2)
+            mb(g, fore, side(o, s), s, f)
+        o, s = (-10.3, 6.4, -1.9), (1.05, 5.0, 3.8)
+        mb(g, fore, side(o, s), s, F("shag", "shag", "shag_dk", skip=(sides(sx, "in"),)))
+    for leg, sx in (("rightLeg", -1), ("leftLeg", 1)):
+        d = LEFT_INSET if sx > 0 else 0.0
+        for o, s, k in MON_LEG:
+            o2 = o if sx < 0 else mirror(o, s)
+            f = kind(k)
+            if k == "hoof":
+                f["north"] = a.fixed("mhoof", 0, 0, 20, 7) if sx < 0 else fixed_flip(a, "mhoof", 0, 0, 20, 7)
+            mb(g, leg, (o2[0], o2[1] + d, o2[2] + d), (s[0], s[1] - 2 * d, s[2] - 2 * d), f)
+    return g
 
 
-def monster_bones():
-    rest = "(1 - v.move)"
-    b = {
-        "root": {"position": ["0", "math.abs(math.cos(v.g)) * 1.2 * v.move * (1 - v.air) - 3.0 * v.slam", "0"]},
-        "body": {"rotation": [f"math.sin(q.life_time * 80) * 1.5 * {rest} + 6 * v.move - 4 * v.roar - 6 * v.wind"
-                              " + 12 * v.slam + 4 * v.rage",
-                              "math.sin(v.g) * 5 * v.move - 10 * v.sw * v.rage", "math.sin(v.g) * 4 * v.move"]},
-        "head": {"rotation": ["math.sin(v.g * 2) * 3 * v.move - 6 * v.move - 8 * v.roar - 2 * v.wind - 10 * v.slam"
-                              " - 4 * v.rage + math.sin(q.life_time * 2400) * 1.5 * v.roar",
-                              f"math.sin(q.life_time * 24) * 10 * {rest} * (1 - v.roar) * (1 - v.rage) + 7 * v.sw * v.rage",
-                              "-math.sin(v.g) * 3 * v.move"]},
-        "jaw": {"rotation": ["math.max(0, math.sin(q.life_time * 50)) * 4 + 38 * v.roar + 14 * v.wind + 26 * v.slam"
-                             " + 24 * v.rage", "0", "0"]},
-    }
-    for arm, sx, ph in (("arm_r", -1, 0), ("arm_l", 1, 180)):
-        hit = "math.max(0, v.sw)" if sx < 0 else "math.max(0, -v.sw)"
-        b[arm] = {"rotation": [f"-math.cos(v.g + {ph}) * 22 * v.move * (1 - v.air) + math.sin(q.life_time * 70 + {ph}) * 2.5 * {rest}"
-                               " - 60 * v.roar - 166 * v.wind - 32 * v.slam - 74 * v.rage - 35 * v.air",
-                               f"v.rage * ({-sx * 30} + {sx * 85} * {hit})",
-                               f"{-sx * 50} * v.roar + math.sin(q.life_time * 2000 + {ph}) * 3 * v.roar"]}
-        b[f"{arm}_k"] = {"rotation": [f"-math.max(0, -math.cos(v.g + {ph})) * 16 * v.move - 30 * v.roar - 14 * v.wind"
-                                      f" - 20 * v.rage * (1 - {hit})", "0", "0"]}
-    for leg, ph in (("leg0", 0), ("leg1", 180)):
-        b[leg] = {"rotation": [f"math.cos(v.g + {ph}) * 24 * v.move * (1 - v.air) - 28 * v.air - 18 * v.slam + 6 * v.roar",
-                               "0", "0"]}
-        b[f"{leg}_k"] = {"rotation": [f"math.max(0, math.sin(v.g + {ph})) * 34 * v.move * (1 - v.air) + 42 * v.air"
-                                      " + 36 * v.slam", "0", "0"]}
+def monster_animations():
+    head = {"jaw": {"rotation": ["3 + math.max(0, math.sin(q.life_time * 50)) * 4", "0", "0"]}}
+    roar = {"jaw": {"rotation": ["36 * math.min(1, q.anim_time / 0.12) + math.sin(q.life_time * 2400) * 2", "0", "0"]}}
     for tag, k0, sx in (("l", 0, 1), ("r", 130, -1)):
-        b[f"ear_{tag}"] = {"rotation": ["0", "0", f"{-sx} * (math.max(0, math.sin(q.life_time * 41 + {k0}) - 0.95) * 500"
-                                                  f" + math.sin(q.life_time * 75 + {k0}) * 4 - 22 * v.roar)"]}
+        head[f"ear_{tag}"] = {"rotation": ["0", "0", f"{-sx} * (math.max(0, math.sin(q.life_time * 41 + {k0}) - 0.95) * 500"
+                                                     f" + math.sin(q.life_time * 75 + {k0}) * 4)"]}
+        roar[f"ear_{tag}"] = {"rotation": ["0", "0", f"{sx * 22} - {sx} * math.sin(q.life_time * 900 + {k0}) * 3"]}
+    body = {"tail": {"rotation": ["math.sin(q.life_time * 300) * 4 + q.modified_move_speed * 14",
+                                  "math.sin(q.life_time * 520) * 9", "0"]}}
     for k in range(len(MANE_TUFTS)):
-        b[f"mane{k}"] = {"rotation": [f"math.sin(q.life_time * 90 - {k * 40}) * 4 + math.sin(v.g * 2 - {k * 30}) * 7 * v.move"
-                                      " - 14 * v.roar + 10 * v.slam", f"math.sin(q.life_time * 60 - {k * 50}) * 5", "0"]}
-    return b
+        body[f"mane{k}"] = {"rotation": [f"math.sin(q.life_time * 90 - {k * 40}) * 4 + math.sin(q.modified_distance_moved * 13"
+                                         f" - {k * 30}) * 7 * math.min(1, q.modified_move_speed * 2)",
+                                         f"math.sin(q.life_time * 60 - {k * 50}) * 5", "0"]}
+    hide = {"scale": 0}
+    lift = {"position": [0, FP_LIFT, 0]}
+    return {"animation.truepiece.monster.head": {"loop": True, "bones": head},
+            "animation.truepiece.monster.roar": {"loop": True, "bones": roar},
+            "animation.truepiece.monster.body": {"loop": True, "bones": body},
+            "animation.truepiece.monster.head_fp": {"loop": True, "bones": {"head": hide}},
+            "animation.truepiece.monster.body_fp": {"loop": True, "bones": {"body": hide, "rightLeg": hide, "leftLeg": hide,
+                                                                            "rFore": lift, "lFore": lift}}}
 
 
 def monster_files():
     a = monster_atlas()
-    wjson(RP / "models" / "entity" / "monster.geo.json", monster_geo(a).json(), compact=True)
-    save(a.img, RP / "textures" / "entity" / "truepiece" / "monster.png")
-    wjson(RP / "entity" / "monster.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
-        "identifier": "truepiece:monster",
-        "materials": {"default": "entity"},
-        "textures": {"default": "textures/entity/truepiece/monster"},
-        "geometry": {"default": "geometry.truepiece.monster"},
-        "animations": {"move": "animation.truepiece.monster.move"},
-        "scripts": {"pre_animation": MONSTER_PRE, "scale": f"v.grow * {MONSTER_SCALE}", "animate": ["move"]},
-        "render_controllers": ["controller.render.truepiece.default"],
-        "enable_attachables": False}}})
-    immune = ["fall", "suffocation", "fly_into_wall", "drowning", "in_wall", "magma", "freezing", "campfire",
-              "soul_campfire", "stalactite", "stalagmite", "fire", "fire_tick", "lava"]
-    wjson(BP / "entities" / "monster.json", {"format_version": ENTITY_FORMAT, "minecraft:entity": {
-        "description": {"identifier": "truepiece:monster", "is_spawnable": False, "is_summonable": True,
-                        "properties": {"truepiece:grow": {"type": "float", "range": [0.0, 1.0], "default": 1.0,
-                                                          "client_sync": True},
-                                       "truepiece:act": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}},
-        "component_groups": {"truepiece:gone": {"minecraft:instant_despawn": {}}},
-        "events": {"truepiece:vanish": {"add": {"component_groups": ["truepiece:gone"]}}},
-        "components": {
-            "minecraft:type_family": {"family": ["truepiece_mount", "truepiece_monster"]},
-            "minecraft:collision_box": {"width": 2.6, "height": 3.4},
-            "minecraft:custom_hit_test": {"hitboxes": [{"width": 3.6, "height": 6.4, "pivot": [0, 3.2, 0]}]},
-            "minecraft:health": {"value": 600, "max": 600},
-            "minecraft:physics": {},
-            "minecraft:jump.static": {},
-            "minecraft:is_tamed": {},
-            "minecraft:fire_immune": {},
-            "minecraft:knockback_resistance": {"value": 1.0},
-            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
-            "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": True},
-            "minecraft:movement": {"value": 0.22},
-            "minecraft:movement.basic": {},
-            "minecraft:navigation.walk": {"avoid_water": True},
-            "minecraft:horse.jump_strength": {"value": 0.7},
-            "minecraft:can_power_jump": {},
-            "minecraft:input_ground_controlled": {},
-            "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 2.0625,
-                                                 "jump_prevented_value": 1.0625},
-            "minecraft:damage_sensor": {"triggers": [{"cause": c, "deals_damage": "no"} for c in immune]},
-            "minecraft:rideable": {
-                "seat_count": 1, "crouching_skip_interact": True, "pull_in_entities": False, "family_types": ["player"],
-                "interact_text": "", "on_rider_exit_event": "truepiece:vanish",
-                "seats": {"position": MONSTER_SEAT, "third_person_camera_radius": 12.0,
-                          "camera_relax_distance_smoothing": 6.0}},
-            "minecraft:behavior.player_ride_tamed": {"priority": 0},
-        }}})
-    return {"animation.truepiece.monster.move": {"loop": True, "bones": monster_bones()}}
+    head, body = monster_head(a), monster_body(a)
+    wjson(RP / "models" / "entity" / "monster_head.geo.json", head.json(), compact=True)
+    wjson(RP / "models" / "entity" / "monster_body.geo.json", body.json(), compact=True)
+    save(a.img, RP / "textures" / "models" / "armor" / "truepiece" / "hito_monster.png")
+    for item, geo, anim, fp in (("hito_monster_head", "geometry.truepiece.monster_head", "head", "head_fp"),
+                                ("hito_monster_roar", "geometry.truepiece.monster_head", "roar", "head_fp"),
+                                ("hito_monster_body", "geometry.truepiece.monster_body", "body", "body_fp")):
+        desc = {"identifier": f"truepiece:{item}",
+                "materials": {"default": "armor", "enchanted": "armor_enchanted"},
+                "textures": {"default": "textures/models/armor/truepiece/hito_monster",
+                             "enchanted": "textures/misc/enchanted_item_glint"},
+                "geometry": {"default": geo},
+                "animations": {"sway": f"animation.truepiece.monster.{anim}", "fp": f"animation.truepiece.monster.{fp}"},
+                "scripts": {"animate": ["sway", {"fp": "c.is_first_person"}]},
+                "render_controllers": ["controller.render.armor"]}
+        wjson(RP / "attachables" / f"{item}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": desc}})
+    return monster_animations()
 
 
 def main():

@@ -156,6 +156,43 @@ export function unwear(p, restore) {
   }
 }
 
+const giants = new Map();
+const SIGHT = 128;
+
+export function giant(p, name, stop, to) {
+  try {
+    p.playAnimation(`animation.truepiece.player.${name}`, {
+      blendOutTime: 0.35,
+      controller: "truepiece_giant",
+      stopExpression: stop,
+      ...(to ? { players: to.map((o) => o.name) } : {}),
+    });
+  } catch {}
+}
+
+function audience(p) {
+  try {
+    return p.dimension.getPlayers({ location: p.location, maxDistance: SIGHT });
+  } catch {
+    return [];
+  }
+}
+
+function remember(p, near) {
+  giants.set(p.id, { dim: p.dimension.id, ids: new Set(near.map((o) => o.id)) });
+}
+
+export const seenBy = (p) => remember(p, audience(p));
+export const forgetGiant = (p) => giants.delete(p.id);
+
+export function keepGiant(p, name, stop) {
+  const near = audience(p);
+  const seen = giants.get(p.id);
+  const fresh = seen && seen.dim === p.dimension.id ? near.filter((o) => !seen.ids.has(o.id)) : near;
+  if (fresh.length) giant(p, name, stop, fresh);
+  remember(p, near);
+}
+
 export function ridingOn(p) {
   try {
     return p.getComponent("minecraft:riding")?.entityRidingOn;

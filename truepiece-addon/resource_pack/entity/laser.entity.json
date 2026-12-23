@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:laser",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/pika_fx"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.laser"
+      },
+      "animations": {
+        "fire": "animation.truepiece.laser.fire"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "fire"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.light",
+        "controller.render.truepiece.light_glow"
+      ]
+    }
+  }
+}

@@ -107,6 +107,7 @@ const settings = {
   monster_time: { label: "Monster Point time in seconds (0 = no limit)", def: 45, min: 0, max: 300, step: 15 },
   gear_time: { label: "Gear Fourth and Fifth time in seconds (0 = no limit)", def: 60, min: 0, max: 300, step: 15 },
   buddha_time: { label: "Great Buddha time in seconds (0 = no limit)", def: 60, min: 0, max: 300, step: 15 },
+  light_time: { label: "Pure Light time in seconds (0 = no limit)", def: 90, min: 0, max: 600, step: 30 },
   lose_on_death: { label: "Lose your fruit when you die", def: false },
   sea_weakness: { label: "The sea drains fruit users", def: true },
   fruit_pvp: { label: "Fruit moves can hurt players", def: true },
@@ -174,6 +175,7 @@ export function gameMode(p) {
 export const hitHooks = [];
 export const hurtMods = [];
 export const lastHit = new Map();
+export const skillMark = { id: "", tick: -1 };
 
 export function canHit(src, e) {
   if (!valid(e) || e.id === src.id) return false;
@@ -218,6 +220,8 @@ export function hurt(src, e, amount, opts = {}) {
     before = e.getComponent("minecraft:health")?.currentValue ?? dmg;
   } catch {}
   let done = false;
+  skillMark.id = e.id;
+  skillMark.tick = system.currentTick;
   try {
     done = e.applyDamage(Math.max(0.5, dmg), { cause: opts.cause ?? EntityDamageCause.entityAttack, damagingEntity: src });
   } catch {}

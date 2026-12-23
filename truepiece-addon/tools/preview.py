@@ -63,7 +63,18 @@ def bound_xforms(model, anim, t, bound=None, env=None):
     xf = {}
     for b in model.bones:
         if b["name"] in bound:
-            xf[b["name"]] = bound[b["name"]]
+            base = bound[b["name"]]
+            sc = pose.get(b["name"], {}).get("scale")
+            sc = (sc, sc, sc) if isinstance(sc, (int, float)) else sc
+            if sc and tuple(sc) != (1, 1, 1):
+                piv = b.get("pivot", [0, 0, 0])
+
+                def h(q, base=base, piv=piv, sc=sc):
+                    return base(tuple(piv[i] + (q[i] - piv[i]) * sc[i] for i in range(3)))
+                h.scale = tuple(getattr(base, "scale", (1, 1, 1))[i] * sc[i] for i in range(3))
+                xf[b["name"]] = h
+            else:
+                xf[b["name"]] = base
             continue
         ch = pose.get(b["name"], {})
         r = ch.get("rotation", (0, 0, 0))
@@ -280,8 +291,25 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
         "great": ("buddha_head", "buddha_great", "daibutsu_golden", "animation.truepiece.player.golden",
                   [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
         "monster": ("monster_head", "monster_body", "hito_monster", "animation.truepiece.player.monster_burst",
-                    [("curl 0.35 s", 0.35), ("bellow 0.55 s", 0.55), ("bellow 1.0 s", 1.0)])}
-FRUIT_OF = {"bound": "nika", "sun": "nika", "great": "daibutsu", "monster": "hito"}
+                    [("curl 0.35 s", 0.35), ("bellow 0.55 s", 0.55), ("bellow 1.0 s", 1.0)]),
+        "light": ("light_head", "light_body", "pika_light", "animation.truepiece.player.pika_glow",
+                  [("coil 0.3 s", 0.3), ("open 0.6 s", 0.6), ("shine 1.0 s", 1.0)]),
+        "light_sword": ("light_head", "light_body", "pika_light", "animation.truepiece.player.light_sword",
+                        [("cut 0.2 s", 0.2), ("backhand 0.55 s", 0.55), ("chop 0.95 s", 0.95)])}
+FRUIT_OF = {"bound": "nika", "sun": "nika", "great": "daibutsu", "monster": "hito", "light": "pika", "light_sword": "pika"}
+HIDE = {}
+
+
+def subtree(bones, roots):
+    names = set(roots)
+    grew = True
+    while grew:
+        grew = False
+        for b in bones:
+            if b.get("parent") in names and b["name"] not in names:
+                names.add(b["name"])
+                grew = True
+    return names
 PLATES = ("laugh", "sleep")
 
 
@@ -339,7 +367,9 @@ def hybrid_job(job):
     fs = zfaces(body, xf, pl)
     for g in gear_models(fruit):
         g.scale = body.scale
-        g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in name else b for b in g.bones]
+        hidden = subtree(g.bones, HIDE.get(fruit, ()))
+        g.bones = [dict(b, cubes=[]) if (b["name"] in PLATES and b["name"] not in name) or b["name"] in hidden else b
+                   for b in g.bones]
         fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
     if name.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
@@ -695,6 +725,51 @@ def beast_sheet(path):
                                          ("fur ball 3/4 back", ((3.4, 2.4, 3.4), (0, 1.2, 0)), (320, 300)),
                                          ("next to a player", ((1.4, 1.8, -6.0), (1.3, 1.2, 0)), (320, 300))])
     sheet(frames, 4).save(path)
+
+
+FP_EYE = 1.62
+FP_VANILLA = {"bones": {"rightArm": {"position": [13.5, -10.0, 12.0], "rotation": [95.0, -45.0, 115.0]}}}
+FP_GEAR = {"light": ("light_body", "pika_light", "animation.truepiece.light.body_fp")}
+
+
+def fp_job(job):
+    label, names, t, fruit, size, left = job
+    lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    env = {"_v_is_first_person": 1.0}
+    anims = [(FP_VANILLA, 0)] + [(lib[n] if isinstance(n, str) else n, t) for n in names]
+    body = rider_model(SKIN_REF)
+    arms = ("rightArm", "leftArm") if left else ("rightArm",)
+    xf = bound_xforms(body, anims, 0, env=env)
+    body.bones = [b if b["name"] in arms else dict(b, cubes=[]) for b in body.bones]
+    pl = place()
+    fs = zfaces(body, xf, pl)
+    if fruit in FP_GEAR:
+        geo, tex, fp = FP_GEAR[fruit]
+        g = CP.load_geo(RP / f"models/entity/{geo}.geo.json", RP / f"textures/models/armor/truepiece/{tex}.png")
+        g.scale = body.scale
+        gl = json.loads((RP / "animations/pika.animation.json").read_text())["animations"]
+        gx = bound_xforms(g, anims + [(gl[fp], 0)], 0, xf, env)
+        fs += zfaces(g, gx, pl)
+    c = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), size[0], size[1], 70)
+    return zrender(c, fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), label
+
+
+FP_SHOTS = {"pika_beam": (0.15, 0.25, 0.29, 0.5), "pika_kick": (0.1, 0.15, 0.22), "pika_mirror": (0.15,), "pika_land": (0.07,),
+            "pika_jewels": (0.2, 0.43, 0.51, 1.2), "pika_flash": (0.18, 0.3), "pika_glow": (0.3, 0.6),
+            "light_sword": (0.12, 0.17, 0.2, 0.4, 0.5, 0.55, 0.75, 0.85, 0.95), "light_sun": (0.3, 1.1, 1.15)}
+FP_FORM = {"light_sword": "light", "light_sun": "light"}
+
+
+def fp_skills(path, fruit):
+    jobs = [(f"{k} {t:.2f} s", [f"animation.truepiece.player.{k}.fp"], t, FP_FORM.get(k, fruit), (400, 225), True)
+            for k, ts in FP_SHOTS.items() for t in ts]
+    fp_sheet(path, jobs, 4)
+
+
+def fp_sheet(path, jobs, cols=4):
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(fp_job, jobs)
+    sheet(frames, cols).save(path)
 
 
 def anim_job(job):
@@ -1075,10 +1150,50 @@ def dai_fx_sheet(path):
     sheet(frames, 4).save(path)
 
 
+def with_props(expr, props):
+    if isinstance(expr, str):
+        for k, v in props.items():
+            expr = expr.replace(f"q.property('truepiece:{k}')", f"({v})")
+    return expr
+
+
+PIKA_FX = {"sun": "animation.truepiece.sun.blaze", "laser": "animation.truepiece.laser.fire"}
+
+
+def pika_fx_job(job):
+    label, which, t, props, cam = job
+    anims = json.loads((RP / "animations/pika.animation.json").read_text())["animations"]
+    m = CP.load_geo(RP / f"models/entity/{which}.geo.json", RP / "textures/entity/truepiece/pika_fx.png")
+    bones = {b: {k: [molang(with_props(x, props), {"_lt": t}) for x in vec3(v)] for k, v in ch.items()}
+             for b, ch in anims[PIKA_FX[which]]["bones"].items()}
+    fs = zfaces(m, bound_xforms(m, {"bones": bones}, 0), place((0, 1.3, 0), props["size"]))
+    if label.endswith("player"):
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((1.6, 0, 0.6)))
+    c = CP.Camera(cam[0], cam[1], 300, 260, 55)
+    return zrender(c, fs), label
+
+
+def pika_fx_sheet(path):
+    side = ((-5.0, 2.4, -5.5), (0, 1.3, 0))
+    sun = {"size": 1.5}
+    beam = {"size": 1.0, "pitch": 0.0, "len": 8.0}
+    jobs = [(f"sun {t}s", "sun", t, sun, side) for t in (0.05, 0.15, 0.4, 1.2)]
+    jobs += [("sun from above", "sun", 1.0, sun, ((0.4, 7.0, -1.6), (0, 1.3, 0))),
+             ("sun with a player", "sun", 1.0, sun, ((-6.0, 2.6, -7.0), (0.8, 1.2, 0)))]
+    jobs += [(f"laser {t}s", "laser", t, beam, ((-5.0, 2.2, -2.0), (0, 1.3, -4.0))) for t in (0.02, 0.15, 0.3)]
+    jobs += [("laser aimed up 30", "laser", 0.05, dict(beam, pitch=-30.0), ((-6.0, 2.2, -2.0), (0, 2.5, -4.0))),
+             ("laser down the barrel", "laser", 0.05, beam, ((0.8, 1.6, 1.8), (0, 1.3, -4.0))),
+             ("laser with a player", "laser", 0.05, beam, ((-5.5, 2.4, -1.0), (0.8, 1.2, -3.0)))]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(pika_fx_job, jobs)
+    sheet(frames, 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx"])
+                                    "buddha", "daifx", "pikafx", "fp"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
@@ -1101,6 +1216,10 @@ def main():
         buddha_sheet(a.out)
     elif a.what == "daifx":
         dai_fx_sheet(a.out)
+    elif a.what == "fp":
+        fp_skills(a.out, None if a.fruit == "seiryu" else a.fruit)
+    elif a.what == "pikafx":
+        pika_fx_sheet(a.out)
     elif a.what == "anims":
         anim_sheet(a.out, a.fruit)
     elif a.what == "reach":

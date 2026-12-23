@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:sun",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/pika_fx"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.sun"
+      },
+      "animations": {
+        "blaze": "animation.truepiece.sun.blaze"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "blaze"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.light",
+        "controller.render.truepiece.light_glow"
+      ]
+    }
+  }
+}

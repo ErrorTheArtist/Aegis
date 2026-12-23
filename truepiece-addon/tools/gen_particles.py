@@ -432,6 +432,66 @@ def daibutsu_particles():
                {"direction": {"mode": "derive_from_velocity"}}), **grad(HALOC)})
 
 
+LIGHT = {"0.0": "#FFFFFFFF", "0.3": "#FFFFF4B0", "0.7": "#C0FFD040", "1.0": "#00FFA010"}
+SHINE = {"0.0": "#FFFFFFFF", "0.45": "#E0FFF8D0", "1.0": "#00FFE080"}
+PEARL = {"0.0": "#FFFFFFFF", "0.85": "#FFFFF0A0", "1.0": "#00FFD040"}
+
+
+def pika_particles():
+    effect("lightbeam", "orb", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": "math.clamp(variable.len * 2.2, 6, 70)"},
+        "minecraft:emitter_shape_point": {"offset": ["variable.dx * math.random(0, variable.len)",
+                                                     "variable.dy * math.random(0, variable.len)",
+                                                     "variable.dz * math.random(0, variable.len)"],
+                                          "direction": ["math.random(-1, 1)", "math.random(-1, 1)", "math.random(-1, 1)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.2, 0.4)"},
+        "minecraft:particle_initial_speed": "math.random(0.2, 1.2)",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 2},
+        **bill([f"(0.35 - {AGE} * 0.25) * {SIZE}"] * 2, 32, 32), **grad(LIGHT)})
+    effect("lightburst", "spark", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(18 * {SIZE}, 10, 48)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.3 * {SIZE}", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.3, 0.55)"},
+        "minecraft:particle_initial_speed": f"math.random(6, 12) * math.sqrt({SIZE})",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 4},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-200, 200)"},
+        **bill([f"(0.5 - {AGE} * 0.3) * {SIZE}"] * 2, 32, 32), **grad(LIGHT)})
+    effect("lightflash", "orb", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": 1},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": 0.35},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_dynamic": {},
+        **bill([f"(1.0 + {AGE} * 5.0) * {SIZE}"] * 2, 32, 32), **grad(SHINE)})
+    effect("lightglint", "spark", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(5 * {SIZE}, 3, 14)"},
+        "minecraft:emitter_shape_box": {"half_dimensions": [f"0.45 * {SIZE}", f"0.95 * {SIZE}", f"0.45 * {SIZE}"],
+                                        "direction": ["0", "1", "0"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.35, 0.7)"},
+        "minecraft:particle_initial_speed": "math.random(0.2, 0.8)",
+        "minecraft:particle_motion_dynamic": {},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-120, 120)"},
+        **bill([f"(0.12 + v.particle_random_1 * 0.12) * (1 - {AGE}) * {SIZE}"] * 2, 32, 32), **grad(LIGHT)})
+    effect("lighttrail", "streak", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": "math.clamp(variable.len * 1.5, 6, 40)"},
+        "minecraft:emitter_shape_point": {"offset": ["variable.dx * math.random(0, variable.len) + math.random(-0.3, 0.3)",
+                                                     "variable.dy * math.random(0, variable.len) + math.random(0.2, 1.6)",
+                                                     "variable.dz * math.random(0, variable.len) + math.random(-0.3, 0.3)"],
+                                          "direction": ["variable.dx", "variable.dy", "variable.dz"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.2, 0.4)"},
+        "minecraft:particle_initial_speed": "math.random(1, 3)",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 1},
+        **bill(["1.2 + v.particle_random_1 * 1.2", "0.14"], 32, 32, "lookat_direction",
+               {"direction": {"mode": "derive_from_velocity"}}), **grad(LIGHT)})
+    effect("lightpearl", "orb", "particles_add", {
+        "minecraft:emitter_rate_instant": {"num_particles": 1},
+        "minecraft:emitter_shape_point": {"direction": ["variable.dx", "variable.dy", "variable.dz"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "variable.life"},
+        "minecraft:particle_initial_speed": "variable.speed",
+        "minecraft:particle_motion_dynamic": {},
+        **bill([f"0.45 * {SIZE}"] * 2, 32, 32), **grad(PEARL)})
+
+
 def main():
     textures()
     pow_texture()
@@ -441,6 +501,7 @@ def main():
     moon_texture()
     awakening_particles()
     daibutsu_particles()
+    pika_particles()
     print("particles written")
 
 

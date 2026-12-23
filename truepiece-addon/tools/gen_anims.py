@@ -806,6 +806,198 @@ def monster_animations():
     return out
 
 
+FP_EYE = 1.62 / SCALE * 16
+FP_REST = {"rightArm": (FP_ARM, (13.5, -10.0, 12.0)), "leftArm": ((0, 0, 0), (0, 0, 0))}
+
+
+def _norm(v):
+    n = math.sqrt(sum(x * x for x in v))
+    return tuple(x / n for x in v)
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def euler_of(m):
+    ay = math.asin(max(-1.0, min(1.0, -m[2][0])))
+    ax = math.atan2(m[2][1], m[2][2])
+    az = math.atan2(m[1][0], m[0][0])
+    return (-math.degrees(ax), math.degrees(ay), -math.degrees(az))
+
+
+def fp_pose(arm, at, to, up=(0, 1, 0)):
+    g = lambda v: (-v[0], FP_EYE + v[1], v[2])
+    p, t = g(at), g(to)
+    d = _norm(tuple(t[i] - p[i] for i in range(3)))
+    u = (-up[0], up[1], up[2])
+    k = sum(u[i] * d[i] for i in range(3))
+    f = _norm(tuple(u[i] - k * d[i] for i in range(3)))
+    x = _cross(d, f)
+    m = tuple(tuple((x, (-d[0], -d[1], -d[2]), (-f[0], -f[1], -f[2]))[j][i] for j in range(3)) for i in range(3))
+    e = euler_of(m)
+    piv = PIVOT[arm]
+    pos = (-(p[0] - piv[0]), p[1] - piv[1], p[2] - piv[2])
+    br, bp = FP_REST[arm]
+    return tuple(e[i] - br[i] for i in range(3)), tuple(pos[i] - bp[i] for i in range(3))
+
+
+def unwrap(a, b):
+    return tuple(b[i] + 360 * round((a[i] - b[i]) / 360) for i in range(3))
+
+
+def fp_build(keys, length):
+    arms = {"ra": "rightArm", "la": "leftArm"}
+    poses = []
+    for t, ease, pose in keys:
+        poses.append((t, ease, {k: (fp_pose(arms[k], *pose[k]) if k in pose else ((0, 0, 0), (0, 0, 0))) for k in arms}))
+    for i in range(1, len(poses)):
+        for k in arms:
+            (r0, _), (r1, p1) = poses[i - 1][2][k], poses[i][2][k]
+            poses[i][2][k] = (unwrap(r0, r1), p1)
+    frames = sorted({round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)} | {round(t, 3) for t, _, _ in keys})
+    bones = {}
+    for k, arm in arms.items():
+        if not any(k in pose for _, _, pose in keys):
+            continue
+        rot, pos = {}, {}
+        for t in frames:
+            for (t0, _, a), (t1, ease, b) in zip(poses, poses[1:]):
+                if t0 <= t <= t1:
+                    u = EASE[ease]((t - t0) / (t1 - t0)) if t1 > t0 else 1.0
+                    break
+            else:
+                a, b, u = poses[-1][2], poses[-1][2], 1.0
+            r = [a[k][0][i] + (b[k][0][i] - a[k][0][i]) * u for i in range(3)]
+            q = [a[k][1][i] + (b[k][1][i] - a[k][1][i]) * u for i in range(3)]
+            rot[str(t)] = [round(v, 2) for v in r]
+            pos[str(t)] = [round(v, 3) for v in q]
+        bones[arm] = {"rotation": rot, "position": pos}
+    return {"animation_length": length, "blend_weight": FIRST, "bones": bones}
+
+
+PB_WIND = {"body": (0, 26, 0), "head": (-4, -26, 0), "rightArm": (-58, 0, 34), "leftArm": (-24, 0, -14)}
+PB_SHOT = {"body": (0, -18, 0), "head": (-6, 18, 0), "waist": (4, 0, 0), "rightArm": AIM, "leftArm": (28, 0, -10)}
+PIKA_BEAM_KEYS = [(0.0, "lin", {}), (0.15, "io", PB_WIND), (0.25, "out", PB_SHOT), (0.6, "lin", PB_SHOT), (0.85, "io", {})]
+LK_COIL = {"waist": (16, 0, 0), "head": (-12, 0, 0), "rightArm": (30, 0, -10), "leftArm": (30, 0, 10), "rightLeg": (-34, 0, 0),
+           "leftLeg": (8, 0, 0), "drop": -0.5}
+LK_KICK = {"waist": (-16, 0, 0), "head": (8, 0, 0), "rightArm": (34, 0, -24), "leftArm": (-26, 0, 32), "rightLeg": (-104, 0, 4),
+           "leftLeg": (18, 0, 0), "drop": 0.5}
+PIKA_KICK_KEYS = [(0.0, "lin", {}), (0.12, "io", LK_COIL), (0.22, "out", LK_KICK), (0.45, "lin", LK_KICK), (0.7, "io", {})]
+MIRROR = {"rightArm": (-84, -26, 0), "leftArm": (-84, 26, 0), "body": (6, 0, 0), "head": (4, 0, 0), "drop": -0.3}
+PIKA_MIRROR_KEYS = [(0.0, "lin", {}), (0.15, "io", MIRROR), (0.3, "lin", MIRROR), (0.55, "io", {})]
+JW_CROSS = {"rightArm": (-96, -38, 0), "leftArm": (-96, 38, 0), "body": (-4, 0, 0), "head": (-6, 0, 0), "drop": -0.3}
+JW_FIRE = {"rightArm": Aim((-0.45, 1.3, -6.0)), "leftArm": Aim((0.45, 1.3, -6.0)), "waist": (6, 0, 0), "head": (-4, 0, 0),
+           "rightLeg": (-14, 0, 0), "leftLeg": (12, 0, 0)}
+PIKA_JEWELS_KEYS = [(0.0, "lin", {}), (0.2, "io", JW_CROSS), (0.35, "out", JW_FIRE), (2.2, "lin", JW_FIRE), (2.45, "io", {})]
+PIKA_JEWELS_TREMBLE = (0.35, 2.2, 9.0, 1.4)
+FL_GATHER = {"rightArm": (-168, 0, -20), "leftArm": (-168, 0, 20), "head": (-16, 0, 0), "body": (-4, 0, 0)}
+FL_BURST = {"rightArm": (-28, 0, 112), "leftArm": (-28, 0, -112), "head": (-24, 0, 0), "waist": (-8, 0, 0), "rightLeg": (0, 0, 10),
+            "leftLeg": (0, 0, -10), "drop": 0.2}
+PIKA_FLASH_KEYS = [(0.0, "lin", {}), (0.18, "io", FL_GATHER), (0.3, "out", FL_BURST), (0.6, "lin", FL_BURST), (0.85, "io", {})]
+GLOW_COIL = {"waist": (20, 0, 0), "head": (10, 0, 0), "rightArm": (-40, -30, 0), "leftArm": (-40, 30, 0), "drop": -0.6}
+GLOW_OPEN = {"waist": (-8, 0, 0), "head": (-22, 0, 0), "rightArm": (-16, 0, 84), "leftArm": (-16, 0, -84), "rightLeg": (0, 0, 8),
+             "leftLeg": (0, 0, -8)}
+PIKA_GLOW_KEYS = [(0.0, "lin", {}), (0.3, "io", GLOW_COIL), (0.5, "out", GLOW_OPEN), (1.0, "lin", GLOW_OPEN), (1.3, "io", {})]
+PIKA_GLOW_TREMBLE = (0.5, 1.0, 6.0, 1.6)
+SW_UP = {"body": (0, -28, 0), "head": (-4, 28, 0), "rightArm": (-158, 0, 34), "leftArm": (-20, 0, -14)}
+SW_CUT1 = {"body": (0, 34, 0), "head": (-4, -34, 0), "waist": (10, 0, 0), "rightArm": (-46, 0, -38), "leftArm": (24, 0, -20),
+           "rightLeg": (-12, 0, 0), "leftLeg": (10, 0, 0)}
+SW_LOW = {"body": (0, 30, 0), "head": (-4, -30, 0), "waist": (12, 0, 0), "rightArm": (-28, 0, -44), "leftArm": (20, 0, -18)}
+SW_CUT2 = {"body": (0, -32, 0), "head": (-6, 32, 0), "waist": (2, 0, 0), "rightArm": (-128, 0, 62), "leftArm": (18, 0, -16),
+           "rightLeg": (10, 0, 0), "leftLeg": (-12, 0, 0)}
+SW_OVER = {"body": (-8, 0, 0), "head": (-14, 0, 0), "waist": (-6, 0, 0), "rightArm": (-176, 0, -4), "leftArm": (-176, 0, 4),
+           "drop": 0.2}
+SW_CHOP = {"head": (-12, 0, 0), "waist": (24, 0, 0), "rightArm": (-58, 0, -4), "leftArm": (-58, 0, 4), "rightLeg": (-16, 0, 0),
+           "leftLeg": (14, 0, 0), "drop": -0.5}
+LIGHT_SWORD_KEYS = [(0.0, "lin", {}), (0.12, "io", SW_UP), (0.2, "out", SW_CUT1), (0.4, "lin", SW_LOW), (0.55, "out", SW_CUT2),
+                    (0.75, "io", SW_OVER), (0.95, "in", SW_CHOP), (1.2, "lin", SW_CHOP), (1.5, "io", {})]
+AM_HOLD = {"rightArm": (-170, 0, -18), "leftArm": (-170, 0, 18), "head": (-28, 0, 0), "body": (-8, 0, 0), "waist": (-4, 0, 0)}
+AM_THROW = {"rightArm": (-64, 0, -10), "leftArm": (-64, 0, 10), "head": (-10, 0, 0), "waist": (20, 0, 0), "rightLeg": (-16, 0, 0),
+            "leftLeg": (14, 0, 0), "drop": -0.3}
+LIGHT_SUN_KEYS = [(0.0, "lin", {}), (0.3, "io", AM_HOLD), (1.0, "lin", AM_HOLD), (1.15, "in", AM_THROW), (1.4, "lin", AM_THROW),
+                 (1.7, "io", {})]
+LIGHT_SUN_TREMBLE = (0.3, 1.0, 7.0, 1.2)
+LAND = {"waist": (24, 0, 0), "head": (-12, 0, 0), "rightArm": (-26, 0, 38), "leftArm": (-26, 0, -38), "rightLeg": (-34, 0, 6),
+        "leftLeg": (-8, 0, -6), "drop": -1.5}
+PIKA_LAND_KEYS = [(0.0, "lin", {"drop": 0.4}), (0.07, "out", LAND), (0.3, "lin", LAND), (0.65, "io", {})]
+
+
+def left(p):
+    at, to, *up = p
+    up = up[0] if up else (0, 1, 0)
+    return ((-at[0], at[1], at[2]), (-to[0], to[1], to[2]), (-up[0], up[1], up[2]))
+
+
+R_AIM = ((6, -8, 2), (0, 2, 60))
+R_KICK = ((6, -8, 0), (0, 5, 60))
+R_DRAW = ((13, -13, 5), (13, -6, 17))
+R_GUARD = ((9, -8, 3), (3, 0, 16))
+R_WHIP = ((14, -14, 2), (18, -34, 0))
+R_JOIN = ((7, -10, 3), (-1.5, -1, 16))
+R_SHIELD = ((7, -7, 2), (-6, 5, 11))
+R_OUT = ((12, -6, 3), (26, -2, 8))
+R_WIDE = ((11, -5, 6), (14, 12, 16))
+R_HIGH = ((10, -2, 10), (5, 16, 20))
+R_LOW = ((8, -10, 3), (1, -5, 15))
+R_PUSH = ((6, -8, 1), (1.5, 2, 60))
+R_PULL = ((7, -9, -1), (2.5, 0, 60))
+R_SW_UP = ((12, -4, 6), (14, 10, 16), (-1, 0.6, -0.2))
+R_SW_CUT1 = ((6, -7, 4), (-4, 0, 22), (-1, 0.1, 0))
+R_SW_LOW = ((5, -10, 5), (-10, -9, 16), (-0.7, -0.3, 0.6))
+R_SW_CUT2 = ((4, -8, 4), (-2, -2, 22), (1, 0.15, 0))
+R_SW_OVER = ((8, -2, 4), (5, 14, 12), (0, 0.3, 1))
+R_SW_CHOP = ((6, -7, 3), (1, -2, 30), (0, -1, 0.2))
+
+PIKA_FP = {
+    "pika_beam": ([(0.0, "lin", {}), (0.15, "io", {"ra": R_DRAW}), (0.25, "out", {"ra": R_AIM}), (0.29, "out", {"ra": R_KICK}),
+                   (0.4, "io", {"ra": R_AIM}), (0.6, "lin", {"ra": R_AIM}), (0.85, "io", {})], 0.85),
+    "pika_kick": ([(0.0, "lin", {}), (0.1, "io", {"ra": R_GUARD, "la": left(R_GUARD)}),
+                   (0.15, "lin", {"ra": R_GUARD, "la": left(R_GUARD)}), (0.22, "out", {"ra": R_WHIP, "la": left(R_WHIP)}), (0.45, "lin", {"ra": R_WHIP, "la": left(R_WHIP)}),
+                   (0.7, "io", {})], 0.7),
+    "pika_mirror": ([(0.0, "lin", {}), (0.15, "io", {"ra": R_JOIN, "la": left(R_JOIN)}),
+                     (0.3, "lin", {"ra": R_JOIN, "la": left(R_JOIN)}), (0.55, "io", {})], 0.55),
+    "pika_land": ([(0.0, "lin", {}), (0.07, "out", {"ra": R_LOW, "la": left(R_LOW)}), (0.3, "lin", {"ra": R_LOW, "la": left(R_LOW)}),
+                   (0.65, "io", {})], 0.65),
+    "pika_flash": ([(0.0, "lin", {}), (0.18, "io", {"ra": R_SHIELD, "la": left(R_SHIELD)}),
+                    (0.3, "out", {"ra": R_OUT, "la": left(R_OUT)}), (0.6, "lin", {"ra": R_OUT, "la": left(R_OUT)}),
+                    (0.85, "io", {})], 0.85),
+    "pika_glow": ([(0.0, "lin", {}), (0.3, "io", {"ra": R_LOW, "la": left(R_LOW)}), (0.5, "out", {"ra": R_WIDE, "la": left(R_WIDE)}),
+                   (1.0, "lin", {"ra": R_WIDE, "la": left(R_WIDE)}), (1.3, "io", {})], 1.3),
+    "light_sword": ([(0.0, "lin", {}), (0.12, "io", {"ra": R_SW_UP}), (0.2, "out", {"ra": R_SW_CUT1}), (0.4, "lin", {"ra": R_SW_LOW}),
+                     (0.55, "out", {"ra": R_SW_CUT2}), (0.75, "io", {"ra": R_SW_OVER}), (0.95, "in", {"ra": R_SW_CHOP}),
+                     (1.2, "lin", {"ra": R_SW_CHOP}), (1.5, "io", {})], 1.5),
+    "light_sun": ([(0.0, "lin", {}), (0.3, "io", {"ra": R_HIGH, "la": left(R_HIGH)}), (1.0, "lin", {"ra": R_HIGH, "la": left(R_HIGH)}),
+                   (1.15, "in", {"ra": R_PUSH, "la": left(R_PUSH)}), (1.4, "lin", {"ra": R_PUSH, "la": left(R_PUSH)}),
+                   (1.7, "io", {})], 1.7),
+}
+
+
+def jewels_fp():
+    keys = [(0.0, "lin", {}), (0.2, "io", {"ra": R_SHIELD, "la": left(R_SHIELD)}), (0.35, "out", {"ra": R_PUSH, "la": left(R_PUSH)})]
+    t, k = 0.35, 0
+    while t + 0.08 < 2.2:
+        t += 0.08
+        a, b = (R_PUSH, R_PULL) if k % 2 else (R_PULL, R_PUSH)
+        keys.append((round(t, 3), "io", {"ra": a, "la": left(b)}))
+        k += 1
+    keys += [(2.2, "io", {"ra": R_PUSH, "la": left(R_PUSH)}), (2.45, "io", {})]
+    return keys, 2.45
+
+
+def pika_animations():
+    sets = {"pika_beam": (PIKA_BEAM_KEYS, 0.85, None, ()), "pika_kick": (PIKA_KICK_KEYS, 0.7, None, ()),
+            "pika_mirror": (PIKA_MIRROR_KEYS, 0.55, None, ()), "pika_land": (PIKA_LAND_KEYS, 0.65, None, ()),
+            "pika_jewels": (PIKA_JEWELS_KEYS, 2.45, PIKA_JEWELS_TREMBLE, ()),
+            "pika_flash": (PIKA_FLASH_KEYS, 0.85, None, ()), "pika_glow": (PIKA_GLOW_KEYS, 1.3, PIKA_GLOW_TREMBLE, ()),
+            "light_sword": (LIGHT_SWORD_KEYS, 1.5, None, ()), "light_sun": (LIGHT_SUN_KEYS, 1.7, LIGHT_SUN_TREMBLE, ())}
+    out = {f"animation.truepiece.player.{k}": build(keys, ln, tr, solid=True, mods=mods)
+           for k, (keys, ln, tr, mods) in sets.items()}
+    for k, (keys, ln) in list(PIKA_FP.items()) + [("pika_jewels", jewels_fp())]:
+        out[f"animation.truepiece.player.{k}.fp"] = fp_build(keys, ln)
+    return out
+
+
 DRAGON_EYE = 1.62 / SCALE * 16
 DRAGON_RISE = 1.5
 DRAGON_FROM = 0.15
@@ -842,10 +1034,11 @@ def main():
         **giant_animations(),
         **monster_animations(),
         **dragon_animations(),
+        **pika_animations(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),
-        "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {}}}}, compact=True)
+        "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {"root": {"position": [0, 0, 0]}}}}}, compact=True)
     (BP / "scripts" / "nika_reach.js").write_text("export const REACH = " + json.dumps(reach_data(), separators=(",", ":"))
                                                   + ";\n")
     print("player animations written")

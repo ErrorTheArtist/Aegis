@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:light_flight",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_light_flight"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§6Speed of Light§r\n§7Pure Light · Hold to fly as light and ram your foes\n§8Hold: fly · Sneak + use: Logbook"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 600,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_light_flight",
+        "duration": 0.1
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:move"
+        ]
+      }
+    }
+  }
+}

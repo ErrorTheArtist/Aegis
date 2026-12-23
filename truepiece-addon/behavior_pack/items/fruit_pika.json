@@ -1,0 +1,38 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:fruit_pika",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_fruit_pika"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§ePika Pika no Mi§r\n§6Light-Light Fruit\n§8Logia · Devil Fruit"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:food": {
+        "nutrition": 0,
+        "saturation_modifier": 0,
+        "can_always_eat": true
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.35
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:glint": true,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:devil_fruit"
+        ]
+      }
+    }
+  }
+}

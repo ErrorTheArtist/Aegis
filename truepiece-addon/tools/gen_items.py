@@ -8,6 +8,7 @@ import fruit_model as FM
 import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
+import gen_pika as GP
 import gen_seiryu as GS
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
@@ -19,6 +20,7 @@ FRUITS = {
     "fruit_hito": ("§dHito Hito no Mi§r\n§5Model: Human\n§8Zoan · Devil Fruit", "hito"),
     "fruit_nika": ("§fHito Hito no Mi§r\n§eModel: Nika\n§8Mythical Zoan · Devil Fruit", "nika"),
     "fruit_daibutsu": ("§6Hito Hito no Mi§r\n§eModel: Daibutsu\n§8Mythical Zoan · Devil Fruit", "daibutsu"),
+    "fruit_pika": ("§ePika Pika no Mi§r\n§6Light-Light Fruit\n§8Logia · Devil Fruit", "pika"),
 }
 
 MOVES = {
@@ -80,8 +82,19 @@ MOVES = {
     "great_palm": ("§6Great Palm", "Great Buddha · A giant palm that flattens the field ahead"),
     "great_clap": ("§eHeavenly Clap", "Great Buddha · A thunderous clap that launches all around"),
     "great_press": ("§dGreat Seal", "Great Buddha · Press the earth and send rings rolling out"),
+    "pika_beam": ("§ePika Beam", "Fire a laser from your fingertip that explodes"),
+    "pika_kick": ("§6Light Kick", "Flash forward at the speed of light and kick"),
+    "pika_mirror": ("§fYata no Kagami", "Hold to fly as an orb of light where you look"),
+    "pika_jewels": ("§eYasakani no Magatama", "A barrage of exploding pearls of light"),
+    "pika_flash": ("§fBlinding Flash", "A burst of light that blinds everyone around you"),
+    "pika_light": ("§fPure Light", "Become a being of pure light"),
+    "light_sword": ("§eAma no Murakumo", "Pure Light · Cut three times with a sword of light"),
+    "light_flight": ("§6Speed of Light", "Pure Light · Hold to fly as light and ram your foes"),
+    "light_sun": ("§6Amaterasu", "Pure Light · Hurl a small sun that burns and blinds"),
 }
 
+HOLD = ("pika_mirror", "light_flight")
+HOLD_SECONDS = 600
 WEAR = {
     "seiryu_horns": ("§bSeiryu Horns", "slot.armor.head", 4, "Hybrid Form"),
     "seiryu_scales": ("§bSeiryu Scales", "slot.armor.chest", 9, "Hybrid Form"),
@@ -103,6 +116,9 @@ WEAR = {
     "daibutsu_head": ("§6Buddha Head", "slot.armor.head", 4, "Golden Buddha · Great Buddha"),
     "daibutsu_body": ("§6Golden Buddha Body", "slot.armor.chest", 9, "Golden Buddha"),
     "daibutsu_great": ("§eGreat Buddha Body", "slot.armor.chest", 9, "Great Buddha"),
+    "pika_light_head": ("§fPure Light Head", "slot.armor.head", 4, "Pure Light"),
+    "pika_light_body": ("§fPure Light Body", "slot.armor.chest", 9, "Pure Light"),
+    "pika_orb": ("§eOrb of Light", "slot.armor.chest", 9, "Yata no Kagami"),
 }
 
 NAVY = (16, 30, 58)
@@ -1301,6 +1317,150 @@ def icon_daibutsu_great():
     return crisp([(dai_parts()["great"], tex, None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
+PK_RIM = (255, 214, 70)
+PK_CORE = (74, 48, 8)
+PK_GLOW = (255, 236, 140)
+PK_WHITE = (255, 252, 232)
+PK_AMBER = (214, 140, 20)
+PK = {}
+
+
+def pk_parts():
+    if not PK:
+        a = GP.light_atlas()
+        PK["light"] = (a.img, GP.light_head(a), GP.light_body(a), GP.light_orb(a))
+    return PK
+
+
+def glow_line(d, pts, w, cols=(PK_AMBER, (255, 214, 80), PK_WHITE)):
+    for k, c in zip((2.2, 1.5, 0.7), cols):
+        d.line(pts, fill=c + (255,), width=max(1, int(round(w * k))), joint="curve")
+
+
+def star(d, cx, cy, r, n=8, col=PK_WHITE, inner=0.38):
+    burst(d, cx, cy, r, r * inner, n, col)
+
+
+def pearl(d, cx, cy, r):
+    d.ellipse((cx - r - 3, cy - r - 3, cx + r + 3, cy + r + 3), fill=PK_AMBER + (255,))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=PK_GLOW + (255,))
+    d.ellipse((cx - r * 0.6, cy - r * 0.7, cx + r * 0.05, cy - r * 0.05), fill=PK_WHITE + (255,))
+
+
+def octagon(cx, cy, r, rot=22.5):
+    return [(cx + math.cos(math.radians(rot + i * 45)) * r, cy + math.sin(math.radians(rot + i * 45)) * r) for i in range(8)]
+
+
+def draw_kick(d, ox, oy, k=1.0):
+    leg = [(ox + x * k, oy + y * k) for x, y in ((-34, -44), (-14, -52), (6, -6), (-14, 4))]
+    foot = [(ox + x * k, oy + y * k) for x, y in ((-18, -8), (8, -10), (30, -4), (38, 4), (32, 12), (-20, 12))]
+    for pts, w in ((leg, 6), (foot, 6)):
+        d.polygon(pts, fill=PK_AMBER + (255,), outline=(122, 60, 8, 255), width=w)
+    d.polygon([(ox + x * k, oy + y * k) for x, y in ((-30, -42), (-17, -47), (1, -8), (-10, -3))], fill=(255, 214, 80, 255))
+    d.polygon([(ox + x * k, oy + y * k) for x, y in ((-14, -5), (8, -6), (28, -1), (33, 4), (-15, 4))], fill=(255, 226, 120, 255))
+    d.line([(ox - 26 * k, oy - 36 * k), (ox - 4 * k, oy - 4 * k)], fill=PK_WHITE + (255,), width=max(2, int(4 * k)))
+
+
+def icon_pika_beam():
+    img, d = badge(rim=PK_RIM, core=PK_CORE)
+    radial(img, 64, 64, 46, (150, 96, 20), PK_CORE)
+    glow_line(d, [(26, 98), (86, 40)], 7)
+    star(d, 90, 36, 28, 8, (255, 214, 80))
+    star(d, 90, 36, 17, 8, PK_WHITE)
+    d.ellipse((18, 90, 36, 108), fill=PK_WHITE + (255,))
+    return img
+
+
+def icon_pika_kick():
+    img, d = badge(rim=(255, 190, 60), core=(80, 40, 10))
+    radial(img, 64, 64, 46, (170, 100, 30), (80, 40, 10))
+    for y, x0 in ((50, 14), (66, 10), (82, 16)):
+        glow_line(d, [(x0, y), (x0 + 30, y)], 3)
+    draw_kick(d, 62, 76)
+    star(d, 102, 78, 15, 8, PK_WHITE)
+    return img
+
+
+def icon_pika_mirror():
+    img, d = badge(rim=(255, 236, 150), core=(40, 36, 70))
+    radial(img, 64, 64, 46, (90, 80, 150), (30, 26, 60))
+    glow_line(d, [(14, 96), (114, 32)], 6)
+    d.polygon(octagon(64, 64, 36), fill=(150, 96, 20, 255))
+    d.polygon(octagon(64, 64, 31), fill=(255, 214, 80, 255))
+    radial(img, 64, 64, 25, PK_WHITE, (255, 226, 120))
+    d.line([(48, 54), (60, 44)], fill=(255, 255, 255, 255), width=5)
+    return img
+
+
+def icon_pika_jewels():
+    img, d = badge(rim=PK_RIM, core=(60, 30, 70))
+    radial(img, 64, 64, 46, (120, 70, 140), (50, 24, 60))
+    for x, y, r in ((40, 42, 9), (72, 32, 8), (94, 56, 10), (56, 70, 11), (86, 88, 8), (34, 88, 8)):
+        glow_line(d, [(x - 16, y + 12), (x, y)], 2)
+        pearl(d, x, y, r)
+    return img
+
+
+def icon_pika_flash():
+    img, d = badge(rim=(255, 248, 200), core=(120, 90, 20))
+    radial(img, 64, 64, 46, (255, 230, 120), (120, 80, 16))
+    star(d, 64, 64, 50, 12, (255, 200, 60), 0.45)
+    star(d, 64, 64, 36, 12, PK_WHITE, 0.5)
+    d.ellipse((50, 50, 78, 78), fill=(255, 255, 255, 255))
+    return img
+
+
+def icon_pika_light():
+    img, d = badge(rim=(255, 250, 220), core=(120, 90, 30))
+    radial(img, 64, 64, 46, (255, 244, 200), (130, 96, 30))
+    tex, hg, _, _ = pk_parts()["light"]
+    return composed(img, crisp([(hg, tex, None, (), ("lt_eyes",))], 24, view=(-0.35, 0.12, -1.0)), (16, 18))
+
+
+def icon_light_sword():
+    img, d = badge(rim=PK_RIM, core=(60, 40, 10))
+    radial(img, 64, 64, 46, (130, 90, 20), (50, 30, 8))
+    glow_line(d, [(40, 88), (102, 26)], 8)
+    d.line([(26, 76), (52, 102)], fill=(150, 96, 20, 255), width=12)
+    d.line([(26, 76), (52, 102)], fill=(255, 214, 80, 255), width=6)
+    d.line([(38, 90), (22, 106)], fill=(122, 60, 8, 255), width=9)
+    d.ellipse((12, 102, 26, 116), fill=(255, 214, 80, 255))
+    return img
+
+
+def icon_light_flight():
+    img, d = badge(rim=(255, 220, 90), core=(70, 40, 10))
+    radial(img, 64, 64, 46, (170, 110, 30), (60, 34, 8))
+    for k, (dx, dy) in enumerate(((0, 0), (-6, 10), (6, -10))):
+        glow_line(d, [(14 + dx, 104 + dy), (62 + dx, 62 + dy)], 5 - k)
+    radial(img, 76, 50, 30, PK_WHITE, (255, 196, 40))
+    star(d, 76, 50, 24, 8, PK_WHITE, 0.3)
+    return img
+
+
+def icon_light_sun():
+    img, d = badge(rim=(255, 200, 60), core=(110, 40, 10))
+    radial(img, 64, 64, 46, (230, 110, 30), (100, 30, 8))
+    star(d, 64, 64, 50, 16, (255, 196, 60), 0.62)
+    radial(img, 64, 64, 31, PK_WHITE, (255, 200, 70))
+    return img
+
+
+def icon_pika_light_head():
+    tex, hg, _, _ = pk_parts()["light"]
+    return crisp([(hg, tex, None, (), ("lt_eyes",))], 32, view=(-0.55, 0.2, -1.0), ink=False)
+
+
+def icon_pika_light_body():
+    tex, _, bg, _ = pk_parts()["light"]
+    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "sword", "lt_aureole"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+
+
+def icon_pika_orb():
+    tex, _, _, og = pk_parts()["light"]
+    return crisp([(og, tex, None, (), ("lt_halo",))], 32, view=(-0.4, 0.3, -1.0), ink=False)
+
+
 FONT = {
     "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
     "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
@@ -1439,6 +1599,11 @@ DRAW = {
     "golden_roar": icon_golden_roar, "great_palm": icon_great_palm, "great_clap": icon_great_clap,
     "great_press": icon_great_press, "daibutsu_head": icon_daibutsu_head, "daibutsu_body": icon_daibutsu_body,
     "daibutsu_great": icon_daibutsu_great,
+    "fruit_pika": lambda: FM.icon("fruit_pika"), "pika_beam": icon_pika_beam, "pika_kick": icon_pika_kick,
+    "pika_mirror": icon_pika_mirror, "pika_jewels": icon_pika_jewels, "pika_flash": icon_pika_flash,
+    "pika_light": icon_pika_light, "light_sword": icon_light_sword, "light_flight": icon_light_flight,
+    "light_sun": icon_light_sun, "pika_light_head": icon_pika_light_head, "pika_light_body": icon_pika_light_body,
+    "pika_orb": icon_pika_orb,
     "logbook": icon_logbook,
 }
 
@@ -1478,7 +1643,7 @@ def held_files():
             "render_controllers": ["controller.render.truepiece.default"]}}})
     shown = f"query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || {FIRST_PERSON_HAND}"
     off = ("v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || "
-           "(variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0)))")
+           f"(variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0))) || {FIRST_PERSON_HAND}")
     wjson(RP / "render_controllers" / "player_hand.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
         "controller.render.player.first_person": {
             "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
@@ -1504,10 +1669,11 @@ def main():
             "minecraft:tags": {"tags": ["truepiece:devil_fruit"]},
         }, category="items")
     for iid, (name, lore) in MOVES.items():
+        hold = iid in HOLD
         item_json(iid, {
-            "minecraft:display_name": {"value": f"{name}§r\n§7{lore}\n§8Use: cast · Sneak + use: Logbook"},
+            "minecraft:display_name": {"value": f"{name}§r\n§7{lore}\n§8{'Hold: fly' if hold else 'Use: cast'} · Sneak + use: Logbook"},
             "minecraft:max_stack_size": 1,
-            "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0},
+            "minecraft:use_modifiers": {"use_duration": HOLD_SECONDS if hold else 0.25, "movement_modifier": 1.0},
             "minecraft:cooldown": {"category": f"truepiece_{iid}", "duration": 0.1},
             "minecraft:can_destroy_in_creative": False,
             "minecraft:tags": {"tags": ["truepiece:move"]},
@@ -1536,7 +1702,8 @@ def main():
             "entity.truepiece:reindeer.name=Reindeer", "entity.truepiece:furball.name=Fur Ball",
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
-            "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus"]
+            "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser"]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

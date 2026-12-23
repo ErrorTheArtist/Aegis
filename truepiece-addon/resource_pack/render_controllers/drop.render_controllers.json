@@ -8,7 +8,8 @@
             "Geometry.fruit_seiryu",
             "Geometry.fruit_hito",
             "Geometry.fruit_nika",
-            "Geometry.fruit_daibutsu"
+            "Geometry.fruit_daibutsu",
+            "Geometry.fruit_pika"
           ]
         },
         "textures": {
@@ -16,7 +17,8 @@
             "Texture.fruit_seiryu",
             "Texture.fruit_hito",
             "Texture.fruit_nika",
-            "Texture.fruit_daibutsu"
+            "Texture.fruit_daibutsu",
+            "Texture.fruit_pika"
           ]
         }
       },

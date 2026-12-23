@@ -1200,7 +1200,6 @@ def fx_files():
             "minecraft:type_family": {"family": ["truepiece_fx", "inanimate"]},
             "minecraft:collision_box": {"width": 0.25, "height": 0.25},
             "minecraft:physics": {"has_gravity": False, "has_collision": False},
-            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
             "minecraft:damage_sensor": {"triggers": [{"deals_damage": "no"}]},
             "minecraft:health": {"value": 1, "max": 1},
             "minecraft:fire_immune": {},

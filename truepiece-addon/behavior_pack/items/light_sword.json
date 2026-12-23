@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:light_sword",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_light_sword"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§eAma no Murakumo§r\n§7Pure Light · Cut three times with a sword of light\n§8Use: cast · Sneak + use: Logbook"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_light_sword",
+        "duration": 0.1
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:move"
+        ]
+      }
+    }
+  }
+}

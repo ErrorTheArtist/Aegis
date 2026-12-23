@@ -8,6 +8,7 @@ import "./cinematic.js";
 import "./awakening.js";
 import "./nika.js";
 import "./daibutsu.js";
+import "./pika.js";
 import "./admin.js";
 import "./menu.js";
 import "./commands.js";

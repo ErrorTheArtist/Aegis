@@ -46,10 +46,7 @@
         "has_gravity": true,
         "has_collision": true
       },
-      "minecraft:pushable": {
-        "is_pushable": false,
-        "is_pushable_by_piston": true
-      },
+      "minecraft:pushable_by_block": {},
       "minecraft:damage_sensor": {
         "triggers": [
           {
@@ -73,8 +70,7 @@
       "minecraft:buoyant": {
         "base_buoyancy": 1.0,
         "apply_gravity": true,
-        "simulate_waves": false,
-        "big_wave_probability": 0.0,
+        "movement_type": "none",
         "liquid_blocks": [
           "minecraft:water",
           "minecraft:flowing_water"

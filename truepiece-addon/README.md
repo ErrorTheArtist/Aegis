@@ -3,12 +3,13 @@
 An original One Piece add-on for Minecraft Bedrock, made by **errorlegend** (Discord: **errorlegend_**).
 
 TruePiece is built from scratch: its own models, textures, particles and scripts. It starts with the Devil Fruit
-system and four fruits:
+system and five fruits:
 
 - the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon);
 - the **Hito Hito no Mi, Model: Human** (Human-Human Fruit);
 - the **Hito Hito no Mi, Model: Nika** (Human-Human Fruit, Model: Nika);
-- the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha).
+- the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha);
+- the **Pika Pika no Mi** (Light-Light Fruit).
 
 More fruits will follow on the same system.
 
@@ -42,7 +43,7 @@ More fruits will follow on the same system.
   player).
 - Every level adds 1% to your skills' damage. Forms add more: Seiryu's Hybrid Form 20% and Dragon Form 35%, Hito's
   Heavy Point 20%, Walk Point 30% and Monster Point 60%, Nika's Gear Fourth 50% and Gear Fifth 80%, Daibutsu's Golden
-  Buddha 25% and Great Buddha 60%.
+  Buddha 25% and Great Buddha 60%, Pika's Pure Light 60%.
 - New skills unlock as your mastery grows. The Logbook shows your mastery, your form and every skill's state.
 
 ## Uo Uo no Mi, Model: Seiryu
@@ -331,6 +332,61 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Heavenly Clap | 75 | 12 s | A thunderous clap: 14 damage to every foe within 14 blocks, launched into the air. |
 | Great Seal | 80 | 14 s | Press the earth about 4 blocks ahead and send three rings rolling out, half a second apart, to 4, 10 and 16 blocks. Each foe they reach takes 12 damage once. |
 
+## Pika Pika no Mi
+
+A Logia fruit: your body is light (fruit id `pika`). Fire lasers, kick at the speed of light, fly as an orb of light
+and become a being of pure light that wields a sword of light and hurls a small sun.
+
+- **Every skill is a plain use:** tap or hold the screen on a phone, right-click on a computer. There is nothing else
+  to press and no combination to learn. You aim with your view.
+- **Your body is light.** About one blow or arrow in eight passes straight through you, up to one in four at mastery
+  100. Skills always hit you.
+
+Damage values are at mastery 1 in human form. Against players, skills deal 60% (an admin can change this).
+
+### Base skills
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Pika Beam | 1 | 5 s | Point a finger and fire a laser up to 40 blocks: 12 damage to the first foe in line, and a burst where it lands (6 damage within 2.6 blocks, and a moment of fire). |
+| Light Kick | 1 | 6 s | Flash in a streak of light to the foe you look at, up to 16 blocks away (or 10 blocks ahead), and kick it: 14 damage, sent flying. |
+| Yata no Kagami | 5 | 3 s | Hold it to turn into an orb of yellow light and fly where you look, as long as you hold. Let go and you land softly. Blows and arrows pass straight through the orb. The recharge starts when you land. |
+| Yasakani no Magatama | 10 | 14 s | For two seconds both hands fire a storm of pearls of light up to 28 blocks. Each pearl bursts on what it hits: 5 damage, and a foe can be hit twice a second. |
+| Blinding Flash | 20 | 16 s | A burst of light: 4 damage to every foe within 12 blocks that can see you, with Blindness for 5 seconds and Slowness II for 3. Walls shield them. |
+| Pure Light | 50 | 30 s after leaving | Become a being of pure light, or return to flesh. |
+
+### Flying as light
+
+- Hold **Yata no Kagami** and you become a glowing orb of yellow light with a trail behind it. Let go, or switch to
+  another item, and you are yourself again.
+- You fly where you look, about 20 blocks a second. Look up to climb and down to dive. The orb keeps a little above
+  the ground and stops under ceilings.
+- You land softly: no fall damage while you fly or on the way down.
+- Your armour waits in your inventory while you fly (free inventory slots first) and goes back on when you land.
+- The sea, mounts and boats end the flight.
+
+### Pure Light
+
+- Your body turns to pure light: glowing gold with flame-like hair of light, a sun disc turning slowly behind your
+  head, a sash with a sun emblem, and a long sword of light in your right hand.
+- You gain Speed II, Strength II and Resistance I, and your skills hit 60% harder. You take no fall damage.
+- About one blow or arrow in two passes through you.
+- It lasts 90 seconds (an admin can change this), and a countdown shows the time left. Use Pure Light again to return
+  to flesh.
+- When it ends or you return to flesh, you are spent: Weakness II and Slowness II for 15 seconds. The sea ends it the
+  same way. Dying ends it without the exhaustion.
+- The head and body take your helmet and chestplate slots, and they cover your legs and feet too. Your own armour waits
+  in your inventory and goes back on when you leave the form. You need free inventory slots for it first.
+- In first person you see your arms of light.
+- In this form, three skills replace three of yours: Ama no Murakumo takes Light Kick's slot, Speed of Light takes
+  Yata no Kagami's and Amaterasu takes Blinding Flash's.
+
+| Skill | Mastery | Cooldown | What it does |
+|---|---|---|---|
+| Ama no Murakumo | 50 | 8 s | Cut three times with the sword of light in just over a second: 9, 10 and 15 damage to everything up to 5.5 blocks in front. The last cut sends a wave of light 10 blocks ahead (8 damage). |
+| Speed of Light | 55 | 2 s | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
+| Amaterasu | 60 | 18 s | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
+
 ## The Logbook
 
 Every player carries a **Logbook**, a leather-bound book with a gold compass on its cover. It's your TruePiece menu.
@@ -403,6 +459,7 @@ Settings (Admin Panel → Server settings, saved with the world):
 | Monster Point time in seconds (0 = no limit) | 45 | 0 – 300 |
 | Gear Fourth and Fifth time in seconds (0 = no limit) | 60 | 0 – 300 |
 | Great Buddha time in seconds (0 = no limit) | 60 | 0 – 300 |
+| Pure Light time in seconds (0 = no limit) | 90 | 0 – 600 |
 | Lose your fruit when you die | off | The fruit drops where you fell |
 | The sea drains fruit users | on | |
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |

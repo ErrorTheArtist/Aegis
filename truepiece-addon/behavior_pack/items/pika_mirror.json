@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:pika_mirror",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_pika_mirror"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§fYata no Kagami§r\n§7Hold to fly as an orb of light where you look\n§8Hold: fly · Sneak + use: Logbook"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 600,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_pika_mirror",
+        "duration": 0.1
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:move"
+        ]
+      }
+    }
+  }
+}

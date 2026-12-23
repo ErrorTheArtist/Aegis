@@ -248,6 +248,45 @@
     "truepiece_daibutsu_great": {
       "textures": "textures/items/truepiece/daibutsu_great"
     },
+    "truepiece_fruit_pika": {
+      "textures": "textures/items/truepiece/fruit_pika"
+    },
+    "truepiece_pika_beam": {
+      "textures": "textures/items/truepiece/pika_beam"
+    },
+    "truepiece_pika_kick": {
+      "textures": "textures/items/truepiece/pika_kick"
+    },
+    "truepiece_pika_mirror": {
+      "textures": "textures/items/truepiece/pika_mirror"
+    },
+    "truepiece_pika_jewels": {
+      "textures": "textures/items/truepiece/pika_jewels"
+    },
+    "truepiece_pika_flash": {
+      "textures": "textures/items/truepiece/pika_flash"
+    },
+    "truepiece_pika_light": {
+      "textures": "textures/items/truepiece/pika_light"
+    },
+    "truepiece_light_sword": {
+      "textures": "textures/items/truepiece/light_sword"
+    },
+    "truepiece_light_flight": {
+      "textures": "textures/items/truepiece/light_flight"
+    },
+    "truepiece_light_sun": {
+      "textures": "textures/items/truepiece/light_sun"
+    },
+    "truepiece_pika_light_head": {
+      "textures": "textures/items/truepiece/pika_light_head"
+    },
+    "truepiece_pika_light_body": {
+      "textures": "textures/items/truepiece/pika_light_body"
+    },
+    "truepiece_pika_orb": {
+      "textures": "textures/items/truepiece/pika_orb"
+    },
     "truepiece_logbook": {
       "textures": "textures/items/truepiece/logbook"
     }

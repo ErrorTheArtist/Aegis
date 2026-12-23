@@ -6,6 +6,7 @@ const F = await import("./fruits.mjs");
 const C = await import("./core.mjs");
 const R = await import("./records.mjs");
 const M = await import("./menu.mjs");
+const FRUIT_COUNT = Object.keys(F.FRUITS).length;
 
 const plain = (t) => t.replace(/§./g, "");
 const at = (x) => ({ x, y: 64, z: 9000 });
@@ -30,7 +31,7 @@ await use(nami, "truepiece:logbook");
 await tick(2);
 let hub = shown[n]?.form;
 check("using the Logbook opens it", hub?._title === "TruePiece Logbook" && shown[n].player === "Nami");
-check("without a fruit it explains fruits", /haven't eaten a Devil Fruit/.test(hub._body) && /Encyclopedia: §b0§7\/4/.test(hub._body), hub._body);
+check("without a fruit it explains fruits", /haven't eaten a Devil Fruit/.test(hub._body) && hub._body.includes(`Encyclopedia: §b0§7/${FRUIT_COUNT}`), hub._body);
 check("and offers no skill pages", !hub.buttons.some((b) => /^(Skill Book|Hotbar Layout|My Devil Fruit)/.test(b.text)) && hub.buttons.some((b) => /^Devil Fruits\n/.test(b.text)));
 check("players get no admin panel", !hub.buttons.some((b) => /Admin/.test(b.text)));
 
@@ -38,7 +39,7 @@ choose(/^Fruit Encyclopedia/, "Nami");
 choose(/^\?\?\?/, "Nami");
 await M.openHub(nami);
 const dex0 = lastForm("Nami", /Encyclopedia/);
-check("unfound fruits are blank pages", dex0.buttons.filter((b) => /^\?\?\?\n/.test(b.text)).length === 4 && dex0.buttons.every((b) => !/Uo Uo|Hito/.test(b.text)));
+check("unfound fruits are blank pages", dex0.buttons.filter((b) => /^\?\?\?\n/.test(b.text)).length === FRUIT_COUNT && dex0.buttons.every((b) => !/Uo Uo|Hito|Pika/.test(b.text)));
 check("with a silhouette for an icon", dex0.buttons.filter((b) => /^\?\?\?/.test(b.text)).every((b) => /ui\/truepiece\/unknown_/.test(b.icon)));
 check("a blank page says how to fill it", /still blank/.test(lastForm("Nami", /^\?\?\?$/)._body));
 

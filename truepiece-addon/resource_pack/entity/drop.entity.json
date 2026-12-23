@@ -10,13 +10,15 @@
         "fruit_seiryu": "textures/models/truepiece/fruit_seiryu",
         "fruit_hito": "textures/models/truepiece/fruit_hito",
         "fruit_nika": "textures/models/truepiece/fruit_nika",
-        "fruit_daibutsu": "textures/models/truepiece/fruit_daibutsu"
+        "fruit_daibutsu": "textures/models/truepiece/fruit_daibutsu",
+        "fruit_pika": "textures/models/truepiece/fruit_pika"
       },
       "geometry": {
         "fruit_seiryu": "geometry.truepiece.drop_fruit_seiryu",
         "fruit_hito": "geometry.truepiece.drop_fruit_hito",
         "fruit_nika": "geometry.truepiece.drop_fruit_nika",
-        "fruit_daibutsu": "geometry.truepiece.drop_fruit_daibutsu"
+        "fruit_daibutsu": "geometry.truepiece.drop_fruit_daibutsu",
+        "fruit_pika": "geometry.truepiece.drop_fruit_pika"
       },
       "animations": {
         "float": "animation.truepiece.drop.float",

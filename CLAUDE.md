@@ -503,7 +503,7 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
-Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_particles.py`,
+Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_particles.py`,
 `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
 
 | File | Makes |
@@ -513,6 +513,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, animation, ridden entity), the Monster Point suit (a head, a snarling head and a body attachable), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
+| `gen_pika.py` | The Pika Pika no Mi: the Pure Light gear (a head and a body attachable), the orb of light worn while flying, the effect entities `laser` and `sun`, `animations/pika.animation.json` and the glow layer's `render_controllers/light.render_controllers.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
@@ -521,11 +522,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
 
 ## How the items look
 
@@ -815,6 +816,63 @@ the shoulders.
   - Lotus Meditation (`seated`, `endLotus`) ends on moving 0.8 blocks, on death, on entering a form and on casting any
     other skill (a `castHooks` entry, which keeps that skill's pose).
 
+## The Pika Pika no Mi (`gen_pika.py`, `pika.js`)
+
+- **Every skill casts with a plain use.** The user's rule: "to cast skills we only have to hold the screen not do
+  anything else". No sneak or jump combinations and no second arts; aiming is by the look. Sneak + use still opens the
+  Logbook, as for every fruit.
+- **The light body (Logia):** a `beforeEvents.entityHurt` subscription (entityAttack and projectile damage on players)
+  lets a share of blows pass through: 12% + 0.13% per mastery level in human form, 55% in Pure Light, all of them while
+  flying as an orb. Skill hits always land: `hurt()` in `core.js` sets `skillMark` (the target's id and the tick) before
+  `applyDamage`, and the dodge skips a marked hit.
+- **Flying as an orb of light** (`fly`, `steer`, `land`, `FLIGHT`):
+  - `pika_mirror` and `light_flight` are hold items (`HOLD` in `gen_items.py`, a use duration of 600 s). `itemUse`
+    starts the flight; `run` returns `false`, so nothing recharges yet.
+  - After `FLIGHT.gesture` ticks the player wears the orb (`truepiece:pika_orb` on the Chest slot, the other slots
+    emptied; in Pure Light only the head and chest change) and turns invisible.
+  - Every tick eases the velocity toward the look (`applyKnockback`), keeps `FLIGHT.gap` above the ground
+    (`gapBelow`), stops climbing under a ceiling and, in Pure Light, rams foes within `FLIGHT.ram` of the orb's centre.
+  - `itemStopUse`, `itemReleaseUse` or `itemCompleteUse`, another selected slot or item, the sea, riding, death or
+    `FLIGHT.max` end it (`land`): the armour or the form gear goes back on, `noFall` and `safeLanding`, the `pika_land`
+    pose, and only then the cooldown (`setCooldown`) and `castHooks`.
+  - The player property `orb` cleans up after a rejoin; a `keepForm` hook keeps the sweeper from taking the orb
+    mid-flight.
+- **Pure Light is worn gear**, built and checked like the Seiryu hybrid: `truepiece:pika_light_head` and
+  `truepiece:pika_light_body` on one 512×512 atlas of 64-px tiles (`light_atlas()`).
+  - **The look is our own design, not any character's:** a golden body of light, a sculpted glowing face (no glasses,
+    no beard), flame-like hair on hair cards, a sun disc turning slowly behind the head (`lt_aureole`, `AUREOLE`, on the
+    body), a sash with a sun emblem (`lt_emblem`), swirls on the arms and a straight sword of light in the right hand
+    (`sword`, the sun-burst guard `lt_guard`, the blade `lt_blade`). Keep it that way.
+  - **Glow:** bones whose names start with `lt_` are drawn a second time, unlit and alpha-blended, by
+    `controller.render.truepiece.light_glow`; `controller.render.truepiece.light` hides them on the first pass
+    (materials `entity_alphatest` and `entity_alphablend`). The glow bones are read from the geometry (`glow_bones()`),
+    so a new glowing part only needs an `lt_` name.
+  - In first person `light.head_fp` hides the head and `light.body_fp` the body and legs (the sun disc with it), leaving
+    the glowing arms. `light.head` and `light.body` sway the hair cards, the sash flaps, the emblem, the guard, the blade
+    and the sun disc.
+  - Check with `python3 geo_check.py light`, `python3 preview.py leaks --fruit light` and
+    `python3 preview.py hybrid --fruit light`.
+- **The orb** (`light_orb()`, `geometry.truepiece.light_orb`) is a chest item: bones `body` → `orb` → `core`, with
+  `lt_orb`, `lt_halo` and the spinning sparkles `lt_spin`.
+- **Hand and body animations:** every skill has a third-person pose (`<skill>` on `truepiece_form`) and a first-person
+  one (`<skill>.fp` on `truepiece_fp`), written by `pika_animations()` in `gen_anims.py`; `act(p, name)` plays both.
+  - The first-person hands are posed in view space: `fp_pose(arm, at, to, up)` aims an arm from the shoulder at a
+    point in front of the eye (right, up and depth in pixels from it), and `fp_build()` bakes the keys at 20 fps plus
+    every key time, as offsets from vanilla's first-person rest (`FP_REST`).
+  - Check them with `python3 preview.py fp -o fp.png`: the first-person view (vanilla's hand calibrated to the bottom
+    right) of every skill at its key moments (`FP_SHOTS`).
+- **Effect models** (family `truepiece_fx`): `truepiece:laser` (float properties `truepiece:pitch` and `truepiece:len`:
+  the beam is `len` blocks along the way it faces) and `truepiece:sun` (it grows; scaled by `truepiece:size`).
+- **Particles:** `lightbeam` (`dx/dy/dz`, `len`, `size`), `lightburst`, `lightflash` and `lightglint` (`size`),
+  `lighttrail` (`dx/dy/dz`, `len`) and `lightpearl` (`dx/dy/dz`, `life`, `speed`, `size`).
+- **Script:**
+  - The laser stops at the first foe in line (`along()`). Light Kick teleports to the foe in the look cone and kicks 4
+    ticks later.
+  - The pearls are spaced per target (`once()`, 10 ticks) because of the game's hurt window.
+  - Amaterasu's sun flies from above the head to the point under the crosshair (`aimAt()`).
+  - Pure Light: `setting("light_time")` with a countdown, Speed II, Strength II and Resistance I refreshed every 2 s,
+    no fall damage, and Weakness II and Slowness II for 15 s when it ends by toggle, time or the sea.
+
 ## The Gear Fifth awakening (`gen_awakening.py`, `gen_sounds.py`, `cinematic.js`, `awakening.js`)
 
 - **What it is:** the first time a player turns on Gear Fifth, a 121 s cutscene plays instead (part one 0–89.5 s, part
@@ -941,7 +999,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu); `test5_admin` and `test11_logbook` test the menus.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

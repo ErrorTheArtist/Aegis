@@ -1,0 +1,279 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.light": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "lt_aureole": false
+        },
+        {
+          "lt_beam": false
+        },
+        {
+          "lt_blade": false
+        },
+        {
+          "lt_c0_0": false
+        },
+        {
+          "lt_c0_1": false
+        },
+        {
+          "lt_c0_2": false
+        },
+        {
+          "lt_c0_3": false
+        },
+        {
+          "lt_c0_4": false
+        },
+        {
+          "lt_c0_5": false
+        },
+        {
+          "lt_c0_6": false
+        },
+        {
+          "lt_c0_7": false
+        },
+        {
+          "lt_c1_0": false
+        },
+        {
+          "lt_c1_1": false
+        },
+        {
+          "lt_c1_2": false
+        },
+        {
+          "lt_c1_3": false
+        },
+        {
+          "lt_c1_4": false
+        },
+        {
+          "lt_c1_5": false
+        },
+        {
+          "lt_c1_6": false
+        },
+        {
+          "lt_c1_7": false
+        },
+        {
+          "lt_c2_0": false
+        },
+        {
+          "lt_c2_1": false
+        },
+        {
+          "lt_c2_2": false
+        },
+        {
+          "lt_c2_3": false
+        },
+        {
+          "lt_c2_4": false
+        },
+        {
+          "lt_c2_5": false
+        },
+        {
+          "lt_c2_6": false
+        },
+        {
+          "lt_c2_7": false
+        },
+        {
+          "lt_emblem": false
+        },
+        {
+          "lt_eyes": false
+        },
+        {
+          "lt_guard": false
+        },
+        {
+          "lt_halo": false
+        },
+        {
+          "lt_orb": false
+        },
+        {
+          "lt_ring0": false
+        },
+        {
+          "lt_ring1": false
+        },
+        {
+          "lt_ring2": false
+        },
+        {
+          "lt_shell": false
+        },
+        {
+          "lt_spin": false
+        },
+        {
+          "lt_spin0": false
+        },
+        {
+          "lt_spin1": false
+        },
+        {
+          "lt_spin2": false
+        }
+      ]
+    },
+    "controller.render.truepiece.light_glow": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_aureole": true
+        },
+        {
+          "lt_beam": true
+        },
+        {
+          "lt_blade": true
+        },
+        {
+          "lt_c0_0": true
+        },
+        {
+          "lt_c0_1": true
+        },
+        {
+          "lt_c0_2": true
+        },
+        {
+          "lt_c0_3": true
+        },
+        {
+          "lt_c0_4": true
+        },
+        {
+          "lt_c0_5": true
+        },
+        {
+          "lt_c0_6": true
+        },
+        {
+          "lt_c0_7": true
+        },
+        {
+          "lt_c1_0": true
+        },
+        {
+          "lt_c1_1": true
+        },
+        {
+          "lt_c1_2": true
+        },
+        {
+          "lt_c1_3": true
+        },
+        {
+          "lt_c1_4": true
+        },
+        {
+          "lt_c1_5": true
+        },
+        {
+          "lt_c1_6": true
+        },
+        {
+          "lt_c1_7": true
+        },
+        {
+          "lt_c2_0": true
+        },
+        {
+          "lt_c2_1": true
+        },
+        {
+          "lt_c2_2": true
+        },
+        {
+          "lt_c2_3": true
+        },
+        {
+          "lt_c2_4": true
+        },
+        {
+          "lt_c2_5": true
+        },
+        {
+          "lt_c2_6": true
+        },
+        {
+          "lt_c2_7": true
+        },
+        {
+          "lt_emblem": true
+        },
+        {
+          "lt_eyes": true
+        },
+        {
+          "lt_guard": true
+        },
+        {
+          "lt_halo": true
+        },
+        {
+          "lt_orb": true
+        },
+        {
+          "lt_ring0": true
+        },
+        {
+          "lt_ring1": true
+        },
+        {
+          "lt_ring2": true
+        },
+        {
+          "lt_shell": true
+        },
+        {
+          "lt_spin": true
+        },
+        {
+          "lt_spin0": true
+        },
+        {
+          "lt_spin1": true
+        },
+        {
+          "lt_spin2": true
+        }
+      ]
+    }
+  }
+}

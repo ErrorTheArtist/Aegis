@@ -5,6 +5,7 @@ import sys
 import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
+import gen_pika as GP
 import gen_seiryu as GS
 import tp_kit as TK
 
@@ -177,8 +178,14 @@ def monster_gear():
     return GH.monster_head(a), GH.monster_body(a)
 
 
+def light_gear():
+    a = GP.light_atlas()
+    return GP.light_head(a), GP.light_body(a)
+
+
 GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": sun_gear, "daibutsu": daibutsu_gear,
-         "great": great_gear, "monster": monster_gear, "dragon": dragon_gear}
+         "great": great_gear, "monster": monster_gear, "dragon": dragon_gear,
+         "light": light_gear}
 
 
 def check(name):

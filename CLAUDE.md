@@ -507,13 +507,15 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
     entity files of the **same** format version: older samples still show older shapes (their single seats are
     objects), which their own format version allows.
 - The manifests credit errorlegend. Bump the version in **both** manifests, and the BP's dependency on the RP.
+- **It is a public add-on**, played in single-player worlds and realms as much as on servers. The user's rule: player
+  text says "world" (world settings, everyone in the world), never "server".
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`)
 
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_particles.py`,
-`gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
+`gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
 
 | File | Makes |
 |---|---|
@@ -524,6 +526,8 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_pika.py` | The Pika Pika no Mi: the Pure Light gear (a head and a body attachable), the orb of light worn while flying, the effect entities `laser` and `sun`, `animations/pika.animation.json` and the glow layer's `render_controllers/light.render_controllers.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
+| `gen_vfx.py` | The heavy effects (see Heavy effects below): 25 `truepiece:` particles, their textures in `textures/particle/truepiece/` (lightning, ground cracks, a vortex, shockwave rings, a flame flipbook, smoke, rubble, a cartoon fist…) and `scripts/vfx_data.js` (`THEMES`, `PRESETS`, `DARK`, `CALM`, `LIFT`, `READS`). It imports `gen_particles.py`'s helpers, so run it after |
+| `vfx_sim.py` | Not a generator (needs numpy). A particle simulator: it reads the shipped particle JSON, evaluates its Molang and renders the particles over a daytime scene. `python3 vfx_sim.py sheet -o out.png [--only impact,slam] [--night]` renders every preset at 0.05 to 1.4 s (`SHOW` lists the rows), `python3 vfx_sim.py gif --preset impact --theme azure -o out.gif` animates one |
 | `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: a body pose and first-person hands for every skill of every fruit (see Skill poses below), the Nika skills (`pistol` … `toon`) with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`, the giants and the cutscene poses. Scripts play the poses on the controller `truepiece_form` and the hands on `truepiece_fp`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
@@ -730,7 +734,12 @@ applies bone scale |
   - `<skill>.r<n>` on `truepiece_reach`: the arm stretched so the fist lands `n` blocks from the shoulder (`REACH`:
     steps one block apart, the `out` ticks, `hold`, `back`; Gatling pumps, Rocket shortens as you fly). It writes
     only arm scale and position, as Molang of `q.anim_time`, while the arm holds a constant aimed rotation.
-  - `<skill>.fp` on `truepiece_fp`: the first-person arm stretched along its own axis.
+  - `<skill>.fp<n>` on `truepiece_fp`: the first-person arm stretched along its own axis so the fist reaches the same
+    `n` blocks (`nika_fp()`, `FP_REACH`, `fp_stretch`, `fp_track`). `act()` plays it with `<skill>.r<n>`. `<skill>.fp`
+    is the longest step, or the fixed stretch of the skills without steps (`FP_FIXED`). The user couldn't see Gatling's
+    arms in first person before this; keep every stretching skill visible there.
+  - `preview.py` renders gear bound to the player's bones with `bound_xforms(..., own=<the gear's own animations>)`:
+    the player animation's arm scale is already in the bound bone, so reading it again would stretch the gear twice.
   - The position channel keeps the shoulder still: scaling about the pivot moves the arm's top and inner edge, and
     the offset puts them back, turned by the arm's (Molang) rotation (`comp()`). `arm_metric()` reads the form's gear
     arm (`GEAR_OF`), so Boundman's longer arms keep their own shoulders and land their own fists on the target.
@@ -903,7 +912,7 @@ the shoulders.
   player's real position. The lying poses carry `fwd = LIE_SHIFT` (0.85 blocks) and the player is teleported 0.85
   blocks back while lying; the walk teleports the player to the walker's spot at every cut.
 - **The engine (`cinematic.js`):** `playFilm(p, film, hooks)`.
-  - Time is `max(ticks, wall clock)`, so the film stays on the music even when the server lags.
+  - Time is `max(ticks, wall clock)`, so the film stays on the music even when the game lags.
   - At most one camera command a tick: a cut, then its eased move on the next tick. Camera spots are ray-checked from
     what they look at and pulled in front of walls.
   - It locks the camera, movement, jumping and mounting, but not sneaking: a fresh sneak after the first second skips.
@@ -924,6 +933,47 @@ the shoulders.
 - **Switches:** the world setting `cutscenes`, the player property `cine_off`. `awoken_sun` marks it seen.
 - **Check every change:** `python3 preview.py cine -o board.png`, then `tests/run.sh` (`test10_awakening` plays the
   whole film in the mock). After changing the timing, re-run `gen_sounds.py` so the music still lands on it.
+
+## Heavy effects (`gen_vfx.py`, `vfx.js`)
+
+The user asked for heavy effects on every skill, "dont copy it make your own", from a reference of a huge burst
+(lightning, ground cracks, a vortex, bloom, debris). **They are always on:** "No heavy effects are permanent", so there
+is no setting and no switch for them. Never ask for one or add one back.
+
+- **The particles** (`gen_vfx.py`, all `particles_add`, `particles_blend` or `particles_alpha`): `flare`, `rays`, `arcs`
+  and `darkarcs` (jagged lightning), `skybolt`, `crack`, `scar` (the crack cooled dark) and `scorch` (a burnt patch),
+  `vortex` and `vortexflat`, `blastwave`, `darkwave` and `dustwave` (rings on the ground), `airring` (a ring around the
+  path of a punch), `burstring`, `rubble`, `billow` (smoke), `blaze` (flames), `gather` (streaks drawn in), `cinders`,
+  `fists`, `rush` (speed lines), `pillar`, `halo` and `spiral`.
+  - Every one is tinted by `variable.r/g/b` (the theme's main colour) and `variable.r2/g2/b2` (its deep colour), and
+    sized by `variable.size`. Some also read `count`, `life`, `time`, `len`, `height`, `spread`, `speed`, `dx/dy/dz`
+    and `spin`.
+  - **A billboard's `size` is half its width**, like every Bedrock particle. A ring of radius 3 has size 3.
+  - Textures are drawn big and shrunk with `Image.BOX` (LANCZOS rings into dotted lines). The lightning is midpoint
+    displacement whose roughness grows level by level (`jag(..., grow)`); one roughness for every level clamps every
+    point and draws a straight line.
+- **The presets** (`PRESETS`) are lists of layers `(particle, where, size, variables, core)`. `where` is `c` the point,
+  `g` the ground under it (skipped with no ground), `b` the ground or else the point, `u` a block above the ground,
+  `d` a layer that needs a direction and `p` one repeated along the direction (`n` points over `len`). They are
+  `hit`, `punch`, `impact`, `slam`, `cataclysm`, `charge`, `strike`, `beam`, `transform`, `storm`, `fists`, `dust`,
+  `sweep`, `roar`, `flash` and `blaze`.
+- **Themes** (`THEMES`): `azure`, `storm`, `flame`, `rose`, `earth`, `rubber`, `haki`, `sun`, `gold`, `light`. `skin` is
+  the fists' colour. `dark` themes add the `DARK` twin of a layer (haki's black lightning and dark ring). `calm` themes
+  (rubber, blossoms, earth) drop the `CALM` layers, the lightning.
+- **Ground layers are stacked** by `LIFT` (scorch, scar, crack, then the rings), so no two lie in the same plane.
+- **`vfx(dim, preset, loc, { theme, size, dir, len, ground, depth })`** in `vfx.js`:
+  - nothing happens when no player is within 96 blocks;
+  - it finds the ground with a ray down from the point (`groundAt`, `depth` 6 blocks); pass `ground` when the script
+    already knows it;
+  - it sets only the variables in `READS[particle]`: the game ignores the others, and the mock throws on them;
+  - one cast shares one `spin`, so the glowing crack and its dark scar line up;
+  - it spawns at most 72 emitters a tick; a layer marked `core` always spawns.
+- **Who uses what:** Seiryu `azure`, `storm` (thunder) and `flame` (Bolo Breath); Hito `rose` and `earth`; Nika
+  `look(p)`: `rubber`, `haki` in Boundman and `sun` in Gear Fifth, with `bulk(p)` for the size; Gatling throws `fists`
+  every 4 ticks; Daibutsu `gold`; Pika `light`. Every transformation casts `transform`.
+- **Check every change:** `python3 vfx_sim.py sheet -o vfx.png` and look at it. `test15_vfx` casts every preset in every
+  theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
+  themes and `READS` against the particle files.
 
 ## Skill poses (`gen_anims.py`, `kit.js`)
 
@@ -958,7 +1008,8 @@ The user's rule: "every skill that is used will get its own hand animations, pla
 
 - **`core.js`:**
   - `task(fn, maxTicks)`: one runner for per-tick work; return `false` to stop.
-  - `fx()`: particles with a budget of 40 a tick.
+  - `fx()`: particles with a budget of 40 a tick. The heavy effects use `vfx()` from `vfx.js` instead (see Heavy
+    effects).
   - Settings in world properties (`SETTINGS`, `setting`, `setSetting`).
   - Player storage `pget`/`pset`/`pjson` (`tp:<key>`).
   - `canHit`/`hurt`: every skill hit goes through `hurt`. It skips creative players, the caster's pets and PvP when
@@ -1043,7 +1094,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, and `test14_poses` the skill poses.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses and `test15_vfx` the heavy effects.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

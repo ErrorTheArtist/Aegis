@@ -19,6 +19,7 @@ import {
   valid,
 } from "./core.js";
 import { castHooks, endForm, formOf, registerFruit } from "./fruits.js";
+import { vfx } from "./vfx.js";
 import {
   UP,
   cone,
@@ -109,9 +110,13 @@ function shockwavePalm(p, c) {
     const at = add(eye, mul(dir, 1.4));
     shockRing(dim, at, 0.9, dir, 0.45);
     fx(dim, "truepiece:goldshock", at, { size: 1.1, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+    vfx(dim, "roar", at, { theme: "gold", dir, len: 7, size: 1 });
     bell(dim, at, 0.9);
     sound(dim, "wind_charge.burst", at, 1, 0.8);
-    for (const e of cone(p, eye, dir, 7, 0.75)) hurt(p, e, 8 * c.pow, { push: { dir: flat(dir), h: 1.6, v: 0.4 } });
+    for (const e of cone(p, eye, dir, 7, 0.75)) {
+      hurt(p, e, 8 * c.pow, { push: { dir: flat(dir), h: 1.6, v: 0.4 } });
+      vfx(dim, "hit", add(e.location, UP), { theme: "gold", size: 0.8 });
+    }
   });
 }
 
@@ -124,6 +129,8 @@ function templeClap(p, c) {
     shockRing(dim, add(here, LOW), 1.6);
     fx(dim, "truepiece:goldring", add(here, LOW), { size: 1.4 }, true);
     fx(dim, "truepiece:pulse", here, { size: 1.6 }, true);
+    vfx(dim, "sweep", add(here, UP), { theme: "gold", size: 1.6 });
+    vfx(dim, "hit", add(here, { x: 0, y: 1.3, z: 0 }), { theme: "gold", size: 1 });
     bell(dim, here, 0.6, 1.5);
     sound(dim, "mob.warden.sonic_boom", here, 0.5, 1.5);
     shake(dim, here, 0.3, 0.5, 10);
@@ -139,6 +146,7 @@ function landing(p, pow, r, dmg) {
   fx(dim, "truepiece:goldring", add(at, LOW), { size: r / 4 }, true);
   fx(dim, "truepiece:dust", at, { size: 1.6 }, true);
   fx(dim, "truepiece:pulse", at, { size: 1.4 }, true);
+  vfx(dim, "slam", add(at, UP), { theme: "gold", size: r / 5 });
   bell(dim, at, 0.5, 1.4);
   sound(dim, "random.explode", at, 0.8, 0.8);
   shake(dim, at, 0.5, 0.7, 14);
@@ -186,11 +194,14 @@ function rollingShockwave(p, c) {
       at = { x: next.x, y: ground.y + 0.05, z: next.z };
       if (t % 2 === 0) fx(dim, "truepiece:goldring", add(at, LOW), { size: 0.8 });
       else fx(dim, "truepiece:dust", at, { size: 0.7 });
+      if (t % 2 === 0) vfx(dim, "dust", add(at, UP), { theme: "gold", size: 0.9, ground: at.y });
+      if (t % 6 === 0) vfx(dim, "hit", add(at, UP), { theme: "gold", size: 0.8 });
       if (t % 4 === 0) sound(dim, "random.explode", at, 0.35, 1.5);
       for (const e of around(p, at, 2.4)) {
         if (hit.has(e.id)) continue;
         hit.add(e.id);
         hurt(p, e, 8 * c.pow, { push: { dir, h: 0.5, v: 1.05 } });
+        vfx(dim, "hit", add(e.location, UP), { theme: "gold", size: 0.8 });
       }
       return t < 19;
     }, 22);
@@ -231,6 +242,7 @@ function lotusMeditation(p, c) {
   } catch {}
   sound(c.dim, "beacon.activate", here, 1, 1.2);
   fx(c.dim, "truepiece:blossom", add(here, UP), { size: 1.4 }, true);
+  vfx(c.dim, "transform", add(here, UP), { theme: "gold", size: 0.8 });
   say(p, "§aLotus Meditation §7· move to stand up");
   task((t) => {
     if (seated.get(p.id) !== s) return false;
@@ -264,6 +276,7 @@ function goldenRise(p) {
     const here = feet(p);
     fx(p.dimension, "truepiece:goldring", add(here, LOW), { size: 1.6 }, true);
     fx(p.dimension, "truepiece:pulse", here, { size: 1.8 }, true);
+    vfx(p.dimension, "transform", add(here, UP), { theme: "gold", size: 1.2 });
     bell(p.dimension, here, 0.7, 1.2);
     shockRing(p.dimension, add(here, LOW), 1.2);
     return false;
@@ -278,6 +291,7 @@ function buddhaPalm(p, c) {
     const at = add(eye, mul(dir, 1.5));
     shockRing(dim, at, 1.4, dir, 0.6);
     fx(dim, "truepiece:goldshock", at, { size: 1.5, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+    vfx(dim, "roar", at, { theme: "gold", dir, len: 10, size: 1.4 });
     bell(dim, at, 0.7, 1.3);
     sound(dim, "wind_charge.burst", at, 1, 0.6);
     for (const e of cone(p, eye, dir, 10, 0.78)) hurt(p, e, 13 * c.pow, { push: { dir: flat(dir), h: 1.9, v: 0.45 } });
@@ -289,6 +303,7 @@ function buddhaPalm(p, c) {
       if (t < 10) return;
       shockRing(dim, add(ground, LOW), 1.1);
       fx(dim, "truepiece:goldring", add(ground, LOW), { size: 1 }, true);
+      vfx(dim, "slam", add(ground, UP), { theme: "gold", size: 1, ground: ground.y });
       bell(dim, ground, 1.1, 0.8);
       for (const e of around(p, ground, 3.5)) hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, ground)), h: 0.9, v: 0.6 } });
       return false;
@@ -309,6 +324,7 @@ function thousandPalms(p, c) {
       const dim = p.dimension;
       shockRing(dim, at, 0.6, dir, 0.5, 10);
       fx(dim, "truepiece:goldshock", at, { size: 0.7, dx: dir.x, dy: dir.y, dz: dir.z });
+      vfx(dim, "punch", at, { theme: "gold", dir, size: 0.9 });
       sound(dim, "game.player.attack.strong", at, 0.8, 1.1);
       bell(dim, at, 1.3 + k * 0.1, 0.6);
       for (const e of cone(p, eye, dir, 5.5, 0.6)) hurt(p, e, 5 * c.pow, { push: { dir: flat(dir), h: 0.5, v: 0.15 } });
@@ -329,6 +345,7 @@ function lionsRoar(p, c) {
     sound(dim, "mob.warden.sonic_boom", eye, 0.8, 0.8);
     shockRing(dim, at, 1.2, dir, 0.7);
     fx(dim, "truepiece:goldshock", at, { size: 1.8, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+    vfx(dim, "roar", at, { theme: "gold", dir, len: 12, size: 1.6 });
     shake(dim, eye, 0.4, 0.8, 14);
     for (const e of cone(p, eye, dir, 12, 0.6)) {
       if (!hurt(p, e, 9 * c.pow, { push: { dir: flat(dir), h: 1.2, v: 0.3 } })) continue;
@@ -356,6 +373,7 @@ function greatRise(p) {
   const l = p.location;
   fx(dim, "truepiece:pulse", add(l, UP), { size: 3 }, true);
   fx(dim, "truepiece:goldring", add(l, LOW), { size: 2.6 }, true);
+  vfx(dim, "transform", add(l, UP), { theme: "gold", size: 2.6 });
   sound(dim, "beacon.activate", l, 1.5, 0.6);
   shake(dim, l, 0.4, 1, 20);
   task((t) => {
@@ -370,6 +388,7 @@ function greatRise(p) {
     const at = p.location;
     shockRing(p.dimension, add(at, LOW), 3.2);
     fx(p.dimension, "truepiece:goldring", add(at, LOW), { size: 3.4 }, true);
+    vfx(p.dimension, "slam", add(at, UP), { theme: "gold", size: 2.4 });
     bell(p.dimension, at, 0.5, 2);
     return false;
   }, RISE_TICKS + 2);
@@ -387,6 +406,8 @@ function greatPalm(p, c) {
     const dim = p.dimension;
     shockRing(dim, at, 1.5, dir, 0.9);
     fx(dim, "truepiece:goldshock", at, { size: 2.6, dx: dir.x, dy: 0, dz: dir.z }, true);
+    vfx(dim, "roar", at, { theme: "gold", dir, len: 16, size: 2.6 });
+    vfx(dim, "cataclysm", add(add(p.location, mul(dir, 10)), UP), { theme: "gold", size: 1.6 });
     bell(dim, at, 0.45, 2);
     sound(dim, "mob.warden.sonic_boom", at, 1.2, 0.7);
     sound(dim, "random.explode", at, 0.8, 0.6);
@@ -411,6 +432,8 @@ function heavenlyClap(p, c) {
     shockRing(dim, add(chestOf(p), mul(dir, 1.6)), 1.6, dir);
     fx(dim, "truepiece:goldring", add(at, LOW), { size: 3.6 }, true);
     fx(dim, "truepiece:pulse", chestOf(p), { size: 3 }, true);
+    vfx(dim, "cataclysm", add(at, UP), { theme: "gold", size: 2.4 });
+    vfx(dim, "flash", add(chestOf(p), mul(dir, 1.6)), { theme: "gold", size: 1.2 });
     bell(dim, at, 0.5, 2);
     sound(dim, "mob.warden.sonic_boom", at, 1.2, 0.9);
     shake(dim, at, 0.6, 1, 26);
@@ -439,6 +462,7 @@ function greatSeal(p, c) {
     const r = [4, 10, 16][k];
     shockRing(dim, add(center, LOW), r / 3.6 + 0.4);
     fx(dim, "truepiece:goldring", add(center, LOW), { size: r / 3 }, true);
+    vfx(dim, "slam", add(center, UP), { theme: "gold", size: r / 6, ground: center.y });
     bell(dim, center, 0.5 + k * 0.15, 1.6);
     shake(dim, center, 0.5, 0.6, r + 8);
     for (const e of around(p, center, r + 1.5)) {

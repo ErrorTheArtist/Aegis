@@ -189,7 +189,7 @@ check("switching it back on brings it", book(luffy) >= 0);
 
 C.setSetting("logbook", false);
 await tick(100);
-check("the server setting takes every Logbook away", [nami, zoro, luffy].every((p) => book(p) < 0));
+check("the world setting takes every Logbook away", [nami, zoro, luffy].every((p) => book(p) < 0));
 C.setSetting("logbook", true);
 await tick(100);
 check("and gives them back", [nami, zoro, luffy].every((p) => book(p) >= 0));
@@ -227,7 +227,7 @@ for (const key of ["start", "fruits", "mastery", "forms", "sea", "pvp", "command
   await M.openHub(op);
 }
 const guide = shown.filter((s) => s.player === "Admin").map((s) => s.form._body).join("\n");
-check("the guide tells this server's rules", /keep your fruit when you die/.test(guide) && /60%/.test(guide) && /The dragon lasts 120 seconds/.test(guide));
+check("the guide tells this world's rules", /keep your fruit when you die/.test(guide) && /60%/.test(guide) && /The dragon lasts 120 seconds/.test(guide));
 check("admins see their commands in the guide", /truepiece:setfruit/.test(guide));
 
 check("no broken text in menus", shown.every((s) => !/undefined|NaN|\[object/.test(s.form._title + s.form._body + s.form.buttons.map((b) => b.text).join("|") + s.form.fields.map((f) => f.label).join("|"))));

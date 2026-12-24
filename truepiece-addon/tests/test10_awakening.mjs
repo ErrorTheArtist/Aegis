@@ -140,7 +140,7 @@ await tick(2);
 
 C.setSetting("cutscenes", false);
 const r = await nika("Usopp", at(40, 0));
-check("the server can switch it off", F.cast(r, "nika_gear5") && F.formOf(r) === "sun" && !CI.watching(r) && !A.awoken(r));
+check("the world settings can switch it off", F.cast(r, "nika_gear5") && F.formOf(r) === "sun" && !CI.watching(r) && !A.awoken(r));
 F.cast(r, "nika_gear5");
 C.setSetting("cutscenes", true);
 const s = await nika("Sanji", at(60, 0));

@@ -45,7 +45,9 @@ check("every reach the script can pick has an animation", Object.entries(REACH).
 check("the steps are a block apart so the fist lands on its target", Object.values(REACH).every((r) =>
   (r.steps ?? []).every((s, i, a) => i === 0 || s - a[i - 1] === 1)));
 check("the skills have first-person stretches", ["pistol", "gatling", "rocket", "bazooka", "elephant", "kong", "culverin", "leo",
-  "bajrang", "thunder"].every((k) => H.animNames.has(`animation.truepiece.player.${k}.fp`)));
+  "bajrang", "thunder", "toon"].every((k) => H.animNames.has(`animation.truepiece.player.${k}.fp`)));
+check("and a first-person stretch for every reach, so the fist lands on its target in first person too", Object.entries(REACH).every(([k, r]) =>
+  (r.steps ?? []).every((s) => H.animNames.has(`animation.truepiece.player.${k}.fp${s}`))));
 check("no effect arms are left in the packs", !H.animNames.has("animation.truepiece.gomu.stretch"));
 
 const p = mkPlayer("Luffy", { ...ORIGIN });
@@ -71,7 +73,7 @@ check("Gomu Gomu no Pistol casts", F.cast(p, "nika_pistol"));
 check("it plays the pistol pose", plays(p, "pistol") === 1 && ctl(p, "pistol") === "truepiece_form" && heard("random.bow", s0) === 1);
 check("your own arm stretches to the golem", stretched(p, "pistol").join() === "r8" && ctl(p, "pistol.r8") === "truepiece_reach",
   stretched(p, "pistol"));
-check("and in first person too", ctl(p, "pistol.fp") === "truepiece_fp");
+check("and in first person too, to the same spot", ctl(p, "pistol.fp8") === "truepiece_fp" && plays(p, "pistol.fp") === 0);
 check("no separate arm is spawned", fxCount() === e0);
 check("Pistol has a 4s cooldown", p._cds.truepiece_nika_pistol?.ticks === 80, p._cds.truepiece_nika_pistol);
 await tick(5);
@@ -94,7 +96,7 @@ target(0, 4);
 f0 = H.particles.length;
 check("Gomu Gomu no Gatling casts", F.cast(p, "nika_gatling"));
 await tick(2);
-check("both your arms pump out a storm of fists", plays(p, "gatling") === 1 && stretched(p, "gatling").join() === "r3" && ctl(p, "gatling.fp") === "truepiece_fp",
+check("both your arms pump out a storm of fists", plays(p, "gatling") === 1 && stretched(p, "gatling").join() === "r3" && ctl(p, "gatling.fp3") === "truepiece_fp",
   stretched(p, "gatling"));
 await tick(62);
 const ticks = hitsOn(golem, p).map((d) => d.tick);
@@ -196,7 +198,7 @@ target(0, 10);
 const clears = clearsOn(p, "truepiece_stance");
 check("Kong Gun casts", F.cast(p, "bound_kong"));
 check("it pauses the stance", clearsOn(p, "truepiece_stance") === clears + 1 && plays(p, "kong") === 1);
-check("Boundman's own haki arm stretches", stretched(p, "kong").join() === "r9" && ctl(p, "kong.fp") === "truepiece_fp", stretched(p, "kong"));
+check("Boundman's own haki arm stretches", stretched(p, "kong").join() === "r9" && ctl(p, "kong.fp9") === "truepiece_fp", stretched(p, "kong"));
 await tick(12);
 check("a haki fist blasts out 10 blocks", hitsOn(golem, p).length === 1 && near(hitsOn(golem, p)[0].amount, 18 * F.power(p), 1e-3), hitsOn(golem, p));
 await tick(30);
@@ -231,7 +233,7 @@ await tick(10);
 check("two haki palms blast foes away", golem._kb.length === 1 && golem._kb[0].z > 3.5 && stretched(p, "leo").join() === "r4", golem._kb);
 await tick(20);
 
-check("the gear time is a server setting", C.setting("gear_time") === 60 && C.SETTINGS.gear_time.max === 300);
+check("the gear time is a world setting", C.setting("gear_time") === 60 && C.SETTINGS.gear_time.max === 300);
 await tick(1100);
 check("Gear Fourth runs out", F.formOf(p) === "" && /runs out/.test(p._bars.join("|")), p._bars.slice(-3));
 check("and leaves you exhausted", p.getEffect("weakness")?.amplifier === 1 && p.getEffect("slowness")?.amplifier === 1);

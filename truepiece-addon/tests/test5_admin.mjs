@@ -134,11 +134,11 @@ await tick(2);
 check("admins can give themselves any fruit", fruitItems(op) === mine + 1);
 check("the fruit page lists who holds it", /Users online: .*Usopp|Nobody online/.test(lastForm("Admin")._body));
 
-choose(/^Server settings/, "Admin");
+choose(/^World settings/, "Admin");
 fill((form) => form.fields.filter((f) => f.type === "slider" || f.type === "toggle").map((f) => (f.label.startsWith("Mastery XP") ? 2.5 : f.label.startsWith("Lose your fruit") ? true : f.value)), "Admin");
 await M.openAdmin(op);
 await tick(2);
-const settingsForm = lastForm("Admin", /Server settings/);
+const settingsForm = lastForm("Admin", /World settings/);
 check("settings show every option", settingsForm.fields.length === Object.keys(C.SETTINGS).length);
 check("settings are saved", C.setting("xp_mult") === 2.5 && C.setting("lose_on_death") === true && C.setting("pvp_mult") === 0.6);
 C.setSetting("lose_on_death", false);

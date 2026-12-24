@@ -34,7 +34,7 @@ const around = (r, n = 4) => Array.from({ length: n }, (_, i) => {
   return still("minecraft:iron_golem", at(r * Math.sin(a), r * Math.cos(a)));
 });
 
-check("the Great Buddha's time is a server setting", C.setting("buddha_time") === 60 && C.SETTINGS.buddha_time.max === 300 &&
+check("the Great Buddha's time is a world setting", C.setting("buddha_time") === 60 && C.SETTINGS.buddha_time.max === 300 &&
   C.SETTINGS.buddha_time.min === 0);
 
 const p = mkPlayer("Sengoku", { ...ORIGIN });

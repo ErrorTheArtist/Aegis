@@ -21,6 +21,7 @@ import {
   valid,
 } from "./core.js";
 import { cooldownMods, endForm, formOf, power, powerMods, registerFruit } from "./fruits.js";
+import { vfx } from "./vfx.js";
 import {
   UP,
   cone,
@@ -98,6 +99,7 @@ function kokuteiCross(p, c) {
   strike(p, 4, (eye, dir) => {
     const at = add(eye, mul(dir, 2.2));
     fx(p.dimension, "truepiece:cross", at, { size: 1.3 }, true);
+    vfx(p.dimension, "punch", at, { theme: "rose", dir, size: 1 });
     sound(p.dimension, "mob.irongolem.hit", at, 1, 1.2);
     for (const e of cone(p, eye, dir, 3.8, 0.55)) hurt(p, e, 8 * c.pow, { push: { dir: flat(dir), h: 0.9, v: 0.3 } });
   });
@@ -129,6 +131,7 @@ function guardPoint(p, c) {
     p.addEffect("slowness", GUARD_TICKS, { amplifier: 2, showParticles: false });
   } catch {}
   fx(c.dim, "truepiece:fur", add(p.location, UP), { size: 1.4 }, true);
+  vfx(c.dim, "hit", add(p.location, UP), { theme: "rose", size: 1.3 });
   sound(c.dim, "mob.wolf.shake", p.location, 1, 0.7);
   sound(c.dim, "mob.slime.big", p.location, 1, 0.6);
   say(p, "§6Guard Point §7· attacks bounce off your fur");
@@ -163,6 +166,7 @@ world.afterEvents.entityHurt.subscribe(
     knock(a, flat(sub(a.location, v.location)), 1.6, 0.45);
     hurt(v, a, 3 * g.pow);
     fx(v.dimension, "truepiece:fur", add(a.location, { x: 0, y: 1, z: 0 }), { size: 0.8 });
+    vfx(v.dimension, "hit", add(a.location, UP), { theme: "rose", size: 0.6 });
     sound(v.dimension, "mob.slime.big", v.location, 1, 1.2);
   },
   { entityFilter: { type: "minecraft:player" } },
@@ -191,6 +195,7 @@ function jumpingPoint(p, c) {
       sound(dim, "random.anvil_land", at, 0.5, 0.6);
       fx(dim, "truepiece:dust", add(at, { x: 0, y: 0.1, z: 0 }), { size: 1.6 }, true);
       fx(dim, "truepiece:ring", add(at, { x: 0, y: 0.1, z: 0 }), { size: 1.2 }, true);
+      vfx(dim, "slam", add(at, UP), { theme: "earth", size: 0.8 });
       for (const e of around(p, at, 3.5)) hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 0.9, v: 0.5 } });
       return false;
     }
@@ -204,16 +209,19 @@ function hornPoint(p, c) {
   noFall(p, 40);
   sound(c.dim, "mob.horse.angry", c.eye, 1, 0.8);
   sound(c.dim, "item.trident.riptide_3", c.eye, 0.8, 1.3);
+  vfx(c.dim, "sweep", add(p.location, UP), { theme: "earth", size: 0.7 });
   const hit = new Set();
   task((t) => {
     if (!alive(p)) return false;
     if (t % 2 === 0) fx(p.dimension, "truepiece:dust", feet(p), { size: 0.6 });
+    if (t % 4 === 0) vfx(p.dimension, "dust", add(p.location, UP), { theme: "earth", size: 0.8 });
     const front = add(add(p.location, UP), mul(dir, 1.2));
     for (const e of around(p, front, 1.9)) {
       if (hit.has(e.id)) continue;
       hit.add(e.id);
       hurt(p, e, 10 * c.pow, { push: { dir, h: 0.5, v: 1.1 } });
       fx(p.dimension, "truepiece:fur", e.location, { size: 0.8 });
+      vfx(p.dimension, "hit", add(e.location, UP), { theme: "earth", size: 0.9 });
       sound(p.dimension, "mob.irongolem.throw", e.location, 1, 1.1);
     }
     if (t === 5) knock(p, dir, 1.6, 0.1);
@@ -253,6 +261,7 @@ function rumbleBall(p, c) {
   sound(c.dim, "random.eat", p.location, 1, 1);
   sound(c.dim, "random.burp", p.location, 0.8, 1.2);
   fx(c.dim, "truepiece:pulse", feet(p), { size: 1.4 }, true);
+  vfx(c.dim, "charge", add(p.location, UP), { theme: "rose", size: 0.8 });
   say(p, "§6Rumble Ball! §7Skills recharge twice as fast for 40s");
 }
 
@@ -318,6 +327,7 @@ function heavyRise(p) {
     fx(p.dimension, "truepiece:fur", add(here, UP), { size: 1.8 }, true);
     fx(p.dimension, "truepiece:dust", here, { size: 1.4 }, true);
     fx(p.dimension, "truepiece:ring", here, { size: 1.3 }, true);
+    vfx(p.dimension, "transform", add(here, UP), { theme: "earth", size: 1 });
     sound(p.dimension, "mob.ravager.roar", here, 0.7, 1.4);
     shake(p.dimension, here, 0.25, 0.4, 8);
     return false;
@@ -331,8 +341,10 @@ function heavyGong(p, c) {
     sound(p.dimension, "block.bell.hit", at, 1.2, 0.6);
     sound(p.dimension, "random.anvil_land", at, 0.5, 0.5);
     fx(p.dimension, "truepiece:shock", at, { size: 1.2, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+    vfx(p.dimension, "punch", at, { theme: "earth", dir, size: 1.5 });
     for (const e of cone(p, eye, dir, 4.4, 0.6)) {
       hurt(p, e, 15 * c.pow, { push: { dir: flat(dir), h: 1.7, v: 0.45 } });
+      vfx(p.dimension, "impact", add(e.location, UP), { theme: "earth", size: 0.8 });
       fx(p.dimension, "truepiece:ring", add(e.location, UP), { size: 0.7 });
     }
   });
@@ -341,6 +353,7 @@ function heavyGong(p, c) {
 function roseoHit(p, e, pow, last) {
   hurt(p, e, 10 * pow, last ? { push: { dir: flat(sub(e.location, p.location)), h: 1.2, v: 0.4 } } : {});
   fx(e.dimension, "truepiece:blossom", add(e.location, { x: 0, y: 1.2, z: 0 }), { size: last ? 1.4 : 1 }, true);
+  vfx(e.dimension, "hit", add(e.location, { x: 0, y: 1.2, z: 0 }), { theme: "rose", size: last ? 1.3 : 0.8 });
   sound(e.dimension, "mob.irongolem.hit", e.location, 1, last ? 0.9 : 1.3);
   try {
     e.addEffect("slowness", 40, { amplifier: 1, showParticles: false });
@@ -377,6 +390,7 @@ function kokuteiPalme(p, c) {
     sound(p.dimension, "game.player.attack.strong", eye, 1, 0.6);
     fx(p.dimension, "truepiece:shock", add(eye, dir), { size: 1.8, dx: dir.x, dy: dir.y, dz: dir.z }, true);
     fx(p.dimension, "truepiece:wind", add(eye, mul(dir, 3)), { size: 1.4, dx: dir.x, dy: dir.y, dz: dir.z });
+    vfx(p.dimension, "roar", add(eye, dir), { theme: "rose", dir, len: 6, size: 1.1 });
     for (const e of cone(p, eye, dir, 6.5, 0.75)) hurt(p, e, 9 * c.pow, { push: { dir: flat(dir), h: 2.6, v: 0.5 } });
   });
 }
@@ -392,6 +406,7 @@ function walkRise(d) {
   const l = d.location;
   fx(d.dimension, "truepiece:fur", add(l, UP), { size: 1.8 }, true);
   fx(d.dimension, "truepiece:dust", l, { size: 1.4 }, true);
+  vfx(d.dimension, "transform", add(l, UP), { theme: "earth", size: 1 });
   sound(d.dimension, "mob.horse.angry", l, 1, 0.9);
   sound(d.dimension, "armor.equip_leather", l, 1, 0.6);
 }
@@ -411,12 +426,14 @@ function stampede(p, c) {
     const dir = flat(p.getViewDirection());
     const front = add(add(r.location, { x: 0, y: 0.8, z: 0 }), mul(dir, 1.5));
     if (t % 2 === 0) fx(r.dimension, "truepiece:dust", r.location, { size: 0.8 });
+    if (t % 4 === 0) vfx(r.dimension, "dust", add(r.location, UP), { theme: "earth", size: 1 });
     if (t % 5 === 0) sound(r.dimension, "mob.horse.gallop", r.location, 1, 0.9);
     for (const e of around(p, front, 2.2)) {
       if (t - (last.get(e.id) ?? -99) < 10) continue;
       last.set(e.id, t);
       const side = flat(sub(e.location, r.location));
       hurt(p, e, 8 * c.pow, { push: { dir: norm(add(dir, side)), h: 1.3, v: 0.6 } });
+      vfx(r.dimension, "hit", add(e.location, UP), { theme: "earth", size: 0.9 });
     }
     return t < 40;
   }, 42);
@@ -438,6 +455,7 @@ function hoofQuake(p, c) {
     fx(dim, "truepiece:ring", add(at, { x: 0, y: 0.15, z: 0 }), { size: 2.4 }, true);
     fx(dim, "truepiece:dust", at, { size: 2.2 }, true);
     fx(dim, "truepiece:debris", at, { radius: 7, height: 2 });
+    vfx(dim, "slam", add(at, UP), { theme: "earth", size: 1.6 });
     shake(dim, at, 0.4, 0.6, 14);
     for (const e of around(p, at, 7)) hurt(p, e, 12 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 0.9, v: 0.8 } });
     return false;
@@ -463,6 +481,7 @@ function antlerToss(p, c) {
     const e = foes[0];
     hurt(p, e, 14 * c.pow, { push: { dir: mul(dir, -1), h: 0.9, v: 1.3 } });
     fx(r.dimension, "truepiece:fur", e.location, { size: 1 }, true);
+    vfx(r.dimension, "impact", add(e.location, UP), { theme: "earth", size: 0.8 });
     sound(r.dimension, "mob.irongolem.throw", e.location, 1.2, 0.8);
     return false;
   }, 8);
@@ -499,6 +518,7 @@ function monsterRise(p) {
   const l = p.location;
   fx(dim, "truepiece:fur", add(l, { x: 0, y: 2.5, z: 0 }), { size: 3 }, true);
   fx(dim, "truepiece:smoke", l, { size: 3 }, true);
+  vfx(dim, "transform", add(l, UP), { theme: "rose", size: 2.4 });
   sound(dim, "mob.ravager.roar", l, 1.2, 0.7);
   shake(dim, l, 0.4, 1, 20);
   task((t) => {
@@ -514,12 +534,14 @@ function monsterRise(p) {
       sound(p.dimension, "mob.ravager.roar", at, 1.5, 0.5);
       sound(p.dimension, "mob.warden.roar", at, 1, 0.9);
       fx(p.dimension, "truepiece:ring", at, { size: 3 }, true);
+      vfx(p.dimension, "roar", at, { theme: "rose", dir: flat(p.getViewDirection()), len: 10, size: 2.2 });
       shake(p.dimension, at, 0.5, 1, 24);
     }
     if (t < MONSTER_RISE) return;
     const at = p.location;
     fx(p.dimension, "truepiece:ring", add(at, { x: 0, y: 0.15, z: 0 }), { size: 2.6 }, true);
     fx(p.dimension, "truepiece:dust", at, { size: 2.2 }, true);
+    vfx(p.dimension, "slam", add(at, UP), { theme: "earth", size: 1.8 });
     sound(p.dimension, "mob.ravager.stun", at, 1, 0.6);
     return false;
   }, MONSTER_RISE + 2);
@@ -541,6 +563,7 @@ function monsterSmash(p, c) {
     fx(dim, "truepiece:ring", add(at, { x: 0, y: 0.15, z: 0 }), { size: 3 }, true);
     fx(dim, "truepiece:dust", at, { size: 2.6 }, true);
     fx(dim, "truepiece:debris", at, { radius: 6, height: 2.5 });
+    vfx(dim, "cataclysm", add(at, UP), { theme: "earth", size: 1.3 });
     shake(dim, at, 0.6, 0.8, 18);
     for (const e of around(p, at, 5.5)) hurt(p, e, 12 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 1.1, v: 1 } });
     return false;
@@ -562,6 +585,7 @@ function monsterRoar(p, c) {
     sound(dim, "mob.warden.roar", head, 1.5, 0.8);
     fx(dim, "truepiece:ring", head, { size: 3.4 }, true);
     fx(dim, "truepiece:wind", add(head, mul(dir, 2)), { size: 2.2, dx: dir.x, dy: 0, dz: dir.z }, true);
+    vfx(dim, "roar", head, { theme: "rose", dir, len: 10, size: 2.4 });
     shake(dim, head, 0.5, 1.2, 24);
     for (const e of around(p, at, 10)) {
       if (!hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 1.6, v: 0.5 } })) continue;
@@ -589,6 +613,8 @@ function rampage(p, c) {
       sound(dim, "mob.ravager.bite", o, 1, 0.7);
       sound(dim, "game.player.attack.strong", o, 1, 0.6);
       fx(dim, "truepiece:wind", add(o, mul(dir, 3)), { size: 1.8, dx: side.x, dy: 0, dz: side.z }, true);
+      vfx(dim, "hit", add(o, mul(dir, 3)), { theme: "rose", size: 1.3 });
+      vfx(dim, "dust", add(o, mul(dir, 3)), { theme: "earth", size: 1.2 });
       const push = norm(add(side, mul(dir, 0.5)));
       for (const e of cone(p, o, dir, 6.5, 0)) hurt(p, e, 5 * c.pow, { push: { dir: push, h: 1.4, v: 0.6 } });
     }

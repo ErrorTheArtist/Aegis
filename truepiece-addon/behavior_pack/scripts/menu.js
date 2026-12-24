@@ -137,7 +137,7 @@ function hub(p) {
   } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
   page.add("Fruit Encyclopedia\n§8Every fruit you've found", ICON("dex"), () => dexPage(p));
   page.add("Records\n§8Your journey so far", ICON("records"), () => recordsPage(p));
-  page.add(`Players Online\n§8${everyone().length} on this server`, ICON("players"), () => crew(p));
+  page.add(`Players Online\n§8${everyone().length} in this world`, ICON("players"), () => crew(p));
   page.add("Guide\n§8How everything works", ICON("guide"), () => guide(p));
   page.add("Settings\n§8Your own options", ICON("settings"), () => settingsPage(p));
   if (isAdmin(p)) page.add("Admin Panel\n§8Run Devil Fruits here", ICON("admin"), () => adminHub(p));
@@ -443,7 +443,7 @@ function crew(p) {
   const dex = dexOf(p);
   const rank = (q) => (fruitOf(q) ? levelOf(q) : 0);
   const list = everyone().sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name));
-  const page = new Page("Players Online", "§7Everyone on the server now, the strongest first. Pick a player to see their card.");
+  const page = new Page("Players Online", "§7Everyone in the world now, the strongest first. Pick a player to see their card.");
   for (const q of list) {
     const fid = fruitOf(q);
     const f = FRUITS[fid];
@@ -513,7 +513,7 @@ function topicText(p, key) {
       "",
       "§7A dropped fruit floats over the ground in 3D. Walk into it to pick it up. It lasts 10 minutes.",
       "",
-      on("lose_on_death") ? "§cOn this server you lose your fruit when you die§7, and it drops where you fell." : "§7On this server you keep your fruit when you die.",
+      on("lose_on_death") ? "§cIn this world you lose your fruit when you die§7, and it drops where you fell." : "§7In this world you keep your fruit when you die.",
     ];
   }
   if (key === "mastery") {
@@ -524,7 +524,7 @@ function topicText(p, key) {
       "",
       `§7Every level makes your skills 1% stronger, up to mastery ${MAX_LEVEL}, and new skills and forms unlock along the way. The Skill Book shows when.`,
       "",
-      `§7Mastery XP on this server: §b×${setting("xp_mult")}`,
+      `§7Mastery XP in this world: §b×${setting("xp_mult")}`,
     ];
   }
   if (key === "forms") {
@@ -541,12 +541,12 @@ function topicText(p, key) {
   if (key === "sea") {
     return on("sea_weakness")
       ? ["§fThe sea hates Devil Fruit users.", "", "§7In deep water you sink, grow weak and can't use your skills, and any form ends. Stay out of the sea, or bring a boat."]
-      : ["§fThe sea is calm here.", "", "§7On this server the sea doesn't drain Devil Fruit users."];
+      : ["§fThe sea is calm here.", "", "§7In this world the sea doesn't drain Devil Fruit users."];
   }
   if (key === "pvp") {
     return on("fruit_pvp") && world.gameRules.pvp
       ? ["§fFruit skills can hurt players here.", "", `§7They deal §b${Math.round(setting("pvp_mult") * 100)}%§7 of their damage to players. Players in creative can't be hurt.`]
-      : ["§fFruit skills can't hurt players here.", "", "§7Fights between players are switched off for Devil Fruits on this server."];
+      : ["§fFruit skills can't hurt players here.", "", "§7Fights between players are switched off for Devil Fruits in this world."];
   }
   const lines = ["§f/truepiece:fruit §7or §f/truepiece:logbook", "§7  Open this Logbook."];
   if (isAdmin(p)) {
@@ -564,7 +564,7 @@ function topicText(p, key) {
 }
 
 function guide(p) {
-  const page = new Page("Guide", "§7Everything about Devil Fruits on this server. Pick a topic.");
+  const page = new Page("Guide", "§7Everything about Devil Fruits in this world. Pick a topic.");
   for (const [key, [label, icon]] of Object.entries(TOPICS)) page.add(label, ICON(icon), () => topic(p, key, () => guide(p)));
   page.add("Back", ICON("back"), () => hub(p));
   return page.open(p);
@@ -577,7 +577,7 @@ function topic(p, key, back) {
 }
 
 async function settingsPage(p) {
-  const note = (k) => (setting(k) ? "" : " (switched off on this server)");
+  const note = (k) => (setting(k) ? "" : " (switched off in this world)");
   const form = new ModalFormData()
     .title("Settings")
     .toggle(`Carry a Logbook in my inventory${note("logbook")}`, { defaultValue: pget(p, "logbook", true) !== false })

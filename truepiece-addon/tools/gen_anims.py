@@ -19,7 +19,6 @@ SIDE = {"rightArm": -1, "leftArm": 1}
 SOLID = ("body", "rightArm", "leftArm")
 FP_ARM = (95, -45, 115)
 BASE_ARM = (2.25, 10.25, 1.25)
-FP_METRIC = (2.0, 10.0, 1.0)
 GEAR_OF = {"bound": "bound_body", "sun": "sun_body"}
 TP = "v.is_first_person ? 0.0 : 1.0"
 FIRST = "v.is_first_person ? 1.0 : 0.0"
@@ -62,7 +61,9 @@ AIM = Aim()
 BOTH = ("rightArm", "leftArm")
 RIGHT = ("rightArm",)
 THUNDER_UP = 7
+THUNDER_OUT = (3, 7)
 BAJRANG_LEN = 18
+BAJRANG_OUT = (17, 20)
 
 P_WIND = {"body": (0, 30, 0), "head": (-4, -30, 0), "waist": (4, 0, 0), "rightArm": (40, 0, 10), "leftArm": (-56, -12, -4),
           "rightLeg": (14, 0, 0), "leftLeg": (-16, 0, 0), "drop": -0.4}
@@ -270,23 +271,6 @@ REACH = {
     "leo": dict(arms=BOTH, steps=[2, 3, 4, 5, 6, 7, 8], out=(8, 10), hold=14, back=18, length=1.1),
 }
 GATLING_JITTER = {"rightArm": ((7.0, 1310.0, 0.0), (9.0, 970.0, 40.0)), "leftArm": ((7.0, 1170.0, 70.0), (9.0, 1040.0, 200.0))}
-FP = {
-    "pistol": ([(0, "lin", 1, 1), (5, "lin", 1, 1), (8, "out", 1, 2.6), (10, "lin", 1, 2.6), (14, "in", 1, 1)], 0.9),
-    "rocket": ([(0, "lin", 1, 1), (2, "lin", 1, 1), (5, "out", 1, 2.8), (8, "lin", 1, 2.8), (16, "io", 1, 1)], 1.25),
-    "bazooka": ([(0, "lin", 1, 1), (4, "io", 1, 0.7), (6, "lin", 1, 1), (8, "out", 1, 2.4), (11, "lin", 1, 2.4),
-                 (14, "in", 1, 1)], 0.9),
-    "kong": ([(0, "lin", 1, 1), (6, "io", 1, 0.55), (8, "lin", 1, 1), (10, "out", 1, 2.6), (13, "lin", 1, 2.6),
-              (17, "in", 1, 1)], 1.05),
-    "culverin": ([(0, "lin", 1, 1), (4, "io", 1, 0.6), (5, "lin", 1, 1), (11, "out", 1, 2.8), (15, "lin", 1, 2.8),
-                  (21, "in", 1, 1)], 1.4),
-    "leo": ([(0, "lin", 1, 1), (6, "io", 1, 0.6), (8, "lin", 1, 1), (10, "out", 1, 2.4), (14, "lin", 1, 2.4),
-             (18, "in", 1, 1)], 1.1),
-    "elephant": ([(0, "lin", 1, 1), (5, "io", 2.2, 1.5), (10, "lin", 2.2, 1.5), (12, "in", 2.2, 2.4), (18, "lin", 2.2, 2.4),
-                  (23, "io", 1, 1)], 1.15),
-    "bajrang": ([(0, "lin", 1, 1), (2, "lin", 1, 1), (15, "io", 2.6, 1.4), (17, "lin", 2.6, 1.4), (20, "out", 2.6, 3.2),
-                 (28, "lin", 2.6, 3.2), (34, "in", 1, 1)], 1.8),
-    "thunder": ([(0, "lin", 1, 1), (3, "lin", 1, 1), (7, "out", 1, 3.0), (11, "lin", 1, 3.0), (13, "in", 1, 1)], 1.2),
-}
 
 
 def arm_metric(geo=None):
@@ -540,27 +524,6 @@ def reach_anim(r, step, keys, m):
     return {"animation_length": r["length"], "blend_weight": TP, "bones": bones}
 
 
-def fp_anim(points, length):
-    keys = [(t / FPS, ease, {"rs": (s, k)}) for t, ease, s, k in points]
-    frames = [round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)]
-    scale, position = {}, {}
-    for t in frames:
-        s, k = sample(keys, t)["rs"]
-        scale[str(t)] = [round(s, 3), round(k, 3), round(s, 3)]
-        position[str(t)] = comp(FP_ARM, (0, 0), SIDE["rightArm"] * FP_METRIC[2] * (s - 1), -FP_METRIC[0] * (k - 1))
-    return {"animation_length": length, "blend_weight": FIRST, "bones": {"rightArm": {"scale": scale, "position": position}}}
-
-
-def gatling_fp():
-    a, z, hz = REACH["gatling"]["pump"]
-    pts = [(0, "lin", 1, 1)]
-    t = a / FPS
-    while t + 1 / hz / 2 <= z / FPS:
-        pts += [(t * FPS, "lin", 1, 1), ((t + 0.25 / hz) * FPS, "out", 1, 2.2), ((t + 0.5 / hz) * FPS, "in", 1, 1)]
-        t += 1 / hz
-    return fp_anim(pts, REACH["gatling"]["length"])
-
-
 NIKA = {
     "pistol": dict(keys=PISTOL_KEYS, length=0.9),
     "gatling": dict(keys=GATLING_KEYS, length=3.15, mods=(twist(*GATLING_TWIST),)),
@@ -591,9 +554,6 @@ def nika_animations():
     for name, r in REACH.items():
         for step in r["steps"]:
             out[f"animation.truepiece.player.{name}.r{step}"] = reach_anim(r, step, NIKA[name]["keys"], metric_of(name))
-    for name, (points, length) in FP.items():
-        out[f"animation.truepiece.player.{name}.fp"] = fp_anim(points, length)
-    out["animation.truepiece.player.gatling.fp"] = gatling_fp()
     return out
 
 
@@ -605,8 +565,8 @@ def reach_data():
             if key in r:
                 d[key] = list(r[key]) if isinstance(r[key], tuple) else r[key]
         data[name] = d
-    data["thunder"] = {"len": THUNDER_UP, "out": [3, 7]}
-    data["bajrang"] = {"len": BAJRANG_LEN, "out": [17, 20]}
+    data["thunder"] = {"len": THUNDER_UP, "out": list(THUNDER_OUT)}
+    data["bajrang"] = {"len": BAJRANG_LEN, "out": list(BAJRANG_OUT)}
     return data
 
 
@@ -1255,7 +1215,6 @@ SKILL_FP = {
                (1.2, "lin", both(R_WIDE)), (1.5, "io", {})], 1.5),
     "gear5": ([(0.0, "lin", {}), (0.3, "io", both(R_LAP)), (0.6, "out", both(R_WIDE)), *held(0.6, 1.45, both(R_WIDE), 2.0, 0.12),
                (1.8, "io", {})], 1.8),
-    "toon": ([(0.0, "lin", {}), (0.2, "io", both(R_HIGH)), (0.35, "in", both(R_SLAM)), (0.75, "lin", both(R_SLAM)), (1.1, "io", {})], 1.1),
     "dai_palm": (DAI_PALM_FP, 0.7),
     "dai_clap": (DAI_CLAP_FP, 0.8),
     "dai_rise": ([(0.0, "lin", {}), (0.1, "io", both(R_LOW)), (0.22, "out", both(R_TOP)), (0.5, "lin", both(R_TOP))], 0.5, "hold"),
@@ -1287,6 +1246,303 @@ def skill_fp():
     return out
 
 
+FP_BLOCK = 16 / SCALE
+FP_CENTER = 1.0
+FP_FORM_ANIM = {"bound": "animation.truepiece.bound.first_person", "sun": "animation.truepiece.sun.body_fp"}
+SR, SL = (5, -7, 4), (-5, -7, 4)
+SHORT = 8.0
+FP_TOL = (0.05, 0.01, 0.002)
+
+
+def fp_metric(form=None):
+    if form is None:
+        return BASE_ARM[:2]
+    g = json.loads((RP / "models" / "entity" / f"{GEAR_OF[form]}.geo.json").read_text())["minecraft:geometry"][0]
+    fp = json.loads((RP / "animations" / "nika.animation.json").read_text())["animations"][FP_FORM_ANIM[form]]["bones"]
+    by = {b["name"]: b for b in g["bones"]}
+    ys = []
+    for b in g["bones"]:
+        chain, n = [], b["name"]
+        while n and n != "rightArm":
+            chain.append(by[n])
+            n = by[n].get("parent")
+        if n != "rightArm":
+            continue
+        for c in b.get("cubes", []):
+            for y in (c["origin"][1] - c.get("inflate", 0), c["origin"][1] + c["size"][1] + c.get("inflate", 0)):
+                for bone in chain:
+                    k = fp.get(bone["name"], {}).get("scale", 1)
+                    k = k[1] if isinstance(k, list) else k
+                    y = bone["pivot"][1] + (y - bone["pivot"][1]) * k
+                ys.append(y)
+    return (max(ys) - 22, 22 - min(ys))
+
+
+def ahead(d, dx=0.0, dy=0.0):
+    return (dx * FP_BLOCK, dy * FP_BLOCK, d * FP_BLOCK)
+
+
+def ground(d, dx=0.0):
+    return (dx * FP_BLOCK, -FP_EYE, d * FP_BLOCK)
+
+
+def short(at, to, length=SHORT, s=1.0, up=(0, 1, 0)):
+    return (at, to, length, s, up)
+
+
+def reach(at, to, s=1.0, up=(0, 1, 0), extra=0.0):
+    return (at, to, math.dist(at, to) + extra * FP_BLOCK, s, up)
+
+
+def rest(p, s=1.0):
+    at, to, *up = p
+    return (at, to, "rest", s, up[0] if up else (0, 1, 0))
+
+
+def flip(spec):
+    at, to, length, s, up = spec
+    return ((-at[0], at[1], at[2]), (-to[0], to[1], to[2]), length, s, (-up[0], up[1], up[2]))
+
+
+def fp_solve(arm, spec, m):
+    if spec is None:
+        return (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 1.0, 1.0
+    at, to, length, s, up = spec
+    r, q = fp_pose(arm, at, to, up)
+    k = 1.0 if length == "rest" else (length + m[0]) / (m[0] + m[1])
+    return r, q, s, k
+
+
+def thin(times, tracks):
+    keep = [0]
+    for i in range(1, len(times) - 1):
+        a, b = keep[-1], i + 1
+        for j in range(a + 1, b):
+            u = (times[j] - times[a]) / (times[b] - times[a])
+            if any(abs(tr[a][c] + (tr[b][c] - tr[a][c]) * u - tr[j][c]) > e for tr, e in zip(tracks, FP_TOL) for c in range(3)):
+                keep.append(i)
+                break
+    return keep + [len(times) - 1]
+
+
+def fp_track(arm, keys, length, m):
+    poses = [(t, e, fp_solve(arm, spec, m)) for t, e, spec in keys]
+    for i in range(1, len(poses)):
+        r0 = poses[i - 1][2][0]
+        r1, q1, s1, k1 = poses[i][2]
+        poses[i] = (poses[i][0], poses[i][1], (unwrap(r0, r1), q1, s1, k1))
+    times = sorted({round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)} | {round(t, 3) for t, _, _ in keys})
+    rot, pos, scl = [], [], []
+    for t in times:
+        a = b = poses[-1][2]
+        u = 1.0
+        for (t0, _, pa), (t1, ease, pb) in zip(poses, poses[1:]):
+            if t0 - 1e-6 <= t <= t1 + 1e-6:
+                a, b = pa, pb
+                u = EASE[ease](min(1.0, max(0.0, (t - t0) / (t1 - t0)))) if t1 > t0 else 1.0
+                break
+        r = [a[0][i] + (b[0][i] - a[0][i]) * u for i in range(3)]
+        q = [a[1][i] + (b[1][i] - a[1][i]) * u for i in range(3)]
+        sv, kv = a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u
+        total = tuple(FP_REST[arm][0][i] + r[i] for i in range(3))
+        off = comp(total, (0, 0), -SIDE[arm] * FP_CENTER * (sv - 1), -m[0] * (kv - 1))
+        rot.append(r)
+        pos.append([q[i] + off[i] for i in range(3)])
+        scl.append([sv, kv, sv])
+    keep = thin(times, (rot, pos, scl))
+    return {"rotation": {str(times[i]): [round(v, 2) for v in rot[i]] for i in keep},
+            "position": {str(times[i]): [round(v, 3) for v in pos[i]] for i in keep},
+            "scale": {str(times[i]): [round(v, 3) for v in scl[i]] for i in keep}}
+
+
+def fp_stretch(tracks, length, form=None):
+    m = fp_metric(form)
+    bones = {arm: fp_track(arm, keys, length, m) for arm, keys in tracks.items()}
+    return {"animation_length": length, "blend_weight": FIRST, "bones": bones}
+
+
+def guard_left(p=R_GUARD):
+    return flip(rest(p))
+
+
+def pistol_fp(d):
+    r = REACH["pistol"]
+    t = ahead(d, 0.0, 0.05)
+    wind = short((10, -12, 1), (13, -5, 16), 13.0)
+    g = guard_left()
+    return {"rightArm": [(0.0, "lin", None), (0.12, "io", wind), (0.22, "io", short(SR, t)), (r["out"][0] / FPS, "lin", short(SR, t)),
+                         (r["out"][1] / FPS, "out", reach(SR, t)), (0.45, "io", reach(SR, t, extra=0.35)),
+                         (r["hold"] / FPS, "io", reach(SR, t)), (r["back"] / FPS, "in", short(SR, t, 9.0)), (0.9, "io", None)],
+            "leftArm": [(0.0, "lin", None), (0.12, "io", g), (0.7, "lin", g), (0.9, "io", None)]}
+
+
+def spray(i, spread):
+    a = math.radians(137.508 * i)
+    r = spread * math.sqrt(((i * 5) % 7 + 0.5) / 7)
+    return r * math.cos(a), 0.7 * r * math.sin(a)
+
+
+def gatling_fp(d):
+    a, z, hz = REACH["gatling"]["pump"]
+    t0, t1, per = a / FPS, z / FPS, 1 / hz
+    out = {}
+    for arm, sh, phase, sgn in (("rightArm", SR, 0.0, 1), ("leftArm", SL, 0.5, -1)):
+        ready = short(sh, ahead(d, 0.12 * sgn, 0.0))
+        keys = [(0.0, "lin", None), (t0, "out", ready)]
+        t, i = t0 + phase * per, 0
+        while t + per <= t1 + 1e-6:
+            dx, dy = spray(2 * i + (sgn < 0), 0.38)
+            aim = ahead(d * (0.86 + 0.14 * ((3 * i + (sgn < 0)) % 4) / 3), dx + 0.14 * sgn, dy)
+            keys += [(t, "lin", short(sh, aim)), (t + 0.35 * per, "out", reach(sh, aim)), (t + 0.45 * per, "lin", reach(sh, aim)),
+                     (t + 0.9 * per, "in", short(sh, aim))]
+            t, i = t + per, i + 1
+        keys += [(t1 + 0.05, "io", ready), (REACH["gatling"]["length"], "io", None)]
+        out[arm] = keys
+    return out
+
+
+def rocket_fp(d):
+    r = REACH["rocket"]
+    o0, o1 = r["out"]
+    lt, rel, back = r["launch"], r["release"], r["back"]
+    h = min(2.8, max(0.6, d / 10))
+
+    def anchor(sgn, tick):
+        gone = h / 0.09 * (1 - 0.91 ** max(0, tick - lt))
+        return ahead(max(1.0, d - gone), 0.42 * sgn, 0.3)
+
+    out = {}
+    for arm, sh, sgn in (("rightArm", SR, 1), ("leftArm", SL, -1)):
+        a0 = anchor(sgn, 0)
+        keys = [(0.0, "lin", None), (o0 / FPS, "io", short(sh, a0)), (o1 / FPS, "out", reach(sh, a0)), (lt / FPS, "lin", reach(sh, a0))]
+        keys += [(tick / FPS, "lin", reach(sh, anchor(sgn, tick))) for tick in range(lt + 1, rel + 1)]
+        keys += [(back / FPS, "out", short(sh, anchor(sgn, rel))), (r["length"], "io", None)]
+        out[arm] = keys
+    return out
+
+
+def palms_fp(name, d, coil, spread, length):
+    r = REACH[name]
+    o0, o1 = r["out"]
+    out = {}
+    for arm, sh, sgn, c in (("rightArm", SR, 1, coil), ("leftArm", SL, -1, flip(coil))):
+        t = ahead(d, spread * sgn, 0.0)
+        keys = [(0.0, "lin", None), ((o0 - 2) / FPS, "io", c), ((o0 - 1) / FPS, "lin", c), (o0 / FPS, "io", short(sh, t)),
+                (o1 / FPS, "out", reach(sh, t)), ((o1 + 1) / FPS, "io", reach(sh, t, extra=0.25)), (r["hold"] / FPS, "io", reach(sh, t)),
+                (r["back"] / FPS, "in", short(sh, t, 9.0)), (length, "io", None)]
+        out[arm] = keys
+    return out
+
+
+def bazooka_fp(d):
+    return palms_fp("bazooka", d, short((8, -7, 2), (14, -2, 12), 7.0), 0.22, REACH["bazooka"]["length"])
+
+
+def leo_fp(d):
+    out = palms_fp("leo", d, short((9, -8, 1), (14, -4, 10), 6.5), 0.28, REACH["leo"]["length"])
+    twist = short((-1, -8, 4), (7, -5, 13), 6.5)
+    out["leftArm"][1:3] = [(out["leftArm"][1][0], "io", twist), (out["leftArm"][2][0], "lin", twist)]
+    return out
+
+
+def kong_fp(d):
+    r = REACH["kong"]
+    t = ahead(d, 0.0, 0.05)
+    pull = short((10, -12, 1), (14, -5, 14), 11.0)
+    g = flip(rest(R_LOW))
+    o0, o1 = r["out"]
+    return {"rightArm": [(0.0, "lin", None), (0.3, "io", pull), ((o0 - 1) / FPS, "lin", pull), (o0 / FPS, "io", short(SR, t)),
+                         (o1 / FPS, "out", reach(SR, t)), ((o1 + 1) / FPS, "io", reach(SR, t, extra=0.45)),
+                         (r["hold"] / FPS, "io", reach(SR, t)), (r["back"] / FPS, "in", short(SR, t, 9.0)), (r["length"], "io", None)],
+            "leftArm": [(0.0, "lin", None), (0.3, "io", g), (r["back"] / FPS, "lin", g), (r["length"], "io", None)]}
+
+
+def culverin_fp(d):
+    r = REACH["culverin"]
+    o0, o1 = r["out"]
+    pull = short((10, -12, 1), (14, -5, 14), 11.0)
+    g = flip(rest(R_LOW))
+
+    def homing(u):
+        return ahead(d, 0.9 * (1 - u) ** 2, 0.75 * (1 - u) ** 2)
+
+    keys = [(0.0, "lin", None), (0.2, "io", pull), ((o0 - 1) / FPS, "lin", pull), (o0 / FPS, "io", short(SR, homing(0)))]
+    for tick in range(o0 + 1, o1 + 1):
+        u = (tick - o0) / (o1 - o0)
+        g_u = 1 - (1 - u) ** 2
+        aim = homing(u)
+        keys.append((tick / FPS, "lin", short(SR, aim, SHORT + (math.dist(SR, aim) - SHORT) * g_u)))
+    t = homing(1)
+    keys += [(r["hold"] / FPS, "lin", reach(SR, t)), (r["back"] / FPS, "in", short(SR, t, 9.0)), (r["length"], "io", None)]
+    return {"rightArm": keys, "leftArm": [(0.0, "lin", None), (0.2, "io", g), (r["back"] / FPS, "lin", g), (r["length"], "io", None)]}
+
+
+def elephant_fp():
+    hit = ground(4.5, 0.1)
+    sh = (11, -11, 2)
+    raised = [short(sh, (15 + (i % 2), 9 + (i % 2), 16), 15.0, 1.6 + 0.25 * i) for i in range(6)]
+    low = flip(rest(R_LOW))
+    return {"rightArm": [(0.0, "lin", None), *[(round(0.08 + 0.085 * i, 3), "io", r) for i, r in enumerate(raised)],
+                         (0.55, "in", reach(sh, hit, 2.8)), (0.6, "io", reach(sh, hit, 2.8, extra=0.3)), (0.85, "io", reach(sh, hit, 2.8)),
+                         (1.05, "in", short(sh, hit, 9.0)), (1.15, "io", None)],
+            "leftArm": [(0.0, "lin", None), (0.25, "io", low), (0.9, "lin", low), (1.15, "io", None)]}
+
+
+def bajrang_fp():
+    o0, o1 = BAJRANG_OUT
+    far = ahead(BAJRANG_LEN, 0.0, 0.1)
+    sh = (13, -13, 1)
+    low = flip(rest(R_LOW))
+    heave = [(round(0.1 + 0.08 * i, 3), "io", short(sh, (17 + (i % 2), 16, 14), 17.0, 1.3 + 2.1 * min(1.0, i / 6)))
+             for i in range(1, 9)]
+    return {"rightArm": [(0.0, "lin", None), (0.1, "io", short(sh, (16, 10, 16), 14.0, 1.3)), *heave,
+                         (0.8, "io", short(sh, (17, 16, 14), 17.0, 3.4)), (o0 / FPS, "io", short(sh, far, 14.0, 3.4)),
+                         (o1 / FPS, "out", reach(sh, far, 3.4)), (1.4, "lin", reach(sh, far, 3.4)),
+                         (1.7, "in", short(sh, far, 10.0, 1.0)), (1.8, "io", None)],
+            "leftArm": [(0.0, "lin", None), (0.2, "io", low), (1.6, "lin", low), (1.8, "io", None)]}
+
+
+def thunder_fp():
+    sky = (7, 70, 34)
+    o0, o1 = THUNDER_OUT
+    low = flip(rest(R_LOW))
+    at = (6, -5, 4)
+    throw = ahead(10, 0.0, 0.1)
+    return {"rightArm": [(0.0, "lin", None), (o0 / FPS, "out", short(at, sky, 12.0)),
+                         (o1 / FPS, "out", short(at, sky, THUNDER_UP * FP_BLOCK)), (0.42, "io", short(at, (8, 70, 34), THUNDER_UP * FP_BLOCK)),
+                         (0.5, "io", short(at, (6, 70, 34), THUNDER_UP * FP_BLOCK)), (0.55, "io", short(at, sky, THUNDER_UP * FP_BLOCK)),
+                         (0.65, "in", short(SR, throw, 40.0)), (0.95, "lin", short(SR, throw, 40.0)), (1.2, "io", None)],
+            "leftArm": [(0.0, "lin", None), (0.15, "io", low), (0.95, "lin", low), (1.2, "io", None)]}
+
+
+def toon_fp():
+    hop = rest(R_HIGH)
+    out = {}
+    for arm, sh, sgn, h in (("rightArm", (9, -11, 3), 1, hop), ("leftArm", (-9, -11, 3), -1, flip(hop))):
+        slap = ground(3.0, 0.5 * sgn)
+        out[arm] = [(0.0, "lin", None), (0.2, "io", h), (0.35, "in", reach(sh, slap)), (0.75, "lin", reach(sh, slap)),
+                    (1.0, "in", short(sh, slap, 9.0)), (1.1, "io", None)]
+    return out
+
+
+FP_REACH = {"pistol": pistol_fp, "gatling": gatling_fp, "rocket": rocket_fp, "bazooka": bazooka_fp, "kong": kong_fp,
+            "culverin": culverin_fp, "leo": leo_fp}
+FP_FIXED = {"elephant": (elephant_fp, 1.15), "bajrang": (bajrang_fp, 1.8), "thunder": (thunder_fp, 1.2), "toon": (toon_fp, 1.1)}
+
+
+def nika_fp():
+    out = {}
+    for name, fn in FP_REACH.items():
+        r = REACH[name]
+        form = NIKA[name].get("form")
+        for step in r["steps"]:
+            out[f"animation.truepiece.player.{name}.fp{step}"] = fp_stretch(fn(step), r["length"], form)
+        out[f"animation.truepiece.player.{name}.fp"] = out[f"animation.truepiece.player.{name}.fp{r['steps'][-1]}"]
+    for name, (fn, length) in FP_FIXED.items():
+        out[f"animation.truepiece.player.{name}.fp"] = fp_stretch(fn(), length, NIKA[name].get("form"))
+    return out
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
@@ -1295,6 +1551,7 @@ def main():
         "animation.truepiece.player.cross": build(CROSS_KEYS, 0.58),
         "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8),
         **nika_animations(),
+        **nika_fp(),
         **daibutsu_animations(),
         **giant_animations(),
         **monster_animations(),

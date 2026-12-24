@@ -57,14 +57,15 @@ def anim_list(anim, t):
     return [(anim, t)]
 
 
-def bound_xforms(model, anim, t, bound=None, env=None):
+def bound_xforms(model, anim, t, bound=None, env=None, own=None):
     bound = bound or {}
     pose = anim_pose(anim_list(anim, t), env)
+    mine = pose if own is None else anim_pose(anim_list(own, t), env)
     xf = {}
     for b in model.bones:
         if b["name"] in bound:
             base = bound[b["name"]]
-            sc = pose.get(b["name"], {}).get("scale")
+            sc = mine.get(b["name"], {}).get("scale")
             sc = (sc, sc, sc) if isinstance(sc, (int, float)) else sc
             if sc and tuple(sc) != (1, 1, 1):
                 piv = b.get("pivot", [0, 0, 0])
@@ -370,7 +371,7 @@ def hybrid_job(job):
         hidden = subtree(g.bones, HIDE.get(fruit, ()))
         g.bones = [dict(b, cubes=[]) if (b["name"] in PLATES and b["name"] not in name) or b["name"] in hidden else b
                    for b in g.bones]
-        fs += zfaces(g, bound_xforms(g, anim, t or 0, xf), pl)
+        fs += zfaces(g, bound_xforms(g, anim, t or 0, xf, own=[]), pl)
     if name.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((1.4, 0, 0)))
     c = CP.Camera(cam[0], cam[1], size[0], size[1], 55)
@@ -786,7 +787,7 @@ def fp_job(job):
         g = CP.load_geo(RP / f"models/entity/{geo}.geo.json", RP / f"textures/models/armor/truepiece/{tex}.png")
         g.scale = body.scale
         extra = [(json.loads((RP / f"animations/{file}.animation.json").read_text())["animations"][fp], 0)] if fp else []
-        gx = bound_xforms(g, anims + extra, 0, xf, env)
+        gx = bound_xforms(g, anims + extra, 0, xf, env, own=extra)
         fs += zfaces(g, gx, pl)
     c = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), size[0], size[1], 70)
     return zrender(c, fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), label
@@ -807,7 +808,12 @@ FP_SETS = {
              ("gong", (0.08, 0.15), "heavy"), ("roseo", (0.15, 0.7, 1.0), "heavy"), ("palm", (0.1, 0.2), "heavy"),
              ("monster_burst", (0.35, 0.7), "monster"), ("monster_smash", (0.3, 0.45), "monster"), ("monster_roar", (0.5,), "monster"),
              ("monster_rampage", (0.12, 0.25, 0.5, 0.75), "monster")],
-    "nika": [("gear2", (0.4, 1.0), None), ("gear4", (0.4, 1.0), "bound"), ("gear5", (0.3, 0.8), "sun"), ("toon", (0.2, 0.35), "sun")],
+    "nika": [("pistol.fp14", (0.12, 0.3, 0.4, 0.6), None), ("pistol.fp4", (0.4,), None), ("gatling.fp6", (0.2, 0.25, 0.3, 0.35), None),
+             ("gatling.fp3", (0.2, 0.3), None), ("rocket.fp16", (0.25, 0.6, 0.85), None), ("bazooka.fp7", (0.2, 0.4), None),
+             ("elephant", (0.4, 0.6), None), ("gear2", (0.4, 1.0), None), ("gear4", (0.4, 1.0), "bound"),
+             ("kong.fp12", (0.3, 0.5), "bound"), ("culverin.fp16", (0.3, 0.45, 0.55), "bound"), ("leo.fp8", (0.3, 0.5), "bound"),
+             ("gear5", (0.3, 0.8), "sun"), ("bajrang", (0.6, 0.9, 1.1), "sun"), ("thunder", (0.25, 0.45, 0.7), "sun"),
+             ("toon", (0.2, 0.4), "sun")],
     "daibutsu": [("dai_palm", (0.12, 0.2), None), ("dai_clap", (0.2, 0.3), None), ("dai_rise", (0.3,), None), ("dai_slam", (0.08,), None),
                  ("dai_wave", (0.15, 0.28), None), ("dai_lotus", (0.5,), None), ("golden", (0.4, 1.1), "golden"),
                  ("dai_twin", (0.14, 0.24), "golden"), ("dai_barrage", (0.0, 0.25), "golden"), ("dai_roar", (0.25, 0.6), "golden"),
@@ -817,7 +823,7 @@ FP_SETS = {
 
 
 def fp_skills(path, fruit):
-    jobs = [(f"{k} {t:.2f} s", [f"animation.truepiece.player.{k}.fp"], t, gear, (400, 225), True)
+    jobs = [(f"{k} {t:.2f} s", [f"animation.truepiece.player.{k if '.fp' in k else k + '.fp'}"], t, gear, (400, 225), True)
             for k, ts, gear in FP_SETS[fruit] for t in ts]
     fp_sheet(path, jobs, 4)
 
@@ -839,13 +845,13 @@ def anim_job(job):
         g.scale = body.scale
         limbs = ("rightArm", "leftArm", "rightLeg", "leftLeg")
         g.bones = [b if b["name"] in limbs else dict(b, cubes=[]) for b in g.bones]
-        fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
+        fs += zfaces(g, bound_xforms(g, anim, t, xf, own=[]), place())
     elif fruit:
         for g in gear_models(fruit):
             g.scale = body.scale
             shown = ("laugh",) if label.startswith("gear5") else ()
             g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in shown else b for b in g.bones]
-            fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
+            fs += zfaces(g, bound_xforms(g, anim, t, xf, own=[]), place())
     c = CP.Camera(cam[0], cam[1], 260, 260, 55)
     return zrender(c, fs), label
 
@@ -928,7 +934,7 @@ def reach_job(job):
         for g in gear_models(fruit):
             g.scale = body.scale
             g.bones = [dict(b, cubes=[]) if b["name"] in PLATES else b for b in g.bones]
-            fs += zfaces(g, bound_xforms(g, anims, t, xf, env), place())
+            fs += zfaces(g, bound_xforms(g, anims, t, xf, env, own=[]), place())
     if step:
         a = math.radians(look)
         m = marker()
@@ -1145,7 +1151,7 @@ def giant_job(job):
     snarl = [(SNARL, 0)] if which == "monster" and kind in GIANTS[which][2] else []
     for g in gear_models(which):
         g.scale = body.scale
-        fs += zfaces(g, bound_xforms(g, anims + snarl, 0, xf, env), pl)
+        fs += zfaces(g, bound_xforms(g, anims + snarl, 0, xf, env, own=snarl), pl)
     if label.startswith("next to"):
         fs += zfaces(body, bound_xforms(body, None, 0), place((3.2, 0, -1.0)))
     c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)

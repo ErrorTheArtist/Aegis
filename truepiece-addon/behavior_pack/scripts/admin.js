@@ -41,11 +41,11 @@ export function adminHub(p) {
   const users = list.filter((q) => fruitOf(q)).length;
   const page = new Page(
     "TruePiece · Admin",
-    ["§7Tools for running Devil Fruits on your server.", "", `§7Players online: §b${list.length}`, `§7Devil Fruit users online: §b${users}`].join("\n"),
+    ["§7Tools for running Devil Fruits in your world.", "", `§7Players online: §b${list.length}`, `§7Devil Fruit users online: §b${users}`].join("\n"),
   );
   page.add(`Players\n§8${list.length} online`, ICON("players"), () => playerList(p));
   page.add(`Devil Fruits\n§8${Object.keys(FRUITS).length} in the game`, ICON("fruits"), () => fruitList(p));
-  page.add("Server settings\n§8Rules for everyone", ICON("settings"), async () => {
+  page.add("World settings\n§8Rules for everyone", ICON("settings"), async () => {
     await openSettings(p);
     return () => adminHub(p);
   });
@@ -238,7 +238,7 @@ function fruitPage(p, fid) {
 
 export async function openSettings(p) {
   const keys = Object.keys(SETTINGS);
-  const form = new ModalFormData().title("TruePiece · Server settings");
+  const form = new ModalFormData().title("TruePiece · World settings");
   for (const k of keys) {
     const s = SETTINGS[k];
     if (typeof s.def === "boolean") form.toggle(s.label, { defaultValue: setting(k) });

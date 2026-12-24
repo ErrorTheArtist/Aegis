@@ -45,7 +45,7 @@ F.setLevel(p, 95);
 await tick(2);
 check("Monster Point unlocks at mastery 85", slotOf(p, "hito_monster") >= 0, items(p));
 check("its skills stay hidden outside the form", ["monster_smash", "monster_roar", "monster_rampage"].every((id) => slotOf(p, id) < 0) && F.cast(p, "monster_smash") === false);
-check("the time limit is a server setting", C.setting("monster_time") === 45 && C.SETTINGS.monster_time.max === 300);
+check("the time limit is a world setting", C.setting("monster_time") === 45 && C.SETTINGS.monster_time.max === 300);
 
 check("Monster Point needs a Rumble Ball", F.cast(p, "hito_monster") === false && /needs a Rumble Ball/.test(lastBar(p)), lastBar(p));
 check("a refusal costs no cooldown", F.cooldownLeft(p, "hito_monster") === 0);

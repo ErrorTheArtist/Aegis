@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "truepiece:flare",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "textures/particle/truepiece/bloom"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "(variable.life > 0 ? variable.life : 0.35)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(1.2 + (1 - math.pow(1 - v.particle_age / v.particle_lifetime, 3)) * 1.8) * (variable.size > 0 ? variable.size : 1)",
+          "(1.2 + (1 - math.pow(1 - v.particle_age / v.particle_lifetime, 3)) * 1.8) * (variable.size > 0 ? variable.size : 1)"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 128,
+          "texture_height": 128,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            128,
+            128
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "math.lerp(1, variable.r, math.min(1, v.particle_age / v.particle_lifetime * 2.222))",
+          "math.lerp(1, variable.g, math.min(1, v.particle_age / v.particle_lifetime * 2.222))",
+          "math.lerp(1, variable.b, math.min(1, v.particle_age / v.particle_lifetime * 2.222))",
+          "math.pow(1 - v.particle_age / v.particle_lifetime, 2)"
+        ]
+      }
+    }
+  }
+}

@@ -23,6 +23,7 @@ import { awaken, awoken, cutscenesFor, quietRise, whyNot } from "./awakening.js"
 import { cooldownMods, endForm, formOf, fruitOf, powerMods, registerFruit } from "./fruits.js";
 import { UP, cone, feet, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { REACH } from "./nika_reach.js";
+import { vfx } from "./vfx.js";
 
 const pumps = new Map();
 const busy = new Map();
@@ -43,6 +44,9 @@ const BUFFS = {
   bound: [["jump_boost", 2], ["resistance", 1], ["strength", 1]],
   sun: [["jump_boost", 1], ["resistance", 1], ["speed", 1], ["strength", 1]],
 };
+
+const look = (p) => (formOf(p) === "bound" ? "haki" : formOf(p) === "sun" ? "sun" : "rubber");
+const bulk = (p) => (formOf(p) === "bound" ? 1.3 : formOf(p) === "sun" ? 1.2 : 1);
 
 function alive(e) {
   try {
@@ -79,7 +83,7 @@ function act(p, name, ticks, step = 0) {
   busy.set(p.id, system.currentTick + ticks);
   play(p, name, "truepiece_form", 0.2);
   play(p, step ? `${name}.r${step}` : "clear", "truepiece_reach");
-  play(p, `${name}.fp`, "truepiece_fp");
+  play(p, step ? `${name}.fp${step}` : `${name}.fp`, "truepiece_fp");
 }
 
 function keepStance(p, form) {
@@ -191,6 +195,7 @@ function pistol(p, c) {
   extend(p, { out: REACH.pistol.out, to: d, r: 1.4 }, (e, at, dir) => {
     hurt(p, e, 7 * c.pow, { push: { dir: flat(dir), h: 1.4, v: 0.35 } });
     fx(p.dimension, "truepiece:pow", at, { size: 0.9 });
+    vfx(p.dimension, "punch", at, { theme: look(p), dir, size: 0.9 * bulk(p) });
     sound(p.dimension, "game.player.attack.strong", at, 1, 1.1);
   });
 }
@@ -207,12 +212,14 @@ function gatling(p, c) {
     const dir = p.getViewDirection();
     const eye = p.getHeadLocation();
     if (t % 4 === 0) sound(p.dimension, "game.player.attack.strong", add(eye, mul(dir, 3)), 0.6, 1.2 + (t % 12) * 0.03);
+    if (t % 4 === 0) vfx(p.dimension, "fists", add(eye, dir), { theme: look(p), dir, len: range, size: 0.8 * bulk(p) });
     for (const e of cone(p, eye, dir, range, 0.6)) {
       if (t - (last.get(e.id) ?? -99) < 10) continue;
       last.set(e.id, t);
       const l = e.location;
       hurt(p, e, 3 * c.pow, { push: { dir: flat(dir), h: 0.35, v: 0.12 } });
       fx(p.dimension, "truepiece:pow", add(l, { x: 0, y: 1.1, z: 0 }), { size: 0.7 });
+      vfx(p.dimension, "hit", add(l, { x: 0, y: 1.1, z: 0 }), { theme: look(p), size: 0.7 });
     }
   }, 62);
 }
@@ -227,7 +234,10 @@ function rocket(p, c) {
   const target = wall.at;
   const launch = REACH.rocket.launch - 1;
   sound(c.dim, "random.bow", c.eye, 1, 0.5);
-  after(p, REACH.rocket.out[1] - 1, () => sound(p.dimension, "random.anvil_land", target, 0.5, 1.6));
+  after(p, REACH.rocket.out[1] - 1, () => {
+    sound(p.dimension, "random.anvil_land", target, 0.5, 1.6);
+    vfx(p.dimension, "hit", target, { theme: look(p), size: 0.8 });
+  });
   const rammed = new Set();
   let away;
   task((t) => {
@@ -239,6 +249,7 @@ function rocket(p, c) {
       knock(p, away, Math.min(2.8, Math.max(0.6, h / 10)), Math.min(1.5, Math.max(0.3, 0.42 + to.y * 0.07)));
       sound(p.dimension, "item.trident.riptide_3", p.location, 1, 1.2);
       fx(p.dimension, "truepiece:wind", add(p.location, UP), { size: 1.2, dx: away.x, dy: 0, dz: away.z });
+      vfx(p.dimension, "punch", add(p.location, UP), { theme: look(p), dir: away, size: bulk(p) });
     }
     if (t > launch) {
       for (const e of around(p, p.location, 2.6)) {
@@ -247,6 +258,7 @@ function rocket(p, c) {
         const l = e.location;
         hurt(p, e, 6 * c.pow, { push: { dir: away, h: 1.4, v: 0.5 } });
         fx(p.dimension, "truepiece:pow", add(l, UP), { size: 0.8 });
+        vfx(p.dimension, "hit", add(l, UP), { theme: look(p), size: 0.8 });
       }
     }
     return t < 30;
@@ -263,10 +275,12 @@ function bazooka(p, c) {
     sound(p.dimension, "wind_charge.burst", eye, 1.2, 0.8);
     sound(p.dimension, "mob.irongolem.hit", eye, 1, 0.7);
     fx(p.dimension, "truepiece:shock", add(eye, mul(dir, Math.min(step, 4))), { size: 1.6, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+    vfx(p.dimension, "roar", add(eye, mul(dir, Math.min(step, 4))), { theme: look(p), dir, len: 7, size: 1.2 * bulk(p) });
     for (const e of cone(p, eye, dir, 7, 0.7)) {
       const l = e.location;
       hurt(p, e, 12 * c.pow, { push: { dir: flat(dir), h: 3.2, v: 0.55 } });
       fx(p.dimension, "truepiece:pow", add(l, UP), { size: 1 });
+      vfx(p.dimension, "impact", add(l, UP), { theme: look(p), size: 0.8 });
     }
   });
 }
@@ -289,6 +303,7 @@ function gearSecond(p, c) {
   sound(c.dim, "mob.warden.heartbeat", p.location, 1.2, 1.3);
   after(p, 18, () => {
     fx(p.dimension, "truepiece:steam", add(p.location, UP), { size: 1.6 }, true);
+    vfx(p.dimension, "charge", add(p.location, UP), { theme: "rubber", size: 0.9 });
     sound(p.dimension, "random.fizz", p.location, 1, 0.8);
   });
   say(p, "§dGear Second! §7Faster, 25% stronger and quicker to recharge for 40s");
@@ -310,6 +325,7 @@ function elephantGun(p, c) {
     fx(dim, "truepiece:dust", at, { size: 2 }, true);
     fx(dim, "truepiece:ring", add(at, { x: 0, y: 0.1, z: 0 }), { size: 1.6 }, true);
     fx(dim, "truepiece:debris", at, { radius: 3, height: 1.5 }, true);
+    vfx(dim, "cataclysm", add(at, UP), { theme: look(p), size: 1.1 * bulk(p) });
     shake(dim, at, 0.45, 0.5, 14);
     for (const v of around(p, at, 4.2)) hurt(p, v, 16 * c.pow, { push: { dir: flat(sub(v.location, at)), h: 1.4, v: 0.75 } });
   });
@@ -324,6 +340,8 @@ function kongGun(p, c) {
     hurt(p, e, 18 * c.pow, { push: { dir: flat(dir), h: 3.2, v: 0.5 } });
     fx(p.dimension, "truepiece:shock", at, { size: 1.6, dx: dir.x, dy: dir.y, dz: dir.z }, true);
     fx(p.dimension, "truepiece:pow", at, { size: 1.3 }, true);
+    vfx(p.dimension, "impact", at, { theme: "haki", size: 1.2 });
+    vfx(p.dimension, "punch", at, { theme: "haki", dir, size: 1.5 });
     sound(p.dimension, "mob.irongolem.hit", at, 1.2, 0.6);
     shake(p.dimension, at, 0.3, 0.3, 10);
   });
@@ -353,6 +371,7 @@ function culverin(p, c) {
     (e, at, dir) => {
       hurt(p, e, 14 * c.pow, { push: { dir: flat(dir), h: 2.2, v: 0.6 } });
       fx(p.dimension, "truepiece:shock", at, { size: 1.3, dx: dir.x, dy: dir.y, dz: dir.z }, true);
+      vfx(p.dimension, "impact", at, { theme: "haki", size: 1 });
       sound(p.dimension, "mob.irongolem.hit", at, 1.2, 0.7);
     },
   );
@@ -370,8 +389,12 @@ function leoBazooka(p, c) {
     sound(dim, "random.explode", eye, 0.8, 1.1);
     fx(dim, "truepiece:shock", add(eye, mul(dir, Math.min(step, 2.5))), { size: 2.2, dx: dir.x, dy: dir.y, dz: dir.z }, true);
     fx(dim, "truepiece:wind", add(eye, mul(dir, 4)), { size: 1.8, dx: dir.x, dy: dir.y, dz: dir.z });
+    vfx(dim, "roar", add(eye, mul(dir, Math.min(step, 2.5))), { theme: "haki", dir, len: 8, size: 1.5 });
     shake(dim, eye, 0.35, 0.4, 10);
-    for (const e of cone(p, eye, dir, 8, 0.65)) hurt(p, e, 20 * c.pow, { push: { dir: flat(dir), h: 3.8, v: 0.8 } });
+    for (const e of cone(p, eye, dir, 8, 0.65)) {
+      hurt(p, e, 20 * c.pow, { push: { dir: flat(dir), h: 3.8, v: 0.8 } });
+      vfx(dim, "impact", add(e.location, UP), { theme: "haki", size: 1 });
+    }
   });
 }
 
@@ -384,9 +407,14 @@ function bajrang(p, c) {
     const l = v.location;
     hurt(p, v, 26 * c.pow, { push: { dir: flat(p.getViewDirection()), h: 3, v: 0.9 } });
     fx(p.dimension, "truepiece:pow", add(l, UP), { size: 1.6 }, true);
+    vfx(p.dimension, "impact", add(l, UP), { theme: "sun", size: 1.4 });
     sound(p.dimension, "mob.irongolem.hit", at, 1.2, 0.5);
   });
-  after(p, REACH.bajrang.out[1] - 1, () => shake(p.dimension, add(shoulder(p, 1), mul(p.getViewDirection(), 9)), 0.45, 0.5, 16));
+  after(p, REACH.bajrang.out[1] - 1, () => {
+    const dir = p.getViewDirection();
+    shake(p.dimension, add(shoulder(p, 1), mul(dir, 9)), 0.45, 0.5, 16);
+    vfx(p.dimension, "cataclysm", add(shoulder(p, 1), mul(dir, clearance(p, REACH.bajrang.len))), { theme: "sun", size: 1.6 });
+  });
 }
 
 function strikeAt(p, at, pow) {
@@ -396,6 +424,8 @@ function strikeAt(p, at, pow) {
   fx(dim, "truepiece:bolt", at, { size: 1.6 }, true);
   fx(dim, "truepiece:blast", at, { size: 1.4 }, true);
   fx(dim, "truepiece:ring", at, { size: 1.4 }, true);
+  vfx(dim, "strike", at, { theme: "sun", size: 1.4 });
+  vfx(dim, "impact", at, { theme: "sun", size: 1.2 });
   shake(dim, at, 0.4, 0.4, 14);
   for (const e of around(p, at, 4)) {
     hurt(p, e, 22 * pow, { cause: EntityDamageCause.lightning, push: { dir: flat(sub(e.location, at)), h: 1.2, v: 0.7 } });
@@ -432,6 +462,7 @@ function thunderGrab(p, c) {
     if (t < THROW) {
       if (valid(bolt)) place(bolt, hand(t), p.getViewDirection(), -80);
       if (t % 3 === 0) fx(p.dimension, "truepiece:spark", hand(t), { size: 0.8 });
+      if (t === 8) vfx(p.dimension, "flash", hand(t), { theme: "sun", size: 0.8 });
       return;
     }
     if (t === THROW) {
@@ -456,6 +487,7 @@ function rubberWorld(p, c) {
     const at = feet(p);
     const ring = spawnFx(dim, "truepiece:toon", at, 1);
     sound(dim, "mob.slime.big", at, 1.4, 0.5);
+    vfx(dim, "sweep", add(at, UP), { theme: "sun", size: 2.2 });
     shake(dim, at, 0.3, 0.6, 12);
     const foes = around(p, at, 10);
     let n = 0;
@@ -467,6 +499,7 @@ function rubberWorld(p, c) {
           const l = feet(e);
           hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(l, at)), h: 0.4, v: 1.1 } });
           fx(dim, "truepiece:ring", l, { size: 0.8 });
+          vfx(dim, "hit", add(l, UP), { theme: "sun", size: 0.9 });
         }
         sound(dim, "mob.slime.big", at, 1, 0.6 + n * 0.15);
       }
@@ -502,6 +535,7 @@ function boundRise(p) {
     fx(p.dimension, "truepiece:steam", add(here, { x: 0, y: 1.6, z: 0 }), { size: 2 }, true);
     fx(p.dimension, "truepiece:shock", add(here, UP), { size: 1.6, dx: 0, dy: 1, dz: 0 }, true);
     fx(p.dimension, "truepiece:ring", here, { size: 1.3 }, true);
+    vfx(p.dimension, "transform", add(here, UP), { theme: "haki", size: 1.1 });
     sound(p.dimension, "mob.ravager.roar", here, 0.7, 1.3);
     shake(p.dimension, here, 0.25, 0.4, 8);
     return false;
@@ -522,6 +556,8 @@ function sunRise(p) {
     fx(dim, "truepiece:cloud", head, { size: 1.8 }, true);
     fx(dim, "truepiece:ring", feet(p), { size: 1.6 }, true);
     fx(dim, "truepiece:blast", head, { size: 1.2 }, true);
+    vfx(dim, "transform", add(feet(p), UP), { theme: "sun", size: 1.5 });
+    vfx(dim, "flash", head, { theme: "sun", size: 0.7 });
     sound(dim, "random.levelup", head, 1, 0.6);
     sound(dim, "ambient.weather.thunder", head, 0.5, 1.6);
     shake(dim, head, 0.2, 0.5, 10);

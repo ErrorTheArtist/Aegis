@@ -78,7 +78,7 @@ for (const fid of ["seiryu", "hito", "nika", "daibutsu"]) {
     const r = await cast(id, WAIT[id]);
     const body = r.body.filter((n) => n !== "clear");
     seen[id] = body;
-    if (!r.ok || !body.length || !body.every((n) => r.hands.includes(`${n}.fp`))) bad.push([id, r.ok, r.body.join(), r.hands.join()]);
+    if (!r.ok || !body.length || !body.every((n) => r.hands.some((h) => new RegExp(`^${n}\\.fp\\d*$`).test(h)))) bad.push([id, r.ok, r.body.join(), r.hands.join()]);
   };
   for (const [id, m] of moves) if (!m.form && !m.toggle) await run(id);
   for (const [tid, t] of moves) {

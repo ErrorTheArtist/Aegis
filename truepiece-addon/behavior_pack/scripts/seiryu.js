@@ -22,6 +22,7 @@ import {
   valid,
 } from "./core.js";
 import { drained, endForm, formOf, levelOf, registerFruit } from "./fruits.js";
+import { groundAt, vfx } from "./vfx.js";
 import {
   UP,
   cone,
@@ -58,6 +59,7 @@ const jaws = new Map();
 
 function blades(p, c, o) {
   const origin = o.from ?? add(c.eye, mul(c.dir, 1.2));
+  vfx(p.dimension, "punch", origin, { theme: o.bolt ? "storm" : "azure", dir: c.dir, size: o.size * 0.8 });
   for (let i = 0; i < o.count; i++) {
     const dir = norm(rotY(c.dir, (i - (o.count - 1) / 2) * o.spread));
     launch(p, c, origin, dir, o);
@@ -82,6 +84,7 @@ function launch(p, c, origin, dir, o) {
       if (hit.has(v.id)) continue;
       hit.add(v.id);
       hurt(p, v, o.dmg * c.pow, { push: { dir: flat(dir), h: o.kb ?? 0.8, v: 0.25 } });
+      vfx(dim, "hit", add(v.location, UP), { theme: o.bolt ? "storm" : "azure", size: Math.max(0.7, o.size * 0.6) });
       if (o.bolt) fx(dim, "truepiece:bolt", add(v.location, { x: 0, y: 2.6, z: 0 }), { size: 0.7 });
     }
     pos = next;
@@ -95,6 +98,7 @@ function launch(p, c, origin, dir, o) {
     if (o.bolt && t % 3 === 0) fx(dim, "truepiece:spark", pos, { size: o.size * 0.5 });
     if (wall || gone >= o.range) {
       fx(dim, "truepiece:wind", pos, { size: o.size * 1.4, dx: -dir.x, dy: 0.3, dz: -dir.z });
+      if (wall) vfx(dim, "impact", pos, { theme: o.bolt ? "storm" : "azure", size: o.size * 0.6 });
       if (o.bolt) fx(dim, "truepiece:bolt", add(pos, { x: 0, y: 2.6, z: 0 }), { size: 1 });
       killFx(e);
       return false;
@@ -108,6 +112,7 @@ function smash(p, at, pow, r, dmg) {
   sound(dim, "random.explode", at, 0.6, 1.3);
   fx(dim, "truepiece:ring", add(at, { x: 0, y: 0.1, z: 0 }), { size: r / 3 }, true);
   fx(dim, "truepiece:spark", add(at, UP), { size: 1.4 });
+  vfx(dim, "strike", add(at, UP), { theme: "storm", size: r / 4.2 });
   for (let i = 0; i < 3; i++) {
     fx(dim, "truepiece:bolt", add(at, { x: (Math.random() - 0.5) * r, y: 2.6, z: (Math.random() - 0.5) * r }), { size: 0.8 });
   }
@@ -122,6 +127,7 @@ function whirl(p, c, o) {
   const touched = new Map();
   sound(dim, "mob.breeze.whirl", o.centre(), 1.5, o.pitch);
   sound(dim, "wind_charge.burst", o.centre(), 1, 0.7);
+  const ground = groundAt(dim, add(o.centre(), UP), 8);
   task((t) => {
     const base = o.alive() ? o.centre() : undefined;
     if (!valid(p) || !base) {
@@ -134,6 +140,7 @@ function whirl(p, c, o) {
       } catch {}
     }
     if (t % 3 === 0) fx(dim, "truepiece:swirl", base, { radius: o.radius * 0.6, height: o.height });
+    if (t % 24 === 0) vfx(dim, "storm", add(base, UP), { theme: "azure", size: o.size * 1.4, ground: o.follow ? undefined : ground });
     if (t % 6 === 0) fx(dim, "truepiece:debris", base, { radius: o.radius * 0.5, height: o.height * 0.6 });
     if (t % 14 === 0) sound(dim, "mob.breeze.whirl", base, 1, o.pitch);
     const core = { x: base.x, y: base.y + o.height * 0.35, z: base.z };
@@ -155,6 +162,7 @@ function whirl(p, c, o) {
         hurt(p, e, o.dmg * 2 * c.pow);
       }
       fx(dim, "truepiece:wind", add(base, UP), { size: 2, dx: 0, dy: 1, dz: 0 }, true);
+      vfx(dim, "impact", core, { theme: "azure", size: o.size * 1.2 });
       sound(dim, "breeze_wind_charge.burst", base, 1.4, 0.6);
       killFx(tor);
       return false;
@@ -172,10 +180,14 @@ function boloBreath(p, c) {
     const dir = p.getViewDirection();
     const mouth = add(eye, mul(dir, 0.7));
     if (t % 2 === 0) fx(p.dimension, "truepiece:breath", mouth, { size: 1, dx: dir.x, dy: dir.y, dz: dir.z });
+    if (t % 4 === 0) vfx(p.dimension, "blaze", mouth, { theme: "flame", dir, len: 6, size: 0.9 });
     if (t % 10 === 0) {
       sound(p.dimension, "fire.fire", mouth, 0.8, 1.1);
       const reach = Math.min(8, rayBlock(p.dimension, eye, dir, 8)?.dist ?? 8);
-      for (const e of cone(p, eye, dir, reach, 0.8)) hurt(p, e, 5 * c.pow, { fire: 4, push: { dir: flat(dir), h: 0.35, v: 0.12 } });
+      for (const e of cone(p, eye, dir, reach, 0.8)) {
+        hurt(p, e, 5 * c.pow, { fire: 4, push: { dir: flat(dir), h: 0.35, v: 0.12 } });
+        vfx(p.dimension, "hit", add(e.location, UP), { theme: "flame", size: 0.7 });
+      }
     }
     return t < 24;
   }, 26);
@@ -191,6 +203,7 @@ function kaifu(p, c) {
 function cloudPuff(p, size) {
   fx(p.dimension, "truepiece:cloud", feet(p), { size }, true);
   fx(p.dimension, "truepiece:ember", feet(p), { size: size * 0.8 });
+  vfx(p.dimension, "blaze", feet(p), { theme: "flame", dir: { x: 0, y: -1, z: 0 }, len: 0.6, size: size * 0.5 });
 }
 
 function flameClouds(p, c) {
@@ -276,6 +289,7 @@ function ragnaraku(p, c) {
       fx(dim, "truepiece:blast", at, { size: 1.4 }, true);
       fx(dim, "truepiece:debris", at, { radius: 6, height: 3 });
       fx(dim, "truepiece:smoke", at, { size: 2 });
+      vfx(dim, "cataclysm", add(at, UP), { theme: "storm", size: 1 });
       for (const e of around(p, at, 6)) {
         hurt(p, e, 14 * c.pow, { push: { dir: flat(sub(e.location, at)), h: 1.4, v: 0.7 } });
       }
@@ -301,6 +315,7 @@ function dragonTail(p, c) {
   sound(c.dim, "breeze_wind_charge.burst", at, 1, 0.8);
   fx(c.dim, "truepiece:ring", add(p.location, { x: 0, y: 0.15, z: 0 }), { size: 1.5 }, true);
   fx(c.dim, "truepiece:scales", at, { size: 1.1 });
+  vfx(c.dim, "sweep", at, { theme: "azure", size: 1.2 });
   for (let i = 0; i < 8; i++) {
     const d = rotY({ x: 0, y: 0, z: 1 }, i * 45);
     fx(c.dim, "truepiece:wind", add(at, mul(d, 1.5)), { size: 0.9, dx: -d.z, dy: 0, dz: d.x });
@@ -334,6 +349,7 @@ function hybridRise(p) {
     if (!valid(p) || formOf(p) !== "hybrid") return false;
     const here = feet(p);
     if (t === 7) {
+      vfx(p.dimension, "transform", add(here, UP), { theme: "azure", size: 1 });
       fx(p.dimension, "truepiece:bolt", add(here, { x: 0, y: 2.6, z: 0 }), { size: 0.8 }, true);
       fx(p.dimension, "truepiece:ring", here, { size: 1.4 }, true);
       fx(p.dimension, "truepiece:cloud", here, { size: 1.6 }, true);
@@ -387,6 +403,7 @@ function dragonRise(p) {
   fx(dim, "truepiece:cloud", l, { size: 5.5 }, true);
   fx(dim, "truepiece:smoke", l, { size: 4.5 }, true);
   fx(dim, "truepiece:ring", add(l, { x: 0, y: 0.2, z: 0 }), { size: 4.5 }, true);
+  vfx(dim, "transform", add(l, UP), { theme: "storm", size: 2.2 });
   sound(dim, "mob.enderdragon.growl", l, 3, 0.7);
   sound(dim, "mob.ravager.roar", l, 2, 0.6);
   sound(dim, "ambient.weather.thunder", l, 1.5, 0.9);
@@ -399,6 +416,7 @@ function dragonRise(p) {
         const a = Math.random() * Math.PI * 2;
         const r = 4 + Math.random() * 7;
         fx(p.dimension, "truepiece:bolt", { x: at.x + Math.cos(a) * r, y: at.y + 3.5, z: at.z + Math.sin(a) * r }, { size: 1.6 }, true);
+        if (i === 0) vfx(p.dimension, "strike", { x: at.x + Math.cos(a) * r, y: at.y + 1, z: at.z + Math.sin(a) * r }, { theme: "storm", size: 1.2 });
       }
       sound(p.dimension, "item.trident.thunder", at, 1.2, 0.8 + t * 0.02);
     }
@@ -520,6 +538,9 @@ function fullBreath(p, c) {
     const reach = hit ? hit.dist : 48;
     if (t % 2 === 0) fx(dim, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
     if (t % 4 === 0 && hit) fx(dim, "truepiece:blast", hit.at, { size: 1.9 });
+    if (t % 4 === 0) vfx(dim, "blaze", mouth, { theme: "flame", dir, len: Math.min(reach, 14), size: 1.6 });
+    if (t % 8 === 0) vfx(dim, "beam", mouth, { theme: "flame", dir, len: reach, size: 1.6 });
+    if (t % 8 === 4 && hit) vfx(dim, "impact", hit.at, { theme: "flame", size: 1.6 });
     if (t % 10 === 0) sound(dim, "fire.fire", mouth, 1.2, 0.8);
     if (t % 10 === 0) {
       const seen = new Set();

@@ -271,7 +271,7 @@ up the sky.
 - It needs room: stand still on open, flat ground, out of the water. Anywhere else, Gear Fifth starts as usual and the
   awakening waits for a better spot.
 - The Devil Fruit page of your Logbook has a button to watch it again and a switch to turn it off for yourself (also
-  in the Logbook's Settings). An admin can turn it off for everyone in the server settings.
+  in the Logbook's Settings). An admin can turn it off for everyone in the world settings.
 - If you leave the game during it, your armour goes back on when you return. Whether you die or leave, it plays
   again the next time you use Gear Fifth.
 
@@ -391,6 +391,19 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Speed of Light | 55 | 2 s | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
 | Amaterasu | 60 | 18 s | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
 
+## Heavy effects
+
+Every skill and every transformation has big effects of its own: forks of lightning, glowing cracks that cool into
+scorched scars, shockwave rings racing over the ground, flying rubble and smoke, swirling storms, flames, speed lines
+and a storm of fists for Gatling. Each fruit has its own colours: blue wind and thunder and orange fire for Seiryu, pink
+blossoms and earth for Hito, rubber, black-and-red haki and the white of the Sun God for Nika, gold for Daibutsu and
+yellow light for Pika.
+
+- They are always on, for everyone.
+- They only appear where a player is within 96 blocks to see them.
+- A limited number start each tick, so a fight with many skills at once doesn't slow the world down. The core of every
+  effect always shows.
+
 ## The Logbook
 
 Every player carries a **Logbook**, a leather-bound book with a gold compass on its cover. It's your TruePiece menu.
@@ -411,8 +424,8 @@ Its pages:
 | Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
-| Players Online | Everyone on the server, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How fruits, mastery, forms, the sea and fighting players work, with this server's own settings, and the commands you can use |
+| Players Online | Everyone in the world, the strongest first. Fruits you haven't found stay secret until you open that player's card |
+| Guide | How fruits, mastery, forms, the sea and fighting players work, with this world's own settings, and the commands you can use |
 | Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
@@ -435,7 +448,7 @@ button in the Logbook (or use `/truepiece:admin`):
   again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
   **Manage this player** on the card.
 - **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
-- **Server settings:** the settings below.
+- **World settings:** the settings below.
 
 Commands (none need cheats):
 
@@ -450,9 +463,9 @@ Commands (none need cheats):
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`.
+Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`.
 
-Settings (Admin Panel → Server settings, saved with the world):
+Settings (Admin Panel → World settings, saved with the world):
 
 | Setting | Default | Range or notes |
 |---|---|---|

@@ -48,7 +48,7 @@ const fallTo = async (p, max = 160) => {
   await tick(2);
 };
 
-check("Pure Light's time is a server setting", C.setting("light_time") === 90 && C.SETTINGS.light_time.max === 600 &&
+check("Pure Light's time is a world setting", C.setting("light_time") === 90 && C.SETTINGS.light_time.max === 600 &&
   C.SETTINGS.light_time.min === 0);
 
 const p = mkPlayer("Hikari", { ...ORIGIN });

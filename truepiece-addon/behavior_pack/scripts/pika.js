@@ -38,6 +38,7 @@ import {
   setCooldown,
 } from "./fruits.js";
 import { UP, cone, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
+import { vfx } from "./vfx.js";
 
 const RAD = Math.PI / 180;
 const MID = { x: 0, y: 0.9, z: 0 };
@@ -145,6 +146,8 @@ function beam(p, c) {
     fx(dim, "truepiece:lightbeam", from, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 1 });
     fx(dim, "truepiece:lightburst", end, { size: 1.6 }, true);
     fx(dim, "truepiece:lightflash", end, { size: 1.2 }, true);
+    vfx(dim, "beam", from, { theme: "light", dir, len: reach, size: 0.9 });
+    vfx(dim, "impact", end, { theme: "light", size: 1.1 });
     sound(dim, "mob.blaze.shoot", from, 1, 1.9);
     sound(dim, "random.explode", end, 0.9, 1.6);
     if (first) hurt(p, first.e, 12 * c.pow, { push: { dir: flat(dir), h: 0.8, v: 0.25 } });
@@ -165,6 +168,7 @@ function kick(p, c) {
   const run = dist(to, start);
   fx(dim, "truepiece:lighttrail", start, { dx: n.x, dy: n.y, dz: n.z, len: Math.max(1, run) }, true);
   fx(dim, "truepiece:lightflash", add(start, MID), { size: 1 }, true);
+  vfx(dim, "hit", add(start, MID), { theme: "light", size: 1 });
   try {
     p.teleport(to, { rotation: { x: p.getRotation().x, y: yawOf(flat(n)) } });
   } catch {}
@@ -179,6 +183,7 @@ function kick(p, c) {
     for (const e of hits) {
       hurt(p, e, 14 * c.pow, { push: { dir: flat(sub(e.location, p.location)), h: 2.6, v: 0.5 } });
       fx(p.dimension, "truepiece:lightburst", add(e.location, MID), { size: 1.4 }, true);
+      vfx(p.dimension, "impact", add(e.location, MID), { theme: "light", size: 1 });
     }
     sound(p.dimension, "game.player.attack.strong", eye, 1, 1.2);
     if (hits.size) sound(p.dimension, "random.explode", eye, 0.5, 1.8);
@@ -198,6 +203,7 @@ function pearl(p, from, dir, pow) {
     if (!valid(p)) return false;
     if (t < ticks) return;
     fx(dim, "truepiece:lightburst", end, { size: 0.7 });
+    vfx(dim, "hit", end, { theme: "light", size: 0.6 });
     for (const e of around(p, end, 1.8, dim)) if (once(p, e)) hurt(p, e, 5 * pow, { push: { dir: flat(dir), h: 0.25, v: 0.1 } });
     return false;
   }, ticks + 2);
@@ -227,6 +233,7 @@ function flash(p, c) {
     const eye = p.getHeadLocation();
     fx(dim, "truepiece:lightflash", eye, { size: 4 }, true);
     fx(dim, "truepiece:lightburst", eye, { size: 2.5 }, true);
+    vfx(dim, "flash", eye, { theme: "light", size: 1.4 });
     sound(dim, "beacon.activate", eye, 1.2, 2);
     sound(dim, "random.explode", eye, 0.6, 1.8);
     for (const e of around(p, eye, 12)) {
@@ -253,10 +260,12 @@ function sword(p, c) {
       const last = at === SWORD_CUTS[SWORD_CUTS.length - 1][0];
       sound(dim, "game.player.attack.strong", eye, 1, last ? 0.9 : 1.4);
       fx(dim, "truepiece:lightbeam", add(eye, dir), { dx: dir.x, dy: dir.y, dz: dir.z, len: last ? 10 : 4.5, size: 0.8 });
+      vfx(dim, last ? "beam" : "punch", add(eye, dir), { theme: "light", dir, len: 10, size: last ? 1.1 : 0.8 });
       const hit = new Set();
       for (const e of cone(p, eye, dir, 5.5, wide)) {
         hit.add(e.id);
         hurt(p, e, dmg * c.pow, { push: { dir: flat(dir), h: last ? 1.4 : 0.6, v: 0.25 } });
+        vfx(dim, "hit", add(e.location, MID), { theme: "light", size: 0.8 });
       }
       if (!last) return;
       shake(dim, eye, 0.35, 0.4, 12);
@@ -282,6 +291,8 @@ function blast(p, at, pow) {
   const dim = p.dimension;
   fx(dim, "truepiece:lightflash", at, { size: 5 }, true);
   fx(dim, "truepiece:lightburst", at, { size: 3 }, true);
+  vfx(dim, "cataclysm", at, { theme: "light", size: 1.6 });
+  vfx(dim, "flash", at, { theme: "light", size: 1.2 });
   sound(dim, "random.explode", at, 1.4, 0.9);
   shake(dim, at, 0.5, 0.6, 20);
   for (const e of around(p, at, SUN.radius, dim)) {
@@ -309,6 +320,7 @@ function sun(p, c) {
       orb = spawnFx(dim, "truepiece:sun", above(), 0.4);
       sound(dim, "beacon.activate", above(), 1, 0.8);
       fx(dim, "truepiece:lightflash", above(), { size: 2 }, true);
+      vfx(dim, "charge", above(), { theme: "light", size: 1.2 });
     }
     if (t < SUN.launch) {
       if (!orb) return;
@@ -369,6 +381,7 @@ function becomeOrb(p, st) {
     p.addEffect("invisibility", FLIGHT.max + 200, { amplifier: 0, showParticles: false });
   } catch {}
   fx(p.dimension, "truepiece:lightburst", add(p.location, MID), { size: 1.2 }, true);
+  vfx(p.dimension, "flash", add(p.location, MID), { theme: "light", size: 0.5 });
   sound(p.dimension, "item.trident.riptide_3", p.location, 0.8, 1.8);
   return true;
 }
@@ -397,6 +410,7 @@ function steer(p, st, t) {
     if (len(sub(add(e.location, MID), c)) > FLIGHT.ram || !once(p, e)) continue;
     hurt(p, e, 10 * power(p), { push: { dir: flat(v), h: 1.6, v: 0.4 } });
     fx(p.dimension, "truepiece:lightburst", add(e.location, MID), { size: 1 }, true);
+    vfx(p.dimension, "hit", add(e.location, MID), { theme: "light", size: 1 });
   }
 }
 
@@ -457,6 +471,7 @@ function land(p, why) {
   safeLanding(p);
   act(p, "pika_land");
   fx(p.dimension, "truepiece:lightburst", add(p.location, MID), { size: 1.4 }, true);
+  vfx(p.dimension, "impact", add(p.location, UP), { theme: "light", size: 0.7 });
   sound(p.dimension, "random.fizz", p.location, 0.6, 1.8);
   const m = MOVES[st.id];
   if (!m) return;
@@ -497,6 +512,7 @@ const pureLight = {
       const at = add(p.location, MID);
       fx(p.dimension, "truepiece:lightflash", at, { size: 3 }, true);
       fx(p.dimension, "truepiece:lightburst", at, { size: 2.2 }, true);
+      vfx(p.dimension, "transform", add(p.location, UP), { theme: "light", size: 1.3 });
       sound(p.dimension, "beacon.activate", at, 1.2, 1.4);
       shake(p.dimension, at, 0.3, 0.4, 10);
     });

@@ -82,17 +82,21 @@ Every player has a **level** from 1 to 100, with or without a Devil Fruit. It is
 
 ### The HUD
 
-TruePiece draws its own bars in place of the vanilla hearts, hunger and armour, above the hotbar:
+TruePiece draws its own pirate HUD in the **top left corner**, in place of the vanilla hearts, hunger and armour:
 
-- **HP**, red with a heart: your HP as a number, and a pale trail that shows what the last blow took. The bar turns
-  green when you're poisoned and grey when you wither, gets a gold rim with Absorption, and pulses red below a
+- **Level**: the plaque with the straw hat. The ship's wheel beside the bars fills with your level XP. When you level
+  up, the wheel spins and the gold lights up.
+- **HP**: the big red bar that ends at the anchor, with a pale trail that shows what the last blow took. The bar turns
+  green when you're poisoned and grey when you wither. Its frame shines gold with Absorption and pulses red below a
   quarter.
-- **Energy**, blue with a bolt: your energy as a number, with a pale trail. Hold a skill and the bar shows what it
-  would leave you; it flashes red when you can't pay. It turns grey while the sea drains you.
-- **Hunger**, orange with a drumstick: your hunger as a number, with a yellow line for saturation. It turns sickly
-  green with the Hunger effect.
-- **Level**, a gold badge with a ring that fills with your level XP and flashes when you level up.
-- **Armour**, a shield with your armour points, shown when you wear armour.
+- **Energy**: the blue bar, with a pale trail. Hold a skill and the bar shows what it would leave you; it flashes red
+  when you can't pay. It turns grey while the sea drains you.
+- **Hunger**: the orange bar with the drumstick, with a yellow line for saturation. It turns sickly green with the
+  Hunger effect.
+- **Armour**: a shield with your armour points, shown when you wear armour.
+
+The Jolly Roger waves and the sea rolls behind the anchor. Coordinates, chat and the small picture of your character
+start below the HUD, and on touch screens boss bars move down to stay clear of it.
 
 It fits the desktop, touch and pocket layouts. It hides in creative and spectator, and while the Gear Fifth awakening
 plays. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
@@ -635,7 +639,8 @@ Settings (Admin Panel → World settings, saved with the world):
 - TruePiece doesn't replace the player entity.
 - To show an empty hand in first person, it adds one condition to Minecraft's first-person render controller
   (`controller.render.player.first_person`). Another pack that replaces that same controller would undo it.
-- The HUD is added to Minecraft's HUD screen, and it hides the vanilla hearts, hunger and armour only while it shows.
+- The HUD is added to Minecraft's HUD screen. Only while it shows, it hides the vanilla hearts, hunger and armour and
+  moves the coordinates and chat down.
   A pack that rebuilds the HUD may hide TruePiece's bars or show both: hide the TruePiece HUD in the Logbook's
   Settings (or for everyone in the world settings) and the vanilla bars come back.
 - The HUD gets its numbers from the script through the screen's title, which it never shows. Titles from other

@@ -1,5 +1,5 @@
 import { GameMode, ItemStack } from "@minecraft/server";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join as pjoin } from "node:path";
 import { H, ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, slotOf, spawn, tick, use } from "./harness.mjs";
 
@@ -50,8 +50,8 @@ check("costs follow the recharge and the unlock", S.baseCost(F.MOVES.seiryu_kaif
   S.baseCost(F.MOVES.seiryu_hybrid) === 120 && S.baseCost(F.MOVES.wado_lion) > 0 && Object.values(F.MOVES).every((m) => S.baseCost(m) > 0 && S.baseCost(m) <= 180));
 check("Pika's flights pay as they fly", F.MOVES.pika_mirror.paid === true && F.MOVES.light_flight.paid === true);
 
-const round = { marker: HUD.marker, v: HUD.version, show: "1", hp: 41, hpt: 66, hpc: "p", low: "1", abs: "0", hpx: "512/1100", en: 7, enb: 3, ent: 9,
-  enc: "n", enk: "y", enx: "80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6", lv: "100", xp: 40, lvf: "1", ar: "15" };
+const round = { marker: HUD.marker, v: HUD.version, show: "1", hp: 41, hpt: 66, hpc: "p", low: "1", abs: "0", hpx: "HP 1012/1100", en: 7, enb: 3, ent: 9,
+  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "1", ar: "15" };
 const enc = U.encode(round);
 const dec = U.decode(enc);
 check("the HUD data is one fixed-width line", enc.length === HUD.length && enc.startsWith(HUD.marker) && /^[\x20-\x7e]+$/.test(enc), enc);
@@ -60,46 +60,67 @@ check("and reads back field by field", HUD.fields.every(([k]) => dec[k] === roun
 const defs = json("resource_pack/ui/_ui_defs.json");
 const ui = json("resource_pack/ui/truepiece_hud.json");
 const screen = json("resource_pack/ui/hud_screen.json");
-const PARENTS = { desktop: "centered_gui_elements_at_bottom_middle", touch: "centered_gui_elements_at_bottom_middle_touch", pocket: "not_centered_gui_elements" };
+const LAYOUTS = ["#hud_visible_centered", "#hud_visible_centered_touch", "#hud_visible_not_centered"];
+const added = (path) => screen[path]?.modifications?.find((m) => m.array_name === "controls");
+const names = (path) => (added(path)?.value ?? []).map((c) => Object.keys(c)[0]);
+const bottom = ui.hud.offset[1] + ui.hud.size[1];
 check("the HUD's UI file is registered", defs.ui_defs.includes("ui/truepiece_hud.json") && ui.namespace === "truepiece_hud" && screen.namespace === "hud");
-check("it is drawn in every vanilla layout, with its data beside it", Object.entries(PARENTS).every(([k, parent]) => {
-  const added = screen[parent]?.modifications?.[0];
-  const names = (added?.value ?? []).map((c) => Object.keys(c)[0]);
-  return added?.operation === "insert_back" && names.includes(`truepiece_hud_${k}@truepiece_hud.${k}`) && names.includes("tp_vanilla@truepiece_hud.data") && ui[k];
-}));
-check("the vanilla hearts, hunger and armour hide only while the HUD shows", ["heart_renderer", "hunger_renderer", "armor_renderer"].every((r) => {
+check("it sits in the top left corner", names("root_panel").includes("truepiece_hud@truepiece_hud.hud") && ui.hud.anchor_from === "top_left" && ui.hud.anchor_to === "top_left" &&
+  ui.hud.offset.every((v) => v >= 0 && v <= 4) && Object.keys(ui.hud.controls[0])[0] === "tp_data@truepiece_hud.data", [names("root_panel"), ui.hud.offset]);
+check("in every vanilla layout", LAYOUTS.every((f) => ui.hud.bindings.some((b) => b.binding_name === f && b.binding_condition === "always") && ui.hud.bindings.at(-1).source_property_name.includes(f)));
+check("coordinates and chat start below it", added("root_panel/chat_stack").operation === "insert_front" && names("root_panel/chat_stack").join() ===
+  "tp_data@truepiece_hud.data,tp_gap@truepiece_hud.gap,tp_gap_rest@truepiece_hud.gap_rest" && ui.gap.size[1] + ui.gap_rest.size[1] >= bottom, [ui.gap.size, ui.gap_rest.size, bottom]);
+check("boss bars stay readable beside it", added("root_panel/boss_health_panel").operation === "insert_front" && names("root_panel/boss_health_panel").join() ===
+  "tp_data@truepiece_hud.data,tp_boss_gap@truepiece_hud.boss_gap" && screen["root_panel/boss_health_panel"].layer > ui.hud.layer + Math.max(...ui.hud.controls.slice(1).map((c) => Object.values(c)[0].layer)));
+check("the paper doll moves below it", ui.doll.offset[1] >= bottom + 10 && ["centered_gui_elements", "not_centered_gui_elements"].every((g) =>
+  names(g).join() === "tp_vanilla@truepiece_hud.data,tp_doll@truepiece_hud.doll") && /^\(not /.test(screen.hud_player_renderer.bindings[0].source_property_name), ui.doll.offset);
+check("the vanilla hearts, hunger and armour hide only while the HUD shows", ["centered_gui_elements_at_bottom_middle", "centered_gui_elements_at_bottom_middle_touch",
+  "not_centered_gui_elements"].every((g) => names(g).includes("tp_vanilla@truepiece_hud.data")) && ["heart_renderer", "hunger_renderer", "armor_renderer"].every((r) => {
   const b = screen[r]?.modifications?.[0]?.value ?? [];
   return b.some((x) => x.source_control_name === "tp_vanilla" && x.resolve_sibling_scope) && b.some((x) => x.target_property_name === "#visible" && /^\(#\w+ and not /.test(x.source_property_name));
 }));
-check("titles carrying the HUD data are never shown", ["hud_title_text/title_frame/title", "hud_title_text/subtitle_frame/subtitle"].every((k) => JSON.stringify(screen[k]).includes(`'${HUD.marker}'`)));
-const offs = new Map();
+check("titles carrying the HUD data are never shown", ["title_frame/title", "title_frame/title_background", "subtitle_frame/subtitle", "subtitle_frame/subtitle_background"].every((k) =>
+  JSON.stringify(screen[`hud_title_text/${k}`]).includes(`'${HUD.marker}'`)));
+const offs = new Set();
 {
   let k = HUD.marker.length;
   for (const [, w] of HUD.fields) {
-    offs.set(`${w}@${k}`, true);
+    offs.add(`${w}@${k}`);
     k += w;
   }
 }
-const uiText = JSON.stringify(ui);
-const reads = [...uiText.matchAll(/\('%\.(\d+)s' \* \(#preserved_text - \('%\.(\d+)s' \* #preserved_text\)\)\)/g)];
-check("every binding reads a real field of the data line", reads.length > 100 && reads.every((m) => offs.has(`${m[1]}@${m[2]}`)), reads.length);
-const steps = { bar: HUD.fill, food: HUD.food, sat: HUD.food, ring: HUD.ring };
-const missingTex = [];
-for (const layout of Object.keys(PARENTS)) {
-  for (const entry of ui[layout].controls) {
-    const [, c] = Object.entries(entry)[0];
-    if (c.texture && !existsSync(pjoin(ROOT, "resource_pack", `${c.texture}.png`))) missingTex.push(c.texture);
-    for (const b of c.bindings ?? []) {
-      const m = b.target_property_name === "#texture" && /^\('(textures\/ui\/truepiece\/hud\/(\w+)\/)' \+/.exec(b.source_property_name);
-      if (!m) continue;
-      for (let i = 0; i <= steps[m[2]]; i++) {
-        const f = `${m[1]}${String(i).padStart(2, "0")}`;
-        if (!existsSync(pjoin(ROOT, "resource_pack", `${f}.png`))) missingTex.push(f);
-      }
+const reads = [...(JSON.stringify(ui) + JSON.stringify(screen)).matchAll(/\('%\.(\d+)s' \* \((#\w+) - \('%\.(\d+)s' \* \2\)\)\)/g)];
+check("every binding reads a real field of the data line", reads.length > 100 && reads.every((m) => offs.has(`${m[1]}@${m[3]}`)), reads.length);
+const steps = { hp: HUD.fill, en: HUD.fill, fd: HUD.food, sat: HUD.food, ring: HUD.ring };
+const size = (f) => {
+  const b = readFileSync(f);
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+};
+const wanted = new Set();
+const badSize = [];
+for (const entry of ui.hud.controls.slice(1)) {
+  const [name, c] = Object.entries(entry)[0];
+  const tex = c.texture ? [c.texture] : [];
+  for (const b of c.bindings ?? []) {
+    const m = b.target_property_name === "#texture" && /^\('(textures\/ui\/truepiece\/hud\/(\w+)\/)' \+/.exec(b.source_property_name);
+    if (m) for (let i = 0; i <= steps[m[2]]; i++) tex.push(`${m[1]}${String(i).padStart(2, "0")}`);
+  }
+  const reel = c.uv ? ui[c.uv.split(".")[1]] : undefined;
+  for (const t of tex) {
+    wanted.add(`${t}.png`);
+    const f = pjoin(ROOT, "resource_pack", `${t}.png`);
+    if (!existsSync(f)) badSize.push([name, t, "missing"]);
+    else {
+      const [w, h] = size(f);
+      const [fw, fh] = c.uv_size ?? [w, h];
+      if (w !== fw * (reel?.frame_count ?? 1) || h !== fh || (reel && reel.frame_step !== fw) || Math.abs(fw / fh - c.size[0] / c.size[1]) > 1e-6) badSize.push([name, t, w, h]);
     }
   }
 }
-check("every texture and every step of every bar exists", !missingTex.length, [...new Set(missingTex)].slice(0, 5));
+check("every texture and every step of every bar exists at its size", !badSize.length, badSize.slice(0, 5));
+const HUD_TEX = "textures/ui/truepiece/hud";
+const files = readdirSync(pjoin(ROOT, "resource_pack", HUD_TEX), { recursive: true }).map(String).filter((f) => f.endsWith(".png")).map((f) => `${HUD_TEX}/${f}`);
+check("and none is left unused", files.length === wanted.size && files.every((f) => wanted.has(f)), files.filter((f) => !wanted.has(f)).slice(0, 5));
 
 const nami = mkPlayer("Nami", at(0, 0));
 home(nami, at(0, 0));
@@ -108,8 +129,8 @@ await tick(10);
 check("the HUD waits a moment after joining", nami._hudTitles.length === 0);
 await tick(14);
 let h = hudOf(nami);
-check("then the HUD shows full bars", h?.show === "1" && h.hp === HUD.fill && h.hpt === HUD.fill && h.hpx === "100/100" && h.en === HUD.fill && h.enx === "100/100" &&
-  h.enk === "n" && h.fd === 20 && h.fdx === "20" && h.lv === "1" && h.xp === 0 && h.ar === "" && h.low === "0" && h.hpc === "n", h);
+check("then the HUD shows full bars", h?.show === "1" && h.hp === HUD.fill && h.hpt === HUD.fill && h.hpx === "HP 100/100" && h.en === HUD.fill && h.enx === "EN 100/100" &&
+  h.enk === "n" && h.fd === 20 && h.fdx === "20/20" && h.lv === "Lv.1" && h.xp === 0 && h.ar === "" && h.low === "0" && h.hpc === "n", h);
 check("HUD data never lands in the visible titles", nami._titles.length === 0 && !nami._bars.some((b) => b.includes(HUD.marker)));
 let n0 = nami._hudTitles.length;
 await tick(30);
@@ -119,7 +140,7 @@ const zombie = still("minecraft:zombie", at(0, 6));
 blow(nami, zombie, 10);
 await tick(2);
 h = hudOf(nami);
-check("a hit drops the HP bar and leaves a trail", h.hp === Math.round(HUD.fill / 2) && h.hpt === HUD.fill && h.hpx === "50/100", h);
+check("a hit drops the HP bar and leaves a trail", h.hp === Math.round(HUD.fill / 2) && h.hpt === HUD.fill && h.hpx === "HP 50/100", h);
 await tick(60);
 h = hudOf(nami);
 check("the trail catches up", h.hpt === h.hp, h);
@@ -145,13 +166,20 @@ nami._sat = 2;
 nami.addEffect("hunger", 200, { amplifier: 0 });
 await tick(8);
 h = hudOf(nami);
-check("armour, hunger and saturation show", h.ar === "15" && h.fd === 6 && h.sat === 2 && h.fdx === "6" && h.fdc === "h", h);
+check("armour, hunger and saturation show", h.ar === "15" && h.fd === 6 && h.sat === 2 && h.fdx === "6/20" && h.fdc === "h", h);
 nami.removeEffect("hunger");
 nami._armor = 0;
 nami._food = 20;
 nami._sat = 5;
 await tick(8);
 check("no armour hides the armour badge", hudOf(nami).ar === "");
+nami._max = 40000;
+nami._hp = 40000;
+await tick(2);
+check("a health number too long for its label drops the max", hudOf(nami).hpx === "HP 200000", hudOf(nami).hpx);
+nami._max = 20;
+nami._hp = 20;
+await tick(2);
 
 C.setSetting("energy_cost", 1);
 F.grantFruit(nami, "seiryu");
@@ -293,7 +321,7 @@ check("defeating a foe levels you up", S.plvOf(usopp) === 2 && /Level 2!/.test(m
   [S.plvOf(usopp), S.pxpOf(usopp), msgs(usopp)]);
 await tick(2);
 h = hudOf(usopp);
-check("the level badge flashes and shows the new level", h.lv === "2" && h.lvf === "1" && h.hpx === "110/110", h);
+check("the level badge flashes and shows the new level", h.lv === "Lv.2" && h.lvf === "1" && h.hpx === "HP 110/110", h);
 await tick(70);
 check("then stops flashing", hudOf(usopp).lvf === "0");
 C.setSetting("level_xp", 0);

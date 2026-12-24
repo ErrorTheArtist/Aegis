@@ -538,7 +538,8 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the bar frames and fills in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders five states in the desktop, touch and pocket layouts over a mock screen |
+| `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, and `<out>_screens.png` shows the HUD on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
+| `hud_art.py` | Not a generator: the HUD's drawings, imported by `gen_hud.py` (see The HUD's look below) |
 | `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
@@ -1167,21 +1168,46 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
 - **The HUD's data channel is the title.** `hud.js` sends `setTitle(line)` with no options: one line of plain ASCII
   that starts with `tphud`, then fixed-width fields (`FIELDS` in `gen_hud.py`, exported as `HUD` in `hud_layout.js`;
   `encode` and `decode` in `hud.js`). Numbers are zero-padded, the rest padded with `~`.
+  - The labels' fields (`hpx`, `enx`, `fdx`, `lv`) carry their words ("HP 608/860"), so a bar needs one label.
+  - Change a field's width or meaning and bump `VERSION` in `gen_hud.py`: the UI ignores lines of another version.
+- **The HUD's look** (`hud_art.py`) follows a reference the user sent: a straw hat on a level plaque, a torn Jolly Roger
+  on a gold pole, a rope, a scroll, an anchor in the waves, a ship's wheel and thick bars in gold frames. The user's
+  words: "make them as original means remake the reference". Everything is drawn by code from scratch. **Never paste
+  or trace the reference.**
+  - `Layer` is a small relief renderer: `tube`, `ring`, `ball`, `egg`, `plate` and `flat` write a colour, a height and
+    a part for each texel, `seams()` outlines where parts meet and `prune()` drops stray texels. Colours come from the
+    ramps (`GOLD`, `STEEL`, `STRAW`…) by the surface's angle to `LIGHT`.
+  - Shapes are given in GUI pixels on a `W`×`H` canvas (168×63) and drawn at `T` (2) texels a pixel.
+  - `TEXT` holds the labels' boxes. The font's glyphs start 0 to 1 px below a label's top (`LINE_TOP` in the preview),
+    so leave a pixel above and below.
+  - `flag_strip()`, `sea_strip()` and `spin()` are flip-book strips, their frames side by side.
 - **The JSON UI** (`truepiece_hud.json`):
-  - a `data` control keeps the last marker title in `#preserved_text` (the preserve-title pattern), and every bar reads
-    its fields from that sibling with `source_control_name: "tp_data"` and `resolve_sibling_scope`;
+  - a `data` control keeps the last marker title in `#preserved_text` (the preserve-title pattern), and every element
+    reads its fields from that sibling with `source_control_name: "tp_data"` and `resolve_sibling_scope`. It must be a
+    sibling, so every panel that reads the data has its own data control;
   - a field is read with `('%.<w>s' * (#preserved_text - ('%.<k>s' * #preserved_text)))`: `'%.Ns' *` keeps the first
     N bytes and `-` removes every copy of a string. The slices count bytes, so the line must stay ASCII;
-  - there is no clipping. Each bar swaps its texture: `('textures/ui/truepiece/hud/bar/' + field)` picks one of 80
-    white frames (`bar/00` to `bar/79`, and `food/`, `sat/`, `ring/`), tinted by the image's `color`. Pulses are
-    `alpha` animations (`pulse_in` and `pulse_out` chained with `next`).
-- **`hud_screen.json`** adds the layout to the three vanilla panels that draw the hearts:
-  `centered_gui_elements_at_bottom_middle`, `centered_gui_elements_at_bottom_middle_touch` and
-  `not_centered_gui_elements` (pocket).
-  - Each also gets a data control, `tp_vanilla`. The vanilla `heart_renderer`, `hunger_renderer` and `armor_renderer`
-    read it and hide only while it says show = 1. So if the UI fails to load or the HUD is off, the vanilla bars stay.
-    The script never calls `setHudVisibility` for this.
-  - Titles that contain the marker are never drawn (the `hud_title_text/...` entries); other titles still show.
+  - there is no clipping. Each bar swaps its texture: `('textures/ui/truepiece/hud/hp/' + field)` picks one of 100
+    white fills (`hp/00` to `hp/99`; also `en/`, `fd/`, `sat/` and `ring/`), tinted by the image's `color`. Pulses are
+    `alpha` animations (`pulse_in` and `pulse_out` chained with `next`);
+  - the flag, the sea and the spinning wheel are `flip_book` animations: `uv: "@truepiece_hud.flag_wave"`, `uv_size` one
+    frame in texels, `frame_step` the frame's width;
+  - `elements()` lists the layers: the back 1, trails 2, fills 3–4, glass 5, flag and sea 6, the front (frames, anchor,
+    plaque, hat, rope) 7, wheel and shield 8, the XP ring 9, the overlays (`absorb`, `low`, `flash`) 10–11, labels 12.
+- **`hud_screen.json`** puts the HUD in the top left corner of `root_panel`, at `SPOT`, for all three vanilla layouts
+  (the `#hud_visible_…` flags). The rest makes room for it, only while it shows:
+  - `chat_stack` gets gaps on top (`gap`, and `gap_rest` where vanilla has no pocket padding), so the coordinates, the
+    day count and the chat start `BELOW` it;
+  - `boss_health_panel` is drawn over it (`BOSS_LAYER`) and moves down `BOSS_GAP` on touch screens (`boss_gap`), where
+    vanilla puts the boss bar at the HUD's height;
+  - the vanilla paper doll hides and a copy (`doll`) shows below the HUD;
+  - every panel that draws the hearts gets a data control, `tp_vanilla`. The vanilla `heart_renderer`,
+    `hunger_renderer` and `armor_renderer` read it and hide only while it says show = 1. So if the UI fails to load or
+    the HUD is off, the vanilla bars stay. The script never calls `setHudVisibility` for this;
+  - titles that contain the marker are never drawn (the `hud_title_text/...` entries); other titles still show.
+  - The smallest screens are 427×240 (a small window) and about 390×293 (a tablet). The boss bar is 182 px wide at the
+    top middle, so on a small window it crosses the HUD's top right. Only the rope and the scroll are there: keep
+    numbers and bars out of that corner.
 - **Sending** (`hud.js`, every 2 ticks): urgent fields (`URGENT`: HP, energy, the level…) go at once, the others at
   most every `GAP` ticks, and a heartbeat goes every `BEAT` ticks. The HP and energy trails (`trail()`) hold `HOLD`
   ticks after a drop, then catch up `DECAY` steps a pass. When the HUD is off (`hudOn`: the world setting `hud`, the
@@ -1193,7 +1219,7 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
   on a player's page and `/truepiece:level <players> <level>`.
 - **Settings:** `hud`, `energy_cost`, `energy_regen`, `level_xp`. The harness boots with `energy_cost` and `level_xp`
   at 0, so the older tests aren't affected; `test17_stats` turns them on.
-- **Check every change:** `python3 gen_hud.py --preview hud.png`, and look at it.
+- **Check every change:** `python3 gen_hud.py --preview hud.png` (and `--gif hud.gif`), and look at both sheets.
 
 ## Skill poses (`gen_anims.py`, `kit.js`)
 

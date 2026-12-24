@@ -1,6 +1,55 @@
 {
   "namespace": "hud",
-  "centered_gui_elements_at_bottom_middle": {
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "truepiece_hud@truepiece_hud.hud": {}
+          }
+        ]
+      }
+    ]
+  },
+  "root_panel/chat_stack": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "tp_data@truepiece_hud.data": {}
+          },
+          {
+            "tp_gap@truepiece_hud.gap": {}
+          },
+          {
+            "tp_gap_rest@truepiece_hud.gap_rest": {}
+          }
+        ]
+      }
+    ]
+  },
+  "root_panel/boss_health_panel": {
+    "layer": 20,
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "tp_data@truepiece_hud.data": {}
+          },
+          {
+            "tp_boss_gap@truepiece_hud.boss_gap": {}
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements": {
     "modifications": [
       {
         "array_name": "controls",
@@ -10,7 +59,20 @@
             "tp_vanilla@truepiece_hud.data": {}
           },
           {
-            "truepiece_hud_desktop@truepiece_hud.desktop": {}
+            "tp_doll@truepiece_hud.doll": {}
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "tp_vanilla@truepiece_hud.data": {}
           }
         ]
       }
@@ -24,9 +86,6 @@
         "value": [
           {
             "tp_vanilla@truepiece_hud.data": {}
-          },
-          {
-            "truepiece_hud_touch@truepiece_hud.touch": {}
           }
         ]
       }
@@ -42,9 +101,20 @@
             "tp_vanilla@truepiece_hud.data": {}
           },
           {
-            "truepiece_hud_pocket@truepiece_hud.pocket": {}
+            "tp_doll@truepiece_hud.doll": {}
           }
         ]
+      }
+    ]
+  },
+  "hud_player_renderer": {
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "tp_vanilla",
+        "resolve_sibling_scope": true,
+        "source_property_name": "(not ((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')))",
+        "target_property_name": "#visible"
       }
     ]
   },
@@ -69,7 +139,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '2') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
             "target_property_name": "#visible"
           }
         ]
@@ -97,7 +167,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '2') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
             "target_property_name": "#visible"
           }
         ]
@@ -125,7 +195,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#is_armor_visible and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#is_armor_visible and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '2') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
             "target_property_name": "#visible"
           }
         ]

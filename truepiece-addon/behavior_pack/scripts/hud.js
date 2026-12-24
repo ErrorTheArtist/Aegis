@@ -6,9 +6,10 @@ import { HUD } from "./hud_layout.js";
 import { MAX_PLV, energyOf, hpOf, levelUpAt, maxEnergy, needOf, plvOf, pxpNeeded, pxpOf } from "./stats.js";
 
 const NUMS = new Set(HUD.nums);
+const WIDE = Object.fromEntries(HUD.fields);
 const URGENT = ["show", "hp", "hpt", "hpc", "low", "abs", "en", "enb", "ent", "enk", "enc", "lvf", "lv"];
 const HOLD = 10;
-const DECAY = 3;
+const DECAY = 4;
 const GAP = 6;
 const BEAT = 200;
 const FLASH = 60;
@@ -125,7 +126,7 @@ function values(p, s, now) {
   try {
     ar = Math.round(p.getComponent("minecraft:equippable")?.totalArmor ?? 0);
   } catch {}
-  const hpx = `${hp.now}/${hp.max}`;
+  const hpx = `HP ${hp.now}/${hp.max}`;
   return {
     v: HUD.version,
     show: "1",
@@ -134,18 +135,18 @@ function values(p, s, now) {
     hpc: has(p, "wither") ? "w" : has(p, "poison") || has(p, "fatal_poison") ? "p" : "n",
     low: hp.frac <= LOW ? "1" : "0",
     abs: has(p, "absorption") ? "1" : "0",
-    hpx: hpx.length > 9 ? String(hp.now) : hpx,
+    hpx: hpx.length > WIDE.hpx ? `HP ${hp.now}` : hpx,
     en: enS,
     enb,
     ent: trail(s, "e", enS, now),
     enc: fruitOf(p) && drained(p) ? "d" : "n",
     enk,
-    enx: `${Math.floor(en)}/${max}`,
+    enx: `EN ${Math.floor(en)}/${max}`,
     fd,
     sat: Math.min(sa, fd),
     fdc: has(p, "hunger") ? "h" : "n",
-    fdx: String(fd),
-    lv: String(lv),
+    fdx: `${fd}/${HUD.food}`,
+    lv: `Lv.${lv}`,
     xp: ring,
     lvf: now - levelUpAt(p) < FLASH ? "1" : "0",
     ar: ar > 0 ? String(Math.min(99, ar)) : "",

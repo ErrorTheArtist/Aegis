@@ -676,7 +676,7 @@ function topicText(p, key) {
       "§7Mobs hurt you less as your level grows. Between players, the higher level hits harder and takes less.",
       "",
       setting("hud")
-        ? "§7The HUD shows your HP, energy and hunger bars, your level and your armour. If another pack replaces the HUD, hide it in My Stats or Settings and the vanilla bars come back."
+        ? "§7The HUD in the top left corner shows your level, HP, energy, hunger and armour. Its ship's wheel fills with your level XP. If another pack replaces the HUD, hide it in My Stats or Settings and the vanilla bars come back."
         : "§7The TruePiece HUD is switched off in this world, so you see the vanilla bars.",
       "",
     ];

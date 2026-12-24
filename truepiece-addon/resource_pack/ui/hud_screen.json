@@ -1,0 +1,195 @@
+{
+  "namespace": "hud",
+  "centered_gui_elements_at_bottom_middle": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "tp_vanilla@truepiece_hud.data": {}
+          },
+          {
+            "truepiece_hud_desktop@truepiece_hud.desktop": {}
+          }
+        ]
+      }
+    ]
+  },
+  "centered_gui_elements_at_bottom_middle_touch": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "tp_vanilla@truepiece_hud.data": {}
+          },
+          {
+            "truepiece_hud_touch@truepiece_hud.touch": {}
+          }
+        ]
+      }
+    ]
+  },
+  "not_centered_gui_elements": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "tp_vanilla@truepiece_hud.data": {}
+          },
+          {
+            "truepiece_hud_pocket@truepiece_hud.pocket": {}
+          }
+        ]
+      }
+    ]
+  },
+  "heart_renderer": {
+    "property_bag": {
+      "#tp_text": ""
+    },
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_name": "#show_survival_ui"
+          },
+          {
+            "binding_type": "view",
+            "source_control_name": "tp_vanilla",
+            "resolve_sibling_scope": true,
+            "source_property_name": "#preserved_text",
+            "target_property_name": "#tp_text"
+          },
+          {
+            "binding_type": "view",
+            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "hunger_renderer": {
+    "property_bag": {
+      "#tp_text": ""
+    },
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_name": "#show_survival_ui"
+          },
+          {
+            "binding_type": "view",
+            "source_control_name": "tp_vanilla",
+            "resolve_sibling_scope": true,
+            "source_property_name": "#preserved_text",
+            "target_property_name": "#tp_text"
+          },
+          {
+            "binding_type": "view",
+            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "armor_renderer": {
+    "property_bag": {
+      "#tp_text": ""
+    },
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_name": "#is_armor_visible"
+          },
+          {
+            "binding_type": "view",
+            "source_control_name": "tp_vanilla",
+            "resolve_sibling_scope": true,
+            "source_property_name": "#preserved_text",
+            "target_property_name": "#tp_text"
+          },
+          {
+            "binding_type": "view",
+            "source_property_name": "(#is_armor_visible and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '1') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "hud_title_text/title_frame/title": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_type": "view",
+            "source_property_name": "((#text - 'tphud') = #text)",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "hud_title_text/subtitle_frame/subtitle": {
+    "modifications": [
+      {
+        "array_name": "bindings",
+        "operation": "insert_back",
+        "value": [
+          {
+            "binding_name": "#hud_title_text_string",
+            "binding_type": "global"
+          },
+          {
+            "binding_type": "view",
+            "source_property_name": "((#hud_title_text_string - 'tphud') = #hud_title_text_string)",
+            "target_property_name": "#visible"
+          }
+        ]
+      }
+    ]
+  },
+  "hud_title_text/title_frame/title_background": {
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#hud_title_text_string - 'tphud') = #hud_title_text_string)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "hud_title_text/subtitle_frame/subtitle_background": {
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_type": "global"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#hud_title_text_string - 'tphud') = #hud_title_text_string)",
+        "target_property_name": "#visible"
+      }
+    ]
+  }
+}

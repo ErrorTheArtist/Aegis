@@ -386,13 +386,27 @@ def m_grades():
     return img
 
 
+def m_stats():
+    img, d = plaque()
+    rows = [((228, 40, 54), (255, 140, 146), 0.8), ((30, 150, 230), (150, 222, 255), 0.56), ((222, 128, 40), (252, 186, 110), 0.9)]
+    for i, (col, light, frac) in enumerate(rows):
+        y = 33 + i * 22
+        d.rounded_rectangle((28, y, 100, y + 16), 6, fill=rgba(EDGE))
+        d.rounded_rectangle((32, y + 4, 96, y + 12), 3, fill=rgba((12, 22, 36)))
+        w = int(64 * frac)
+        d.rounded_rectangle((32, y + 4, 32 + w, y + 12), 3, fill=rgba(col))
+        d.line((34, y + 5, 30 + w, y + 5), fill=rgba(light), width=2)
+    star(d, 96, 92, 13, fill=GOLD, shade=GOLDD)
+    return img
+
+
 MENU = {
     "profile": m_profile, "players": m_players, "skills": m_skills, "dex": m_dex, "hotbar": m_hotbar,
     "records": m_records, "guide": m_guide, "settings": m_settings, "admin": m_admin, "back": m_back,
     "close": m_close, "give": m_fruit_mark("give"), "take": m_fruit_mark("take"), "grant": m_fruit_mark("grant"),
     "mastery": m_mastery, "hourglass": m_hourglass, "film": m_film, "on": m_switch(True), "off": m_switch(False),
     "sea": m_sea, "pvp": m_pvp, "forms": m_forms, "commands": m_commands, "logbook": m_logbook, "fruits": m_fruit_book,
-    "swords": m_swords, "grades": m_grades,
+    "swords": m_swords, "grades": m_grades, "stats": m_stats,
 }
 
 

@@ -1,0 +1,3041 @@
+{
+  "namespace": "truepiece_hud",
+  "data": {
+    "type": "panel",
+    "size": [
+      0,
+      0
+    ],
+    "property_bag": {
+      "#preserved_text": ""
+    },
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_title_text_string",
+        "binding_name_override": "#preserved_text",
+        "binding_condition": "visibility_changed"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - 'tphud') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "pulse_in": {
+    "anim_type": "alpha",
+    "easing": "in_sine",
+    "duration": 0.45,
+    "from": 0.3,
+    "to": 1.0,
+    "next": "@truepiece_hud.pulse_out"
+  },
+  "pulse_out": {
+    "anim_type": "alpha",
+    "easing": "out_sine",
+    "duration": 0.45,
+    "from": 1.0,
+    "to": 0.3,
+    "next": "@truepiece_hud.pulse_in"
+  },
+  "desktop": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 2,
+    "controls": [
+      {
+        "tp_data@truepiece_hud.data": {}
+      },
+      {
+        "hp_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -1,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/hp_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_trail": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ],
+          "alpha": 0.75,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.9s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.27,
+            0.31
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_p": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.52,
+            0.86,
+            0.26
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'p'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_w": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.38,
+            0.46
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'w'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_absorb": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -1,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/absorb",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_low": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -1,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 7,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/low",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -31
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.14s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "en_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -1,
+            -41
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/en_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_trail": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.82,
+            0.95,
+            1.0
+          ],
+          "alpha": 0.7,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.27s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_y": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.9,
+            0.98,
+            1.0
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_x": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.3,
+            0.3
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'x'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.3,
+            0.78,
+            1.0
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_d": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.5,
+            0.66
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'd'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -41
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.31s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "fd_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            91,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/fd_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            92,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            1.0,
+            0.62,
+            0.24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_h": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            92,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            0.62,
+            0.72,
+            0.22
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'h'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_sat": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            92,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/sat/00",
+          "color": [
+            1.0,
+            0.86,
+            0.32
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/sat/' + ('%.2s' * (#preserved_text - ('%.42s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            92,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss_food",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            92,
+            -31
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.45s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "lv_badge": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -26,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_ring": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -26,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ring/00",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/ring/' + ('%.2s' * (#preserved_text - ('%.50s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "lv_flash": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -26,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_flash",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.52s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -26,
+            -36
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.89,
+            0.55
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.3s' * (#preserved_text - ('%.47s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "ar_badge": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            183,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ar_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "ar_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            183,
+            -36
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "touch": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 2,
+    "controls": [
+      {
+        "tp_data@truepiece_hud.data": {}
+      },
+      {
+        "hp_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/hp_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_trail": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ],
+          "alpha": 0.75,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.9s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.27,
+            0.31
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_p": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.52,
+            0.86,
+            0.26
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'p'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_w": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.38,
+            0.46
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'w'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_absorb": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/absorb",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_low": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 7,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/low",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -31
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.14s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "en_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            9,
+            -41
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/en_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_trail": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.82,
+            0.95,
+            1.0
+          ],
+          "alpha": 0.7,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.27s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_y": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.9,
+            0.98,
+            1.0
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_x": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.3,
+            0.3
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'x'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.3,
+            0.78,
+            1.0
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_d": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.5,
+            0.66
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'd'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -42
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            19,
+            -41
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.31s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "fd_frame": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            101,
+            -31
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/fd_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_n": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            102,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            1.0,
+            0.62,
+            0.24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_h": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            102,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            0.62,
+            0.72,
+            0.22
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'h'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_sat": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            102,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/sat/00",
+          "color": [
+            1.0,
+            0.86,
+            0.32
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/sat/' + ('%.2s' * (#preserved_text - ('%.42s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_gloss": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            102,
+            -32
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss_food",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            102,
+            -31
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.45s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "lv_badge": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -16,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_ring": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -16,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ring/00",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/ring/' + ('%.2s' * (#preserved_text - ('%.50s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "lv_flash": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -16,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_flash",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.52s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            -16,
+            -36
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.89,
+            0.55
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.3s' * (#preserved_text - ('%.47s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "ar_badge": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            193,
+            -31
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ar_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "ar_text": {
+          "anchor_from": "bottom_left",
+          "anchor_to": "bottom_left",
+          "offset": [
+            193,
+            -36
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "pocket": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 2,
+    "controls": [
+      {
+        "tp_data@truepiece_hud.data": {}
+      },
+      {
+        "hp_frame": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            27,
+            2
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/hp_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_trail": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ],
+          "alpha": 0.75,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.9s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_n": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.27,
+            0.31
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_p": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.52,
+            0.86,
+            0.26
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'p'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_fill_w": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.38,
+            0.46
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'w'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.7s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "hp_gloss": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_absorb": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            27,
+            2
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/absorb",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_low": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            27,
+            2
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 7,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/low",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "hp_text": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            3
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.14s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "en_frame": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            27,
+            12
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/en_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_trail": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.82,
+            0.95,
+            1.0
+          ],
+          "alpha": 0.7,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.27s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_y": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.9,
+            0.98,
+            1.0
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_cost_x": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            1.0,
+            0.3,
+            0.3
+          ],
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'x'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.23s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_n": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.3,
+            0.78,
+            1.0
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_fill_d": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/bar/00",
+          "color": [
+            0.42,
+            0.5,
+            0.66
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.29s' * #preserved_text))) = 'd'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/bar/' + ('%.2s' * (#preserved_text - ('%.25s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "en_gloss": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "en_text": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            37,
+            13
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.9s' * (#preserved_text - ('%.31s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "fd_frame": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -2,
+            2
+          ],
+          "size": [
+            90,
+            9
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/fd_frame",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_n": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -12,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            1.0,
+            0.62,
+            0.24
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_fill_h": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -12,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/food/00",
+          "color": [
+            0.62,
+            0.72,
+            0.22
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.44s' * #preserved_text))) = 'h'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/food/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_sat": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -12,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/sat/00",
+          "color": [
+            1.0,
+            0.86,
+            0.32
+          ],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/sat/' + ('%.2s' * (#preserved_text - ('%.42s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "fd_gloss": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -12,
+            3
+          ],
+          "size": [
+            79,
+            7
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/gloss_food",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "fd_text": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -12,
+            3
+          ],
+          "size": [
+            79,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.45s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "lv_badge": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            2,
+            2
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_ring": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            2,
+            2
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ring/00",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/hud/ring/' + ('%.2s' * (#preserved_text - ('%.50s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "lv_flash": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            2,
+            2
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 3,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/lv_flash",
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.52s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "lv_text": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            2,
+            8
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.89,
+            0.55
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.3s' * (#preserved_text - ('%.47s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "ar_badge": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -94,
+            2
+          ],
+          "size": [
+            23,
+            19
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/hud/ar_badge",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "ar_text": {
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -94,
+            8
+          ],
+          "size": [
+            23,
+            8
+          ],
+          "layer": 8,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) = '~~')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.2s' * (#preserved_text - ('%.53s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

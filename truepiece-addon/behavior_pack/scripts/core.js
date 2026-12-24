@@ -113,6 +113,10 @@ const settings = {
   fruit_pvp: { label: "Fruit moves can hurt players", def: true },
   cutscenes: { label: "Play the Gear Fifth awakening cutscene", def: true },
   logbook: { label: "Give every player a Logbook", def: true },
+  hud: { label: "Show the TruePiece HUD (HP, energy and hunger bars)", def: true },
+  energy_cost: { label: "Skill energy cost (0 = skills are free)", def: 1, min: 0, max: 2, step: 0.25 },
+  energy_regen: { label: "Energy regeneration speed", def: 1, min: 0.5, max: 3, step: 0.25 },
+  level_xp: { label: "Level XP multiplier (0 = levels never change)", def: 1, min: 0, max: 10, step: 0.5 },
 };
 
 export const SETTINGS = settings;

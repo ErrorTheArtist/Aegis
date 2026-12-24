@@ -11,6 +11,8 @@ system and five fruits:
 - the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha);
 - the **Pika Pika no Mi** (Light-Light Fruit).
 
+Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD.
+
 More fruits will follow on the same system.
 
 ## Requirements
@@ -50,6 +52,50 @@ More fruits will follow on the same system.
   Buddha 25% and Great Buddha 60%, Pika's Pure Light 60%.
 - New skills unlock as your mastery grows. The Logbook shows your mastery, your form and every skill's state.
 
+## Level, HP and energy
+
+Every player has a **level** from 1 to 100, with or without a Devil Fruit. It is separate from your fruit's mastery.
+
+- **HP and energy** grow with your level: **100** at level 1, about 10 more each level, **1100** at level 100.
+- **Level XP** comes from fighting. Hitting a mob gives 1 to 5 XP (3 for a player), up to 18 XP a second. Defeating
+  one gives 3 + a quarter of its max health, up to 50 (30 for a player). Level L needs 15 + 5 × L XP to reach L + 1.
+  Levelling up fills your HP and energy.
+- **Your HP** is your health on TruePiece's scale: at level 100 a full health bar is 1100 HP. Health Boost and other
+  extra hearts still count.
+- **Mobs hurt you less as your level grows.** A mob's blow deals 1 ÷ √(your max HP ÷ 100) of its damage: all of it at
+  level 1, about 30% at level 100. Falls, fire, drowning and other harm from the world hurt everyone alike.
+- **Between players**, the higher level hits harder and takes less: a blow is multiplied by √(the attacker's max HP ÷
+  the defender's). Two players of the same level fight as before.
+
+### Energy
+
+- Every skill costs **energy**. The skill tables below list each one's cost; the Skill Book shows it too.
+- A skill's cost is 10 + 3 × its recharge in seconds + 0.4 × the mastery it needs, rounded to 5, at most 150. A
+  transformation costs 80 + the mastery it needs, and changing back is free. A cost bigger than your whole bar is
+  paid by a full bar.
+- **Flying as light** pays its cost when you become the orb, then 4 + 3% of your max energy every second. You land
+  when it runs out.
+- Energy comes back by itself: 2 + 1.5% of your max every second while you fight, twice that once you haven't hit,
+  been hit or used a skill for 5 seconds. It fills up when you respawn. The sea stops it for fruit users.
+
+### The HUD
+
+TruePiece draws its own bars in place of the vanilla hearts, hunger and armour, above the hotbar:
+
+- **HP**, red with a heart: your HP as a number, and a pale trail that shows what the last blow took. The bar turns
+  green when you're poisoned and grey when you wither, gets a gold rim with Absorption, and pulses red below a
+  quarter.
+- **Energy**, blue with a bolt: your energy as a number, with a pale trail. Hold a skill and the bar shows what it
+  would leave you; it flashes red when you can't pay. It turns grey while the sea drains you.
+- **Hunger**, orange with a drumstick: your hunger as a number, with a yellow line for saturation. It turns sickly
+  green with the Hunger effect.
+- **Level**, a gold badge with a ring that fills with your level XP and flashes when you level up.
+- **Armour**, a shield with your armour points, shown when you wear armour.
+
+It fits the desktop, touch and pocket layouts. It hides in creative and spectator, and while the Gear Fifth awakening
+plays. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
+for the whole world.
+
 ## Uo Uo no Mi, Model: Seiryu
 
 A Mythical Zoan fruit: breathe fire, call down thunder and the wind, and become a dragon of the skies.
@@ -58,15 +104,15 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Base skills
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Bolo Breath | 1 | 6 s | A torrent of dragon fire up to 8 blocks ahead: 3 bursts of 5 damage that set foes on fire. Walls block it. |
-| Kaifu | 1 | 5 s | Three crescent wind blades fly 26 blocks and cut every foe in their path once (7 damage each). |
-| Flame Clouds | 10 | 14 s | For 8 seconds, jump in mid-air to step on burning clouds (6 steps). You never take fall damage from it. |
-| Thunder Bagua | 20 | 9 s | Dash forward and smash the ground with a thunderclap (12 damage around the impact). |
-| Tatsumaki | 30 | 16 s | A tornado rises where you look, up to 22 blocks away. It pulls foes in and lifts them for 5 seconds (3 damage every half second), then flings them away (6 damage). |
-| Hybrid Form | 40 | 3 s after leaving | Turn into the hybrid form, or back. |
-| Dragon Form | 60 | 20 s after leaving | Turn into the Azure Dragon and fly, or change back. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Bolo Breath | 1 | 6 s | 30 | A torrent of dragon fire up to 8 blocks ahead: 3 bursts of 5 damage that set foes on fire. Walls block it. |
+| Kaifu | 1 | 5 s | 25 | Three crescent wind blades fly 26 blocks and cut every foe in their path once (7 damage each). |
+| Flame Clouds | 10 | 14 s | 55 | For 8 seconds, jump in mid-air to step on burning clouds (6 steps). You never take fall damage from it. |
+| Thunder Bagua | 20 | 9 s | 45 | Dash forward and smash the ground with a thunderclap (12 damage around the impact). |
+| Tatsumaki | 30 | 16 s | 70 | A tornado rises where you look, up to 22 blocks away. It pulls foes in and lifts them for 5 seconds (3 damage every half second), then flings them away (6 damage). |
+| Hybrid Form | 40 | 3 s after leaving | 120 | Turn into the hybrid form, or back. |
+| Dragon Form | 60 | 20 s after leaving | 140 | Turn into the Azure Dragon and fly, or change back. |
 
 ### Hybrid Form
 
@@ -80,11 +126,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You need free inventory slots for your armour first.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Ragnaraku | 40 | 8 s | Leap high and crash down in a shockwave (14 damage within 6 blocks). No fall damage. |
-| Kamaitachi | 45 | 7 s | A wide fan of seven wind scythes (6 damage each, 24 blocks). |
-| Dragon Tail | 50 | 6 s | Sweep your tail all around you (9 damage within 4.6 blocks) and knock everything away. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Ragnaraku | 40 | 8 s | 50 | Leap high and crash down in a shockwave (14 damage within 6 blocks). No fall damage. |
+| Kamaitachi | 45 | 7 s | 50 | A wide fan of seven wind scythes (6 damage each, 24 blocks). |
+| Dragon Tail | 50 | 6 s | 50 | Sweep your tail all around you (9 damage within 4.6 blocks) and knock everything away. |
 
 ### Dragon Form
 
@@ -106,11 +152,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   view.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Bolo Breath: Full Power | 60 | 10 s | A burning beam of dragon fire up to 48 blocks long for 2 seconds (10 damage every half second). |
-| Kamaitachi Rajin | 70 | 9 s | Five giant wind scythes charged with thunder (14 damage each, 40 blocks). |
-| Dragon Twister | 80 | 18 s | A storm with an 11-block reach follows you for 6 seconds and swallows everything below you (5 damage every half second), then flings it away (10 damage). |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Bolo Breath: Full Power | 60 | 10 s | 65 | A burning beam of dragon fire up to 48 blocks long for 2 seconds (10 damage every half second). |
+| Kamaitachi Rajin | 70 | 9 s | 65 | Five giant wind scythes charged with thunder (14 damage each, 40 blocks). |
+| Dragon Twister | 80 | 18 s | 95 | A storm with an 11-block reach follows you for 6 seconds and swallows everything below you (5 damage every half second), then flings it away (10 damage). |
 
 ## Hito Hito no Mi, Model: Human
 
@@ -121,17 +167,17 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Base skills
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Kokutei Cross | 1 | 5 s | Cross your hooves and strike in an X: 8 damage to every foe up to 3.8 blocks in front of you, knocked back. |
-| Guard Point | 1 | 14 s | Puff up into a huge ball of fur for 5 seconds. You take 80% less damage but move slowly, and anyone who hits you from close by bounces off (3 damage). |
-| Jumping Point | 10 | 10 s | Spring high into the air and stomp down where you land (6 damage within 3.5 blocks). No fall damage. |
-| Horn Point | 20 | 9 s | Charge about 10 blocks forward, antlers first. Every foe you hit takes 10 damage and is tossed into the air. |
-| Brain Point: Scope | 30 | 18 s | Mark the foes you look at, up to 24 blocks away, for 10 seconds. Your skills deal them 40% more damage. With no foe in sight nothing happens and there's no cooldown. |
-| Heavy Point | 40 | 3 s after leaving | Turn into Heavy Point, or back. |
-| Rumble Ball | 50 | 90 s | For 40 seconds your skills recharge twice as fast and hit 15% harder, and you gain Speed I. It carries into your forms and ends if you die. Monster Point needs one. |
-| Walk Point | 60 | 20 s after leaving | Turn into a reindeer, or back. |
-| Monster Point | 85 | 60 s after leaving | With a Rumble Ball in your system, turn into the giant Monster Point, or back. It uses up the Rumble Ball. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Kokutei Cross | 1 | 5 s | 25 | Cross your hooves and strike in an X: 8 damage to every foe up to 3.8 blocks in front of you, knocked back. |
+| Guard Point | 1 | 14 s | 50 | Puff up into a huge ball of fur for 5 seconds. You take 80% less damage but move slowly, and anyone who hits you from close by bounces off (3 damage). |
+| Jumping Point | 10 | 10 s | 45 | Spring high into the air and stomp down where you land (6 damage within 3.5 blocks). No fall damage. |
+| Horn Point | 20 | 9 s | 45 | Charge about 10 blocks forward, antlers first. Every foe you hit takes 10 damage and is tossed into the air. |
+| Brain Point: Scope | 30 | 18 s | 75 | Mark the foes you look at, up to 24 blocks away, for 10 seconds. Your skills deal them 40% more damage. With no foe in sight nothing happens and there's no cooldown. |
+| Heavy Point | 40 | 3 s after leaving | 120 | Turn into Heavy Point, or back. |
+| Rumble Ball | 50 | 90 s | 150 | For 40 seconds your skills recharge twice as fast and hit 15% harder, and you gain Speed I. It carries into your forms and ends if you die. Monster Point needs one. |
+| Walk Point | 60 | 20 s after leaving | 140 | Turn into a reindeer, or back. |
+| Monster Point | 85 | 60 s after leaving | 165 | With a Rumble Ball in your system, turn into the giant Monster Point, or back. It uses up the Rumble Ball. |
 
 ### Heavy Point
 
@@ -145,11 +191,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - Changing form ends Guard Point.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Heavy Gong | 40 | 7 s | A crushing hoof punch that rings like a bell: 15 damage to foes up to 4.4 blocks in front, sent flying. |
-| Kokutei Roseo | 45 | 9 s | Lunge forward and strike every foe you reach twice (10 damage each, half a second apart), leaving blossom-shaped hoof marks that slow them. |
-| Kokutei Palme | 50 | 8 s | A palm strike that blasts the air ahead: 9 damage to everything up to 6.5 blocks in front, pushed far away. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Heavy Gong | 40 | 7 s | 45 | A crushing hoof punch that rings like a bell: 15 damage to foes up to 4.4 blocks in front, sent flying. |
+| Kokutei Roseo | 45 | 9 s | 55 | Lunge forward and strike every foe you reach twice (10 damage each, half a second apart), leaving blossom-shaped hoof marks that slow them. |
+| Kokutei Palme | 50 | 8 s | 55 | A palm strike that blasts the air ahead: 9 damage to everything up to 6.5 blocks in front, pushed far away. |
 
 ### Walk Point
 
@@ -162,11 +208,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - Your armour waits in your inventory and goes back on when you change back.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Stampede | 60 | 8 s | Charge at great speed for 2 seconds, trampling every foe in your way (8 damage, at most twice a second each) and tossing them aside. |
-| Hoof Quake | 70 | 10 s | Rear up and stamp down: 12 damage to everything within 7 blocks, thrown outward. |
-| Antler Toss | 80 | 12 s | Hook the nearest foe in front of you on your antlers (14 damage) and fling it back over you. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Stampede | 60 | 8 s | 60 | Charge at great speed for 2 seconds, trampling every foe in your way (8 damage, at most twice a second each) and tossing them aside. |
+| Hoof Quake | 70 | 10 s | 70 | Rear up and stamp down: 12 damage to everything within 7 blocks, thrown outward. |
+| Antler Toss | 80 | 12 s | 80 | Hook the nearest foe in front of you on your antlers (14 damage) and fling it back over you. |
 
 ### Monster Point
 
@@ -190,11 +236,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   giant fills the screen.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Monster Smash | 85 | 9 s | Raise both fists and slam the ground about 3 blocks ahead: 12 damage to everything within 5.5 blocks of the impact, launched into the air. |
-| Monster Roar | 90 | 14 s | A roar that hits every foe within 10 blocks for 6 damage, throws them back and leaves them with Weakness and Slowness II for 6 seconds. |
-| Rampage | 95 | 12 s | Swing both arms wildly for 3 seconds: six swipes, left and right in turn, each dealing 5 damage to everything up to 6.5 blocks in front and swatting it aside. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Monster Smash | 85 | 9 s | 70 | Raise both fists and slam the ground about 3 blocks ahead: 12 damage to everything within 5.5 blocks of the impact, launched into the air. |
+| Monster Roar | 90 | 14 s | 90 | A roar that hits every foe within 10 blocks for 6 damage, throws them back and leaves them with Weakness and Slowness II for 6 seconds. |
+| Rampage | 95 | 12 s | 85 | Swing both arms wildly for 3 seconds: six swipes, left and right in turn, each dealing 5 damage to everything up to 6.5 blocks in front and swatting it aside. |
 
 ## Hito Hito no Mi, Model: Nika
 
@@ -210,16 +256,16 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Base skills
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Gomu Gomu no Pistol | 1 | 4 s | Stretch your arm up to 14 blocks into a punch. The first foe it reaches takes 7 damage and is knocked back. Walls stop it. |
-| Gomu Gomu no Gatling | 1 | 12 s | For 3 seconds, both arms pump out a storm of punches up to 6 blocks (less if a foe or wall is closer): everything they reach takes 3 damage a blow, twice a second. |
-| Gomu Gomu no Rocket | 10 | 8 s | Grab a block up to 24 blocks away with both hands and slingshot yourself at it, ramming foes on the way (6 damage). With nothing to grab, nothing happens and there's no cooldown. |
-| Gomu Gomu no Bazooka | 20 | 10 s | Shoot both palms forward: 12 damage to everything up to 7 blocks in front of you, blasted far away. |
-| Gear Second | 30 | 90 s | Pump your blood for 40 seconds: Speed II, your skills hit 25% harder and your other skills recharge 20% faster. Steam pours off you. Gear Fourth and Gear Fifth end it. |
-| Gear Third: Elephant Gun | 40 | 14 s | Blow your arm up to a giant size, raise it and slam it down about 4.5 blocks ahead: 16 damage to everything within 4 blocks of the impact. |
-| Gear Fourth: Boundman | 50 | 30 s after leaving | Turn into Boundman, or deflate. |
-| Gear Fifth | 75 | 60 s after leaving | Awaken Gear Fifth, or go back. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Gomu Gomu no Pistol | 1 | 4 s | 20 | Stretch your arm up to 14 blocks into a punch. The first foe it reaches takes 7 damage and is knocked back. Walls stop it. |
+| Gomu Gomu no Gatling | 1 | 12 s | 45 | For 3 seconds, both arms pump out a storm of punches up to 6 blocks (less if a foe or wall is closer): everything they reach takes 3 damage a blow, twice a second. |
+| Gomu Gomu no Rocket | 10 | 8 s | 40 | Grab a block up to 24 blocks away with both hands and slingshot yourself at it, ramming foes on the way (6 damage). With nothing to grab, nothing happens and there's no cooldown. |
+| Gomu Gomu no Bazooka | 20 | 10 s | 50 | Shoot both palms forward: 12 damage to everything up to 7 blocks in front of you, blasted far away. |
+| Gear Second | 30 | 90 s | 150 | Pump your blood for 40 seconds: Speed II, your skills hit 25% harder and your other skills recharge 20% faster. Steam pours off you. Gear Fourth and Gear Fifth end it. |
+| Gear Third: Elephant Gun | 40 | 14 s | 70 | Blow your arm up to a giant size, raise it and slam it down about 4.5 blocks ahead: 16 damage to everything within 4 blocks of the impact. |
+| Gear Fourth: Boundman | 50 | 30 s after leaving | 130 | Turn into Boundman, or deflate. |
+| Gear Fifth | 75 | 60 s after leaving | 155 | Awaken Gear Fifth, or go back. |
 
 Both Gears work the same way:
 
@@ -239,11 +285,11 @@ Both Gears work the same way:
 - You gain Jump Boost III, Resistance II and Strength II.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Kong Gun | 50 | 6 s | Pull your fist into your arm and blast it out up to 12 blocks: the first foe it reaches takes 18 damage and is sent flying. |
-| Culverin | 55 | 9 s | Lock on to the nearest foe in front of you, up to 22 blocks away: you turn to face it and your fist chases it for 14 damage. With no foe in sight nothing happens and there's no cooldown. |
-| Leo Bazooka | 60 | 10 s | A twin palm strike of hardened haki: 20 damage to everything up to 8 blocks in front of you, blasted far away. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Kong Gun | 50 | 6 s | 50 | Pull your fist into your arm and blast it out up to 12 blocks: the first foe it reaches takes 18 damage and is sent flying. |
+| Culverin | 55 | 9 s | 60 | Lock on to the nearest foe in front of you, up to 22 blocks away: you turn to face it and your fist chases it for 14 damage. With no foe in sight nothing happens and there's no cooldown. |
+| Leo Bazooka | 60 | 10 s | 65 | A twin palm strike of hardened haki: 20 damage to everything up to 8 blocks in front of you, blasted far away. |
 
 ### Gear Fifth
 
@@ -253,11 +299,11 @@ Both Gears work the same way:
 - You gain Speed II, Jump Boost II, Resistance II and Strength II.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Bajrang Gun | 75 | 12 s | Your arm grows colossal over your head, then you drive it 18 blocks forward: 26 damage to everything within about 3 blocks of its path. |
-| Thunder Grab | 80 | 10 s | Stretch your arm 7 blocks into the sky, catch a bolt of lightning and hurl it at what you aim at, up to 26 blocks away. It strikes the first foe or wall in your line of sight: 22 lightning damage to everything within 4 blocks. |
-| Rubber World | 85 | 14 s | Slap the ground and turn it to rubber: foes within 10 blocks bounce three times, taking 6 damage each bounce. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Bajrang Gun | 75 | 12 s | 75 | Your arm grows colossal over your head, then you drive it 18 blocks forward: 26 damage to everything within about 3 blocks of its path. |
+| Thunder Grab | 80 | 10 s | 70 | Stretch your arm 7 blocks into the sky, catch a bolt of lightning and hurl it at what you aim at, up to 26 blocks away. It strikes the first foe or wall in your line of sight: 22 lightning damage to everything within 4 blocks. |
+| Rubber World | 85 | 14 s | 85 | Slap the ground and turn it to rubber: foes within 10 blocks bounce three times, taking 6 damage each bounce. |
 
 ### The Gear Fifth awakening
 
@@ -284,15 +330,15 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Base skills
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Shockwave Palm | 1 | 5 s | Thrust a palm forward and blast a shockwave: 8 damage to every foe up to 7 blocks in front of you, hurled back. |
-| Temple Clap | 1 | 10 s | Clap your hands and ring out a shockwave: 6 damage to everything within 6 blocks, pushed outward. |
-| Heaven's Descent | 10 | 11 s | Leap into the air and come down hard: landing sends out a golden shockwave, 10 damage within 7 blocks. No fall damage. |
-| Rolling Shockwave | 20 | 13 s | Send a shockwave rolling about 18 blocks along the ground. It follows slopes, stops at walls and cliffs, and throws every foe it passes into the air (8 damage). |
-| Lotus Meditation | 30 | 35 s | Sit on a golden lotus for 4 seconds: Regeneration II and Resistance II, and foes within 4 blocks are pushed away. Moving or casting another skill stands you up. It needs solid ground. |
-| Golden Buddha | 40 | 5 s after leaving | Turn into the Golden Buddha, or back. |
-| Great Buddha | 70 | 60 s after leaving | Grow into the Great Buddha, or shrink back. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Shockwave Palm | 1 | 5 s | 25 | Thrust a palm forward and blast a shockwave: 8 damage to every foe up to 7 blocks in front of you, hurled back. |
+| Temple Clap | 1 | 10 s | 40 | Clap your hands and ring out a shockwave: 6 damage to everything within 6 blocks, pushed outward. |
+| Heaven's Descent | 10 | 11 s | 45 | Leap into the air and come down hard: landing sends out a golden shockwave, 10 damage within 7 blocks. No fall damage. |
+| Rolling Shockwave | 20 | 13 s | 55 | Send a shockwave rolling about 18 blocks along the ground. It follows slopes, stops at walls and cliffs, and throws every foe it passes into the air (8 damage). |
+| Lotus Meditation | 30 | 35 s | 125 | Sit on a golden lotus for 4 seconds: Regeneration II and Resistance II, and foes within 4 blocks are pushed away. Moving or casting another skill stands you up. It needs solid ground. |
+| Golden Buddha | 40 | 5 s after leaving | 120 | Turn into the Golden Buddha, or back. |
+| Great Buddha | 70 | 60 s after leaving | 150 | Grow into the Great Buddha, or shrink back. |
 
 ### Golden Buddha
 
@@ -306,11 +352,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You need free inventory slots for your armour first.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Buddha Palm | 40 | 6 s | A two-handed palm strike: 13 damage to everything up to 10 blocks in front, blasted far away. Half a second later it echoes in a ring on the ground 7 blocks ahead (6 damage within 3.5 blocks). |
-| Thousand Palms | 45 | 10 s | Strike four times in two seconds, each palm a small shockwave: 5 damage a blow to everything up to 5.5 blocks in front. |
-| Lion's Roar | 50 | 14 s | A roar that blasts everything up to 12 blocks in front of you for 9 damage and leaves it with Slowness II and Weakness for 4 seconds. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Buddha Palm | 40 | 6 s | 45 | A two-handed palm strike: 13 damage to everything up to 10 blocks in front, blasted far away. Half a second later it echoes in a ring on the ground 7 blocks ahead (6 damage within 3.5 blocks). |
+| Thousand Palms | 45 | 10 s | 60 | Strike four times in two seconds, each palm a small shockwave: 5 damage a blow to everything up to 5.5 blocks in front. |
+| Lion's Roar | 50 | 14 s | 70 | A roar that blasts everything up to 12 blocks in front of you for 9 damage and leaves it with Slowness II and Weakness for 4 seconds. |
 
 ### Great Buddha
 
@@ -330,11 +376,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   is hidden there so it doesn't block your sight. In third person the giant fills the screen.
 - In this form, three skills replace your first three:
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Great Palm | 70 | 8 s | Thrust a giant palm: 18 damage to everything up to 16 blocks ahead, sent flying. |
-| Heavenly Clap | 75 | 12 s | A thunderous clap: 14 damage to every foe within 14 blocks, launched into the air. |
-| Great Seal | 80 | 14 s | Press the earth about 4 blocks ahead and send three rings rolling out, half a second apart, to 4, 10 and 16 blocks. Each foe they reach takes 12 damage once. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Great Palm | 70 | 8 s | 60 | Thrust a giant palm: 18 damage to everything up to 16 blocks ahead, sent flying. |
+| Heavenly Clap | 75 | 12 s | 75 | A thunderous clap: 14 damage to every foe within 14 blocks, launched into the air. |
+| Great Seal | 80 | 14 s | 85 | Press the earth about 4 blocks ahead and send three rings rolling out, half a second apart, to 4, 10 and 16 blocks. Each foe they reach takes 12 damage once. |
 
 ## Pika Pika no Mi
 
@@ -350,14 +396,14 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Base skills
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Pika Beam | 1 | 5 s | Point a finger and fire a laser up to 40 blocks: 12 damage to the first foe in line, and a burst where it lands (6 damage within 2.6 blocks, and a moment of fire). |
-| Light Kick | 1 | 6 s | Flash in a streak of light to the foe you look at, up to 16 blocks away (or 10 blocks ahead), and kick it: 14 damage, sent flying. |
-| Yata no Kagami | 5 | 3 s | Hold it to turn into an orb of yellow light and fly where you look, as long as you hold. Let go and you land softly. Blows and arrows pass straight through the orb. The recharge starts when you land. |
-| Yasakani no Magatama | 10 | 14 s | For two seconds both hands fire a storm of pearls of light up to 28 blocks. Each pearl bursts on what it hits: 5 damage, and a foe can be hit twice a second. |
-| Blinding Flash | 20 | 16 s | A burst of light: 4 damage to every foe within 12 blocks that can see you, with Blindness for 5 seconds and Slowness II for 3. Walls shield them. |
-| Pure Light | 50 | 30 s after leaving | Become a being of pure light, or return to flesh. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Pika Beam | 1 | 5 s | 25 | Point a finger and fire a laser up to 40 blocks: 12 damage to the first foe in line, and a burst where it lands (6 damage within 2.6 blocks, and a moment of fire). |
+| Light Kick | 1 | 6 s | 30 | Flash in a streak of light to the foe you look at, up to 16 blocks away (or 10 blocks ahead), and kick it: 14 damage, sent flying. |
+| Yata no Kagami | 5 | 3 s | 20, then per second | Hold it to turn into an orb of yellow light and fly where you look, as long as you hold. Let go and you land softly. Blows and arrows pass straight through the orb. The recharge starts when you land. |
+| Yasakani no Magatama | 10 | 14 s | 55 | For two seconds both hands fire a storm of pearls of light up to 28 blocks. Each pearl bursts on what it hits: 5 damage, and a foe can be hit twice a second. |
+| Blinding Flash | 20 | 16 s | 65 | A burst of light: 4 damage to every foe within 12 blocks that can see you, with Blindness for 5 seconds and Slowness II for 3. Walls shield them. |
+| Pure Light | 50 | 30 s after leaving | 130 | Become a being of pure light, or return to flesh. |
 
 ### Flying as light
 
@@ -368,6 +414,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You land softly: no fall damage while you fly or on the way down.
 - Your armour waits in your inventory while you fly (free inventory slots first) and goes back on when you land.
 - The sea, mounts and boats end the flight.
+- Flying uses [energy](#energy): the skill's cost when you become the orb, then a little every second. You land when
+  it runs out.
 
 ### Pure Light
 
@@ -385,11 +433,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - In this form, three skills replace three of yours: Ama no Murakumo takes Light Kick's slot, Speed of Light takes
   Yata no Kagami's and Amaterasu takes Blinding Flash's.
 
-| Skill | Mastery | Cooldown | What it does |
-|---|---|---|---|
-| Ama no Murakumo | 50 | 8 s | Cut three times with the sword of light in just over a second: 9, 10 and 15 damage to everything up to 5.5 blocks in front. The last cut sends a wave of light 10 blocks ahead (8 damage). |
-| Speed of Light | 55 | 2 s | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
-| Amaterasu | 60 | 18 s | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Ama no Murakumo | 50 | 8 s | 55 | Cut three times with the sword of light in just over a second: 9, 10 and 15 damage to everything up to 5.5 blocks in front. The last cut sends a wave of light 10 blocks ahead (8 damage). |
+| Speed of Light | 55 | 2 s | 40, then per second | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
+| Amaterasu | 60 | 18 s | 90 | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
 
 ## Swords
 
@@ -426,11 +474,11 @@ A white katana with a pale silver blade and a gold guard (sword id `wado_ichimon
 
 Damage values are for its grade.
 
-| Skill | Cooldown | What it does |
-|---|---|---|
-| Shishi Sonson | 10 s | Iai, Lion's Song: draw and dash up to 9 blocks in a single cut. A wall stops you short. A moment later every foe you passed takes 16 damage. |
-| Sanjūroku Pondo Hō | 8 s | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
-| Hiryū Kaen | 14 s | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
+| Skill | Cooldown | Energy | What it does |
+|---|---|---|---|
+| Shishi Sonson | 10 s | 40 | Iai, Lion's Song: draw and dash up to 9 blocks in a single cut. A wall stops you short. A moment later every foe you passed takes 16 damage. |
+| Sanjūroku Pondo Hō | 8 s | 35 | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
+| Hiryū Kaen | 14 s | 50 | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
 
 ## Heavy effects
 
@@ -459,19 +507,20 @@ Its pages:
 
 | Page | What's in it |
 |---|---|
-| Front page | Your fruit, mastery bar, form and power, how many skills are ready, your encyclopedia, and a tip |
+| Front page | Your level, HP and energy, your fruit, mastery bar, form and power, how many skills are ready, your encyclopedia, and a tip |
 | My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my skills back** |
-| Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Pick one to read it, see where you carry it, stop carrying it or change its slot |
+| Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Pick one to read it, see its recharge and energy cost and where you carry it, stop carrying it or change its slot |
 | Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
+| My Stats | Your level and level XP, HP, energy and how fast it comes back now, what the next level brings, how much of a mob's damage reaches you, and a switch for the HUD |
 | Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; pick a skill to read it, see where you carry it, stop carrying it or change its slot. **Change their slots** lays out the sword's three skills on your hotbar |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
-| Players Online | Everyone in the world, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How fruits, mastery, forms, swords and their grades, the sea and fighting players work, with this world's own settings, and the commands you can use |
-| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes |
+| Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
+| Guide | How fruits, levels and energy, mastery, forms, swords and their grades, the sea and fighting players work, with this world's own settings, and the commands you can use |
+| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes, show the TruePiece HUD |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
-A player's card shows their fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery
+A player's card shows their level, HP and energy, fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery
 and time played.
 
 ## 3D fruits on the ground
@@ -487,9 +536,9 @@ and time played.
 Admins are operators, or players with command permission level Game Directors or higher. They see an **Admin Panel**
 button in the Logbook (or use `/truepiece:admin`):
 
-- **Players:** everyone online with their fruit and mastery. A player's page shows their records and can give them a
-  Devil Fruit item, grant or swap a fruit's power (a swap asks first), set their mastery, make all their skills ready
-  again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
+- **Players:** everyone online with their fruit and mastery. A player's page shows their level, HP, energy and records
+  and can give them a Devil Fruit item, grant or swap a fruit's power (a swap asks first), set their level or mastery,
+  make all their skills ready again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
   **Manage this player** on the card.
 - **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
 - **Swords:** every sword, its grade and who carries it online. Give yourself one or give one to a player. A player's
@@ -507,8 +556,9 @@ Commands (none need cheats):
 | `/truepiece:givesword <players> <sword>` | admins | Gives the sword (dropped at their feet if their inventory is full) |
 | `/truepiece:setfruit <players> <fruit>` | admins | Gives the fruit's power directly, replacing any other |
 | `/truepiece:mastery <players> <1-100>` | admins | Sets the mastery of players who have a fruit |
+| `/truepiece:level <players> <1-100>` | admins | Sets players' level, which sets their max HP and energy, and fills both |
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
-| `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
+| `/truepiece:info <players>` | admins | Shows each player's level, fruit and mastery |
 
 Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`. Sword ids: `wado_ichimonji`.
 
@@ -529,12 +579,21 @@ Settings (Admin Panel → World settings, saved with the world):
 | Fruit moves can hurt players | on | The world's PvP rule must be on too |
 | Play the Gear Fifth awakening cutscene | on | Each player can also switch it off in their Logbook |
 | Give every player a Logbook | on | Off takes every Logbook away; `/truepiece:fruit` still opens it |
+| Show the TruePiece HUD (HP, energy and hunger bars) | on | Off brings back the vanilla bars for everyone. Each player can also hide it in their Logbook |
+| Skill energy cost (0 = skills are free) | 1 | 0 – 2 |
+| Energy regeneration speed | 1 | 0.5 – 3 |
+| Level XP multiplier (0 = levels never change) | 1 | 0 – 10 |
 
 ## Playing with other add-ons
 
 - TruePiece doesn't replace the player entity.
 - To show an empty hand in first person, it adds one condition to Minecraft's first-person render controller
   (`controller.render.player.first_person`). Another pack that replaces that same controller would undo it.
+- The HUD is added to Minecraft's HUD screen, and it hides the vanilla hearts, hunger and armour only while it shows.
+  A pack that rebuilds the HUD may hide TruePiece's bars or show both: hide the TruePiece HUD in the Logbook's
+  Settings (or for everyone in the world settings) and the vanilla bars come back.
+- The HUD gets its numbers from the script through the screen's title, which it never shows. Titles from other
+  add-ons still show, but a change to your bars can end one early.
 - Everything else uses its own `truepiece:` names.
 
 ## Coming later

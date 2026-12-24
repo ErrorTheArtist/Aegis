@@ -22,6 +22,7 @@ const SAFE_CAUSES = [EntityDamageCause.void, EntityDamageCause.override, EntityD
 const films = new Map();
 const lost = {};
 
+export const filmHooks = { start: [], end: [] };
 export const watching = (p) => films.has(p?.id);
 export const filmOf = (p) => films.get(p?.id);
 
@@ -189,6 +190,11 @@ export function release(p, track) {
       p.playAnimation("animation.truepiece.player.clear", { controller: c });
     } catch {}
   }
+  for (const h of filmHooks.end) {
+    try {
+      h(p);
+    } catch {}
+  }
 }
 
 function finish(st, why) {
@@ -239,6 +245,11 @@ export function playFilm(p, film, hooks = {}) {
   };
   films.set(p.id, st);
   pset(p, "film", film.name);
+  for (const h of filmHooks.start) {
+    try {
+      h(p);
+    } catch {}
+  }
   for (const c of LOCK) {
     try {
       p.inputPermissions.setPermissionCategory(c, false);

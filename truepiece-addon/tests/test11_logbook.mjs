@@ -75,7 +75,7 @@ choose(/^Players Online/, "Nami");
 await M.openHub(nami);
 const crew = lastForm("Nami", /^Players Online$/);
 check("the strongest player is listed first", /^Zoro\n/.test(crew.buttons[0].text), crew.buttons.map((b) => b.text));
-check("an unknown fruit stays a secret", crew.buttons.some((b) => /^Robin\n§8A Devil Fruit user/.test(b.text)) && crew.buttons.some((b) => /^Zoro\n§8Uo Uo: Seiryu · mastery 33/.test(b.text)));
+check("an unknown fruit stays a secret", crew.buttons.some((b) => /^Robin\n§8Level 1 · a Devil Fruit user/.test(b.text)) && crew.buttons.some((b) => /^Zoro\n§8Level 1 · Uo Uo: Seiryu · mastery 33/.test(b.text)));
 
 const luffy = mkPlayer("Luffy", at(40));
 F.grantFruit(luffy, "seiryu");

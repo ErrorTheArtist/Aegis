@@ -4,6 +4,7 @@ import { join, relative } from "node:path";
 
 await boot();
 const F = await import("./fruits.mjs");
+const S = await import("./stats.mjs");
 const { DROP_KINDS } = await import("./drop_kinds.mjs");
 
 const BP = join(ROOT, "behavior_pack");
@@ -194,8 +195,9 @@ for (const f of Object.values(F.FRUITS)) {
   for (const [id, m] of Object.entries(f.moves)) {
     const r = row(plain(m.name));
     const cd = m.toggle ? `| ${f.forms[m.toggle].exitCooldown} s after leaving |` : `| ${m.cd} s |`;
+    const cost = m.paid ? `| ${S.baseCost(m)}, then per second |` : `| ${S.baseCost(m)} |`;
     if (!r) docIssues.push(`${id}: no README row`);
-    else if (!r.includes(`| ${m.lv} |`) || !r.includes(cd)) docIssues.push(`${id}: README says ${r.slice(0, 60)}`);
+    else if (!r.includes(`| ${m.lv} |`) || !r.includes(`${cd.slice(0, -1)}${cost}`)) docIssues.push(`${id}: README says ${r.slice(0, 60)}`);
   }
 }
 const C = await import("./core.mjs");
@@ -217,7 +219,7 @@ for (const [sid, sw] of Object.entries(SW.SWORDS)) {
   if (!readme.some((l) => l === `### ${sw.name}`)) docIssues.push(`${sid}: no README section`);
   for (const id of sw.skills) {
     const r = row(plain(F.MOVES[id].name));
-    if (!r || !r.includes(`| ${F.MOVES[id].cd} s |`)) docIssues.push(`${id}: README sword skill row`);
+    if (!r || !r.includes(`| ${F.MOVES[id].cd} s | ${S.baseCost(F.MOVES[id])} |`)) docIssues.push(`${id}: README sword skill row`);
   }
 }
 check("the README matches the skills, swords, grades and settings", !docIssues.length, docIssues);

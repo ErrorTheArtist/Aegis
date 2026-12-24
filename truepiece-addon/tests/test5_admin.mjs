@@ -8,7 +8,7 @@ const M = await import("./menu.mjs");
 
 check("the fruit enum lists every fruit", JSON.stringify(reg.enums["truepiece:fruit"]) === JSON.stringify(Object.keys(F.FRUITS)));
 const names = Object.keys(reg.commands).sort();
-check("all commands are registered", JSON.stringify(names) === JSON.stringify(["truepiece:admin", "truepiece:fruit", "truepiece:givefruit", "truepiece:givesword", "truepiece:info", "truepiece:logbook", "truepiece:mastery", "truepiece:removefruit", "truepiece:setfruit"]), names);
+check("all commands are registered", JSON.stringify(names) === JSON.stringify(["truepiece:admin", "truepiece:fruit", "truepiece:givefruit", "truepiece:givesword", "truepiece:info", "truepiece:level", "truepiece:logbook", "truepiece:mastery", "truepiece:removefruit", "truepiece:setfruit"]), names);
 check("only the Logbook is open to everyone", Object.values(reg.commands).every(({ def }) => ["truepiece:fruit", "truepiece:logbook"].includes(def.name) === (def.permissionLevel === 0)));
 check("no command needs cheats", Object.values(reg.commands).every(({ def }) => def.cheatsRequired === false));
 
@@ -53,7 +53,7 @@ r = await command(reg, "truepiece:mastery", op, [other], 20);
 check("mastery skips players without a fruit", F.fruitOf(other) === "" && F.levelOf(other) === 1);
 
 r = await command(reg, "truepiece:info", op, [user, other]);
-check("/truepiece:info reports each player", r.status === 0 && /Usopp: .*Uo Uo no Mi.*mastery 55/.test(r.message) && /Sanji: no fruit/.test(r.message), r.message);
+check("/truepiece:info reports each player", r.status === 0 && /Usopp: .*Uo Uo no Mi.*mastery 55/.test(r.message) && /Sanji: level 1, no fruit/.test(r.message), r.message);
 
 r = await command(reg, "truepiece:removefruit", op, [user]);
 check("/truepiece:removefruit takes the power", r.status === 0 && F.fruitOf(user) === "" && !items(user).some((s) => /seiryu_bolo/.test(s)));

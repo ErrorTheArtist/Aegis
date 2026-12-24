@@ -10,6 +10,8 @@ import "./nika.js";
 import "./daibutsu.js";
 import "./pika.js";
 import "./swords.js";
+import "./stats.js";
+import "./hud.js";
 import "./admin.js";
 import "./menu.js";
 import "./commands.js";

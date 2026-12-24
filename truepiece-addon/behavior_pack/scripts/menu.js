@@ -26,6 +26,8 @@ import { LOGBOOK, dexOf, records, see, tidyLogbook } from "./records.js";
 import { GRADES, GRADE_ORDER, SWORDS, carried, carries, giveSword, gradeText } from "./swords.js";
 import { ICON, PAGES, Page, bar, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
 import { adminHub, playerPage } from "./admin.js";
+import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
+import { hudOn, refreshHud } from "./hud.js";
 
 export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
 
@@ -70,6 +72,26 @@ function masteryLine(p) {
   const need = xpNeeded(lv);
   const xp = xpOf(p);
   return `§7Mastery §b${lv}§7/${MAX_LEVEL}  ${bar(xp / need)} §7${Math.floor(xp)}/${need}`;
+}
+
+function levelLine(p) {
+  const lv = plvOf(p);
+  if (lv >= MAX_PLV) return `§7Level §6${lv}§7/${MAX_PLV}  §6MAX`;
+  const need = pxpNeeded(lv);
+  const xp = pxpOf(p);
+  return `§7Level §6${lv}§7/${MAX_PLV}  ${bar(xp / need)} §7${Math.floor(xp)}/${need}`;
+}
+
+function vitalsLine(p) {
+  const hp = hpOf(p);
+  return `§7HP §c${hp.now}§7/${hp.max} §7· Energy §b${Math.floor(energyOf(p))}§7/${maxEnergy(p)}`;
+}
+
+function costLine(p, m) {
+  const cost = costOf(m);
+  if (cost <= 0) return "§7Energy: §bfree";
+  const full = cost > maxEnergy(p) ? " §8(a full bar pays for it)" : "";
+  return `§7Energy${m.toggle ? " to transform" : ""}: §b${cost}${full}`;
 }
 
 function formLine(p) {
@@ -119,7 +141,7 @@ function hub(p) {
   const f = FRUITS[fid];
   const dex = dexOf(p);
   const ids = Object.keys(FRUITS);
-  const lines = [`§l§f${p.name}§r`];
+  const lines = [`§l§f${p.name}§r`, levelLine(p), vitalsLine(p)];
   if (f) {
     const hidden = hiddenSkills(p);
     const mine = expectedSkills(p).filter((id) => MOVES[id].fruit && !hidden.has(id));
@@ -138,6 +160,7 @@ function hub(p) {
   } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
   const blades = carried(p);
   page.add(`Swords\n§8${blades.length ? `${blades.length} carried` : "Graded blades and their skills"}`, ICON("swords"), () => swordsPage(p));
+  page.add(`My Stats\n§8Level ${plvOf(p)} · HP and energy`, ICON("stats"), () => statsPage(p));
   page.add("Fruit Encyclopedia\n§8Every fruit you've found", ICON("dex"), () => dexPage(p));
   page.add("Records\n§8Your journey so far", ICON("records"), () => recordsPage(p));
   page.add(`Players Online\n§8${everyone().length} in this world`, ICON("players"), () => crew(p));
@@ -279,6 +302,7 @@ function skillPage(p, id) {
     const def = FRUITS[m.fruit].forms?.[m.toggle];
     if (def?.exitCooldown) lines.push(`§7Recharge after leaving: §b${def.exitCooldown}s`);
   } else lines.push(`§7Recharge: §b${m.cd}s`);
+  lines.push(costLine(p, m));
   if (lv >= m.lv) lines.push(`§7Carried: ${carriedOf(p, id)}`);
   lines.push(`§7Now: ${stateOf(p, id).replace(/^§[0-9a-f]/, "§f")}`);
   const page = new Page(plain(m.name), lines.join("\n"));
@@ -426,7 +450,7 @@ function swordPage(p, sid) {
     "",
     "§fIts skills",
   ];
-  for (const id of sw.skills) lines.push(`${MOVES[id].name}§r §8· recharge ${MOVES[id].cd}s`, `§7  ${MOVES[id].info}`);
+  for (const id of sw.skills) lines.push(`${MOVES[id].name}§r §8· recharge ${MOVES[id].cd}s · energy ${costOf(MOVES[id])}`, `§7  ${MOVES[id].info}`);
   const page = new Page(plain(sw.title), lines.join("\n"));
   for (const id of sw.skills) page.add(`${plain(MOVES[id].name)}\n${swordState(p, id)}`, itemIcon(id), () => swordSkill(p, id));
   if (has) page.add("Change their slots\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, swordSet(sid), () => swordPage(p, sid)));
@@ -444,7 +468,7 @@ function swordSkill(p, id) {
   const m = MOVES[id];
   const sid = m.sword;
   const has = carries(p, sid);
-  const lines = [`§l${m.name}§r`, `§7${SWORDS[sid].name} skill · ${gradeText(sid)}`, "", `§f${m.info}`, "", `§7Recharge: §b${m.cd}s`];
+  const lines = [`§l${m.name}§r`, `§7${SWORDS[sid].name} skill · ${gradeText(sid)}`, "", `§f${m.info}`, "", `§7Recharge: §b${m.cd}s`, costLine(p, m)];
   if (has) lines.push(`§7Carried: ${carriedOf(p, id)}`);
   lines.push(`§7Now: ${swordState(p, id).replace(/^§[0-9a-f]/, "§f")}`);
   const page = new Page(plain(m.name), lines.join("\n"));
@@ -526,19 +550,19 @@ function recordsPage(p) {
 
 function crew(p) {
   const dex = dexOf(p);
-  const rank = (q) => (fruitOf(q) ? levelOf(q) : 0);
+  const rank = (q) => plvOf(q) * 1000 + (fruitOf(q) ? levelOf(q) : 0);
   const list = everyone().sort((a, b) => rank(b) - rank(a) || a.name.localeCompare(b.name));
   const page = new Page("Players Online", "§7Everyone in the world now, the strongest first. Pick a player to see their card.");
   for (const q of list) {
     const fid = fruitOf(q);
     const f = FRUITS[fid];
-    let line = "§8No Devil Fruit";
+    let line = `§8Level ${plvOf(q)} · no Devil Fruit`;
     let icon = ICON("profile");
     if (f && (dex[fid] || q.id === p.id)) {
-      line = `§8${shortName(f)} · mastery ${levelOf(q)}`;
+      line = `§8Level ${plvOf(q)} · ${shortName(f)} · mastery ${levelOf(q)}`;
       icon = fruitIcon(fid);
     } else if (f) {
-      line = `§8A Devil Fruit user · mastery ${levelOf(q)}`;
+      line = `§8Level ${plvOf(q)} · a Devil Fruit user`;
       icon = ICON("unknown");
     }
     page.add(`${q.name}${q.id === p.id ? " (you)" : ""}\n${line}`, icon, () => card(p, q, () => crew(p)));
@@ -556,7 +580,7 @@ function card(p, q, back) {
   const f = FRUITS[fid];
   if (f && q.id !== p.id) see(p, fid, 1);
   const r = records(q);
-  const lines = [`§l§f${q.name}§r`, f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit"];
+  const lines = [`§l§f${q.name}§r`, `§7Level §6${plvOf(q)}§7/${MAX_PLV}`, vitalsLine(q), f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit"];
   if (f) lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL}`, `§7Form: §3${formLabel(fid, formOf(q))}`);
   const blades = carried(q);
   if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
@@ -568,9 +592,43 @@ function card(p, q, back) {
   return page.open(p);
 }
 
+function statsPage(p) {
+  const lv = plvOf(p);
+  const hp = hpOf(p);
+  const mob = Math.round(100 / Math.sqrt(scaleOf(lv)));
+  const lines = [
+    "§l§fLevel, HP and energy§r",
+    "",
+    levelLine(p),
+    `§7HP: §c${hp.now}§7/${hp.max}`,
+    `§7Energy: §b${Math.floor(energyOf(p))}§7/${maxEnergy(p)} §8(+${regenOf(p).toFixed(1)} a second now)`,
+  ];
+  if (lv < MAX_PLV) lines.push(`§7Next level: §f${statMax(lv + 1)}§7 HP and energy`);
+  lines.push(
+    "",
+    `§7Mobs deal §b${mob}%§7 of their damage to you.`,
+    "§7Between players, the higher level hits harder and takes less.",
+    "",
+    `§7HUD: ${hudOn(p) ? "§2on" : setting("hud") ? "§4off" : "§4switched off in this world"}`,
+  );
+  const page = new Page("My Stats", lines.join("\n"));
+  if (setting("hud")) {
+    const on = pget(p, "hud", true) !== false;
+    page.add(on ? "Hide the HUD\n§8Bring back the vanilla bars" : "Show the HUD\n§8HP, energy and hunger bars", ICON(on ? "off" : "on"), () => {
+      pset(p, "hud", !on);
+      refreshHud(p);
+      return () => statsPage(p);
+    });
+  }
+  page.add("How levels work\n§8Guide", ICON("guide"), () => topic(p, "stats", () => statsPage(p)));
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
 const TOPICS = {
   start: ["Getting started", "logbook"],
   fruits: ["Devil Fruits", "fruits"],
+  stats: ["Level, HP and energy", "stats"],
   mastery: ["Mastery", "mastery"],
   forms: ["Transformations", "forms"],
   swords: ["Swords and grades", "grades"],
@@ -603,6 +661,27 @@ function topicText(p, key) {
       "",
       on("lose_on_death") ? "§cIn this world you lose your fruit when you die§7, and it drops where you fell." : "§7In this world you keep your fruit when you die.",
     ];
+  }
+  if (key === "stats") {
+    const lines = [
+      "§fYour level grows with every fight, with or without a Devil Fruit.",
+      "",
+      `§7Hitting and defeating foes gives level XP. Each level raises your HP and energy, from ${statMax(1)} at level 1 to ${STAT_CAP} at level ${MAX_PLV}. Leveling up fills both.`,
+      "",
+      "§7Energy pays for skills. It comes back over time, twice as fast out of a fight, and fills up when you respawn. A skill's page shows its cost, and holding a skill shows it on your energy bar. A transformation costs energy to start, and flying as light uses it every second.",
+      "",
+      "§7Mobs hurt you less as your level grows. Between players, the higher level hits harder and takes less.",
+      "",
+      setting("hud")
+        ? "§7The HUD shows your HP, energy and hunger bars, your level and your armour. If another pack replaces the HUD, hide it in My Stats or Settings and the vanilla bars come back."
+        : "§7The TruePiece HUD is switched off in this world, so you see the vanilla bars.",
+      "",
+    ];
+    const cost = setting("energy_cost");
+    lines.push(cost > 0 ? `§7Skill energy cost in this world: §b×${cost}` : "§7Skills cost no energy in this world.");
+    lines.push(`§7Energy regeneration: §b×${setting("energy_regen")}`);
+    lines.push(setting("level_xp") > 0 ? `§7Level XP: §b×${setting("level_xp")}` : "§7Levels don't change in this world.");
+    return lines;
   }
   if (key === "mastery") {
     return [
@@ -658,6 +737,7 @@ function topicText(p, key) {
       "§f/truepiece:givefruit <players> <fruit> §7· give fruit items",
       "§f/truepiece:setfruit <players> <fruit> §7· grant a power",
       "§f/truepiece:mastery <players> <level> §7· set mastery",
+      "§f/truepiece:level <players> <level> §7· set level",
       "§f/truepiece:removefruit <players> §7· take a power",
       "§f/truepiece:info <players> §7· see who has what",
     );
@@ -685,13 +765,16 @@ async function settingsPage(p) {
     .toggle(`Carry a Logbook in my inventory${note("logbook")}`, { defaultValue: pget(p, "logbook", true) !== false })
     .toggle("Sneak + use a skill opens the Logbook", { defaultValue: pget(p, "menu_sneak", true) !== false })
     .toggle(`Play awakening cutscenes${note("cutscenes")}`, { defaultValue: pget(p, "cine_off", false) !== true })
+    .toggle(`Show the TruePiece HUD (HP, energy and hunger bars)${note("hud")}`, { defaultValue: pget(p, "hud", true) !== false })
     .submitButton("Save");
   const r = await show(p, form);
   if (r.canceled || !r.formValues || !valid(p)) return () => hub(p);
-  const [book, sneak, cine] = r.formValues;
+  const [book, sneak, cine, hud] = r.formValues;
   pset(p, "logbook", !!book);
   pset(p, "menu_sneak", !!sneak);
   pset(p, "cine_off", !cine);
+  pset(p, "hud", !!hud);
+  refreshHud(p);
   tidyLogbook(p);
   tell(p, "§aYour settings are saved.");
   if (!book) tell(p, "§7Open the Logbook any time with /truepiece:fruit.");

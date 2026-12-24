@@ -533,6 +533,10 @@ export class PlayerEnt extends Ent {
     const self = this;
     this._hud = "shown";
     this._titles = [];
+    this._hudTitles = [];
+    this._food = 20;
+    this._sat = 5;
+    this._armor = 0;
     this._perm = {};
     this._cam = [];
     this._music = [];
@@ -562,6 +566,12 @@ export class PlayerEnt extends Ent {
           for (const k of Object.keys(o)) {
             if (!["fadeInDuration", "stayDuration", "fadeOutDuration", "subtitle"].includes(k)) fail(`bad setTitle option ${k}`);
           }
+        }
+        if (String(t).startsWith("tphud")) {
+          if (o !== undefined) fail("the HUD title must not change title times");
+          if (!/^[\x20-\x7e]+$/.test(String(t))) fail(`the HUD title must be plain ASCII: ${t}`);
+          self._hudTitles.push([String(t), now()]);
+          return;
         }
         self._titles.push([String(t), now()]);
         self._bars.push(`TITLE ${t}`);
@@ -649,9 +659,30 @@ export class PlayerEnt extends Ent {
   getComponent(name) {
     const n = name.startsWith("minecraft:") ? name : `minecraft:${name}`;
     if (n === "minecraft:inventory") return { container: this._inv };
+    if (n === "minecraft:player.hunger" || n === "minecraft:player.saturation") {
+      const p = this;
+      const key = n.endsWith("hunger") ? "_food" : "_sat";
+      return {
+        get currentValue() {
+          return p[key];
+        },
+        effectiveMax: 20,
+        effectiveMin: 0,
+        defaultValue: key === "_food" ? 20 : 5,
+        setCurrentValue(v) {
+          __guard("setCurrentValue");
+          p[key] = Math.max(0, Math.min(20, v));
+          return true;
+        },
+      };
+    }
     if (n === "minecraft:equippable") {
       const p = this;
       return {
+        get totalArmor() {
+          return p._armor;
+        },
+        totalToughness: 0,
         getEquipment(slot) {
           if (slot === "Mainhand") return p._inv.getItem(p.selectedSlotIndex);
           if (!(slot in ARMOR_SLOT) && slot !== "Offhand") throw new Error(`bad equipment slot ${slot}`);
@@ -1092,6 +1123,8 @@ export function done() {
 }
 
 export async function boot() {
+  __wprops["tp:set_energy_cost"] = 0;
+  __wprops["tp:set_level_xp"] = 0;
   await import("./main.mjs");
   return startup();
 }

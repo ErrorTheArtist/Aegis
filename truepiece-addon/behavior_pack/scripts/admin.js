@@ -19,6 +19,7 @@ import {
 import { dexOf, records } from "./records.js";
 import { GRADES, SWORDS, carried, giveSword } from "./swords.js";
 import { ICON, PAGES, Page, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
+import { MAX_PLV, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, setPlv } from "./stats.js";
 
 const everyone = () => world.getAllPlayers().sort((a, b) => a.name.localeCompare(b.name));
 const usersOf = (fid) => everyone().filter((q) => fruitOf(q) === fid);
@@ -76,7 +77,13 @@ export function playerPage(p, q) {
   const fid = fruitOf(q);
   const f = FRUITS[fid];
   const r = records(q);
-  const lines = [`§l§f${q.name}§r`, f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit"];
+  const hp = hpOf(q);
+  const lines = [
+    `§l§f${q.name}§r`,
+    `§7Level §6${plvOf(q)}§7/${MAX_PLV} §8(${Math.floor(pxpOf(q))}/${pxpNeeded(plvOf(q))} XP)`,
+    `§7HP §c${hp.now}§7/${hp.max} §7· Energy §b${Math.floor(energyOf(q))}§7/${maxEnergy(q)}`,
+    f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit",
+  ];
   if (f) {
     lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL} §8(${Math.floor(xpOf(q))}/${xpNeeded(levelOf(q))} XP)`, `§7Form: §3${formLabel(fid, formOf(q))}`);
   }
@@ -103,6 +110,18 @@ export function playerPage(p, q) {
   page.add("Give a sword\n§8As an item", ICON("swords"), async () => {
     const pick = await pickSword(p, `Give ${q.name} a sword`);
     if (pick && valid(q) && handSword(q, pick)) tell(p, `§aGave the ${SWORDS[pick].title}§a to ${q.name}.`);
+    return here;
+  });
+  page.add(`Set level\n§8Now ${plvOf(q)}`, ICON("stats"), async () => {
+    const form = new ModalFormData()
+      .title(`${q.name}'s level`)
+      .slider("Level", 1, MAX_PLV, { defaultValue: plvOf(q), valueStep: 1 })
+      .submitButton("Set");
+    const res = await show(p, form);
+    if (res.canceled || !res.formValues || !valid(q)) return here;
+    const lv = setPlv(q, Number(res.formValues[0]));
+    tell(p, `§a${q.name} is now level ${lv}.`);
+    tell(q, `§6Your level is now ${lv}. §7Max HP and energy: §f${maxEnergy(q)}`);
     return here;
   });
   if (f || blades.length) {

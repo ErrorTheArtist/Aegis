@@ -27,6 +27,7 @@ export const cooldownMods = [];
 export const castBlocks = [];
 export const keepForm = [];
 export const castHooks = [];
+export const castGates = [];
 export const formHooks = [];
 export const eatHooks = [];
 export const killHooks = [];
@@ -446,6 +447,17 @@ export function cast(p, id) {
   if (left > 0) {
     say(p, `${m.name}§r§7 is ready in ${(left / 20).toFixed(1)}s`);
     return false;
+  }
+  const leaving = !!m.toggle && form === m.toggle;
+  for (const g of castGates) {
+    let no;
+    try {
+      no = g(p, m, leaving);
+    } catch {}
+    if (no) {
+      say(p, no);
+      return false;
+    }
   }
   let r;
   try {

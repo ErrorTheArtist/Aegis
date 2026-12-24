@@ -4,6 +4,7 @@ import { FRUITS, MAX_LEVEL, clearFruit, fruitOf, grantFruit, levelOf, setLevel }
 import { giveFruitItem, handSword, openAdmin } from "./admin.js";
 import { openHub } from "./menu.js";
 import { SWORDS } from "./swords.js";
+import { MAX_PLV, plvOf, setPlv } from "./stats.js";
 
 const OK = CustomCommandStatus.Success;
 const FAIL = CustomCommandStatus.Failure;
@@ -119,6 +120,23 @@ export function registerCommands(reg) {
   );
   reg.registerCommand(
     {
+      name: "truepiece:level",
+      description: "Set players' level (1-100), which sets their max HP and energy",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [
+        { name: "players", type: CustomCommandParamType.PlayerSelector },
+        { name: "level", type: CustomCommandParamType.Integer },
+      ],
+    },
+    (origin, targets, level) => {
+      if (!(level >= 1 && level <= MAX_PLV)) return { status: FAIL, message: `Level must be between 1 and ${MAX_PLV}.` };
+      const n = each(targets, (q) => setPlv(q, level));
+      return { status: n ? OK : FAIL, message: `Level set to ${level} for ${n} player(s).` };
+    },
+  );
+  reg.registerCommand(
+    {
       name: "truepiece:removefruit",
       description: "Take away players' Devil Fruit power",
       permissionLevel: CommandPermissionLevel.GameDirectors,
@@ -140,7 +158,7 @@ export function registerCommands(reg) {
     },
     (origin, targets) => {
       const list = (targets ?? []).filter(isPlayer);
-      const lines = list.map((q) => `${q.name}: ${FRUITS[fruitOf(q)]?.title ?? "no fruit"}§r, mastery ${fruitOf(q) ? levelOf(q) : "-"}`);
+      const lines = list.map((q) => `${q.name}: level ${plvOf(q)}, ${FRUITS[fruitOf(q)]?.title ?? "no fruit"}§r, mastery ${fruitOf(q) ? levelOf(q) : "-"}`);
       return { status: list.length ? OK : FAIL, message: lines.join("\n") || "No players found." };
     },
   );

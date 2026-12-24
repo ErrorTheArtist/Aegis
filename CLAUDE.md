@@ -516,7 +516,7 @@ Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_particles.py`,
 `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_items.py`, `gen_drops.py`,
-`gen_menu.py`.
+`gen_menu.py`, `gen_hud.py`.
 
 | File | Makes |
 |---|---|
@@ -537,6 +537,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
+| `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the bar frames and fills in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders five states in the desktop, touch and pocket layouts over a mock screen |
 | `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
@@ -1056,6 +1057,68 @@ is no setting and no switch for them. Never ask for one or add one back.
   theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
   themes and `READS` against the particle files.
 
+## Level, HP, energy and the HUD (`stats.js`, `hud.js`, `gen_hud.py`)
+
+The user asked for HP, energy and hunger bars "far more improvised than other of our addons", with HP and energy
+capped at 1100. The Naruto and JJK packs write their bars as action-bar text; TruePiece draws real bars in JSON UI.
+
+- **The level** (`stats.js`): every player has a level from 1 to 100 (player properties `plv` and `pxp`), separate from
+  fruit mastery.
+  - `statMax(lv)` is the max HP and energy: 100 at level 1 up to `STAT_CAP` (1100) at level 100. `scaleOf(lv)` is that
+    divided by 100.
+  - XP comes from `afterEvents.entityHurt` (1 to 5 a hit, 3 on a player, `HIT_XP` a second at most) and `entityDie`
+    (3 + a quarter of the max health, at most 50, or 30 for a player, `KILL_XP` a second at most), times
+    `setting("level_xp")`. Level L needs `pxpNeeded(L)` = 15 + 5 × L. `addPxp`, `setPlv`, `levelHooks`.
+  - HP is the vanilla health on that scale (`hpOf(p)`: health × 5 × scale), so there's no `player.json` and Health
+    Boost still counts.
+  - Damage: a `beforeEvents.entityHurt` subscription on players multiplies combat damage (a damaging entity, or a
+    cause in `COMBAT`) by √(attacker's scale ÷ defender's scale). A mob counts as scale 1. The world's own damage is
+    left alone.
+- **Energy** (`energyOf`, `drain`, `refill`; saved in the player property `en` every 5 s):
+  - `baseCost(m)` is `m.cost`, else a toggle's 80 + `lv`, else 10 + 3 × `cd` + 0.4 × `lv` rounded to 5, at most 150.
+    `costOf` multiplies it by `setting("energy_cost")`, and `needOf` caps it at the player's max, so a full bar always
+    pays.
+  - `castGates` in `fruits.js` holds `(p, move, leaving) => reason or ""`. `cast()` asks them after the cooldown, and
+    the stats gate refuses a skill that can't be paid for. Leaving a form is free: `cast()` returns before
+    `castHooks`. The stats `castHooks` entry spends the cost.
+  - A move with `paid: true` pays for itself. Pika's flights drain `needOf` when the orb forms and `flightDrain(p)`
+    every second, and land when the energy runs out.
+  - Regeneration every 4 ticks: `regenOf(p)` = (2 + 1.5% of the max) × `energy_regen` a second, doubled out of combat
+    (`inCombat`: no hit given or taken and no cast for `COMBAT_TICKS`). None while dead or drained by the sea.
+    Respawning refills it.
+  - A new skill gets its cost from `baseCost`. Set `cost` on the move to choose it, or `paid: true` if it pays as it
+    goes. Its README row needs the Energy column (test6 checks it).
+- **The HUD's data channel is the title.** `hud.js` sends `setTitle(line)` with no options: one line of plain ASCII
+  that starts with `tphud`, then fixed-width fields (`FIELDS` in `gen_hud.py`, exported as `HUD` in `hud_layout.js`;
+  `encode` and `decode` in `hud.js`). Numbers are zero-padded, the rest padded with `~`.
+- **The JSON UI** (`truepiece_hud.json`):
+  - a `data` control keeps the last marker title in `#preserved_text` (the preserve-title pattern), and every bar reads
+    its fields from that sibling with `source_control_name: "tp_data"` and `resolve_sibling_scope`;
+  - a field is read with `('%.<w>s' * (#preserved_text - ('%.<k>s' * #preserved_text)))`: `'%.Ns' *` keeps the first
+    N bytes and `-` removes every copy of a string. The slices count bytes, so the line must stay ASCII;
+  - there is no clipping. Each bar swaps its texture: `('textures/ui/truepiece/hud/bar/' + field)` picks one of 80
+    white frames (`bar/00` to `bar/79`, and `food/`, `sat/`, `ring/`), tinted by the image's `color`. Pulses are
+    `alpha` animations (`pulse_in` and `pulse_out` chained with `next`).
+- **`hud_screen.json`** adds the layout to the three vanilla panels that draw the hearts:
+  `centered_gui_elements_at_bottom_middle`, `centered_gui_elements_at_bottom_middle_touch` and
+  `not_centered_gui_elements` (pocket).
+  - Each also gets a data control, `tp_vanilla`. The vanilla `heart_renderer`, `hunger_renderer` and `armor_renderer`
+    read it and hide only while it says show = 1. So if the UI fails to load or the HUD is off, the vanilla bars stay.
+    The script never calls `setHudVisibility` for this.
+  - Titles that contain the marker are never drawn (the `hud_title_text/...` entries); other titles still show.
+- **Sending** (`hud.js`, every 2 ticks): urgent fields (`URGENT`: HP, energy, the level…) go at once, the others at
+  most every `GAP` ticks, and a heartbeat goes every `BEAT` ticks. The HP and energy trails (`trail()`) hold `HOLD`
+  ticks after a drop, then catch up `DECAY` steps a pass. When the HUD is off (`hudOn`: the world setting `hud`, the
+  player pref `hud`, not creative or spectator), it sends one hidden line, then nothing.
+  - `filmHooks` in `cinematic.js` hide it when a film starts and bring it back 6 ticks after it ends. Anything new
+    that shows a title must pause the HUD the same way, or the HUD's next line replaces the title.
+- **The Logbook:** My Stats (`statsPage`, icon `stats`), the level and HP on the hub, cards and Players Online, the
+  energy cost on skill pages (`costLine`), the HUD switch in Settings and the Guide topic `stats`. Admins: "Set level"
+  on a player's page and `/truepiece:level <players> <level>`.
+- **Settings:** `hud`, `energy_cost`, `energy_regen`, `level_xp`. The harness boots with `energy_cost` and `level_xp`
+  at 0, so the older tests aren't affected; `test17_stats` turns them on.
+- **Check every change:** `python3 gen_hud.py --preview hud.png`, and look at it.
+
 ## Skill poses (`gen_anims.py`, `kit.js`)
 
 The user's rule: "every skill that is used will get its own hand animations, player body animations".
@@ -1168,7 +1231,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - **Records (`records.js`):** counters in the player key `rec` (`records(p)`, `bump`), saved every 5 s, from the
   hooks listed under `fruits.js`. The encyclopedia is the key `dex`: `see(p, fid, 1 | 2)` (seen, eaten). Holding a
   fruit, eating one or opening a user's card fills its page. Players Online hides fruits the viewer hasn't found.
-- **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set mastery,
+- **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set the level or mastery,
   `resetCooldowns`, take the fruit, give a sword), Devil Fruits, Swords, and `openSettings` (a ModalForm built from
   `SETTINGS`). An admin's card on a player adds "Manage this player".
 
@@ -1176,7 +1239,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects and `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

@@ -663,7 +663,7 @@ def walk_files():
             "minecraft:movement": {"value": 0.33},
             "minecraft:movement.basic": {},
             "minecraft:navigation.walk": {"avoid_water": True},
-            "minecraft:horse.jump_strength": {"value": 0.8},
+            "minecraft:horse.jump_strength": {"value": {"range_min": 0.8, "range_max": 0.8}},
             "minecraft:can_power_jump": {},
             "minecraft:input_ground_controlled": {},
             "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.5625,
@@ -672,7 +672,8 @@ def walk_files():
             "minecraft:rideable": {
                 "seat_count": 1, "crouching_skip_interact": True, "pull_in_entities": False, "family_types": ["player"],
                 "interact_text": "", "on_rider_exit_event": "truepiece:vanish",
-                "seats": {"position": SEAT, "third_person_camera_radius": 5.5, "camera_relax_distance_smoothing": 4.0}},
+                "seats": [{"min_rider_count": 0, "max_rider_count": 1, "position": SEAT, "third_person_camera_radius": 5.5,
+                           "camera_relax_distance_smoothing": 4.0}]},
             "minecraft:behavior.player_ride_tamed": {"priority": 0},
         }}})
     wjson(BP / "entities" / "furball.json", {"format_version": ENTITY_FORMAT, "minecraft:entity": {

@@ -500,9 +500,12 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
   - **Entity and animation JSON must follow the current schema**, or the game refuses the whole file and logs it in
     the content log. From format 1.26.30, `minecraft:pushable` is gone: `minecraft:pushable_by_block: {}` lets
     pistons push an entity and `minecraft:pushable_by_entity` lets mobs push it; leave both out for an entity nothing
-    pushes. `minecraft:buoyant` takes `movement_type` (`"waves"`, `"none"`) instead of `simulate_waves`. An
-    animation's `bones` can't be empty (`clear` keeps a `root` key). Check new components against Mojang's
-    `bedrock-samples` entity files of the same format version.
+    pushes. `minecraft:buoyant` takes `movement_type` (`"waves"`, `"none"`) instead of `simulate_waves`. From format
+    1.26.70, `minecraft:rideable`'s `seats` must be an array (`[{"min_rider_count", "max_rider_count", "position",
+    …}]`), even for one seat; a single object fails the whole entity (it broke Walk Point's reindeer). An animation's
+    `bones` can't be empty (`clear` keeps a `root` key). Check new components against Mojang's `bedrock-samples`
+    entity files of the **same** format version: older samples still show older shapes (their single seats are
+    objects), which their own format version allows.
 - The manifests credit errorlegend. Bump the version in **both** manifests, and the BP's dependency on the RP.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`)
@@ -1052,5 +1055,6 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   - unknown sounds, effects, particles (and their variables), entity properties, events and item cooldown categories
     all throw.
 - `test6_data.mjs` checks every file's references, the manifests and UUIDs, the README tables, the schema rules
-  (no `minecraft:pushable`, no `simulate_waves`, no animation without bones), and that no file has comments.
+  (no `minecraft:pushable`, no `simulate_waves`, rideable seats as an array, no animation without bones), and that no
+  file has comments.
 - `./build.sh` writes `dist/TruePiece_v<version>.mcaddon`.

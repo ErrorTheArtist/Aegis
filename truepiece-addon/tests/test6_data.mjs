@@ -118,6 +118,9 @@ const scan = (o, path, file) => {
   for (const [k, v] of Object.entries(o)) {
     if (k === "minecraft:pushable") schemaBad.push(`${file}: ${path}/${k} (use minecraft:pushable_by_block / _by_entity)`);
     if (k === "minecraft:buoyant" && v && "simulate_waves" in v) schemaBad.push(`${file}: ${path}/${k}/simulate_waves (use movement_type)`);
+    if (k === "minecraft:rideable" && !(Array.isArray(v?.seats) && v.seats.length && v.seats.every((x) => Array.isArray(x?.position)))) {
+      schemaBad.push(`${file}: ${path}/${k}/seats (must be an array of seats, each with a position)`);
+    }
     scan(v, `${path}/${k}`, file);
   }
 };

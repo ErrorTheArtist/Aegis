@@ -76,7 +76,10 @@
         "avoid_water": true
       },
       "minecraft:horse.jump_strength": {
-        "value": 0.8
+        "value": {
+          "range_min": 0.8,
+          "range_max": 0.8
+        }
       },
       "minecraft:can_power_jump": {},
       "minecraft:input_ground_controlled": {},
@@ -142,15 +145,19 @@
         ],
         "interact_text": "",
         "on_rider_exit_event": "truepiece:vanish",
-        "seats": {
-          "position": [
-            0.0,
-            1.0,
-            -0.3
-          ],
-          "third_person_camera_radius": 5.5,
-          "camera_relax_distance_smoothing": 4.0
-        }
+        "seats": [
+          {
+            "min_rider_count": 0,
+            "max_rider_count": 1,
+            "position": [
+              0.0,
+              1.0,
+              -0.3
+            ],
+            "third_person_camera_radius": 5.5,
+            "camera_relax_distance_smoothing": 4.0
+          }
+        ]
       },
       "minecraft:behavior.player_ride_tamed": {
         "priority": 0

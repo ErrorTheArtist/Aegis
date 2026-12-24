@@ -30,6 +30,7 @@ import {
   giant,
   keepGiant,
   killFx,
+  pose,
   ridingOn,
   seenBy,
   shake,
@@ -162,6 +163,7 @@ function whirl(p, c, o) {
 }
 
 function boloBreath(p, c) {
+  pose(p, "bolo");
   sound(c.dim, "mob.blaze.shoot", c.eye, 1, 0.6);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 0.5, 1.5);
   task((t) => {
@@ -180,6 +182,7 @@ function boloBreath(p, c) {
 }
 
 function kaifu(p, c) {
+  pose(p, "kaifu");
   sound(c.dim, "breeze_wind_charge.burst", c.eye, 1, 1.2);
   sound(c.dim, "mob.breeze.shoot", c.eye, 1, 0.9);
   blades(p, c, { count: 3, spread: 12, speed: 1.3, range: 26, dmg: 7, size: 1 });
@@ -191,6 +194,7 @@ function cloudPuff(p, size) {
 }
 
 function flameClouds(p, c) {
+  pose(p, "clouds");
   clouds.set(p.id, { until: system.currentTick + 160, steps: 6 });
   try {
     p.addEffect("slow_falling", 160, { amplifier: 0, showParticles: false });
@@ -228,6 +232,7 @@ world.afterEvents.playerButtonInput.subscribe(
 );
 
 function thunderBagua(p, c) {
+  pose(p, "bagua");
   const dir = flat(c.dir);
   knock(p, dir, 2.4, 0.3);
   noFall(p, 60);
@@ -244,6 +249,7 @@ function thunderBagua(p, c) {
 }
 
 function tatsumaki(p, c) {
+  pose(p, "tatsumaki");
   const hit = rayBlock(c.dim, c.eye, c.dir, 22);
   let at = hit ? hit.at : add(c.eye, mul(c.dir, 22));
   at = groundBelow(c.dim, at, 30) ?? at;
@@ -251,6 +257,7 @@ function tatsumaki(p, c) {
 }
 
 function ragnaraku(p, c) {
+  pose(p, "ragna_rise");
   const dir = flat(c.dir);
   knock(p, dir, 0.45, 1.2);
   noFall(p, 100);
@@ -260,6 +267,7 @@ function ragnaraku(p, c) {
     if (t > 4 && t % 2 === 0) fx(p.dimension, "truepiece:ember", add(p.location, UP), { size: 0.8 });
     if (t === 12) knock(p, dir, 0.25, -1.6);
     if (t > 8 && (p.isOnGround || t >= 50)) {
+      pose(p, "ragna_slam");
       const at = p.location;
       const dim = p.dimension;
       sound(dim, "random.explode", at, 1, 0.8);
@@ -280,12 +288,14 @@ function ragnaraku(p, c) {
 }
 
 function kamaitachi(p, c) {
+  pose(p, "kamaitachi");
   sound(c.dim, "breeze_wind_charge.burst", c.eye, 1.2, 0.9);
   sound(c.dim, "mob.phantom.swoop", c.eye, 1, 1.3);
   blades(p, c, { count: 7, spread: 12, speed: 1.4, range: 24, dmg: 6, size: 0.8 });
 }
 
 function dragonTail(p, c) {
+  pose(p, "tail_spin");
   const at = add(p.location, { x: 0, y: 0.8, z: 0 });
   sound(c.dim, "mob.phantom.swoop", at, 1, 0.7);
   sound(c.dim, "breeze_wind_charge.burst", at, 1, 0.8);
@@ -313,9 +323,7 @@ function mouthOf(p) {
 }
 
 function hybridRise(p) {
-  try {
-    p.playAnimation("animation.truepiece.player.roar", { blendOutTime: 0.25, controller: "truepiece_form" });
-  } catch {}
+  pose(p, "roar");
   const dim = p.dimension;
   const at = add(p.location, UP);
   fx(dim, "truepiece:storm", feet(p), { radius: 1.3, height: 2.8 }, true);
@@ -374,6 +382,7 @@ function dragonRise(p) {
   giant(p, "dragon_rise", "0");
   seenBy(p);
   roar(p, 34, true);
+  pose(p, "dragon_roar");
   fx(dim, "truepiece:storm", l, { radius: 6, height: 11 }, true);
   fx(dim, "truepiece:cloud", l, { size: 5.5 }, true);
   fx(dim, "truepiece:smoke", l, { size: 4.5 }, true);
@@ -499,6 +508,7 @@ function startFlight(p) {
 function fullBreath(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 44);
+  pose(p, "dragon_breath");
   sound(c.dim, "mob.enderdragon.growl", c.eye, 2, 0.8);
   sound(c.dim, "mob.blaze.shoot", c.eye, 1.5, 0.5);
   task((t) => {
@@ -528,6 +538,7 @@ function fullBreath(p, c) {
 function rajin(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 12);
+  pose(p, "dragon_rake");
   const mouth = mouthOf(p);
   sound(c.dim, "item.trident.thunder", mouth, 1.2, 1.1);
   sound(c.dim, "breeze_wind_charge.burst", mouth, 1.5, 0.7);
@@ -538,6 +549,7 @@ function rajin(p, c) {
 function twister(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 20);
+  pose(p, "dragon_whirl");
   sound(c.dim, "mob.enderdragon.growl", c.eye, 1.5, 0.9);
   whirl(p, c, {
     centre: () => add(p.location, { x: 0, y: -6, z: 0 }),
@@ -634,6 +646,7 @@ const dragonForm = {
     if (!valid(p)) return;
     unwear(p, why !== "death");
     giant(p, "clear", DRAGON_STOP);
+    pose(p, "clear");
     for (const [id, amp] of DRAGON_BUFFS) {
       try {
         if (p.getEffect(id)?.amplifier === amp) p.removeEffect(id);

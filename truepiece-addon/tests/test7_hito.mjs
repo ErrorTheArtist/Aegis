@@ -200,7 +200,7 @@ check("Heavy Point buffs are kept up", p.getEffect("strength")?.amplifier === 1)
 const hpow = 1.59 * 1.2;
 const gong = still("minecraft:iron_golem", { x: 0.5, y: 64, z: 2.5 });
 check("Heavy Gong casts", F.cast(p, "heavy_gong"));
-check("a hoof punch is thrown", played(p, "punch"));
+check("a hoof punch is thrown", played(p, "gong"));
 await tick(5);
 check("Heavy Gong hits hard", gong._dmg.length === 1 && near(gong._dmg[0].amount, 15 * hpow), gong._dmg);
 check("and sends the foe flying", near(gong._kb[0]?.z, 1.7) && near(gong._kb[0]?.v, 0.45), gong._kb);

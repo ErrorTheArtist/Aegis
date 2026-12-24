@@ -88,6 +88,15 @@
         },
         "lArmBig": {
           "scale": 0.55
+        },
+        "body": {
+          "scale": 0
+        },
+        "rightLeg": {
+          "scale": 0
+        },
+        "leftLeg": {
+          "scale": 0
         }
       }
     },
@@ -115,6 +124,20 @@
           "scale": 0
         },
         "hc2": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.truepiece.sun.body_fp": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "scale": 0
+        },
+        "rightLeg": {
+          "scale": 0
+        },
+        "leftLeg": {
           "scale": 0
         }
       }

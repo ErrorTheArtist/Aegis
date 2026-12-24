@@ -39,9 +39,6 @@ BURST = {"waist": (-6, 0, 0), "head": (-24, 0, 0), "rightArm": (-14, 0, 78), "le
 HEAVY_KEYS = [(0.0, "lin", {}), (0.3, "io", PUMP), (0.45, "io", SWELL), (0.6, "out", BURST), (1.1, "lin", BURST),
               (1.45, "io", {})]
 HEAVY_TREMBLE = (0.3, 0.6, 7.0, 2.5)
-JAB = {"body": (0, 24, 0), "rightArm": (-94, 16, 0), "leftArm": (26, 0, 6), "rightLeg": (-8, 0, 0), "leftLeg": (10, 0, 0)}
-PUNCH_KEYS = [(0.0, "lin", {}), (0.08, "io", {"body": (0, -20, 0), "rightArm": (-24, 0, 14), "leftArm": (-36, 0, -6)}),
-              (0.16, "out", JAB), (0.34, "lin", JAB), (0.55, "io", {})]
 SHOVE = {"body": (-4, 0, 0), "rightArm": (-90, 12, 0), "leftArm": (-90, -12, 0), "rightLeg": (-12, 0, 0), "leftLeg": (12, 0, 0)}
 PALM_KEYS = [(0.0, "lin", {}), (0.1, "io", {"body": (8, 0, 0), "rightArm": (-36, 0, -12), "leftArm": (-36, 0, 12)}),
              (0.2, "out", SHOVE), (0.42, "lin", SHOVE), (0.62, "io", {})]
@@ -1021,11 +1018,279 @@ def dragon_animations():
                                                   "bones": dragon_bones("1")}}
 
 
+BO_INHALE = {"waist": (-10, 0, 0), "head": (-14, 0, 0), "rightArm": (-30, 0, 52), "leftArm": (-30, 0, -52), "drop": 0.2}
+BO_BREATH = {"waist": (16, 0, 0), "head": (-16, 0, 0), "rightArm": (38, 0, 34), "leftArm": (38, 0, -34),
+             "rightLeg": (-16, 0, 6), "leftLeg": (14, 0, -6), "drop": -0.7}
+BOLO_KEYS = [(0.0, "lin", {}), (0.08, "io", BO_INHALE), (0.18, "out", BO_BREATH), (1.25, "lin", BO_BREATH), (1.5, "io", {})]
+BOLO_TREMBLE = (0.18, 1.25, 8.0, 1.6)
+KF_WIND = {"body": (0, 34, 0), "head": (-4, -34, 0), "rightArm": (-150, 0, 58), "leftArm": (-30, 0, -20)}
+KF_CUT = {"body": (0, -30, 0), "head": (-4, 30, 0), "waist": (10, 0, 0), "rightArm": (-58, 0, -48), "leftArm": (22, 0, -26),
+          "rightLeg": (-12, 0, 0), "leftLeg": (10, 0, 0)}
+KAIFU_KEYS = [(0.0, "lin", {}), (0.06, "io", KF_WIND), (0.16, "out", KF_CUT), (0.42, "lin", KF_CUT), (0.68, "io", {})]
+CL_CROUCH = {"waist": (20, 0, 0), "head": (-8, 0, 0), "rightArm": (24, 0, -10), "leftArm": (24, 0, 10), "rightLeg": (-24, 0, 0),
+             "leftLeg": (-24, 0, 0), "drop": -1.2}
+CL_SPRING = {"waist": (-6, 0, 0), "head": (-14, 0, 0), "rightArm": (30, 0, 36), "leftArm": (30, 0, -36), "rightLeg": (-46, 0, 4),
+             "leftLeg": (-10, 0, -4), "drop": 0.3}
+CL_FLOAT = {"waist": (4, 0, 0), "head": (-8, 0, 0), "rightArm": (-16, 0, 64), "leftArm": (-16, 0, -64), "rightLeg": (-24, 0, 6),
+            "leftLeg": (8, 0, -6)}
+CLOUDS_KEYS = [(0.0, "lin", {}), (0.06, "io", CL_CROUCH), (0.16, "out", CL_SPRING), (0.45, "io", CL_FLOAT),
+               (0.9, "lin", CL_FLOAT), (1.2, "io", {})]
+BG_RAISE = {"waist": (-8, 0, 0), "head": (-10, 0, 0), "rightArm": (-172, 0, -14), "leftArm": (-172, 0, 14)}
+BG_DASH = {"waist": (20, 0, 0), "head": (-22, 0, 0), "rightArm": (-196, 0, -12), "leftArm": (-196, 0, 12),
+           "rightLeg": (-30, 0, 0), "leftLeg": (24, 0, 0)}
+BG_SMASH = {"waist": (34, 0, 0), "head": (-28, 0, 0), "rightArm": (-48, 0, -6), "leftArm": (-48, 0, 6), "rightLeg": (-22, 0, 6),
+            "leftLeg": (16, 0, -6), "drop": -0.8}
+BAGUA_KEYS = [(0.0, "lin", {}), (0.1, "io", BG_RAISE), (0.3, "io", BG_DASH), (0.42, "in", BG_SMASH), (0.75, "lin", BG_SMASH),
+              (1.05, "io", {})]
+TS_UP = {"body": (0, 20, 0), "head": (-6, -20, 0), "rightArm": (-176, 0, 20), "leftArm": (-20, 0, -18)}
+TS_TURN = {"body": (0, 8, 0), "head": (-6, -8, 0), "rightArm": (-150, -30, 54), "leftArm": (-20, 0, -18)}
+TS_POINT = {"body": (0, -20, 0), "head": (-6, 20, 0), "waist": (6, 0, 0), "rightArm": AIM, "leftArm": (28, 0, -14),
+            "rightLeg": (-10, 0, 0), "leftLeg": (10, 0, 0)}
+TATSUMAKI_KEYS = [(0.0, "lin", {}), (0.12, "io", TS_UP), (0.24, "io", TS_TURN), (0.36, "out", TS_POINT),
+                  (0.9, "lin", TS_POINT), (1.2, "io", {})]
+RG_CROUCH = {"waist": (24, 0, 0), "head": (-10, 0, 0), "rightArm": (30, 0, -12), "leftArm": (30, 0, 12),
+             "rightLeg": (-26, 0, 0), "leftLeg": (-26, 0, 0), "drop": -1.4}
+RG_UP = {"waist": (-10, 0, 0), "head": (-22, 0, 0), "rightArm": (-186, 0, -10), "leftArm": (-186, 0, 10),
+         "rightLeg": (-40, 0, 6), "leftLeg": (-14, 0, -6)}
+RG_SLAM = {"waist": (36, 0, 0), "head": (-30, 0, 0), "rightArm": (-40, 0, -14), "leftArm": (-40, 0, 14),
+           "rightLeg": (-30, 0, 10), "leftLeg": (-6, 0, -10), "drop": -2.0}
+RAGNA_RISE_KEYS = [(0.0, "lin", {}), (0.08, "io", RG_CROUCH), (0.2, "out", RG_UP), (0.6, "lin", RG_UP)]
+RAGNA_SLAM_KEYS = [(0.0, "lin", RG_UP), (0.07, "in", RG_SLAM), (0.45, "lin", RG_SLAM), (0.8, "io", {})]
+KM_CROSS = {"waist": (-4, 0, 0), "head": (-8, 0, 0), "rightArm": (-148, -34, 0), "leftArm": (-148, 34, 0)}
+KM_CUT = {"waist": (14, 0, 0), "head": (-14, 0, 0), "rightArm": (-40, 0, 76), "leftArm": (-40, 0, -76),
+          "rightLeg": (-12, 0, 6), "leftLeg": (10, 0, -6), "drop": -0.6}
+KAMAITACHI_KEYS = [(0.0, "lin", {}), (0.07, "io", KM_CROSS), (0.17, "out", KM_CUT), (0.45, "lin", KM_CUT), (0.72, "io", {})]
+DT_LEAN = {"waist": (12, 0, 0), "head": (-10, 0, 0), "rightArm": (-24, 0, 72), "leftArm": (-24, 0, -72),
+           "rightLeg": (-10, 0, 4), "leftLeg": (6, 0, -4), "drop": -0.6}
+SPIN_END = 0.45
+TAIL_KEYS = [(0.0, "lin", {}), (0.06, "io", DT_LEAN), (SPIN_END, "io", {**DT_LEAN, "root": (0, 360, 0)}),
+             (0.5, "lin", {**DT_LEAN, "root": (0, 360, 0)}), (0.75, "io", {"root": (0, 360, 0)})]
+DR_CURL = {"rightArm": (-60, -30, 0), "leftArm": (-60, 30, 0)}
+DR_SPREAD = {"rightArm": (-70, 0, 70), "leftArm": (-70, 0, -70), "rightLeg": (0, 0, 10), "leftLeg": (0, 0, -10)}
+DRAGON_ROAR_KEYS = [(0.0, "lin", {}), (0.35, "io", DR_CURL), (0.6, "out", DR_SPREAD), (1.3, "lin", DR_SPREAD), (1.6, "io", {})]
+DB_BRACE = {"rightArm": (36, 0, 40), "leftArm": (36, 0, -40), "rightLeg": (28, 0, 8), "leftLeg": (28, 0, -8)}
+DRAGON_BREATH_KEYS = [(0.0, "lin", {}), (0.15, "out", DB_BRACE), (2.0, "lin", DB_BRACE), (2.3, "io", {})]
+DK_UP = {"rightArm": (-160, 0, 24), "leftArm": (-160, 0, -24)}
+DK_RAKE = {"rightArm": (-30, 0, -10), "leftArm": (-30, 0, 10)}
+DRAGON_RAKE_KEYS = [(0.0, "lin", {}), (0.08, "io", DK_UP), (0.18, "in", DK_RAKE), (0.45, "lin", DK_RAKE), (0.7, "io", {})]
+DW_A = {"rightArm": (-90, 0, 80), "leftArm": (-30, 0, -60)}
+DW_B = {"rightArm": (-30, 0, 60), "leftArm": (-90, 0, -80)}
+DRAGON_WHIRL_KEYS = [(0.0, "lin", {}), (0.15, "io", DW_A), (0.35, "io", DW_B), (0.55, "io", DW_A), (0.75, "io", DW_B),
+                     (1.0, "io", {})]
+GD_CURL = {"waist": (30, 0, 0), "head": (20, 0, 0), "rightArm": (-64, -42, 0), "leftArm": (-64, 42, 0),
+           "rightLeg": (-34, 0, 4), "leftLeg": (-34, 0, -4), "drop": -2.4}
+GUARD_KEYS = [(0.0, "lin", {}), (0.2, "out", GD_CURL), (0.4, "lin", GD_CURL)]
+HN_CHARGE = {"waist": (36, 0, 0), "head": (24, 0, 0), "rightArm": (44, 0, -16), "leftArm": (44, 0, 16),
+             "rightLeg": (-28, 0, 0), "leftLeg": (26, 0, 0), "drop": -1.0}
+HORN_KEYS = [(0.0, "lin", {}), (0.08, "out", HN_CHARGE), (0.55, "lin", HN_CHARGE), (0.8, "io", {})]
+SC_LOOK = {"head": (-6, 0, 0), "rightArm": (-132, -24, 0), "leftArm": (-10, 0, -24)}
+SCOPE_KEYS = [(0.0, "lin", {}), (0.15, "out", SC_LOOK), (0.45, "io", {**SC_LOOK, "head": (-6, 14, 0)}),
+              (0.75, "io", {**SC_LOOK, "head": (-6, -14, 0)}), (0.95, "io", SC_LOOK), (1.2, "io", {})]
+RB_EAT = {"head": (-12, 0, 0), "rightArm": (-128, -34, 0), "leftArm": (-10, 0, -14)}
+RB_GULP = {"head": (14, 0, 0), "waist": (10, 0, 0), "rightArm": (-20, 0, -8), "leftArm": (-20, 0, 8)}
+RB_SURGE = {"head": (-26, 0, 0), "waist": (-8, 0, 0), "rightArm": (-30, 0, 64), "leftArm": (-30, 0, -64),
+            "rightLeg": (0, 0, 8), "leftLeg": (0, 0, -8)}
+RUMBLE_KEYS = [(0.0, "lin", {}), (0.15, "io", RB_EAT), (0.3, "lin", RB_EAT), (0.42, "io", RB_GULP), (0.6, "out", RB_SURGE),
+               (1.1, "lin", RB_SURGE), (1.4, "io", {})]
+RUMBLE_TREMBLE = (0.6, 1.1, 8.0, 2.0)
+GG_WIND = {"body": (0, 32, 0), "head": (-4, -32, 0), "waist": (6, 0, 0), "rightArm": (36, 0, 18), "leftArm": (-50, -10, -6)}
+GG_HIT = {"body": (0, -26, 0), "head": (-6, 26, 0), "waist": (12, 0, 0), "rightArm": AIM, "leftArm": (30, 0, -12),
+          "rightLeg": (-16, 0, 0), "leftLeg": (14, 0, 0), "drop": -0.6}
+GONG_KEYS = [(0.0, "lin", {}), (0.08, "io", GG_WIND), (0.15, "out", GG_HIT), (0.45, "lin", GG_HIT), (0.7, "io", {})]
+RS_TURN = {"body": (0, -18, 0), "head": (-4, 18, 0), "waist": (8, 0, 0), "rightArm": (-40, 0, 10), "leftArm": (20, 0, -14)}
+RS_LEFT = {"body": (0, 26, 0), "head": (-4, -26, 0), "waist": (10, 0, 0), "rightArm": (24, 0, 12), "leftArm": AIM,
+           "rightLeg": (12, 0, 0), "leftLeg": (-14, 0, 0), "drop": -0.6}
+RS_BLOOM = {"waist": (-6, 0, 0), "head": (-10, 0, 0), "rightArm": (-40, 0, 70), "leftArm": (-40, 0, -70)}
+ROSEO_KEYS = [(0.0, "lin", {}), (0.07, "io", GG_WIND), (0.15, "out", GG_HIT), (0.45, "lin", GG_HIT), (0.6, "io", RS_TURN),
+              (0.7, "out", RS_LEFT), (0.86, "lin", RS_LEFT), (0.95, "out", RS_BLOOM), (1.15, "lin", RS_BLOOM), (1.4, "io", {})]
+
+
+def unspin(anim, cut):
+    ch = anim["bones"]["root"]["rotation"]
+    for k in list(ch):
+        x, y, z = ch[k]
+        if float(k) > cut + 1e-6:
+            ch[k] = [x, round(y - 360, 2), z]
+        elif abs(float(k) - cut) < 1e-6:
+            ch[k] = {"pre": [x, y, z], "post": [x, round(y - 360, 2), z]}
+    return anim
+
+
+def skill_animations():
+    solid = {"bolo": (BOLO_KEYS, 1.5, BOLO_TREMBLE, False), "kaifu": (KAIFU_KEYS, 0.68, None, False),
+             "clouds": (CLOUDS_KEYS, 1.2, None, False), "bagua": (BAGUA_KEYS, 1.05, None, False),
+             "tatsumaki": (TATSUMAKI_KEYS, 1.2, None, False), "ragna_rise": (RAGNA_RISE_KEYS, 0.6, None, "hold"),
+             "ragna_slam": (RAGNA_SLAM_KEYS, 0.8, None, False), "kamaitachi": (KAMAITACHI_KEYS, 0.72, None, False),
+             "tail_spin": (TAIL_KEYS, 0.75, None, False), "guard": (GUARD_KEYS, 0.4, None, "hold"),
+             "horn": (HORN_KEYS, 0.8, None, False), "scope": (SCOPE_KEYS, 1.2, None, False),
+             "rumble": (RUMBLE_KEYS, 1.4, RUMBLE_TREMBLE, False), "gong": (GONG_KEYS, 0.7, None, False),
+             "roseo": (ROSEO_KEYS, 1.4, None, False)}
+    out = {f"animation.truepiece.player.{k}": build(keys, ln, tr, loop=lp, solid=True) for k, (keys, ln, tr, lp) in solid.items()}
+    unspin(out["animation.truepiece.player.tail_spin"], SPIN_END)
+    dragon = {"dragon_roar": (DRAGON_ROAR_KEYS, 1.6), "dragon_breath": (DRAGON_BREATH_KEYS, 2.3),
+              "dragon_rake": (DRAGON_RAKE_KEYS, 0.7), "dragon_whirl": (DRAGON_WHIRL_KEYS, 1.0)}
+    out.update({f"animation.truepiece.player.{k}": build(keys, ln, blend=GIANT_BLEND) for k, (keys, ln) in dragon.items()})
+    return out
+
+
+R_FRAME = ((10, -9, 3), (12, 2, 22))
+R_SLAM = ((6, -8, 4), (1, -9, 22))
+R_TOP = ((8, -6, 2), (6, 30, 6))
+R_SWING = ((12, -4, 6), (20, 12, 14))
+R_ACROSS = ((5, -8, 4), (-12, -5, 16))
+R_BAL = ((11, -8, 3), (17, -4, 16))
+R_PRESS = ((10, -9, 3), (12, -24, 12))
+R_CIRCLE = ((9, -4, 6), (-6, 14, 18))
+R_XHIGH = ((8, -5, 5), (-8, 10, 14))
+R_RAKE = ((10, -8, 4), (18, -13, 16))
+R_X = ((7, -8, 3), (-6, 0, 14))
+R_TUCK = ((9, -9, 2), (6, -6, 16))
+R_SCOPE = ((9, -7, 2), (6, 8, 9))
+R_MOUTH = ((5, -9, 1), (0, -4, 9))
+R_BITE = ((7, -7, 3), (-10, -1, 9))
+R_PRAY = ((6, -11, 3), (2, 0, 13))
+R_LAP = ((7, -11, 3), (-1, -4, 14))
+R_GATHER = ((11, -10, 2), (16, -14, 8))
+R_SHOVE = ((6, -8, 3), (1, -3, 60))
+R_PUNCH = ((4, -6, 6), (0, 1, 60))
+R_PALM = ((5, -6, 6), (1.5, 3, 60))
+R_BACK = ((9, -10, -3), (10, -2, 30))
+
+
+def both(p):
+    return {"ra": p, "la": left(p)}
+
+
+def nudge(p, d):
+    at, to, *up = p
+    return (at, (to[0], to[1] + d, to[2]), *up)
+
+
+def quiver(t0, t1, pose, amp=1.0, step=0.08):
+    keys, t, k = [], t0 + step, 0
+    while t < t1 - step / 2:
+        keys.append((round(t, 3), "io", {a: nudge(v, amp if k % 2 else -amp) for a, v in pose.items()}))
+        t, k = t + step, k + 1
+    return keys
+
+
+def slowed(keys, k):
+    return [(round(t * k, 3), e, p) for t, e, p in keys]
+
+
+def held(t0, t1, pose, amp=1.0, step=0.08):
+    return [*quiver(t0, t1, pose, amp, step), (t1, "io", pose)]
+
+
+def rampage_fp():
+    keys = [(0.0, "lin", {}), (0.12, "out", {"ra": R_SWING, "la": left(R_LOW)})]
+    for i in range(3):
+        keys += [(i + 0.25, "in", {"ra": R_ACROSS, "la": left(R_LOW)}), (i + 0.5, "io", {"ra": R_LOW, "la": left(R_SWING)}),
+                 (i + 0.75, "in", {"ra": R_LOW, "la": left(R_ACROSS)})]
+        if i < 2:
+            keys.append((i + 1.0, "io", {"ra": R_SWING, "la": left(R_LOW)}))
+    return keys + [(3.05, "io", {})]
+
+
+DAI_PALM_FP = [(0.0, "lin", {}), (0.12, "io", {"ra": R_DRAW, "la": left(R_PRAY)}), (0.2, "out", {"ra": R_PALM, "la": left(R_PRAY)}),
+               (0.45, "lin", {"ra": R_PALM, "la": left(R_PRAY)}), (0.7, "io", {})]
+DAI_CLAP_FP = [(0.0, "lin", {}), (0.2, "io", both(R_WIDE)), (0.3, "out", both(R_JOIN)), (0.55, "lin", both(R_JOIN)), (0.8, "io", {})]
+GOLDEN_FP = [(0.0, "lin", {}), (0.25, "io", both(R_JOIN)), *held(0.25, 0.75, both(R_JOIN), 0.6), (0.95, "out", both(R_WIDE)),
+             (1.35, "lin", both(R_WIDE)), (1.65, "io", {})]
+SEAL_FP = [(0.0, "lin", {}), (0.1, "io", both(R_LOW)), (0.22, "out", both(R_TOP)), (0.27, "lin", both(R_TOP)),
+           (0.34, "in", both(R_SLAM)), (0.6, "lin", both(R_SLAM)), (0.9, "io", {})]
+SKILL_FP = {
+    "bolo": ([(0.0, "lin", {}), (0.08, "io", both(R_DRAW)), (0.18, "out", both(R_FRAME)), *held(0.18, 1.25, both(R_FRAME)),
+              (1.5, "io", {})], 1.5),
+    "kaifu": ([(0.0, "lin", {}), (0.06, "io", {"ra": R_SWING, "la": left(R_LOW)}), (0.16, "out", {"ra": R_ACROSS, "la": left(R_LOW)}),
+               (0.42, "lin", {"ra": R_ACROSS, "la": left(R_LOW)}), (0.68, "io", {})], 0.68),
+    "clouds": ([(0.0, "lin", {}), (0.06, "io", both(R_LOW)), (0.16, "out", both(R_PRESS)), (0.45, "io", both(R_BAL)),
+                (0.9, "lin", both(R_BAL)), (1.2, "io", {})], 1.2),
+    "bagua": ([(0.0, "lin", {}), (0.1, "io", both(R_HIGH)), (0.3, "io", both(R_TOP)), (0.42, "in", both(R_SLAM)),
+               (0.75, "lin", both(R_SLAM)), (1.05, "io", {})], 1.05),
+    "tatsumaki": ([(0.0, "lin", {}), (0.12, "io", {"ra": R_HIGH}), (0.24, "io", {"ra": R_CIRCLE}), (0.36, "out", {"ra": R_AIM}),
+                   (0.9, "lin", {"ra": R_AIM}), (1.2, "io", {})], 1.2),
+    "ragna_rise": ([(0.0, "lin", {}), (0.08, "io", both(R_LOW)), (0.2, "out", both(R_TOP)), (0.6, "lin", both(R_TOP))], 0.6, "hold"),
+    "ragna_slam": ([(0.0, "lin", both(R_TOP)), (0.07, "in", both(R_SLAM)), (0.45, "lin", both(R_SLAM)), (0.8, "io", {})], 0.8),
+    "kamaitachi": ([(0.0, "lin", {}), (0.07, "io", both(R_XHIGH)), (0.17, "out", both(R_RAKE)), (0.45, "lin", both(R_RAKE)),
+                    (0.72, "io", {})], 0.72),
+    "tail_spin": ([(0.0, "lin", {}), (0.06, "io", both(R_BAL)), (0.24, "io", {"ra": R_ACROSS, "la": left(R_OUT)}),
+                   (0.42, "io", {"ra": R_OUT, "la": left(R_ACROSS)}), (0.48, "lin", both(R_BAL)), (0.75, "io", {})], 0.75),
+    "roar": ([(0.0, "lin", {}), (0.35, "io", both(R_LOW)), (0.55, "out", both(R_WIDE)), *held(0.55, 1.25, both(R_WIDE), 1.4),
+              (1.65, "io", {})], 1.65),
+    "dragon_roar": ([(0.0, "lin", {}), (0.35, "io", both(R_LOW)), (0.6, "out", both(R_WIDE)), *held(0.6, 1.3, both(R_WIDE), 1.4),
+                     (1.6, "io", {})], 1.6),
+    "dragon_breath": ([(0.0, "lin", {}), (0.15, "out", both(R_FRAME)), *held(0.15, 2.0, both(R_FRAME)), (2.3, "io", {})], 2.3),
+    "dragon_rake": ([(0.0, "lin", {}), (0.08, "io", both(R_HIGH)), (0.18, "in", both(R_SLAM)), (0.45, "lin", both(R_SLAM)),
+                     (0.7, "io", {})], 0.7),
+    "dragon_whirl": ([(0.0, "lin", {}), (0.15, "io", {"ra": R_WIDE, "la": left(R_LOW)}), (0.35, "io", {"ra": R_LOW, "la": left(R_WIDE)}),
+                      (0.55, "io", {"ra": R_WIDE, "la": left(R_LOW)}), (0.75, "io", {"ra": R_LOW, "la": left(R_WIDE)}),
+                      (1.0, "io", {})], 1.0),
+    "cross": ([(0.0, "lin", {}), (0.12, "io", both(R_TOP)), (0.22, "out", both(R_X)), (0.38, "lin", both(R_X)), (0.58, "io", {})], 0.58),
+    "guard": ([(0.0, "lin", {}), (0.2, "out", both(R_GUARD)), (0.4, "lin", both(R_GUARD))], 0.4, "hold"),
+    "leap": ([(0.0, "lin", {}), (0.12, "io", both(R_LOW)), (0.22, "out", both(R_HIGH)), (0.5, "lin", both(R_HIGH)), (0.8, "io", {})], 0.8),
+    "horn": ([(0.0, "lin", {}), (0.08, "out", both(R_TUCK)), (0.55, "lin", both(R_TUCK)), (0.8, "io", {})], 0.8),
+    "scope": ([(0.0, "lin", {}), (0.15, "out", {"ra": R_SCOPE}), (0.9, "lin", {"ra": R_SCOPE}), (1.2, "io", {})], 1.2),
+    "rumble": ([(0.0, "lin", {}), (0.15, "io", {"ra": R_MOUTH}), (0.3, "lin", {"ra": R_MOUTH}), (0.42, "io", both(R_LOW)),
+                (0.6, "out", both(R_WIDE)), *held(0.6, 1.1, both(R_WIDE), 1.4), (1.4, "io", {})], 1.4),
+    "heavy": ([(0.0, "lin", {}), (0.3, "io", both(R_GUARD)), (0.45, "io", both(R_JOIN)), (0.6, "out", both(R_WIDE)),
+               *held(0.6, 1.1, both(R_WIDE), 1.4), (1.45, "io", {})], 1.45),
+    "gong": ([(0.0, "lin", {}), (0.08, "io", {"ra": R_DRAW, "la": left(R_GUARD)}), (0.15, "out", {"ra": R_PUNCH, "la": left(R_DRAW)}),
+              (0.45, "lin", {"ra": R_PUNCH, "la": left(R_DRAW)}), (0.7, "io", {})], 0.7),
+    "roseo": ([(0.0, "lin", {}), (0.07, "io", {"ra": R_DRAW, "la": left(R_GUARD)}), (0.15, "out", {"ra": R_PUNCH, "la": left(R_DRAW)}),
+               (0.45, "lin", {"ra": R_PUNCH, "la": left(R_DRAW)}), (0.6, "io", both(R_DRAW)), (0.7, "out", {"ra": R_DRAW, "la": left(R_PUNCH)}),
+               (0.86, "lin", {"ra": R_DRAW, "la": left(R_PUNCH)}), (0.95, "out", both(R_WIDE)), (1.15, "lin", both(R_WIDE)),
+               (1.4, "io", {})], 1.4),
+    "palm": ([(0.0, "lin", {}), (0.1, "io", both(R_DRAW)), (0.2, "out", both(R_PALM)), (0.42, "lin", both(R_PALM)), (0.62, "io", {})], 0.62),
+    "monster_burst": ([(0.0, "lin", {}), (0.35, "io", both(R_LOW)), (0.55, "out", both(R_WIDE)), *held(0.55, 1.25, both(R_WIDE), 1.4),
+                       (1.6, "io", {})], 1.6),
+    "monster_smash": ([(0.0, "lin", {}), (0.28, "io", both(R_TOP)), (0.34, "lin", both(R_TOP)), (0.45, "in", both(R_SLAM)),
+                       (0.72, "lin", both(R_SLAM)), (1.0, "io", {})], 1.0),
+    "monster_roar": ([(0.0, "lin", {}), (0.18, "io", both(R_LOW)), (0.3, "out", both(R_WIDE)), *held(0.3, 1.2, both(R_WIDE), 1.4),
+                      (1.5, "io", {})], 1.5),
+    "monster_rampage": (rampage_fp(), 3.05),
+    "gear2": ([(0.0, "lin", {}), (0.22, "io", both(R_LOW)), *held(0.22, 0.7, both(R_LOW), 1.2), (0.9, "out", both(R_GUARD)),
+               (1.15, "lin", both(R_GUARD)), (1.4, "io", {})], 1.4),
+    "gear4": ([(0.0, "lin", {}), (0.25, "io", {"ra": R_BITE}), *held(0.25, 0.62, {"ra": R_BITE}), (0.82, "out", both(R_WIDE)),
+               (1.2, "lin", both(R_WIDE)), (1.5, "io", {})], 1.5),
+    "gear5": ([(0.0, "lin", {}), (0.3, "io", both(R_LAP)), (0.6, "out", both(R_WIDE)), *held(0.6, 1.45, both(R_WIDE), 2.0, 0.12),
+               (1.8, "io", {})], 1.8),
+    "toon": ([(0.0, "lin", {}), (0.2, "io", both(R_HIGH)), (0.35, "in", both(R_SLAM)), (0.75, "lin", both(R_SLAM)), (1.1, "io", {})], 1.1),
+    "dai_palm": (DAI_PALM_FP, 0.7),
+    "dai_clap": (DAI_CLAP_FP, 0.8),
+    "dai_rise": ([(0.0, "lin", {}), (0.1, "io", both(R_LOW)), (0.22, "out", both(R_TOP)), (0.5, "lin", both(R_TOP))], 0.5, "hold"),
+    "dai_slam": ([(0.0, "lin", both(R_TOP)), (0.08, "in", both(R_SLAM)), (0.4, "lin", both(R_SLAM)), (0.7, "io", {})], 0.7),
+    "dai_wave": ([(0.0, "lin", {}), (0.15, "io", {"ra": R_GATHER, "la": left(R_LOW)}), (0.28, "out", both(R_SHOVE)),
+                  (0.5, "lin", both(R_SHOVE)), (0.8, "io", {})], 0.8),
+    "dai_lotus": ([(0.0, "lin", {}), (0.4, "io", both(R_LAP)), (0.5, "lin", both(R_LAP))], 0.5, "hold"),
+    "golden": (GOLDEN_FP, 1.65),
+    "great_pray": (GOLDEN_FP, 1.65),
+    "dai_twin": ([(0.0, "lin", {}), (0.14, "io", both(R_DRAW)), (0.24, "out", both(R_PALM)), (0.5, "lin", both(R_PALM)),
+                  (0.78, "io", {})], 0.78),
+    "dai_barrage": ([(0.0, "lin", {"ra": R_PALM, "la": left(R_BACK)}), (0.25, "io", {"ra": R_BACK, "la": left(R_PALM)}),
+                     (0.5, "io", {"ra": R_PALM, "la": left(R_BACK)})], 0.5, True),
+    "dai_roar": ([(0.0, "lin", {}), (0.25, "io", both(R_DRAW)), (0.38, "out", both(R_FRAME)), *held(0.38, 1.1, both(R_FRAME), 1.2),
+                  (1.4, "io", {})], 1.4),
+    "great_palm": (slowed(DAI_PALM_FP, GIANT_TEMPO), round(0.7 * GIANT_TEMPO, 3)),
+    "great_clap": (slowed(DAI_CLAP_FP, GIANT_TEMPO), round(0.8 * GIANT_TEMPO, 3)),
+    "great_seal": (slowed(SEAL_FP, GIANT_TEMPO), round(0.9 * GIANT_TEMPO, 3)),
+}
+
+
+def skill_fp():
+    out = {}
+    for name, (keys, ln, *loop) in SKILL_FP.items():
+        a = fp_build(keys, ln)
+        if loop:
+            a["loop"] = "hold_on_last_frame" if loop[0] == "hold" else True
+        out[f"animation.truepiece.player.{name}.fp"] = a
+    return out
+
+
 def main():
     wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
         "animation.truepiece.player.heavy": build(HEAVY_KEYS, 1.45, HEAVY_TREMBLE),
-        "animation.truepiece.player.punch": build(PUNCH_KEYS, 0.55),
         "animation.truepiece.player.palm": build(PALM_KEYS, 0.62),
         "animation.truepiece.player.cross": build(CROSS_KEYS, 0.58),
         "animation.truepiece.player.leap": build(LEAP_KEYS, 0.8),
@@ -1035,6 +1300,8 @@ def main():
         **monster_animations(),
         **dragon_animations(),
         **pika_animations(),
+        **skill_animations(),
+        **skill_fp(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         **cine_animations(),

@@ -90,6 +90,23 @@ export function holdProp(e, key, value, rest, ticks) {
   }, ticks + 2);
 }
 
+const posed = new Map();
+
+export function pose(p, name) {
+  if (name === "clear") posed.delete(p.id);
+  else posed.set(p.id, name);
+  const hands = name === "clear" ? name : `${name}.fp`;
+  for (const [anim, controller, blendOutTime] of [[name, "truepiece_form", 0.2], [hands, "truepiece_fp", 0.1]]) {
+    try {
+      p.playAnimation(`animation.truepiece.player.${anim}`, { blendOutTime, controller });
+    } catch {}
+  }
+}
+
+export function unpose(p, name) {
+  if (posed.get(p.id) === name) pose(p, "clear");
+}
+
 export function wear(p, pieces) {
   const eq = p.getComponent("minecraft:equippable");
   const inv = p.getComponent("minecraft:inventory")?.container;

@@ -27,11 +27,13 @@ import {
   giant,
   keepGiant,
   killFx,
+  pose,
   ridingOn,
   seenBy,
   shake,
   shed,
   spawnFx,
+  unpose,
   unwear,
   wear,
   yawOf,
@@ -53,12 +55,6 @@ const RING_TICKS = 14;
 const LOTUS_TICKS = 80;
 const EXHAUST_TICKS = 300;
 const DEG = 180 / Math.PI;
-
-function pose(p, name) {
-  try {
-    p.playAnimation(`animation.truepiece.player.${name}`, { blendOutTime: 0.2, controller: "truepiece_form" });
-  } catch {}
-}
 
 function alive(e) {
   try {
@@ -207,7 +203,7 @@ function endLotus(p, keepPose = false) {
   seated.delete(p.id);
   killFx(s.flower);
   if (!valid(p)) return;
-  if (!keepPose && !formOf(p)) pose(p, "clear");
+  if (!keepPose && !formOf(p)) unpose(p, "dai_lotus");
   for (const id of ["regeneration", "resistance"]) {
     try {
       if (p.getEffect(id)?.amplifier === 1) p.removeEffect(id);
@@ -318,7 +314,7 @@ function thousandPalms(p, c) {
       for (const e of cone(p, eye, dir, 5.5, 0.6)) hurt(p, e, 5 * c.pow, { push: { dir: flat(dir), h: 0.5, v: 0.15 } });
     }
     if (t >= 40) {
-      pose(p, "clear");
+      unpose(p, "dai_barrage");
       return false;
     }
   }, 42);

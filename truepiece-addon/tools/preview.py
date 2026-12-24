@@ -668,14 +668,17 @@ def eval_chan(ch, t, env, base):
         return out
     if not isinstance(ch, dict):
         return ev(ch)
-    keys = sorted((float(k), v["post"] if isinstance(v, dict) else v) for k, v in ch.items())
+    keys = sorted((float(k), v) for k, v in ch.items())
+
+    def side(v, s):
+        return v[s] if isinstance(v, dict) else v
     if t <= keys[0][0]:
-        return ev(keys[0][1])
+        return ev(side(keys[0][1], "post"))
     for (t0, a), (t1, b) in zip(keys, keys[1:]):
         if t0 <= t <= t1:
             u = (t - t0) / (t1 - t0) if t1 > t0 else 1
-            return [x + (y - x) * u for x, y in zip(ev(a), ev(b))]
-    return ev(keys[-1][1])
+            return [x + (y - x) * u for x, y in zip(ev(side(a, "post")), ev(side(b, "pre")))]
+    return ev(side(keys[-1][1], "post"))
 
 
 def anim_pose(anims, env=None):
@@ -756,7 +759,15 @@ def beast_sheet(path):
 
 FP_EYE = 1.62
 FP_VANILLA = {"bones": {"rightArm": {"position": [13.5, -10.0, 12.0], "rotation": [95.0, -45.0, 115.0]}}}
-FP_GEAR = {"light": ("light_body", "pika_light", "animation.truepiece.light.body_fp")}
+FP_GEAR = {"light": ("light_body", "pika_light", "pika", "animation.truepiece.light.body_fp"),
+           "hybrid": ("hybrid_scales", "seiryu_hybrid", None, None),
+           "dragon": ("dragon_body", "seiryu_dragon", "seiryu_dragon", "animation.truepiece.dragon.body_fp"),
+           "heavy": ("heavy_body", "hito_heavy", None, None),
+           "monster": ("monster_body", "hito_monster", "hito", "animation.truepiece.monster.body_fp"),
+           "bound": ("bound_body", "nika_bound", "nika", "animation.truepiece.bound.first_person"),
+           "sun": ("sun_body", "nika_sun", "nika", "animation.truepiece.sun.body_fp"),
+           "golden": ("buddha_body", "daibutsu_golden", "daibutsu", "animation.truepiece.buddha.body_fp"),
+           "great": ("buddha_great", "daibutsu_golden", "daibutsu", "animation.truepiece.buddha.body_fp")}
 
 
 def fp_job(job):
@@ -771,25 +782,43 @@ def fp_job(job):
     pl = place()
     fs = zfaces(body, xf, pl)
     if fruit in FP_GEAR:
-        geo, tex, fp = FP_GEAR[fruit]
+        geo, tex, file, fp = FP_GEAR[fruit]
         g = CP.load_geo(RP / f"models/entity/{geo}.geo.json", RP / f"textures/models/armor/truepiece/{tex}.png")
         g.scale = body.scale
-        gl = json.loads((RP / "animations/pika.animation.json").read_text())["animations"]
-        gx = bound_xforms(g, anims + [(gl[fp], 0)], 0, xf, env)
+        extra = [(json.loads((RP / f"animations/{file}.animation.json").read_text())["animations"][fp], 0)] if fp else []
+        gx = bound_xforms(g, anims + extra, 0, xf, env)
         fs += zfaces(g, gx, pl)
     c = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), size[0], size[1], 70)
     return zrender(c, fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), label
 
 
-FP_SHOTS = {"pika_beam": (0.15, 0.25, 0.29, 0.5), "pika_kick": (0.1, 0.15, 0.22), "pika_mirror": (0.15,), "pika_land": (0.07,),
-            "pika_jewels": (0.2, 0.43, 0.51, 1.2), "pika_flash": (0.18, 0.3), "pika_glow": (0.3, 0.6),
-            "light_sword": (0.12, 0.17, 0.2, 0.4, 0.5, 0.55, 0.75, 0.85, 0.95), "light_sun": (0.3, 1.1, 1.15)}
-FP_FORM = {"light_sword": "light", "light_sun": "light"}
+FP_SETS = {
+    "pika": [("pika_beam", (0.15, 0.25, 0.29, 0.5), None), ("pika_kick", (0.1, 0.15, 0.22), None), ("pika_mirror", (0.15,), None),
+             ("pika_land", (0.07,), None), ("pika_jewels", (0.2, 0.43, 0.51, 1.2), None), ("pika_flash", (0.18, 0.3), None),
+             ("pika_glow", (0.3, 0.6), None), ("light_sword", (0.12, 0.17, 0.2, 0.4, 0.5, 0.55, 0.75, 0.85, 0.95), "light"),
+             ("light_sun", (0.3, 1.1, 1.15), "light")],
+    "seiryu": [("bolo", (0.08, 0.18, 0.7), None), ("kaifu", (0.06, 0.16), None), ("clouds", (0.06, 0.16, 0.6), None),
+               ("bagua", (0.1, 0.3, 0.45), None), ("tatsumaki", (0.12, 0.24, 0.5), None), ("roar", (0.35, 0.7), "hybrid"),
+               ("ragna_rise", (0.08, 0.3), "hybrid"), ("ragna_slam", (0.07,), "hybrid"), ("kamaitachi", (0.07, 0.17), "hybrid"),
+               ("tail_spin", (0.06, 0.24, 0.42), "hybrid"), ("dragon_roar", (0.35, 0.7), "dragon"), ("dragon_breath", (0.5,), "dragon"),
+               ("dragon_rake", (0.08, 0.2), "dragon"), ("dragon_whirl", (0.15, 0.35), "dragon")],
+    "hito": [("cross", (0.12, 0.22), None), ("guard", (0.4,), None), ("leap", (0.12, 0.22), None), ("horn", (0.3,), None),
+             ("scope", (0.5,), None), ("rumble", (0.15, 0.42, 0.7), None), ("heavy", (0.3, 0.45, 0.7), "heavy"),
+             ("gong", (0.08, 0.15), "heavy"), ("roseo", (0.15, 0.7, 1.0), "heavy"), ("palm", (0.1, 0.2), "heavy"),
+             ("monster_burst", (0.35, 0.7), "monster"), ("monster_smash", (0.3, 0.45), "monster"), ("monster_roar", (0.5,), "monster"),
+             ("monster_rampage", (0.12, 0.25, 0.5, 0.75), "monster")],
+    "nika": [("gear2", (0.4, 1.0), None), ("gear4", (0.4, 1.0), "bound"), ("gear5", (0.3, 0.8), "sun"), ("toon", (0.2, 0.35), "sun")],
+    "daibutsu": [("dai_palm", (0.12, 0.2), None), ("dai_clap", (0.2, 0.3), None), ("dai_rise", (0.3,), None), ("dai_slam", (0.08,), None),
+                 ("dai_wave", (0.15, 0.28), None), ("dai_lotus", (0.5,), None), ("golden", (0.4, 1.1), "golden"),
+                 ("dai_twin", (0.14, 0.24), "golden"), ("dai_barrage", (0.0, 0.25), "golden"), ("dai_roar", (0.25, 0.6), "golden"),
+                 ("great_pray", (0.4,), "great"), ("great_palm", (0.3,), "great"), ("great_clap", (0.45,), "great"),
+                 ("great_seal", (0.4, 0.55), "great")],
+}
 
 
 def fp_skills(path, fruit):
-    jobs = [(f"{k} {t:.2f} s", [f"animation.truepiece.player.{k}.fp"], t, FP_FORM.get(k, fruit), (400, 225), True)
-            for k, ts in FP_SHOTS.items() for t in ts]
+    jobs = [(f"{k} {t:.2f} s", [f"animation.truepiece.player.{k}.fp"], t, gear, (400, 225), True)
+            for k, ts, gear in FP_SETS[fruit] for t in ts]
     fp_sheet(path, jobs, 4)
 
 
@@ -805,7 +834,13 @@ def anim_job(job):
     anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][name]
     xf = bound_xforms(body, anim, t)
     fs = zfaces(body, xf, place())
-    if fruit:
+    if fruit == "dragon":
+        g = CP.load_geo(RP / "models/entity/dragon_body.geo.json", RP / "textures/models/armor/truepiece/seiryu_dragon.png")
+        g.scale = body.scale
+        limbs = ("rightArm", "leftArm", "rightLeg", "leftLeg")
+        g.bones = [b if b["name"] in limbs else dict(b, cubes=[]) for b in g.bones]
+        fs += zfaces(g, bound_xforms(g, anim, t, xf), place())
+    elif fruit:
         for g in gear_models(fruit):
             g.scale = body.scale
             shown = ("laugh",) if label.startswith("gear5") else ()
@@ -816,8 +851,14 @@ def anim_job(job):
 
 
 ANIM_SETS = {
-    "hito": [("punch", (0.0, 0.11, 0.21, 0.33)), ("palm", (0.0, 0.12, 0.24, 0.37)), ("cross", (0.0, 0.12, 0.22, 0.35)),
-             ("leap", (0.0, 0.16, 0.3, 0.48))],
+    "seiryu": [("bolo", (0.08, 0.5)), ("kaifu", (0.06, 0.16)), ("clouds", (0.06, 0.16, 0.6)), ("bagua", (0.1, 0.3, 0.45)),
+               ("tatsumaki", (0.12, 0.24, 0.5))],
+    "hybrid": [("roar", (0.35, 0.7)), ("ragna_rise", (0.08, 0.3)), ("ragna_slam", (0.1,)), ("kamaitachi", (0.07, 0.2)),
+               ("tail_spin", (0.15, 0.25, 0.35, 0.5))],
+    "dragon": [("dragon_roar", (0.35, 0.7)), ("dragon_breath", (0.5,)), ("dragon_rake", (0.08, 0.2)), ("dragon_whirl", (0.15, 0.35))],
+    "hito": [("cross", (0.12, 0.22)), ("leap", (0.12, 0.22)), ("guard", (0.4,)), ("horn", (0.3,)), ("scope", (0.3, 0.6)),
+             ("rumble", (0.2, 0.42, 0.7))],
+    "heavy": [("heavy", (0.3, 0.6)), ("gong", (0.08, 0.15)), ("roseo", (0.15, 0.6, 0.7, 1.0)), ("palm", (0.1, 0.2))],
     "nika": [("pistol", (0.12, 0.3)), ("gatling", (0.25, 0.35)), ("rocket", (0.2, 0.6)), ("bazooka", (0.16, 0.4)),
              ("gear2", (0.5, 1.0)), ("elephant", (0.4, 0.75))],
     "bound": [("bound_stance", (0.0, 0.4)), ("gear4", (0.4, 1.0)), ("kong", (0.3, 0.6)), ("culverin", (0.14, 0.6)),
@@ -830,10 +871,13 @@ ANIM_SETS = {
 }
 
 
+ANIM_GEAR = {"seiryu": None, "hybrid": "seiryu", "dragon": "dragon", "hito": None, "heavy": "hito"}
+
+
 def anim_sheet(path, fruit):
     cam = ((-2.6, 1.6, -2.6), (0, 1.0, 0))
     side = ((-3.4, 1.4, 0.2), (0, 1.0, 0))
-    gear = fruit if fruit in GEAR else None
+    gear = ANIM_GEAR[fruit] if fruit in ANIM_GEAR else fruit if fruit in GEAR else None
     jobs = []
     for short, times in ANIM_SETS.get(fruit, ANIM_SETS["hito"]):
         for t in times:
@@ -1224,7 +1268,7 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
-    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon"], default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy"], default="seiryu")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
@@ -1244,7 +1288,7 @@ def main():
     elif a.what == "daifx":
         dai_fx_sheet(a.out)
     elif a.what == "fp":
-        fp_skills(a.out, None if a.fruit == "seiryu" else a.fruit)
+        fp_skills(a.out, a.fruit)
     elif a.what == "pikafx":
         pika_fx_sheet(a.out)
     elif a.what == "anims":

@@ -36,11 +36,13 @@ import {
   mountOf,
   mountType,
   onMount,
+  pose,
   ridingOn,
   seenBy,
   shake,
   shed,
   spawnFx,
+  unpose,
   unwear,
   wear,
 } from "./kit.js";
@@ -64,12 +66,6 @@ const MONSTER_RISE = 30;
 const MOUTH = 4.2;
 const monsters = new Map();
 const snarls = new Map();
-
-function pose(p, name) {
-  try {
-    p.playAnimation(`animation.truepiece.player.${name}`, { blendOutTime: 0.2, controller: "truepiece_form" });
-  } catch {}
-}
 
 function alive(e) {
   try {
@@ -114,6 +110,7 @@ function endGuard(p) {
   if (valid(g.ball)) fx(g.ball.dimension, "truepiece:fur", add(g.ball.location, { x: 0, y: 1.2, z: 0 }), { size: 1.6 }, true);
   killFx(g.ball);
   if (!valid(p)) return;
+  unpose(p, "guard");
   for (const [id, amp] of [["resistance", 3], ["slowness", 2]]) {
     try {
       if (p.getEffect(id)?.amplifier === amp) p.removeEffect(id);
@@ -123,6 +120,7 @@ function endGuard(p) {
 
 function guardPoint(p, c) {
   endGuard(p);
+  pose(p, "guard");
   const ball = spawnFx(c.dim, "truepiece:furball", p.location, 0.4);
   const g = { ball, pow: c.pow, until: system.currentTick + GUARD_TICKS, bounced: new Map() };
   guards.set(p.id, g);
@@ -200,6 +198,7 @@ function jumpingPoint(p, c) {
 }
 
 function hornPoint(p, c) {
+  pose(p, "horn");
   const dir = flat(c.dir);
   knock(p, dir, 2.2, 0.2);
   noFall(p, 40);
@@ -228,6 +227,7 @@ function brainScope(p, c) {
     say(p, "§cNo foes in sight.");
     return false;
   }
+  pose(p, "scope");
   const until = system.currentTick + SCOPE_TICKS;
   for (const e of found) {
     marks.set(e.id, { by: p.id, until, e });
@@ -245,6 +245,7 @@ hurtMods.push((src, e) => {
 const rumbling = (p) => (rumbles.get(p.id) ?? 0) > system.currentTick;
 
 function rumbleBall(p, c) {
+  pose(p, "rumble");
   rumbles.set(p.id, system.currentTick + RUMBLE_TICKS);
   try {
     p.addEffect("speed", RUMBLE_TICKS, { amplifier: 0, showParticles: false });
@@ -324,7 +325,7 @@ function heavyRise(p) {
 }
 
 function heavyGong(p, c) {
-  pose(p, "punch");
+  pose(p, "gong");
   strike(p, 3, (eye, dir) => {
     const at = add(eye, mul(dir, 2));
     sound(p.dimension, "block.bell.hit", at, 1.2, 0.6);
@@ -347,13 +348,13 @@ function roseoHit(p, e, pow, last) {
 }
 
 function kokuteiRoseo(p, c) {
+  pose(p, "roseo");
   const dir = flat(c.dir);
   knock(p, dir, 1.7, 0.15);
   sound(c.dim, "mob.horse.angry", c.eye, 0.8, 1.2);
   const struck = new Map();
   task((t) => {
     if (!alive(p)) return false;
-    if (t === 3) pose(p, "punch");
     if (t <= 8) {
       const front = add(add(p.location, UP), mul(dir, 1.4));
       for (const e of around(p, front, 2.2)) {
@@ -362,7 +363,6 @@ function kokuteiRoseo(p, c) {
         roseoHit(p, e, c.pow, false);
       }
     }
-    if (t === 14) pose(p, "punch");
     if (t >= 18) {
       for (const e of struck.values()) if (alive(e)) roseoHit(p, e, c.pow, true);
       return false;

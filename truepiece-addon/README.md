@@ -30,6 +30,10 @@ More fruits will follow on the same system.
   - **sneak + use** opens your [Logbook](#the-logbook).
 - Skill items show their icon in the inventory, but you hold them **empty-handed**, in first and third person.
   They can't be dropped, and they stay with you when you die.
+- **Every skill moves your whole body.** Each skill and each transformation has its own pose that others see in third
+  person, and its own hand animation that you see in first person: you breathe fire with your arms braced, wind up a
+  cross cut, curl up behind Guard Point, clap your golden palms. Walk Point is the one exception: there you are the
+  reindeer, which rears, tosses and charges instead.
 - Move skill items anywhere in your inventory, or choose each one's slot in the Logbook's **Hotbar Layout**. When a
   form swaps your skills, the new ones take the slots you chose.
 - Lost a skill item or filled your inventory? Free a slot. Your skills come back on their own within a few seconds,

@@ -521,14 +521,14 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_pika.py` | The Pika Pika no Mi: the Pure Light gear (a head and a body attachable), the orb of light worn while flying, the effect entities `laser` and `sun`, `animations/pika.animation.json` and the glow layer's `render_controllers/light.render_controllers.json` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
-| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: the Seiryu roar, the Heavy Point change (`heavy`), the strikes (`punch`, `palm`, `cross`, `leap`) and the Nika skills (`pistol` … `toon`), with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`. Scripts play them on the controller `truepiece_form`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
+| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: a body pose and first-person hands for every skill of every fruit (see Skill poses below), the Nika skills (`pistol` … `toon`) with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`, the giants and the cutscene poses. Scripts play the poses on the controller `truepiece_form` and the hands on `truepiece_fp`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit seiryu\|hito] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the strike animations on the Heavy Point gear. `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
@@ -703,7 +703,8 @@ applies bone scale |
   `python3 geo_check.py bound sun`, `python3 preview.py leaks --fruit bound` (and `sun`), `python3 preview.py hybrid
   --fruit bound`.
   - Boundman's swollen arms are extra bones `rArmBig`/`lArmBig` under the arms, and its steam puffs `st0`…`st5` rise on
-    a loop. In first person the big arms shrink to 0.55 and the hair cards hide, so they don't fill the view.
+    a loop. In first person the big arms shrink to 0.55 and the hair cards, the body and the legs hide (Gear Fifth
+    hides its body, legs and cloud ring too), so they don't fill the view.
   - Gear Fifth's cloud ring is `halo` (`hl0`…`hl14`) on the body. The sash and the skirt flaps sway with
     `q.modified_move_speed`.
   - The laugh is a 0.1-px plate (bone `laugh`) just in front of the face, shown 1.4 s in every 6. The previews hide it
@@ -869,8 +870,8 @@ the shoulders.
   - The first-person hands are posed in view space: `fp_pose(arm, at, to, up)` aims an arm from the shoulder at a
     point in front of the eye (right, up and depth in pixels from it), and `fp_build()` bakes the keys at 20 fps plus
     every key time, as offsets from vanilla's first-person rest (`FP_REST`).
-  - Check them with `python3 preview.py fp -o fp.png`: the first-person view (vanilla's hand calibrated to the bottom
-    right) of every skill at its key moments (`FP_SHOTS`).
+  - Check them with `python3 preview.py fp --fruit pika -o fp.png`: the first-person view (vanilla's hand calibrated
+    to the bottom right) of every skill at its key moments (`FP_SETS`).
 - **Effect models** (family `truepiece_fx`): `truepiece:laser` (float properties `truepiece:pitch` and `truepiece:len`:
   the beam is `len` blocks along the way it faces) and `truepiece:sun` (it grows; scaled by `truepiece:size`).
 - **Particles:** `lightbeam` (`dx/dy/dz`, `len`, `size`), `lightburst`, `lightflash` and `lightglint` (`size`),
@@ -921,6 +922,35 @@ the shoulders.
 - **Check every change:** `python3 preview.py cine -o board.png`, then `tests/run.sh` (`test10_awakening` plays the
   whole film in the mock). After changing the timing, re-run `gen_sounds.py` so the music still lands on it.
 
+## Skill poses (`gen_anims.py`, `kit.js`)
+
+The user's rule: "every skill that is used will get its own hand animations, player body animations".
+
+- **Every skill and every transformation plays two animations:** a body pose `<name>` on `truepiece_form`, seen in
+  third person, and hands `<name>.fp` on `truepiece_fp`, seen in first person. Walk Point is the exception: the rider
+  is invisible and the reindeer has its own poses (`truepiece:act`).
+- **Writing them** (`gen_anims.py`):
+  - The body poses are keyed in `skill_animations()` with `build()`. Most are `solid` (`-this + value`), so they
+    replace the walk swing. The dragon's (`dragon_roar`, `dragon_breath`, `dragon_rake`, `dragon_whirl`) move only the
+    clawed arms and legs, add to the giant stance, and use `GIANT_BLEND`.
+  - The hands are keyed in `SKILL_FP` (`name: (keys, length[, "hold" | True])`) with the first-person solver
+    (`fp_pose`, `fp_build`, the `R_*` arm targets, `both()`, `left()`, `quiver()`, `slowed()`), and built by
+    `skill_fp()`. Pika's are in `pika_animations()`, Nika's stretches in the reach code.
+  - A 360° spin (Dragon Tail's root) ends on a pre/post keyframe (`unspin()`): `pre` holds 360, `post` drops to 0, so
+    the spin doesn't wind back. Put the cut on a baked frame (a multiple of 0.05 s). `preview.py`'s `eval_chan` reads
+    pre/post.
+  - Held poses (`guard`, `dai_lotus`, `ragna_rise` and their hands) hold on their last frame; `dai_barrage.fp` loops.
+- **Playing them:** `pose(p, name)` from `kit.js` plays both; `pose(p, "clear")` clears both. `unpose(p, name)` clears
+  only if `name` is still the last pose played on the player, so a held pose that ends (Guard Point, Lotus
+  Meditation, Thousand Palms) never cuts a skill cast meanwhile. Nika and Pika use their own `act()`, which also plays
+  `<name>.fp`.
+- **First-person views stay clear:** the forms hide their body pieces in first person (`dragon.body_fp`,
+  `monster.body_fp`, `buddha.body_fp`, `light.body_fp`, Boundman's `bound.first_person`, Gear Fifth's `sun.body_fp`),
+  so only the arms show.
+- **Check:** `python3 preview.py anims --fruit seiryu|hybrid|dragon|hito|heavy` for the poses, `python3 preview.py fp
+  --fruit seiryu|hito|nika|daibutsu|pika` for the hands. `test14_poses` checks that every `pose()`/`act()` name in the
+  scripts has both animations, and casts every skill of every fruit.
+
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
 - **`core.js`:**
@@ -953,6 +983,7 @@ the shoulders.
   - `mount(p, typeId, at, setup)`, `mountOf`, `onMount`, `mountAge`, `dismiss` and `mountType(typeId, share)` for
     ridden forms (a sweeper removes mounts nobody rides);
   - `spawnFx`/`killFx` for effect entities, `cone`, `shake`, `grow`, `holdProp`;
+  - `pose(p, name)` and `unpose(p, name)` for the skill poses (see Skill poses);
   - `giant(p, name, stop, to)`, `seenBy(p)`, `keepGiant(p, name, stop)` and `forgetGiant(p)` for giant forms (the
     Great Buddha and Monster Point).
 - **`seiryu.js`**, **`hito.js`**, **`nika.js`** and **`daibutsu.js`** are the fruits. Write a new fruit as its own
@@ -1009,7 +1040,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, and `test14_poses` the skill poses.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

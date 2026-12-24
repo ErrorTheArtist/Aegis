@@ -33,7 +33,6 @@ const RAD = Math.PI / 180;
 const PUMP_TICKS = 800;
 const EXHAUST_TICKS = 300;
 const MID = { x: 0, y: 0.9, z: 0 };
-const FIRST = new Set(["pistol", "gatling", "rocket", "bazooka", "elephant", "kong", "culverin", "leo", "bajrang", "thunder"]);
 const LOWER = [EquipmentSlot.Legs, EquipmentSlot.Feet];
 const CHEST = { bound: "truepiece:nika_bound_body", sun: "truepiece:nika_sun_body" };
 const GEAR = {
@@ -80,7 +79,7 @@ function act(p, name, ticks, step = 0) {
   busy.set(p.id, system.currentTick + ticks);
   play(p, name, "truepiece_form", 0.2);
   play(p, step ? `${name}.r${step}` : "clear", "truepiece_reach");
-  play(p, FIRST.has(name) ? `${name}.fp` : "clear", "truepiece_fp");
+  play(p, `${name}.fp`, "truepiece_fp");
 }
 
 function keepStance(p, form) {

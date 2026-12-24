@@ -923,7 +923,8 @@ def gear_animations():
     for i in range(len(BOUND_CARDS)):
         bound_h[f"hc{i}"] = {"rotation": [f"math.sin(q.life_time * {120 + 17 * i} + {i * 50}) * 1.6", "0",
                                           f"math.cos(q.life_time * {150 + 13 * i} + {i * 70}) * 1.4"]}
-    fp = {"rArmBig": {"scale": 0.55}, "lArmBig": {"scale": 0.55}}
+    hidden = {b: {"scale": 0} for b in ("body", "rightLeg", "leftLeg")}
+    fp = {"rArmBig": {"scale": 0.55}, "lArmBig": {"scale": 0.55}, **hidden}
     bound_hfp = {f"hc{i}": {"scale": 0} for i in range(len(BOUND_CARDS))}
     sun_hfp = {f"hc{i}": {"scale": 0} for i in range(len(SUN_CARDS))}
     sun_h = {}
@@ -951,6 +952,7 @@ def gear_animations():
             "animation.truepiece.bound.first_person": {"loop": True, "bones": fp},
             "animation.truepiece.bound.head_fp": {"loop": True, "bones": bound_hfp},
             "animation.truepiece.sun.head_fp": {"loop": True, "bones": sun_hfp},
+            "animation.truepiece.sun.body_fp": {"loop": True, "bones": hidden},
             "animation.truepiece.sun.head": {"loop": True, "bones": sun_h},
             **{f"animation.truepiece.sun.{mood}": {"loop": True, "bones": b} for mood, b in faces.items()},
             "animation.truepiece.sun.body": {"loop": True, "bones": sun_b}}
@@ -967,7 +969,8 @@ def gear_files():
             ("nika_sun", sun_atlas, sun_head, sun_body,
              (("nika_sun_head", "geometry.truepiece.sun_head", "animation.truepiece.sun.head",
                "animation.truepiece.sun.head_fp"),
-              ("nika_sun_body", "geometry.truepiece.sun_body", "animation.truepiece.sun.body", None),
+              ("nika_sun_body", "geometry.truepiece.sun_body", "animation.truepiece.sun.body",
+               "animation.truepiece.sun.body_fp"),
               *((f"nika_sun_{mood}", "geometry.truepiece.sun_head", f"animation.truepiece.sun.{mood}",
                  "animation.truepiece.sun.head_fp") for mood in FACES)))):
         a = atlas()

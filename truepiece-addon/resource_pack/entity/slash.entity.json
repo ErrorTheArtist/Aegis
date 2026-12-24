@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:slash",
+      "materials": {
+        "default": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/slash"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.slash"
+      },
+      "animations": {
+        "fly": "animation.truepiece.slash.fly"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

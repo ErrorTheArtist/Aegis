@@ -1,12 +1,14 @@
 import { system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { isPlayer } from "./core.js";
 import { FRUITS, MAX_LEVEL, clearFruit, fruitOf, grantFruit, levelOf, setLevel } from "./fruits.js";
-import { giveFruitItem, openAdmin } from "./admin.js";
+import { giveFruitItem, handSword, openAdmin } from "./admin.js";
 import { openHub } from "./menu.js";
+import { SWORDS } from "./swords.js";
 
 const OK = CustomCommandStatus.Success;
 const FAIL = CustomCommandStatus.Failure;
 const FRUIT_ENUM = "truepiece:fruit";
+const SWORD_ENUM = "truepiece:sword";
 
 function caller(origin) {
   const e = origin.sourceEntity ?? origin.initiator;
@@ -21,6 +23,7 @@ function each(targets, fn) {
 
 export function registerCommands(reg) {
   reg.registerEnum(FRUIT_ENUM, Object.keys(FRUITS));
+  reg.registerEnum(SWORD_ENUM, Object.keys(SWORDS));
   for (const [name, description] of [
     ["truepiece:fruit", "Open your TruePiece Logbook"],
     ["truepiece:logbook", "Open your TruePiece Logbook"],
@@ -56,6 +59,23 @@ export function registerCommands(reg) {
       if (!FRUITS[fid]) return { status: FAIL, message: `Unknown fruit: ${fid}` };
       const n = each(targets, (q) => giveFruitItem(q, fid));
       return { status: n ? OK : FAIL, message: `Gave the fruit to ${n} player(s).` };
+    },
+  );
+  reg.registerCommand(
+    {
+      name: "truepiece:givesword",
+      description: "Give players a sword",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [
+        { name: "players", type: CustomCommandParamType.PlayerSelector },
+        { name: SWORD_ENUM, type: CustomCommandParamType.Enum },
+      ],
+    },
+    (origin, targets, sid) => {
+      if (!SWORDS[sid]) return { status: FAIL, message: `Unknown sword: ${sid}` };
+      const n = each(targets, (q) => handSword(q, sid));
+      return { status: n ? OK : FAIL, message: `Gave the sword to ${n} player(s).` };
     },
   );
   reg.registerCommand(

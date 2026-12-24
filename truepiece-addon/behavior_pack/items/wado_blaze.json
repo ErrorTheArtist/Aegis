@@ -1,0 +1,44 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:wado_blaze",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_wado_blaze"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§6Hiryū Kaen§r\n§7Flying Dragon Blaze: leap and cut down in a blazing arc\n§6Ō Wazamono §8· Great Grade §8· Wado Ichimonji\n§8Use: cast · Sneak + use: Logbook"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:damage": {
+        "value": 8
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "truepiece_wado_blaze",
+        "duration": 0.1
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:move",
+          "truepiece:blade",
+          "truepiece:sword_wado_ichimonji"
+        ]
+      }
+    }
+  }
+}

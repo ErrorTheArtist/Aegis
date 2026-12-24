@@ -289,6 +289,18 @@
     },
     "truepiece_logbook": {
       "textures": "textures/items/truepiece/logbook"
+    },
+    "truepiece_wado_ichimonji": {
+      "textures": "textures/items/truepiece/wado_ichimonji"
+    },
+    "truepiece_wado_lion": {
+      "textures": "textures/items/truepiece/wado_lion"
+    },
+    "truepiece_wado_phoenix": {
+      "textures": "textures/items/truepiece/wado_phoenix"
+    },
+    "truepiece_wado_blaze": {
+      "textures": "textures/items/truepiece/wado_blaze"
     }
   }
 }

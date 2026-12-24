@@ -23,6 +23,7 @@ import {
   xpOf,
 } from "./fruits.js";
 import { LOGBOOK, dexOf, records, see, tidyLogbook } from "./records.js";
+import { GRADES, GRADE_ORDER, SWORDS, carried, carries, giveSword, gradeText } from "./swords.js";
 import { ICON, PAGES, Page, bar, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
 import { adminHub, playerPage } from "./admin.js";
 
@@ -121,9 +122,9 @@ function hub(p) {
   const lines = [`§l§f${p.name}§r`];
   if (f) {
     const hidden = hiddenSkills(p);
-    const carried = expectedSkills(p).filter((id) => !hidden.has(id));
-    const ready = carried.filter((id) => cooldownLeft(p, id) <= 0).length;
-    lines.push(`§7Devil Fruit: ${f.title}`, masteryLine(p), formLine(p), `§7Skills ready: §a${ready}§7/${carried.length}`);
+    const mine = expectedSkills(p).filter((id) => MOVES[id].fruit && !hidden.has(id));
+    const ready = mine.filter((id) => cooldownLeft(p, id) <= 0).length;
+    lines.push(`§7Devil Fruit: ${f.title}`, masteryLine(p), formLine(p), `§7Skills ready: §a${ready}§7/${mine.length}`);
   } else {
     lines.push("§7You haven't eaten a Devil Fruit.", "§7Find one and eat it to gain its power. Whoever eats one can never swim again.");
   }
@@ -135,6 +136,8 @@ function hub(p) {
     page.add(`Skill Book\n§8${all.filter((m) => unlocked(p, m.id)).length} of ${all.length} unlocked`, ICON("skills"), () => skillBook(p));
     page.add("Hotbar Layout\n§8Choose each skill's slot", ICON("hotbar"), () => layout(p));
   } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
+  const blades = carried(p);
+  page.add(`Swords\n§8${blades.length ? `${blades.length} carried` : "Graded blades and their skills"}`, ICON("swords"), () => swordsPage(p));
   page.add("Fruit Encyclopedia\n§8Every fruit you've found", ICON("dex"), () => dexPage(p));
   page.add("Records\n§8Your journey so far", ICON("records"), () => recordsPage(p));
   page.add(`Players Online\n§8${everyone().length} in this world`, ICON("players"), () => crew(p));
@@ -245,6 +248,28 @@ function skillBook(p) {
   return page.open(p);
 }
 
+function carryRows(page, p, id, here) {
+  const m = MOVES[id];
+  const hidden = hiddenSkills(p);
+  if (hidden.has(id)) {
+    page.add("Carry it again\n§8Back on its slot", ICON("on"), () => {
+      hidden.delete(id);
+      pjsonSet(p, "hide", [...hidden]);
+      syncSkills(p, true);
+      tell(p, `§b${plain(m.name)} is back in your inventory.`);
+      return here;
+    });
+  } else {
+    page.add("Stop carrying it\n§8Frees its slot", ICON("off"), () => {
+      hidden.add(id);
+      pjsonSet(p, "hide", [...hidden]);
+      syncSkills(p);
+      tell(p, `§7${plain(m.name)} is put away. Carry it again from ${m.sword ? "the sword's page" : "the Skill Book or Hotbar Layout"}.`);
+      return here;
+    });
+  }
+}
+
 function skillPage(p, id) {
   const m = MOVES[id];
   if (!m || fruitOf(p) !== m.fruit) return skillBook(p);
@@ -258,26 +283,7 @@ function skillPage(p, id) {
   lines.push(`§7Now: ${stateOf(p, id).replace(/^§[0-9a-f]/, "§f")}`);
   const page = new Page(plain(m.name), lines.join("\n"));
   const here = () => skillPage(p, id);
-  if (lv >= m.lv && !m.toggle) {
-    const hidden = hiddenSkills(p);
-    if (hidden.has(id)) {
-      page.add("Carry it again\n§8Back on its slot", ICON("on"), () => {
-        hidden.delete(id);
-        pjsonSet(p, "hide", [...hidden]);
-        syncSkills(p, true);
-        tell(p, `§b${plain(m.name)} is back in your inventory.`);
-        return here;
-      });
-    } else {
-      page.add("Stop carrying it\n§8Frees its slot", ICON("off"), () => {
-        hidden.add(id);
-        pjsonSet(p, "hide", [...hidden]);
-        syncSkills(p);
-        tell(p, `§7${plain(m.name)} is put away. Carry it again from the Skill Book or Hotbar Layout.`);
-        return here;
-      });
-    }
-  }
+  if (lv >= m.lv && !m.toggle) carryRows(page, p, id, here);
   if (lv >= m.lv) page.add("Change its slot\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, setOf(id), here));
   page.add("Back", ICON("back"), () => skillBook(p));
   return page.open(p);
@@ -293,7 +299,7 @@ function hotbarLines(p) {
   for (let i = 0; i < 9; i++) {
     const it = inv.getItem(i);
     const id = it?.typeId?.startsWith("truepiece:") ? it.typeId.slice(10) : "";
-    const name = MOVES[id] ? MOVES[id].name : it?.typeId === LOGBOOK ? "§6Logbook" : it ? "§8(another item)" : "§8(empty)";
+    const name = MOVES[id] ? MOVES[id].name : SWORDS[id] ? SWORDS[id].title : it?.typeId === LOGBOOK ? "§6Logbook" : it ? "§8(another item)" : "§8(empty)";
     out.push(`§7${i + 1}  ${name}`);
   }
   return out;
@@ -370,6 +376,85 @@ async function layoutSet(p, set, back) {
   for (const id of full) tell(p, `§eYour inventory had no room to clear ${plain(MOVES[id].name)}'s slot, so it went to a free one.`);
   if (!clashes.length && !full.length) tell(p, "§bHotbar layout saved.");
   return back;
+}
+
+const swordSet = (sid) => ({ key: "", label: SWORDS[sid].name, ids: SWORDS[sid].skills });
+
+function swordState(p, id) {
+  const m = MOVES[id];
+  if (!carries(p, m.sword)) return "§8Carry the sword to use it";
+  if (hiddenSkills(p).has(id)) return "§8Not carried";
+  if (formOf(p)) return "§8Leave your form first";
+  const left = cooldownLeft(p, id);
+  if (left > 0) return `§4Recharging · ${Math.ceil(left / 20)}s`;
+  return "§2Ready";
+}
+
+function swordsPage(p) {
+  const have = carried(p);
+  const lines = [
+    "§fEvery sword has a grade.",
+    "§7A finer grade cuts harder and makes the sword's three skills stronger.",
+    "",
+    "§7Carry a sword anywhere in your inventory and its three skills join your hotbar. A form puts them away until you change back.",
+    "§7Hold it to take its stance. Hit to slash: three hits in a row end in a finishing cut that also strikes the foes beside your target.",
+    "",
+    "§fGrades",
+    ...GRADE_ORDER.map((g) => `§6${GRADES[g].name} §8(${GRADES[g].label}) §7hits for §f${GRADES[g].damage}§7, skills §f×${GRADES[g].power}`),
+  ];
+  const page = new Page("Swords", lines.join("\n"));
+  for (const [sid, sw] of Object.entries(SWORDS)) {
+    page.add(`${plain(sw.title)}\n${have.includes(sid) ? "§2Carried" : `§8${GRADES[sw.grade].name}`}`, itemIcon(sid), () => swordPage(p, sid));
+  }
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function swordPage(p, sid) {
+  const sw = SWORDS[sid];
+  const g = GRADES[sw.grade];
+  const has = carries(p, sid);
+  const lines = [
+    `§l${sw.title}§r`,
+    gradeText(sid),
+    "",
+    `§f${sw.lore}.`,
+    "",
+    `§7Each hit: §b${g.damage}§7 damage. The third hit in a row is a finishing cut.`,
+    `§7Skill power: §b×${g.power}`,
+    has ? "§7You carry it, so its skills are in your inventory." : "§7You don't carry it.",
+    "",
+    "§fIts skills",
+  ];
+  for (const id of sw.skills) lines.push(`${MOVES[id].name}§r §8· recharge ${MOVES[id].cd}s`, `§7  ${MOVES[id].info}`);
+  const page = new Page(plain(sw.title), lines.join("\n"));
+  for (const id of sw.skills) page.add(`${plain(MOVES[id].name)}\n${swordState(p, id)}`, itemIcon(id), () => swordSkill(p, id));
+  if (has) page.add("Change their slots\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, swordSet(sid), () => swordPage(p, sid)));
+  if (isAdmin(p)) {
+    page.add("Give me this sword\n§8Admin", ICON("give"), () => {
+      if (giveSword(p, sid)) tell(p, `§bYou now carry the ${sw.title}§b.`);
+      return () => swordPage(p, sid);
+    });
+  }
+  page.add("Back", ICON("back"), () => swordsPage(p));
+  return page.open(p);
+}
+
+function swordSkill(p, id) {
+  const m = MOVES[id];
+  const sid = m.sword;
+  const has = carries(p, sid);
+  const lines = [`§l${m.name}§r`, `§7${SWORDS[sid].name} skill · ${gradeText(sid)}`, "", `§f${m.info}`, "", `§7Recharge: §b${m.cd}s`];
+  if (has) lines.push(`§7Carried: ${carriedOf(p, id)}`);
+  lines.push(`§7Now: ${swordState(p, id).replace(/^§[0-9a-f]/, "§f")}`);
+  const page = new Page(plain(m.name), lines.join("\n"));
+  const here = () => swordSkill(p, id);
+  if (has) {
+    carryRows(page, p, id, here);
+    page.add("Change its slot\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, swordSet(sid), here));
+  }
+  page.add("Back", ICON("back"), () => swordPage(p, sid));
+  return page.open(p);
 }
 
 function dexPage(p) {
@@ -473,6 +558,8 @@ function card(p, q, back) {
   const r = records(q);
   const lines = [`§l§f${q.name}§r`, f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit"];
   if (f) lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL}`, `§7Form: §3${formLabel(fid, formOf(q))}`);
+  const blades = carried(q);
+  if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
   lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
   const page = new Page(`${q.name}'s card`, lines.join("\n"));
   if (isAdmin(p)) page.add("Manage this player\n§8Admin tools", ICON("admin"), () => playerPage(p, q));
@@ -486,6 +573,7 @@ const TOPICS = {
   fruits: ["Devil Fruits", "fruits"],
   mastery: ["Mastery", "mastery"],
   forms: ["Transformations", "forms"],
+  swords: ["Swords and grades", "grades"],
   sea: ["The sea", "sea"],
   pvp: ["Fighting players", "pvp"],
   commands: ["Commands", "commands"],
@@ -536,6 +624,20 @@ function topicText(p, key) {
       "§7Leaving a form starts its recharge. Some forms wear you out when they end.",
       "",
       `§7The dragon lasts ${time("dragon_time")}, Monster Point ${time("monster_time")}, the Great Buddha ${time("buddha_time")}, Gear Fourth and Gear Fifth ${time("gear_time")}, Pure Light ${time("light_time")}.`,
+    ];
+  }
+  if (key === "swords") {
+    return [
+      "§fA sword is a weapon anyone can carry, with or without a Devil Fruit.",
+      "",
+      "§7Every sword has a grade, from the finest down:",
+      ...GRADE_ORDER.map((g) => `§6  ${GRADES[g].name} §8(${GRADES[g].label})`),
+      "",
+      "§7Carry a sword and its three skills join your inventory. Use them like fruit skills: use casts, sneak + use opens this Logbook. A form puts them away until you change back.",
+      "",
+      "§7Hold the sword to take its stance and hit to slash. Three hits in a row end in a finishing cut. Sword hits don't count toward your fruit's mastery.",
+      "",
+      "§7Dropped swords float over the ground in 3D, like fruits.",
     ];
   }
   if (key === "sea") {

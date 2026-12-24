@@ -391,13 +391,54 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Speed of Light | 55 | 2 s | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
 | Amaterasu | 60 | 18 s | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
 
+## Swords
+
+Swords are weapons anyone can carry, with or without a Devil Fruit. Each one is a 3D blade with its own way of being
+held, its own stance, its own slashes and three skills of its own. Every sword has a grade, as in One Piece: the finer
+the grade, the harder it cuts and the stronger its skills.
+
+| Grade | Rank | Each hit | Skill damage |
+|---|---|---|---|
+| Saijō Ō Wazamono | Supreme Grade | 9 | ×1.25 |
+| Ō Wazamono | Great Grade | 8 | ×1 |
+| Ryō Wazamono | Skillful Grade | 7 | ×0.85 |
+| Wazamono | Grade | 6 | ×0.7 |
+
+- **Carry a sword** anywhere in your inventory and its three skills join your inventory. They work like fruit skills:
+  **use** casts one and **sneak + use** opens your Logbook. Drop the sword or put it in a chest and its skills go
+  with it. A transformation puts them away until you change back.
+- **Hold it** and you take its stance, which others see in third person; in first person you see the blade in your
+  hand. Holding one of its skills shows the drawn sword too.
+- **Hit to slash.** Every hit swings a slash of its own, and three hits in a row end in a **finishing cut**. Each slash
+  also cuts the foes just in front of you for 60% of the sword's damage. The finishing cut hits 130% of it in a wider
+  arc, so it reaches the foes beside your target too, and throws them back.
+- Sword skills follow the same rules against players as fruit skills. Sword hits don't count toward your fruit's
+  mastery.
+- A dropped sword floats over the ground in 3D, like a fruit.
+
+### Wado Ichimonji
+
+A white katana with a pale silver blade and a gold guard (sword id `wado_ichimonji`). Grade: **Ō Wazamono**.
+
+- You hold it in both hands, the blade raised in front of you, and its white scabbard hangs at your hip.
+- Its slashes: a diagonal cut down from the shoulder, a rising cut back along the same line, then a wide one-handed
+  sweep.
+
+Damage values are for its grade.
+
+| Skill | Cooldown | What it does |
+|---|---|---|
+| Shishi Sonson | 10 s | Iai, Lion's Song: draw and dash up to 9 blocks in a single cut. A wall stops you short. A moment later every foe you passed takes 16 damage. |
+| Sanjūroku Pondo Hō | 8 s | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
+| Hiryū Kaen | 14 s | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
+
 ## Heavy effects
 
 Every skill and every transformation has big effects of its own: forks of lightning, glowing cracks that cool into
 scorched scars, shockwave rings racing over the ground, flying rubble and smoke, swirling storms, flames, speed lines
 and a storm of fists for Gatling. Each fruit has its own colours: blue wind and thunder and orange fire for Seiryu, pink
-blossoms and earth for Hito, rubber, black-and-red haki and the white of the Sun God for Nika, gold for Daibutsu and
-yellow light for Pika.
+blossoms and earth for Hito, rubber, black-and-red haki and the white of the Sun God for Nika, gold for Daibutsu,
+yellow light for Pika and white steel for swords.
 
 - They are always on, for everyone.
 - They only appear where a player is within 96 blocks to see them.
@@ -422,14 +463,16 @@ Its pages:
 | My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my skills back** |
 | Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Pick one to read it, see where you carry it, stop carrying it or change its slot |
 | Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
+| Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; pick a skill to read it, see where you carry it, stop carrying it or change its slot. **Change their slots** lays out the sword's three skills on your hotbar |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
 | Players Online | Everyone in the world, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How fruits, mastery, forms, the sea and fighting players work, with this world's own settings, and the commands you can use |
+| Guide | How fruits, mastery, forms, swords and their grades, the sea and fighting players work, with this world's own settings, and the commands you can use |
 | Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
-A player's card shows their fruit, mastery, form, foes and players defeated, highest mastery and time played.
+A player's card shows their fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery
+and time played.
 
 ## 3D fruits on the ground
 
@@ -437,6 +480,7 @@ A player's card shows their fruit, mastery, form, foes and players defeated, hig
   at it.
 - Walk into it to pick it up (after a short moment, so you don't grab back what you just threw).
 - It vanishes after 10 minutes on the ground.
+- Dropped swords do the same: a spinning 3D blade with its name.
 
 ## Admin
 
@@ -448,6 +492,8 @@ button in the Logbook (or use `/truepiece:admin`):
   again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
   **Manage this player** on the card.
 - **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
+- **Swords:** every sword, its grade and who carries it online. Give yourself one or give one to a player. A player's
+  page can give them a sword too.
 - **World settings:** the settings below.
 
 Commands (none need cheats):
@@ -458,12 +504,13 @@ Commands (none need cheats):
 | `/truepiece:logbook` | everyone | Opens your Logbook |
 | `/truepiece:admin` | admins | Opens the admin panel |
 | `/truepiece:givefruit <players> <fruit>` | admins | Gives the fruit item (dropped at their feet if their inventory is full) |
+| `/truepiece:givesword <players> <sword>` | admins | Gives the sword (dropped at their feet if their inventory is full) |
 | `/truepiece:setfruit <players> <fruit>` | admins | Gives the fruit's power directly, replacing any other |
 | `/truepiece:mastery <players> <1-100>` | admins | Sets the mastery of players who have a fruit |
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`.
+Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`. Sword ids: `wado_ichimonji`.
 
 Settings (Admin Panel → World settings, saved with the world):
 
@@ -492,8 +539,8 @@ Settings (Admin Panel → World settings, saved with the world):
 
 ## Coming later
 
-- More Devil Fruits.
-- Fruits appearing in the world by themselves (for now, admins hand them out).
+- More Devil Fruits and more swords of every grade.
+- Fruits and swords appearing in the world by themselves (for now, admins hand them out).
 
 ## For developers
 

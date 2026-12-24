@@ -78,12 +78,15 @@ for (const [id, m] of Object.entries(F.MOVES)) {
   if (c["minecraft:cooldown"]?.category !== `truepiece_${id}`) moveIssues.push(`${id}: cooldown category`);
   if (!c["minecraft:use_modifiers"]) moveIssues.push(`${id}: not usable`);
   if (!c["minecraft:display_name"].value.startsWith(m.name)) moveIssues.push(`${id}: name ${c["minecraft:display_name"].value} vs ${m.name}`);
-  if (attach[`truepiece:${id}`]?.geometry?.default !== "geometry.truepiece.empty") moveIssues.push(`${id}: held model isn't empty`);
+  const held = attach[`truepiece:${id}`]?.geometry?.default;
+  if (m.sword) {
+    if (held !== `geometry.truepiece.sword_${m.sword}`) moveIssues.push(`${id}: doesn't show its sword`);
+  } else if (held !== "geometry.truepiece.empty") moveIssues.push(`${id}: held model isn't empty`);
 }
 for (const [id, c] of Object.entries(items)) {
   if (c["minecraft:tags"]?.tags.includes("truepiece:move") && !F.MOVES[id.slice(10)]) moveIssues.push(`${id}: item with no script move`);
 }
-check("every skill has a matching item with an empty hand", !moveIssues.length, moveIssues);
+check("every skill has a matching item, fruit skills with an empty hand and sword skills with their sword", !moveIssues.length, moveIssues);
 
 const fruitIssues = [];
 const dropRc = json(join(RP, "render_controllers", "drop.render_controllers.json")).render_controllers["controller.render.truepiece.drop"];
@@ -203,7 +206,21 @@ for (const [k, s] of Object.entries(C.SETTINGS)) {
   else if (typeof s.def === "number" && !r.includes(`${s.min} – ${s.max}`)) docIssues.push(`${k}: README range`);
 }
 for (const id of Object.keys(F.FRUITS)) if (!readme.some((l) => l.includes(`\`${id}\``))) docIssues.push(`${id}: fruit id not in README`);
-check("the README matches the skills and settings", !docIssues.length, docIssues);
+const SW = await import("./sword_data.mjs");
+for (const g of SW.GRADE_ORDER) {
+  const { name, label, damage, power } = SW.GRADES[g];
+  const r = row(name);
+  if (!r || !r.includes(`| ${label} | ${damage} | ×${power} |`)) docIssues.push(`${g}: README grade row`);
+}
+for (const [sid, sw] of Object.entries(SW.SWORDS)) {
+  if (!readme.some((l) => l.includes(`\`${sid}\``))) docIssues.push(`${sid}: sword id not in README`);
+  if (!readme.some((l) => l === `### ${sw.name}`)) docIssues.push(`${sid}: no README section`);
+  for (const id of sw.skills) {
+    const r = row(plain(F.MOVES[id].name));
+    if (!r || !r.includes(`| ${F.MOVES[id].cd} s |`)) docIssues.push(`${id}: README sword skill row`);
+  }
+}
+check("the README matches the skills, swords, grades and settings", !docIssues.length, docIssues);
 
 function stripStrings(s, py) {
   let out = "";

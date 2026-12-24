@@ -8,7 +8,7 @@ const M = await import("./menu.mjs");
 
 check("the fruit enum lists every fruit", JSON.stringify(reg.enums["truepiece:fruit"]) === JSON.stringify(Object.keys(F.FRUITS)));
 const names = Object.keys(reg.commands).sort();
-check("all commands are registered", JSON.stringify(names) === JSON.stringify(["truepiece:admin", "truepiece:fruit", "truepiece:givefruit", "truepiece:info", "truepiece:logbook", "truepiece:mastery", "truepiece:removefruit", "truepiece:setfruit"]), names);
+check("all commands are registered", JSON.stringify(names) === JSON.stringify(["truepiece:admin", "truepiece:fruit", "truepiece:givefruit", "truepiece:givesword", "truepiece:info", "truepiece:logbook", "truepiece:mastery", "truepiece:removefruit", "truepiece:setfruit"]), names);
 check("only the Logbook is open to everyone", Object.values(reg.commands).every(({ def }) => ["truepiece:fruit", "truepiece:logbook"].includes(def.name) === (def.permissionLevel === 0)));
 check("no command needs cheats", Object.values(reg.commands).every(({ def }) => def.cheatsRequired === false));
 

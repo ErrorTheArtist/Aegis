@@ -17,7 +17,8 @@ import {
   xpOf,
 } from "./fruits.js";
 import { dexOf, records } from "./records.js";
-import { ICON, PAGES, Page, clock, fruitIcon, isAdmin, nav, num, plain, shortName, show } from "./ui.js";
+import { GRADES, SWORDS, carried, giveSword } from "./swords.js";
+import { ICON, PAGES, Page, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
 
 const everyone = () => world.getAllPlayers().sort((a, b) => a.name.localeCompare(b.name));
 const usersOf = (fid) => everyone().filter((q) => fruitOf(q) === fid);
@@ -45,6 +46,7 @@ export function adminHub(p) {
   );
   page.add(`Players\n§8${list.length} online`, ICON("players"), () => playerList(p));
   page.add(`Devil Fruits\n§8${Object.keys(FRUITS).length} in the game`, ICON("fruits"), () => fruitList(p));
+  page.add(`Swords\n§8${Object.keys(SWORDS).length} in the game`, ICON("swords"), () => swordList(p));
   page.add("World settings\n§8Rules for everyone", ICON("settings"), async () => {
     await openSettings(p);
     return () => adminHub(p);
@@ -85,6 +87,8 @@ export function playerPage(p, q) {
     `§7Time played: §b${clock(r.play)}`,
     `§7Encyclopedia: §b${Object.keys(dexOf(q)).filter((k) => FRUITS[k]).length}§7/${Object.keys(FRUITS).length}`,
   );
+  const blades = carried(q);
+  if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
   const page = new Page(`Admin · ${q.name}`, lines.join("\n"));
   const here = () => playerPage(p, q);
   page.add("Give a Devil Fruit\n§8As an item to eat", ICON("give"), async () => {
@@ -96,6 +100,19 @@ export function playerPage(p, q) {
     const pick = await pickFruit(p, `Grant ${q.name} a power`);
     return pick ? () => grantPage(p, q, pick, here) : here;
   });
+  page.add("Give a sword\n§8As an item", ICON("swords"), async () => {
+    const pick = await pickSword(p, `Give ${q.name} a sword`);
+    if (pick && valid(q) && handSword(q, pick)) tell(p, `§aGave the ${SWORDS[pick].title}§a to ${q.name}.`);
+    return here;
+  });
+  if (f || blades.length) {
+    page.add("Reset recharges\n§8Every skill ready", ICON("hourglass"), () => {
+      if (!valid(q)) return gone(p, () => playerList(p));
+      const n = resetCooldowns(q);
+      tell(p, n ? `§aEvery skill of ${q.name} is ready again.` : `§7${q.name} had nothing recharging.`);
+      return here;
+    });
+  }
   if (f) {
     page.add(`Set mastery\n§8Now ${levelOf(q)}`, ICON("mastery"), async () => {
       const form = new ModalFormData()
@@ -113,12 +130,6 @@ export function playerPage(p, q) {
       tell(q, `§bYour mastery is now ${levelOf(q)}.`);
       return here;
     });
-    page.add("Reset recharges\n§8Every skill ready", ICON("hourglass"), () => {
-      if (!valid(q)) return gone(p, () => playerList(p));
-      const n = resetCooldowns(q);
-      tell(p, n ? `§aEvery skill of ${q.name} is ready again.` : `§7${q.name} had nothing recharging.`);
-      return here;
-    });
     page.add("Take their fruit\n§8Remove the power", ICON("take"), () => takePage(p, q));
   }
   page.add("Back", ICON("back"), () => playerList(p));
@@ -134,6 +145,52 @@ async function pickFruit(p, title) {
   const r = await show(p, form);
   if (r.canceled || !r.formValues) return undefined;
   return ids[r.formValues[0]];
+}
+
+async function pickSword(p, title) {
+  const ids = Object.keys(SWORDS);
+  const form = new ModalFormData()
+    .title(title)
+    .dropdown("Sword", ids.map((id) => `${plain(SWORDS[id].title)} (${GRADES[SWORDS[id].grade].name})`))
+    .submitButton("Choose");
+  const r = await show(p, form);
+  if (r.canceled || !r.formValues) return undefined;
+  return ids[r.formValues[0]];
+}
+
+export function handSword(target, sid) {
+  if (!giveSword(target, sid)) return false;
+  tell(target, `§bYou received the ${SWORDS[sid].title}§b.`);
+  return true;
+}
+
+function swordList(p) {
+  const page = new Page("Swords", "§7Every sword in the game. A sword is an item: anyone who carries one gets its three skills.");
+  for (const [sid, sw] of Object.entries(SWORDS)) {
+    const n = everyone().filter((q) => carried(q).includes(sid)).length;
+    page.add(`${plain(sw.title)}\n§8${GRADES[sw.grade].name}${n ? ` · ${n} carried` : ""}`, itemIcon(sid), () => swordAdmin(p, sid));
+  }
+  page.add("Back", ICON("back"), () => adminHub(p));
+  return page.open(p);
+}
+
+function swordAdmin(p, sid) {
+  const sw = SWORDS[sid];
+  const holders = everyone().filter((q) => carried(q).includes(sid));
+  const lines = [`§l${sw.title}§r`, `§6${GRADES[sw.grade].name} §8· ${GRADES[sw.grade].label}`, "", holders.length ? `§7Carried by: §f${holders.map((q) => q.name).join(", ")}` : "§7Nobody online carries it."];
+  const page = new Page(plain(sw.title), lines.join("\n"));
+  const here = () => swordAdmin(p, sid);
+  page.add("Give me this sword\n§8As an item", ICON("give"), () => {
+    handSword(p, sid);
+    return here;
+  });
+  page.add("Give it to a player\n§8As an item", ICON("players"), async () => {
+    const q = await pickPlayer(p, `Give the ${plain(sw.title)}`);
+    if (q && valid(q) && handSword(q, sid)) tell(p, `§aGave the ${sw.title}§a to ${q.name}.`);
+    return here;
+  });
+  page.add("Back", ICON("back"), () => swordList(p));
+  return page.open(p);
 }
 
 async function pickPlayer(p, title) {

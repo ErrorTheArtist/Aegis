@@ -31,6 +31,29 @@
       "textures": [
         "Array.tex[q.property('truepiece:kind')]"
       ]
+    },
+    "controller.render.truepiece.drop_sword": {
+      "arrays": {
+        "geometries": {
+          "Array.geo": [
+            "Geometry.wado_ichimonji"
+          ]
+        },
+        "textures": {
+          "Array.tex": [
+            "Texture.wado_ichimonji"
+          ]
+        }
+      },
+      "geometry": "Array.geo[q.property('truepiece:kind') - 32]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[q.property('truepiece:kind') - 32]"
+      ]
     }
   }
 }

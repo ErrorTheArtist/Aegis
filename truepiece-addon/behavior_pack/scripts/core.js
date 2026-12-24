@@ -232,10 +232,10 @@ export function hurt(src, e, amount, opts = {}) {
   }
   if (opts.push) knock(e, opts.push.dir, opts.push.h, opts.push.v);
   if (done) {
-    lastHit.set(e.id, { by: src.id, tick: system.currentTick });
+    lastHit.set(e.id, { by: src.id, tick: system.currentTick, sword: !!opts.sword });
     for (const h of hitHooks) {
       try {
-        h(src, e, dmg, Math.min(dmg, before));
+        h(src, e, dmg, Math.min(dmg, before), opts);
       } catch {}
     }
   }

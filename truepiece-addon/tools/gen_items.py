@@ -5,6 +5,7 @@ import random
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import fruit_model as FM
+import gen_blades as GB
 import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
@@ -1569,6 +1570,124 @@ def pack_icon():
     return img
 
 
+def sword_pixels(pal, p0=(3.5, 28.5), p1=(28.6, 3.4), sori=1.1, grip=8.2, guard=2.7):
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    px = img.load()
+    L = math.dist(p0, p1)
+    d = ((p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L)
+    n = (-d[1], d[0])
+    cap, tsuka = 1.3, 1.3 + grip
+    tsuba, habaki = tsuka + 1.6, tsuka + 2.7
+    mid = (tsuka + tsuba) / 2
+    for y in range(32):
+        for x in range(32):
+            q = (x + 0.5 - p0[0], y + 0.5 - p0[1])
+            u = q[0] * d[0] + q[1] * d[1]
+            v = q[0] * n[0] + q[1] * n[1]
+            r = math.hypot(u - mid, v)
+            col = None
+            if r <= guard:
+                col = pal["guard_dark"] if r > guard - 0.85 else (pal["guard_hi"] if (u - mid) - v < -0.6 else pal["guard"])
+            elif -0.2 <= u < cap and abs(v) <= 1.25:
+                col = pal["cap"]
+            elif cap <= u < tsuka and abs(v) <= 1.2:
+                col = pal["pattern"] if math.floor(u + v) % 2 == 0 and abs(v) < 0.9 else pal["wrap"]
+            elif tsuba <= u < habaki and abs(v) <= 1.3:
+                col = pal["habaki"]
+            elif habaki <= u <= L:
+                t = (u - habaki) / (L - habaki)
+                vv = v + sori * t * t
+                w_spine, w_edge = 1.05 - 0.25 * t, 1.25 - 0.3 * t
+                if t > 0.82:
+                    w_edge *= max(0.0, 1 - (t - 0.82) / 0.18) ** 0.7
+                if -w_spine <= vv <= w_edge:
+                    col = pal["edge"] if vv > 0.35 else (pal["spine"] if vv < -0.45 else pal["body"])
+            if col:
+                px[x, y] = col + (255,)
+    return img
+
+
+def katana(d, x0, y0, x1, y1, w=7, blade=(222, 228, 240), edge=(255, 255, 255), wrap=(240, 240, 236), guard=(232, 186, 70)):
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    nx, ny = -uy, ux
+
+    def P(a, b):
+        return (x0 + ux * a + nx * b, y0 + uy * a + ny * b)
+    g = L * 0.3
+    d.polygon([P(0, -w * 0.55), P(g, -w * 0.55), P(g, w * 0.55), P(0, w * 0.55)], fill=wrap + (255,))
+    for k in range(4):
+        a = g * (0.12 + 0.22 * k)
+        d.polygon([P(a, 0), P(a + g * 0.08, -w * 0.45), P(a + g * 0.16, 0), P(a + g * 0.08, w * 0.45)], fill=(60, 64, 84, 255))
+    cx, cy = P(g, 0)
+    d.ellipse((cx - w * 1.25, cy - w * 1.25, cx + w * 1.25, cy + w * 1.25), fill=guard + (255,))
+    d.ellipse((cx - w * 0.7, cy - w * 0.7, cx + w * 0.7, cy + w * 0.7), fill=mix(guard, (255, 255, 255), 0.4) + (255,))
+    top, bot = [], []
+    for i in range(13):
+        t = i / 12
+        a = g + w * 0.9 + (L - g - w * 0.9) * t
+        c = -w * 0.5 * t * t
+        hw = w * (0.5 - 0.12 * t) * (1 if t < 0.88 else max(0.0, (1 - t) / 0.12))
+        top.append(P(a, c - w * 0.42))
+        bot.append(P(a, c + hw))
+    d.polygon(top + bot[::-1], fill=blade + (255,))
+    d.line(bot, fill=edge + (255,), width=max(2, int(w * 0.3)))
+
+
+def lens(d, x0, x1, y, thick, cols, tilt=0.0):
+    for c, f in cols:
+        top, bot = [], []
+        for i in range(25):
+            t = i / 24
+            x = x0 + (x1 - x0) * t
+            w = thick * f * math.sin(math.pi * t) ** 0.8
+            yy = y + (x - (x0 + x1) / 2) * tilt
+            top.append((x, yy - w * 0.6))
+            bot.append((x, yy + w * 0.4))
+        d.polygon(top + bot[::-1], fill=c + (255,))
+
+
+def icon_wado_lion():
+    img, d = badge(rim=(226, 232, 244), core=(30, 38, 62))
+    lens(d, 14, 116, 50, 22, (((110, 180, 236), 1.0), ((200, 232, 255), 0.66), ((255, 255, 255), 0.36)), tilt=-0.08)
+    for y, x0, x1 in ((30, 34, 64), (68, 70, 104)):
+        d.line((x0, y, x1, y), fill=(170, 210, 246, 255), width=4)
+    katana(d, 22, 92, 110, 80, w=9)
+    return img
+
+
+def icon_wado_phoenix():
+    img, d = badge(rim=(110, 196, 240), core=(22, 44, 78))
+    for dx, c in ((-16, (90, 170, 230)), (-8, (150, 214, 250))):
+        d.arc((30 + dx, 22 + dx * 0.4, 106 + dx, 98 + dx * 0.4), 290, 60, fill=c + (255,), width=6)
+    outer, inner = [], []
+    for i in range(21):
+        a = math.radians(-70 + 130 * i / 20)
+        f = math.sin(math.pi * i / 20)
+        outer.append((64 + math.cos(a) * 38, 62 + math.sin(a) * 38))
+        inner.append((64 + math.cos(a) * (34 - 12 * f) + 4 * f, 62 + math.sin(a) * (34 - 12 * f)))
+    d.polygon(outer + inner[::-1], fill=(250, 254, 255, 255))
+    for y in (40, 58, 76):
+        d.line((22, y + 6, 54, y), fill=(160, 214, 246, 255), width=4)
+    return img
+
+
+def icon_wado_blaze():
+    img, d = badge(rim=(232, 110, 44), core=(52, 20, 24))
+    x0, y0, x1, y1 = 26, 102, 100, 28
+    for i in range(6):
+        t = 0.32 + 0.68 * i / 5
+        draw_flame(d, x0 + (x1 - x0) * t - 4, y0 + (y1 - y0) * t - 4, 22 - 10 * t)
+    katana(d, x0, y0, x1, y1, w=9, blade=(255, 222, 170), edge=(255, 250, 230))
+    return img
+
+
+SWORD_ICONS = {
+    "wado_ichimonji": lambda: sword_pixels(GB.SWORDS["wado_ichimonji"]["icon"]),
+    "wado_lion": icon_wado_lion, "wado_phoenix": icon_wado_phoenix, "wado_blaze": icon_wado_blaze,
+}
+
+
 DRAW = {
     "fruit_seiryu": lambda: FM.icon("fruit_seiryu"), "seiryu_bolo": icon_bolo, "seiryu_kaifu": icon_kaifu, "seiryu_clouds": icon_clouds,
     "seiryu_thunder": icon_thunder, "seiryu_hybrid": icon_hybrid, "seiryu_tatsumaki": icon_tatsumaki,
@@ -1605,6 +1724,7 @@ DRAW = {
     "light_sun": icon_light_sun, "pika_light_head": icon_pika_light_head, "pika_light_body": icon_pika_light_body,
     "pika_orb": icon_pika_orb,
     "logbook": icon_logbook,
+    **SWORD_ICONS,
 }
 
 
@@ -1615,6 +1735,7 @@ def item_json(iid, comps, category="none"):
 
 
 FIRST_PERSON_HAND = "(q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:move') && !q.is_invisible)"
+BLADE_HAND = "(q.equipped_item_any_tag('slot.weapon.mainhand', 'truepiece:blade') && !q.is_invisible)"
 
 
 def held_files():
@@ -1641,7 +1762,7 @@ def held_files():
             "textures": {"default": "textures/models/truepiece/empty"},
             "geometry": {"default": "geometry.truepiece.empty"},
             "render_controllers": ["controller.render.truepiece.default"]}}})
-    shown = f"query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || {FIRST_PERSON_HAND}"
+    shown = f"query.get_equipped_item_name(0, 1) == '' || v.mainhand_map_or_photo || {FIRST_PERSON_HAND} || {BLADE_HAND}"
     off = ("v.two_handed_map || (!query.item_is_charged && (v.offhand_map_or_photo || "
            f"(variable.item_use_normalized > 0 && variable.item_use_normalized < 1.0))) || {FIRST_PERSON_HAND}")
     wjson(RP / "render_controllers" / "player_hand.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {
@@ -1703,7 +1824,7 @@ def main():
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
-            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser"]
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

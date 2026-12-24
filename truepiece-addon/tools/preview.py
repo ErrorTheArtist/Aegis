@@ -19,6 +19,7 @@ import cine_preview as CP
 import anim_preview as AP
 import fruit_model as FM
 import gen_menu as MN
+import gen_blades as GB
 import gen_hito as GH
 import gen_seiryu as GS
 import tp_kit as TK
@@ -1267,14 +1268,117 @@ def pika_fx_sheet(path):
     sheet(frames, 4).save(path)
 
 
+SWORD_CAMS = (("front", ((-2.2, 1.7, -3.2), (-0.1, 1.0, -0.4))), ("side", ((-3.8, 1.3, -0.6), (0.0, 0.9, -0.6))))
+SWORD_RP = HERE.parent / "resource_pack"
+
+
+@lru_cache(maxsize=None)
+def sword_files(sid):
+    bones = json.loads((SWORD_RP / "models/entity" / f"sword_{sid}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+    tex = Image.open(SWORD_RP / "textures/models/truepiece" / f"sword_{sid}.png").convert("RGBA")
+    anims = json.loads((SWORD_RP / "animations/truepiece_sword.animation.json").read_text())["animations"]
+    return bones, tex, anims
+
+
+def sword_xforms(bones, body_xf, hold):
+    rot, pos = hold
+    m = AP.rot_matrix(*rot)
+
+    def root(q):
+        r = AP.apply(m, (q[0], q[1] - 24, q[2]))
+        return body_xf["rightItem"]((r[0] - pos[0] + ITEM_PIVOT[0], r[1] + pos[1] + ITEM_PIVOT[1], r[2] + pos[2] + ITEM_PIVOT[2]))
+
+    xf = {}
+    for b in bones:
+        n = b["name"]
+        if n == "item":
+            xf[n] = root
+        elif n == "body":
+            xf[n] = body_xf["body"]
+        else:
+            turn, piv, par = AP.rot_matrix(*b.get("rotation", [0, 0, 0])), b["pivot"], xf[b["parent"]]
+
+            def child(q, turn=turn, piv=piv, par=par):
+                r = AP.apply(turn, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))
+                return par((r[0] + piv[0], r[1] + piv[1], r[2] + piv[2]))
+
+            xf[n] = child
+    return xf
+
+
+def sword_job(job):
+    sid, key, t, view = job
+    bones, tex, anims = sword_files(sid)
+    body = rider_model(SKIN_REF)
+    if not any(b["name"] == "rightItem" for b in body.bones):
+        body.bones.append({"name": "rightItem", "parent": "rightArm", "pivot": list(ITEM_PIVOT), "cubes": []})
+    pl = place()
+    fp = view == "fp"
+    if fp:
+        xf = bound_xforms(body, [(FP_VANILLA, 0), (anims[f"animation.truepiece.player.{key}.fp"], t)], 0, env={"_v_is_first_person": 1.0})
+        body.bones = [b if b["name"] in ("rightArm", "leftArm") else dict(b, cubes=[]) for b in body.bones]
+    else:
+        xf = bound_xforms(body, [(anims[f"animation.truepiece.player.{key}"], t)], 0)
+    sword = CP.Model([dict(b, cubes=[]) if b["name"] == "saya" and fp else b for b in bones], tex)
+    sword.scale = 0.9375
+    faces = zfaces(body, xf, pl) + zfaces(sword, sword_xforms(sword.bones, xf, GB.FP_HOLD if fp else GB.THIRD_HOLD), pl)
+    if fp:
+        cam = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 180, 70)
+        return zrender(cam, faces, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), f"{key}.fp {t:.2f}"
+    pos, at = dict(SWORD_CAMS)[view]
+    return zrender(CP.Camera(pos, at, 260, 260, 50), faces), f"{key} {t:.2f} {view}"
+
+
+def sword_times(sid):
+    sw = GB.SWORDS[sid]
+    rows = [(f"{sw['anim']}_stance", 0.0)]
+    for name, val in GB.ANIMS[sid].items():
+        if name == "stance":
+            continue
+        keys, _, length = val
+        key = name if name.startswith(sw["anim"] + "_") else f"{sw['anim']}_{name}"
+        for (t0, _, _), (t1, ease, _) in zip(keys, keys[1:]):
+            if ease in ("out", "in"):
+                rows.append((key, round((t0 + t1) / 2, 3)))
+            if 0 < t1 < length:
+                rows.append((key, t1))
+    return rows
+
+
+def sword_drop(sid):
+    frames = []
+    for geo, png, views in ((f"drop_{sid}", f"models/truepiece/sword_{sid}", ((1, 0.25, 0.0), (0.6, 0.5, -1), (0, 0, -1))),
+                            ("slash", "entity/truepiece/slash", ((0, 1, 0.01), (0.5, 0.6, -1), (0, 0.15, -1)))):
+        bones = json.loads((SWORD_RP / "models/entity" / f"{geo}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+        quads = TK.geo_quads(bones, Image.open(SWORD_RP / "textures" / f"{png}.png").convert("RGBA"))
+        for v in views:
+            im = TK.render_quads(quads, 300, view=v, pad=0.05, ss=3)
+            bg = Image.new("RGBA", im.size, (40, 44, 52, 255))
+            bg.alpha_composite(im)
+            frames.append((bg.convert("RGB"), f"{geo} {v}"))
+    return frames
+
+
+def sword_sheet(path, sid):
+    rows = sword_times(sid)
+    with Pool(min(4, cpu_count())) as pool:
+        third = pool.map(sword_job, [(sid, k, t, v) for k, t in rows for v, _ in SWORD_CAMS])
+        first = pool.map(sword_job, [(sid, k, t, "fp") for k, t in rows])
+    out = Path(path)
+    sheet(third, 8).save(out)
+    sheet(first, 4).save(out.with_name(out.stem + "_fp" + out.suffix))
+    sheet(sword_drop(sid), 3).save(out.with_name(out.stem + "_drop" + out.suffix))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
     ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy"], default="seiryu")
+    ap.add_argument("--sword", choices=list(GB.SWORDS), default="wado_ichimonji")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
     if a.what == "dragon":
@@ -1305,6 +1409,8 @@ def main():
         cine_sheet(a.out, [(float(t), f"{float(t):.2f}") for t in a.times.split(",")] if a.times else None)
     elif a.what == "drops":
         drops_sheet(a.out)
+    elif a.what == "swords":
+        sword_sheet(a.out, a.sword)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

@@ -369,12 +369,30 @@ def m_fruit_book():
     return img
 
 
+def m_swords():
+    img, d = plaque(core=(40, 52, 78), deep=(14, 20, 36))
+    G.katana(d, 34, 96, 98, 30, w=8)
+    G.katana(d, 94, 96, 30, 30, w=8, guard=(200, 70, 60))
+    return img
+
+
+def m_grades():
+    img, d = plaque(core=(70, 46, 30), deep=(30, 18, 10))
+    for i, h in enumerate((18, 30, 42, 56)):
+        x = 30 + i * 18
+        d.rectangle((x, 96 - h, x + 12, 96), fill=rgba(mix(GOLD, (255, 255, 255), 0.1 * i)))
+        d.rectangle((x, 96 - h, x + 12, 99 - h), fill=rgba(GOLDL))
+    star(d, 87, 34, 13)
+    return img
+
+
 MENU = {
     "profile": m_profile, "players": m_players, "skills": m_skills, "dex": m_dex, "hotbar": m_hotbar,
     "records": m_records, "guide": m_guide, "settings": m_settings, "admin": m_admin, "back": m_back,
     "close": m_close, "give": m_fruit_mark("give"), "take": m_fruit_mark("take"), "grant": m_fruit_mark("grant"),
     "mastery": m_mastery, "hourglass": m_hourglass, "film": m_film, "on": m_switch(True), "off": m_switch(False),
     "sea": m_sea, "pvp": m_pvp, "forms": m_forms, "commands": m_commands, "logbook": m_logbook, "fruits": m_fruit_book,
+    "swords": m_swords, "grades": m_grades,
 }
 
 

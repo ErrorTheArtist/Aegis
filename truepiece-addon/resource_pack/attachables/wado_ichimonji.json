@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:wado_ichimonji",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/models/truepiece/sword_wado_ichimonji"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.sword_wado_ichimonji"
+      },
+      "animations": {
+        "third": "animation.truepiece.sword.wado_ichimonji.third",
+        "first": "animation.truepiece.sword.wado_ichimonji.first",
+        "saya": "animation.truepiece.sword.saya_hide"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          {
+            "saya": "c.is_first_person || c.item_slot != 'main_hand'"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default"
+      ]
+    }
+  }
+}

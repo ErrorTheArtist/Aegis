@@ -1,0 +1,37 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:wado_ichimonji",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.sword"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_wado_ichimonji"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§fWado Ichimonji§r\n§6Ō Wazamono §8· Great Grade\n§7A white katana with a pale silver blade\n§8Hit: slash · Three hits: a finishing cut"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:damage": {
+        "value": 8
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:sword",
+          "truepiece:blade",
+          "truepiece:sword_wado_ichimonji"
+        ]
+      }
+    }
+  }
+}

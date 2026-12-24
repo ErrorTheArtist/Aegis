@@ -30,6 +30,7 @@ export const castHooks = [];
 export const formHooks = [];
 export const eatHooks = [];
 export const killHooks = [];
+export const skillSources = [];
 
 function fire(list, ...args) {
   for (const h of list) {
@@ -123,15 +124,21 @@ export function formStack(typeId) {
 
 export function expectedSkills(p) {
   const f = FRUITS[fruitOf(p)];
-  if (!f) return [];
-  const lv = levelOf(p);
-  const form = formOf(p);
   const out = [];
-  for (const [id, m] of Object.entries(f.moves)) {
-    if (lv < m.lv) continue;
-    if (m.toggle) {
-      if (!form || form === m.toggle) out.push(id);
-    } else if ((m.form ?? "") === form) out.push(id);
+  if (f) {
+    const lv = levelOf(p);
+    const form = formOf(p);
+    for (const [id, m] of Object.entries(f.moves)) {
+      if (lv < m.lv) continue;
+      if (m.toggle) {
+        if (!form || form === m.toggle) out.push(id);
+      } else if ((m.form ?? "") === form) out.push(id);
+    }
+  }
+  for (const src of skillSources) {
+    try {
+      for (const id of src(p) ?? []) if (MOVES[id] && !out.includes(id)) out.push(id);
+    } catch {}
   }
   return out;
 }
@@ -323,8 +330,8 @@ export function addXp(p, amount) {
   syncSkills(p, true);
 }
 
-hitHooks.push((src, e, dmg) => {
-  if (!isPlayer(src) || !fruitOf(src)) return;
+hitHooks.push((src, e, dmg, dealt, o) => {
+  if (o?.sword || !isPlayer(src) || !fruitOf(src)) return;
   const sec = Math.floor(system.currentTick / 20);
   const w = xpWindow.get(src.id);
   const used = w && w.sec === sec ? w.used : 0;
@@ -410,7 +417,14 @@ export function cast(p, id) {
     say(p, why);
     return false;
   }
-  if (fruitOf(p) !== m.fruit) {
+  if (m.own) {
+    const no = m.own(p);
+    if (no) {
+      say(p, no);
+      syncSkills(p);
+      return false;
+    }
+  } else if (fruitOf(p) !== m.fruit) {
     say(p, "§cThat power isn't yours.");
     syncSkills(p);
     return false;
@@ -419,7 +433,7 @@ export function cast(p, id) {
     say(p, `§cUnlocks at mastery ${m.lv}.`);
     return false;
   }
-  if (drained(p)) {
+  if (m.fruit && drained(p)) {
     say(p, "§9The sea drains your power...");
     return false;
   }
@@ -448,7 +462,7 @@ export function cast(p, id) {
   }
   if (r === false) return false;
   let ticks = (typeof r === "number" ? r : m.cd) * 20;
-  if (!m.toggle) {
+  if (!m.toggle && m.fruit) {
     for (const mod of cooldownMods) {
       try {
         ticks *= mod(p, m) ?? 1;
@@ -513,7 +527,7 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
   const killer = world.getEntity(h.by);
   if (!killer || !isPlayer(killer)) return;
   fire(killHooks, killer, e);
-  if (fruitOf(killer)) addXp(killer, isPlayer(e) ? 40 : 12);
+  if (fruitOf(killer) && !h.sword) addXp(killer, isPlayer(e) ? 40 : 12);
 });
 
 world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {

@@ -1,8 +1,8 @@
 import { world, system, ItemStack, GameMode } from "@minecraft/server";
-import { DROP_KINDS } from "./drop_kinds.js";
+import { DROP_KINDS, SWORD_BASE, SWORD_KINDS } from "./drop_kinds.js";
 import { fx, gameMode, sound, valid } from "./core.js";
 
-const KIND = new Map(DROP_KINDS.map((id, i) => [id, i]));
+const KIND = new Map([...DROP_KINDS.map((id, i) => [id, i]), ...SWORD_KINDS.map((id, i) => [id, SWORD_BASE + i])]);
 const PICKUP_DELAY = 30;
 const LIFE_SECONDS = 600;
 const REACH = 1.7;

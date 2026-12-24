@@ -515,7 +515,8 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_particles.py`,
-`gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`.
+`gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_items.py`, `gen_drops.py`,
+`gen_menu.py`.
 
 | File | Makes |
 |---|---|
@@ -532,10 +533,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
+| `gen_blades.py` | Swords (see Swords below): `GRADES` and `SWORDS`, each sword's 3D model with its scabbard and its 3D drop model, the hold, stance, slash and skill animations (`animations/truepiece_sword.animation.json`), the sword and its skill items and attachables, the `truepiece:slash` crescent (entity, model, texture, animation) and `scripts/sword_data.js`. `gen_items.py` (the icons, `SWORD_ICONS`) and `gen_drops.py` (the drop kinds) import it, so run it before them |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
@@ -547,11 +549,13 @@ applies bone scale |
   grip at y 13.5). A `base` bone counter-rotates the fruit upright in third person. The fruit sways and its stem
   bobs.
 - **Skill items are invisible in hand.** Each has an attachable with `geometry.truepiece.empty` (bones, no cubes),
-  so the hotbar shows the icon but the hand looks empty.
+  so the hotbar shows the icon but the hand looks empty. Sword skills are the exception: they show their sword
+  (see Swords).
   - First person: vanilla hides the arm whenever an item is held. The RP overrides
     `controller.render.player.first_person` by identifier and shows the right arm when the held item has the tag
-    `truepiece:move` and the player isn't invisible (so Walk Point's hidden rider shows no human arm).
-  - Keep that controller identical to vanilla apart from that one condition. Another pack that overrides it wins
+    `truepiece:move` or `truepiece:blade` (`BLADE_HAND`) and the player isn't invisible (so Walk Point's hidden rider
+    shows no human arm).
+  - Keep that controller identical to vanilla apart from those conditions. Another pack that overrides it wins
     or loses by pack order.
 - **Icons rendered from models** (the Nika ones) are drawn straight at 32 px from the real geometry (`crisp()`,
   `render_faces()` in `gen_items.py`), with a cel edge line on every face (`edge`; dark haki faces get a light rim), a
@@ -568,6 +572,9 @@ applies bone scale |
     `python3 preview.py drops -o d.png` renders every drop with its shadow, alone and side by side.
   - Its int property `truepiece:kind` is the fruit's index in `DROP_KINDS`, which follows the order of `FRUITS` in
     `gen_items.py`. Drops in players' worlds store that index, so **add new fruits at the end of `FRUITS`**.
+  - Dropped swords are drops too: their kind is `SWORD_BASE` (32) plus the sword's index in `SWORD_KINDS`, which
+    follows the order of `SWORDS` in `gen_blades.py`. **Add new swords at the end of `SWORDS`**, and keep fruits below
+    32 (the property's range is 0–63).
 
 ## The Seiryu forms (`gen_seiryu.py`, `gen_anims.py`, `seiryu.js`)
 
@@ -934,6 +941,79 @@ the shoulders.
 - **Check every change:** `python3 preview.py cine -o board.png`, then `tests/run.sh` (`test10_awakening` plays the
   whole film in the mock). After changing the timing, re-run `gen_sounds.py` so the music still lands on it.
 
+## Swords (`gen_blades.py`, `swords.js`)
+
+The user's rules: every sword has a grade from One Piece and three skills, and every sword has its own 3D model,
+holding position, idle stance, slashes and attack animations. The first is the **Wado Ichimonji**, an Ō Wazamono.
+
+- **Grades** (`GRADES`, finest first in `GRADE_ORDER`): `saijo` Saijō Ō Wazamono, `o` Ō Wazamono, `ryo` Ryō Wazamono,
+  `waza` Wazamono. Each is `(name, label, damage, power)`: `damage` is the item's hit (9, 8, 7, 6) and `power`
+  multiplies the sword's skills (×1.25, ×1, ×0.85, ×0.7, `swordPower`).
+- **A sword** is `SWORDS[sid]` in `gen_blades.py`: `name`, `color`, `grade`, `lore`, `anim` (the prefix of its player
+  animations), `icon` (the colours `gen_items.py` paints its pixel-art icon with), `slashes` (one `{len, hit}` per
+  combo slash: its length in seconds and the tick its cut lands) and `skills` (`{id: (title, lore)}`, three of them).
+  - **The model** is built in design space on its own atlas: Wado's is `wado_atlas()` (256 px of 64-px tiles, the
+    blade painted as one strip along its length at `BLADE_DENS`), `wado_sword()` (blade, habaki, guard, hilt) and
+    `wado_saya()`. `sword_geometry(sid)` makes `geometry.truepiece.sword_<sid>`: the bone `item` (bound to the item
+    slot), `sword` (gripped at `GRIP_Y`) and `body` → `saya`, the scabbard at the left hip (`SAYA_AT`, `SAYA_TILT`).
+    A new sword needs its own builders.
+  - **The hold:** the attachable plays `animation.truepiece.sword.<sid>.third` (`THIRD_HOLD`, the trident pole pose)
+    or `.first` (`FP_HOLD`, `first_hold(blade, edge)`) on `item`, and `animation.truepiece.sword.saya_hide` hides the
+    scabbard in first person and in the off hand.
+  - **The drop model** (`drop_geometry(sid)`, `geometry.truepiece.drop_<sid>`) tilts the sword by `DROP_TILT` and
+    centres it on `DROP_AT`, so it spins about its middle.
+- **Animations** (`ANIMS[sid]`, Wado's `WADO_ANIMS`): `stance` is `(idle, walk, first person)`; every slash and skill
+  is `(third-person keys, first-person keys, length)`, keys `(t, ease, pose)`.
+  - A third-person pose gives the sword, not the arms: `blade` and `edge` (directions in the player's frame), `ra`
+    (`("both", dir)` for two hands, `("dir", dir)` for one), `two` (1 puts the left hand on the hilt, 0 frees it to
+    `la`), and `body`, `head`, `waist`, `rightLeg`, `leftLeg` rotations and `drop`. The solver (`solve`, `aim_arm`,
+    `both_hands`, `left_on_hilt`, `refine`) turns it into arm rotations that keep the fist on the grip and the left
+    hand on the hilt, and `sword_anim()` bakes them at 20 fps (slerped between keys). `sword_animations(..., report)`
+    collects how far the solver missed.
+  - A first-person pose is `hand` (where the fist sits in view space, pixels from the eye), `blade` and `edge`
+    (`sword_fp()`, `fp_hand`). Keep the blade on screen in every frame.
+  - The stance (`stance_anim`) blends idle into walk with `q.modified_move_speed` (`STANCE_K`) and breathes; its
+    `STANCE_BLEND` zeroes it in first person, swimming, riding, sleeping and gliding.
+  - Names: `animation.truepiece.player.<anim>_stance`, `<anim>_slash<n>` and `<skill id>`, each with a `.fp` twin.
+    Third-person ones blend `v.is_first_person ? 0.0 : 1.0`, the `.fp` ones the opposite.
+- **Items:** `truepiece:<sid>` (the grade's damage, `hand_equipped`, the tags `truepiece:sword`, `truepiece:blade`
+  and `truepiece:sword_<sid>`, the grade under the name) and its three skill items, which hit as hard and show the
+  sword in hand (same attachable model and holds). Swords are never craftable.
+- **`sword_data.js`** (written by `data_js()`): `GRADES`, `GRADE_ORDER`, `SWORDS` (name, title, grade, anim, tag,
+  lore, skills, slashes) and `SWORD_SKILLS`.
+- **The crescent** `truepiece:slash` (`slash_fx()`, family `truepiece_fx`) is a glowing arc of segments turned along
+  its tangent (a dotted arc came from unturned boxes). Float properties `truepiece:size` and `truepiece:roll` (the
+  arc's tilt, `ROLL` per combo slash in `swords.js`).
+- **Script (`swords.js`):**
+  - Carrying a sword anywhere in the inventory gives its skills: it pushes into `skillSources` (`fruits.js`: functions
+    `(p) => [skill ids]` that `syncSkills` adds to the fruit's), nothing while in a form. No fruit is needed.
+  - Its skills are `MOVES` entries with `sword: sid`, `lv: 0`, no `fruit`, and `own(p)`, which returns why the player
+    can't (not carrying the sword). `cast()` asks `own` instead of the fruit, and skips the sea drain and
+    `cooldownMods` for them. The skills live in `SKILLS` (`cd`, `run`, `info`); hits use `power` from the grade.
+  - Every sword hit passes `sword: true` to `hurt()`; `lastHit` and `hitHooks` (`o.sword`) carry it, and sword hits
+    and kills give no fruit mastery.
+  - **The stance** plays `<anim>_stance` on `truepiece_sword` and `.fp` on `truepiece_sword_fp` (checked every 4
+    ticks) while the sword or one of its skills is held. Its `stopExpression` is the sword's tag in the main hand, so
+    the client ends it. Players who come within `SIGHT` (96 blocks) later get it sent to them alone (`players`,
+    re-checked every 40 ticks), like `keepGiant`. A slash or skill pose pauses it (`act`).
+  - **The combo:** `world.afterEvents.playerSwingStart` with `swingSource === "Attack"` swings slash 1, 2, 3… within
+    `COMBO` (20 ticks) of the last, at most one every `GAP` (5) ticks; a swing too soon is queued. The cut lands on the
+    slash's `hit` tick (`cut()`): a crescent, and 60% of the grade's damage to everything within 3.1 blocks in a 60°
+    cone; the last slash hits 130% within 3.8 blocks in a wider cone, throws foes back and casts `punch`. Vanilla's own
+    hit lands too; the 10-tick hurt window keeps the target from taking both in full.
+  - Wado's skills: Shishi Sonson (`lion`: a dash of up to 9 blocks along the flat look, cut short by walls (`room`
+    rays at three heights), every foe within 1.7 blocks of the path cut 6 ticks later), Sanjūroku Pondo Hō
+    (`phoenix`: a flying crescent, 28 blocks, piercing, stopped by walls) and Hiryū Kaen (`blaze`: a leap at tick 3,
+    a dive at tick 11, a burning cut within 3.5 blocks on landing, no fall damage).
+- **Effects:** cuts and Wado's first two skills use the `blade` theme (white steel and blue); Hiryū Kaen uses `flame`.
+- **The Logbook:** the hub's Swords page (`swordsPage`: the grades and every sword), a sword's page (`swordPage`: grade,
+  damage, power, skills, **Change their slots** through `layoutSet`) and its skills' pages (`swordSkill`). The Guide's
+  topic `swords`. Admins: `swordList`/`swordAdmin`, "Give a sword" on a player's page (`handSword`) and
+  `/truepiece:givesword <players> <sword>` (enum `truepiece:sword`).
+- **A new sword:** an entry at the END of `SWORDS` and `ANIMS`, its builders, its icon colours, its three skills in
+  `swords.js` (`SKILLS`), a README section with its skill table (test6 checks it and the grade table), and checks in
+  `test16_swords`. Look at `python3 preview.py swords --sword <id> -o s.png` (all three sheets) before shipping.
+
 ## Heavy effects (`gen_vfx.py`, `vfx.js`)
 
 The user asked for heavy effects on every skill, "dont copy it make your own", from a reference of a huge burst
@@ -970,7 +1050,8 @@ is no setting and no switch for them. Never ask for one or add one back.
   - it spawns at most 72 emitters a tick; a layer marked `core` always spawns.
 - **Who uses what:** Seiryu `azure`, `storm` (thunder) and `flame` (Bolo Breath); Hito `rose` and `earth`; Nika
   `look(p)`: `rubber`, `haki` in Boundman and `sun` in Gear Fifth, with `bulk(p)` for the size; Gatling throws `fists`
-  every 4 ticks; Daibutsu `gold`; Pika `light`. Every transformation casts `transform`.
+  every 4 ticks; Daibutsu `gold`; Pika `light`; swords `blade` (Hiryū Kaen `flame`). Every transformation casts
+  `transform`.
 - **Check every change:** `python3 vfx_sim.py sheet -o vfx.png` and look at it. `test15_vfx` casts every preset in every
   theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
   themes and `READS` against the particle files.
@@ -1027,7 +1108,8 @@ The user's rule: "every skill that is used will get its own hand animations, pla
     (`(src, e, dmg, dealt)`; `dealt` is capped by the target's health).
   - Mastery 1-100 with XP from hits and kills.
   - `syncSkills` keeps the right skill items in the inventory, remembering their slots. Skills are locked to the
-    inventory and kept on death; form pieces are locked to their slot.
+    inventory and kept on death; form pieces are locked to their slot. `skillSources` adds skills from elsewhere (the
+    swords), and a move with `own(p)` instead of a `fruit` is checked by that (see Swords).
   - `cast()` checks the fruit, mastery, sea, form and cooldown. `run` returning `false` skips the cooldown, and a
     number replaces it.
   - The sea drains fruit users. Forms end on death, respawn, rejoin and in the sea.
@@ -1073,8 +1155,8 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   - `show()` retries a busy player (`UserBusy`) for 10 s.
   - `PAGES.hub` lets `admin.js` go back to the hub without importing `menu.js`.
 - **Pages (`menu.js`):** the hub, My Devil Fruit (a page per form, with Transform), the Skill Book (a page per skill:
-  carry it or not, change its slot), the Hotbar Layout, the Fruit Encyclopedia, Records, Players Online and player
-  cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
+  carry it or not, change its slot), the Hotbar Layout, Swords (see Swords), the Fruit Encyclopedia, Records, Players
+  Online and player cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
   - A fruit file adds rows to its fruit page with `menuHooks.extra`: `(p) => [[label, act, icon, stay]]`. With `stay`,
     the page opens again after `act`.
 - **Hotbar layout (`fruits.js`):** `arrange(p, plan)` takes `{ skill id: 0..8 | "bag" | "hide" }`.
@@ -1087,14 +1169,14 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   hooks listed under `fruits.js`. The encyclopedia is the key `dex`: `see(p, fid, 1 | 2)` (seen, eaten). Holding a
   fruit, eating one or opening a user's card fills its page. Players Online hides fruits the viewer hasn't found.
 - **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set mastery,
-  `resetCooldowns`, take the fruit), Devil Fruits, and `openSettings` (a ModalForm built from `SETTINGS`). An admin's
-  card on a player adds "Manage this player".
+  `resetCooldowns`, take the fruit, give a sword), Devil Fruits, Swords, and `openSettings` (a ModalForm built from
+  `SETTINGS`). An admin's card on a player adds "Manage this player".
 
 ## Tests and build
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses and `test15_vfx` the heavy effects.
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects and `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command).
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

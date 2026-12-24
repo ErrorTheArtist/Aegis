@@ -209,13 +209,26 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource: src }) => 
   } catch {}
 });
 
+export const mobScales = [];
+
+function mobScale(a, def) {
+  if (!a) return 1;
+  for (const f of mobScales) {
+    try {
+      const k = f(a, def);
+      if (k > 0) return k;
+    } catch {}
+  }
+  return 1;
+}
+
 world.beforeEvents.entityHurt.subscribe(
   (ev) => {
     const src = ev.damageSource;
     const a = src.damagingEntity;
     if (!a && !COMBAT.has(src.cause)) return;
     const def = scaleOf(lvs.get(ev.hurtEntity.id) ?? 1);
-    const atk = a && isPlayer(a) ? scaleOf(lvs.get(a.id) ?? 1) : 1;
+    const atk = a && isPlayer(a) ? scaleOf(lvs.get(a.id) ?? 1) : mobScale(a, def);
     if (atk !== def) ev.damage *= Math.sqrt(atk / def);
   },
   { entityFilter: { type: "minecraft:player" } },

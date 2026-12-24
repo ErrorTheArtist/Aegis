@@ -11,7 +11,8 @@ system and five fruits:
 - the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha);
 - the **Pika Pika no Mi** (Light-Light Fruit).
 
-Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD.
+Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD. And
+out in the wild, [**Admiral Kizaru**](#admiral-kizaru) hunts players with the power of light.
 
 More fruits will follow on the same system.
 
@@ -24,7 +25,8 @@ More fruits will follow on the same system.
 
 ## Devil Fruits
 
-- An admin hands out fruits (see [Admin](#admin)). A fruit is a 3D model in your hand and on the ground.
+- An admin hands out fruits (see [Admin](#admin)), and [Admiral Kizaru](#admiral-kizaru) may drop the Pika Pika no
+  Mi. A fruit is a 3D model in your hand and on the ground.
 - **Eat** it by holding use, like food. You can only carry one fruit's power. A second fruit is refused before you
   take a bite.
 - Your skills appear on your hotbar as items:
@@ -480,6 +482,48 @@ Damage values are for its grade.
 | Sanjūroku Pondo Hō | 8 s | 35 | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
 | Hiryū Kaen | 14 s | 50 | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
 
+## Admiral Kizaru
+
+The Marine admiral of light: a tall man in a yellow pinstripe suit and tinted glasses, his white coat draped over his
+shoulders with 正義, "Justice", written down the back. It blows open when he attacks. He fights with **every skill of
+the Pika Pika no Mi**, and he hunts players.
+
+- **He appears by himself** on the surface, by day or night, on Easy difficulty or harder, in most biomes: never in the
+  Nether, the End, oceans or mushroom fields. He's rare, and two never appear within 128 blocks of each other. A pillar
+  of light marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kizaru` works too.
+- **He's a boss** with 600 health and a boss bar. When he's close he kicks for 6 damage. Falls, lightning and freezing
+  don't hurt him.
+- **His body is light:** about one blow or arrow in three passes straight through him, one in two in Pure Light, and all
+  of them while he flies. Skills always hit him.
+- **Below 55% health he becomes Pure Light** for 40 seconds: he glows gold, moves faster, hits 40% harder and swaps to
+  the skills of Pure Light. He can do it again a minute after it ends.
+- **He can't use his skills in water.** Lead him into it for a chance to breathe.
+- He goes after players and whoever hurts him, and his skills can catch players' pets too. He leaves villagers, animals
+  and creative players alone.
+- **He fights as a level 50.** Below that level he hurts you as if you were his equal, so a new player can stand up to
+  him. Above it, your level protects you as usual.
+
+| Skill | When he uses it | Damage on Normal |
+|---|---|---|
+| Pika Beam | From 3 to 36 blocks away. | 7.2, and 3.6 around where it lands |
+| Light Kick | From 4 to 16 blocks away: he flashes next to you and kicks. | 8.4, and you're sent flying |
+| Yata no Kagami | From 18 to 44 blocks away: he flies to you as an orb of light. | None |
+| Yasakani no Magatama | From 5 to 26 blocks away: two seconds of pearls of light. | 3 for each pearl that hits |
+| Blinding Flash | Within 10 blocks. | 2.4, with Blindness and Slowness II |
+| Ama no Murakumo | Pure Light, within 6 blocks: three cuts of the sword of light. | 7.6, 8.4 and 12.6, then a wave of light |
+| Speed of Light | Pure Light, from 6 to 44 blocks away: he rams through you as an orb. | 8.4 |
+| Amaterasu | Pure Light, from 7 to 32 blocks away: he hurls a small sun. | 18.5 within 5.5 blocks, with fire |
+
+In Pure Light his Pika Beam hits for 10.1 and each pearl for 4.2. On Easy his skills hit 25% softer and recharge
+slower; on Hard they hit 25% harder and recharge faster.
+
+**Beat him** and he drops 6 to 14 emeralds, 2 to 6 gold ingots and some glowstone dust. Everyone who hurt him in the
+last minute gets **150 level XP** (times the world's level XP setting) and an admiral in their Logbook's Records. One time
+in ten he drops the **Pika Pika no Mi**.
+
+An admin can change how often he appears, or stop him completely, and how often he drops his fruit (Admin Panel →
+World settings).
+
 ## Heavy effects
 
 Every skill and every transformation has big effects of its own: forks of lightning, glowing cracks that cool into
@@ -583,6 +627,8 @@ Settings (Admin Panel → World settings, saved with the world):
 | Skill energy cost (0 = skills are free) | 1 | 0 – 2 |
 | Energy regeneration speed | 1 | 0.5 – 3 |
 | Level XP multiplier (0 = levels never change) | 1 | 0 – 10 |
+| Admiral Kizaru's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
+| Chance Admiral Kizaru drops the Pika Pika no Mi, in percent | 10 | 0 – 100 |
 
 ## Playing with other add-ons
 
@@ -599,7 +645,9 @@ Settings (Admin Panel → World settings, saved with the world):
 ## Coming later
 
 - More Devil Fruits and more swords of every grade.
-- Fruits and swords appearing in the world by themselves (for now, admins hand them out).
+- More fruits and swords to find in the world (for now, admins hand them out, and Admiral Kizaru may drop the Pika
+  Pika no Mi).
+- More enemies to fight.
 
 ## For developers
 

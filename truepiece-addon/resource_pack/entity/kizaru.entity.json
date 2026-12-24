@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:kizaru",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/kizaru"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.kizaru"
+      },
+      "animations": {
+        "stance": "animation.truepiece.kizaru.stance",
+        "walk": "animation.truepiece.kizaru.walk",
+        "look": "animation.truepiece.kizaru.look",
+        "kick": "animation.truepiece.kizaru.kick",
+        "coat": "animation.truepiece.kizaru.coat",
+        "light": "animation.truepiece.kizaru.light"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.is_first_person = 0.0;",
+          "v.cast = math.lerp(v.cast ?? 0, q.property('truepiece:cast') ? 1 : 0, math.min(1, q.delta_time * 10));",
+          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2, 0, 1), math.min(1, q.delta_time * 6));"
+        ],
+        "animate": [
+          "stance",
+          "walk",
+          "look",
+          "kick",
+          "coat",
+          "light"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.kizaru",
+        "controller.render.truepiece.kizaru_glow"
+      ],
+      "spawn_egg": {
+        "base_color": "#F2C230",
+        "overlay_color": "#F5F7FB"
+      },
+      "enable_attachables": false
+    }
+  }
+}

@@ -443,7 +443,7 @@ def near_clip(cam, pts, near=0.081):
     return out
 
 
-def zrender(cam, faces, sky=SKY, ground=GROUND, clip=False):
+def zrender(cam, faces, sky=SKY, ground=GROUND, clip=False, depth=False):
     w, h = cam.w, cam.h
     t = (np.arange(h) / h)[:, None, None]
     img = np.repeat(np.array(sky[0], float)[None, None, :] + (np.array(sky[1], float) - np.array(sky[0], float))[None, None, :] * t, w, axis=1)
@@ -483,6 +483,54 @@ def zrender(cam, faces, sky=SKY, ground=GROUND, clip=False):
         for i, j, k2 in ((0, 1, 2), (0, 2, 3)):
             ztri(img, zb, [pp[i][:2], pp[j][:2], pp[k2][:2]], [pp[i][2], pp[j][2], pp[k2][2]], [A[i], A[j], A[k2]],
                  uvr, tex, shade)
+    out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    return (out, zb) if depth else out
+
+
+def gtri(img, zb, P, Z, A, uvr, tex):
+    h, w = zb.shape
+    xs, ys = [p[0] for p in P], [p[1] for p in P]
+    x0, x1 = max(0, int(math.floor(min(xs)))), min(w - 1, int(math.ceil(max(xs))))
+    y0, y1 = max(0, int(math.floor(min(ys)))), min(h - 1, int(math.ceil(max(ys))))
+    if x0 > x1 or y0 > y1:
+        return
+    (ax, ay), (bx, by), (cx, cy) = P
+    area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    if abs(area) < 1e-9:
+        return
+    X, Y = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+    w0 = ((bx - X) * (cy - Y) - (by - Y) * (cx - X)) / area
+    w1 = ((cx - X) * (ay - Y) - (cy - Y) * (ax - X)) / area
+    w2 = 1.0 - w0 - w1
+    m = (w0 >= -1e-7) & (w1 >= -1e-7) & (w2 >= -1e-7)
+    iz = w0 / Z[0] + w1 / Z[1] + w2 / Z[2]
+    m &= iz > zb[y0:y1 + 1, x0:x1 + 1]
+    if not m.any():
+        return
+    a = np.clip((w0 * A[0][0] / Z[0] + w1 * A[1][0] / Z[1] + w2 * A[2][0] / Z[2]) / iz, 0, 0.99999)
+    b = np.clip((w0 * A[0][1] / Z[0] + w1 * A[1][1] / Z[1] + w2 * A[2][1] / Z[2]) / iz, 0, 0.99999)
+    u, v, uw, vh = uvr
+    th, tw = tex.shape[:2]
+    col = tex[np.clip(np.floor(v + b * vh).astype(int), 0, th - 1), np.clip(np.floor(u + a * uw).astype(int), 0, tw - 1)]
+    al = col[..., 3:4] / 255.0
+    reg = img[y0:y1 + 1, x0:x1 + 1]
+    mix_ = reg * (1 - al) + col[..., :3] * al
+    reg[m] = mix_[m]
+
+
+def zglow(base, zb, cam, faces):
+    img = np.asarray(base, float).copy()
+    order = []
+    for pts, n, uvr, tex in faces:
+        cen = [sum(p[k] for p in pts) / 4 for k in range(3)]
+        order.append((CP.dot(CP.sub(cen, cam.pos), cam.fwd), pts, uvr, tex))
+    A = ((0, 0), (1, 0), (1, 1), (0, 1))
+    for _, pts, uvr, tex in sorted(order, key=lambda o: -o[0]):
+        pp = [cam.project(p) for p in pts]
+        if any(p is None for p in pp):
+            continue
+        for i, j, k2 in ((0, 1, 2), (0, 2, 3)):
+            gtri(img, zb, [pp[i][:2], pp[j][:2], pp[k2][:2]], [pp[i][2], pp[j][2], pp[k2][2]], [A[i], A[j], A[k2]], uvr, tex)
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 
@@ -629,7 +677,7 @@ def drops_sheet(path):
 
 MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
           "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x)),
-          "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b)}
+          "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b), "_sqrt": lambda x: math.sqrt(max(0.0, x))}
 
 
 class Env(dict):
@@ -642,7 +690,8 @@ def molang(expr, env):
         return float(expr)
     py = str(expr)
     for k, v in (("math.sin(", "_sin("), ("math.cos(", "_cos("), ("math.max(", "max("), ("math.min(", "min("),
-                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("math.mod(", "_mod("), ("q.life_time", "_lt"),
+                 ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("math.mod(", "_mod("),
+                 ("math.sqrt(", "_sqrt("), ("q.life_time", "_lt"),
                  ("q.anim_time", "_at"), ("q.target_x_rotation", "_tx"), ("q.target_y_rotation", "_ty")):
         py = py.replace(k, v)
     py = py.replace("??", " or ")
@@ -1370,10 +1419,83 @@ def sword_sheet(path, sid):
     sheet(sword_drop(sid), 3).save(out.with_name(out.stem + "_drop" + out.suffix))
 
 
+KZ_GEO = RP / "models/entity/kizaru.geo.json"
+KZ_TEX = RP / "textures/entity/truepiece/kizaru.png"
+KZ_SCALE = 1.3
+KZ_FRONT = ((0.5, 1.8, -5.6), (0, 1.45, 0))
+KZ_SHOTS = [
+    ("front", {}, KZ_FRONT),
+    ("front 3/4", {}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("right side", {}, ((-5.6, 1.6, -0.2), (0, 1.45, 0))),
+    ("left side", {}, ((5.6, 1.6, 0.3), (0, 1.45, 0))),
+    ("back", {}, ((0.4, 1.9, 5.6), (0, 1.5, 0))),
+    ("back 3/4", {}, ((3.8, 2.2, 4.2), (0, 1.5, 0))),
+    ("face", {}, ((-0.9, 2.75, -2.2), (0, 2.6, 0))),
+    ("face side", {}, ((-2.4, 2.7, -0.9), (0, 2.6, 0))),
+    ("walk a", {"move": 1, "dist": 0.0}, KZ_FRONT),
+    ("walk b, side", {"move": 1, "dist": 2.36}, ((-5.6, 1.6, -0.2), (0, 1.45, 0))),
+    ("walk b, back", {"move": 1, "dist": 2.36}, ((0.4, 1.9, 5.6), (0, 1.5, 0))),
+    ("kick", {"attack": 0.3}, ((-5.0, 1.6, -2.2), (0, 1.35, 0))),
+    ("looks up 30", {"tx": -30}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("Pure Light", {"mode": 1}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("Pure Light, back", {"mode": 1}, ((3.8, 2.2, 4.2), (0, 1.5, 0))),
+    ("orb", {"mode": 2}, ((-3.0, 1.8, -3.6), (0, 1.3, 0))),
+    ("next to a player", {}, ((1.0, 1.8, -6.4), (0.9, 1.3, 0))),
+    ("pika_beam 0.45", {"cast": 1, "pose": ("pika_beam", 0.45)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("pika_jewels 1.0", {"cast": 1, "pose": ("pika_jewels", 1.0)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("pika_flash 0.4", {"cast": 1, "pose": ("pika_flash", 0.4)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("pika_kick 0.35", {"cast": 1, "pose": ("pika_kick", 0.35)}, ((-5.0, 1.6, -2.2), (0, 1.35, 0))),
+    ("pika_mirror 0.3", {"cast": 1, "pose": ("pika_mirror", 0.3)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("pika_glow 0.8", {"cast": 1, "mode": 1, "pose": ("pika_glow", 0.8)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("light_sword 0.25", {"cast": 1, "mode": 1, "blade": 1, "pose": ("light_sword", 0.25)}, ((4.4, 2.2, -4.0), (0, 1.6, 0))),
+    ("light_sword 0.75", {"cast": 1, "mode": 1, "blade": 1, "pose": ("light_sword", 0.75)}, ((4.4, 2.2, -4.0), (0, 1.6, 0))),
+    ("light_sword 1.25", {"cast": 1, "mode": 1, "blade": 1, "pose": ("light_sword", 1.25)}, ((-4.4, 2.2, -4.0), (0, 1.6, 0))),
+    ("light_sun 1.2", {"cast": 1, "mode": 1, "pose": ("light_sun", 1.2)}, ((-3.6, 2.0, -4.3), (0, 1.6, 0))),
+]
+
+
+def kizaru_parts(model, keep):
+    m = CP.Model(model.bones, model.tex, scale=KZ_SCALE)
+    m.bones = [b if keep(b["name"]) else dict(b, cubes=[]) for b in model.bones]
+    return m
+
+
+def kizaru_job(job):
+    label, st, cam = job
+    full = CP.load_geo(KZ_GEO, KZ_TEX)
+    own = json.loads((RP / "animations/kizaru.animation.json").read_text())["animations"]
+    env = {"_v_cast": float(st.get("cast", 0)), "_v_move": float(st.get("move", 0)), "_lt": 1.3,
+           "_q_modified_distance_moved": st.get("dist", 0.0), "_v_attack_time": st.get("attack", 0.0),
+           "_tx": float(st.get("tx", 0)), "_ty": float(st.get("ty", 0))}
+    anims = [(own[f"animation.truepiece.kizaru.{n}"], 0.0) for n in ("stance", "walk", "look", "kick", "coat", "light")]
+    if "pose" in st:
+        name, t = st["pose"]
+        lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+        anims.append((lib[f"animation.truepiece.player.{name}"], t))
+    mode, blade = st.get("mode", 0), st.get("blade", 0)
+    solid = kizaru_parts(full, lambda n: not n.startswith("lt_") and mode != 2)
+    glow = kizaru_parts(full, lambda n: (n.startswith("lt_aura") and mode == 1) or (n.startswith("lt_blade") and blade)
+                        or (n.startswith("lt_orb") and mode == 2))
+    xf = bound_xforms(solid, anims, 0.0, env=env)
+    fs = zfaces(solid, xf, place())
+    if label == "next to a player":
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place((1.8, 0, 0)))
+    c = CP.Camera(cam[0], cam[1], 300, 340, 50)
+    img, zb = zrender(c, fs, depth=True)
+    return zglow(img, zb, c, zfaces(glow, xf, place())), label
+
+
+def kizaru_sheet(path):
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(kizaru_job, KZ_SHOTS)
+    sheet(frames, 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp", "swords"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
@@ -1411,6 +1533,8 @@ def main():
         drops_sheet(a.out)
     elif a.what == "swords":
         sword_sheet(a.out, a.sword)
+    elif a.what == "kizaru":
+        kizaru_sheet(a.out)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

@@ -136,6 +136,35 @@ for (const f of walk(join(RP, "animations"))) {
 }
 check("entities and animations follow the 1.26.70 schema", !schemaBad.length, schemaBad);
 
+const wild = [];
+const beings = Object.fromEntries(walk(join(BP, "entities")).map((f) => [json(f)["minecraft:entity"].description.identifier, json(f)["minecraft:entity"]]));
+for (const [id, e] of Object.entries(beings)) {
+  for (const g of [e.components, ...Object.values(e.component_groups ?? {})]) {
+    const table = g?.["minecraft:loot"]?.table;
+    if (!table) continue;
+    if (!existsSync(join(BP, table))) {
+      wild.push(`${id}: no ${table}`);
+      continue;
+    }
+    for (const x of json(join(BP, table)).pools.flatMap((l) => l.entries)) {
+      if (x.type === "item" && !/^minecraft:/.test(x.name) && !items[x.name]) wild.push(`${id}: drops the unknown ${x.name}`);
+    }
+  }
+}
+for (const f of walk(join(BP, "spawn_rules"))) {
+  const r = json(f)["minecraft:spawn_rules"];
+  const e = beings[r.description.identifier];
+  if (!e?.description.is_spawnable) wild.push(`${relative(ROOT, f)}: ${r.description.identifier} can't spawn`);
+  for (const c of r.conditions) {
+    const ev = c["minecraft:spawn_event"]?.event;
+    if (ev && !e?.events?.[ev]) wild.push(`${relative(ROOT, f)}: no event ${ev}`);
+    for (const k of Object.keys(e?.events?.[ev]?.set_property ?? {})) {
+      if (!e.description.properties?.[k]) wild.push(`${relative(ROOT, f)}: ${ev} sets the unknown ${k}`);
+    }
+  }
+}
+check("every loot table and spawn rule points at things that exist", !wild.length, wild);
+
 const hand = json(join(RP, "render_controllers", "player_hand.render_controllers.json")).render_controllers["controller.render.player.first_person"];
 const vis = Object.assign({}, ...hand.part_visibility);
 check("first person shows an empty hand for skills",

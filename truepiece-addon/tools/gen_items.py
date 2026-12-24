@@ -8,6 +8,7 @@ import fruit_model as FM
 import gen_blades as GB
 import gen_daibutsu as GD
 import gen_hito as GH
+import gen_kizaru as GK
 import gen_nika as GN
 import gen_pika as GP
 import gen_seiryu as GS
@@ -1824,7 +1825,7 @@ def main():
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
-            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG]
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

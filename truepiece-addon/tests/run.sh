@@ -14,11 +14,13 @@ for f in "$here/../behavior_pack/scripts/"*.js; do
   node --check "$tmp/$b.mjs"
 done
 cp "$here"/harness.mjs "$here"/test*.mjs "$tmp/"
+export TP_ROOT="$here/.."
+cd "$tmp"
+printf '%s\0' ${1:-test*}.mjs | xargs -0 -P "$(nproc)" -I{} sh -c 'node "$1" > "$1.out" 2>&1 || true' _ {}
 fail=0
-for t in "$tmp"/${1:-test*}.mjs; do
-  out=$(cd "$tmp" && TP_ROOT="$here/.." node "$t" 2>&1) || true
-  last=$(echo "$out" | tail -1)
+for t in ${1:-test*}.mjs; do
+  last=$(tail -1 "$t.out")
   echo "$(basename "$t" .mjs): $last"
-  if [ "$last" != "ALL OK" ]; then echo "$out" | grep -E "FAIL|Error|WARN" | head -30; fail=1; fi
+  if [ "$last" != "ALL OK" ]; then grep -E "FAIL|Error|WARN" "$t.out" | head -30 || true; fail=1; fi
 done
 exit $fail

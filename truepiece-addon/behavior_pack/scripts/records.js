@@ -3,7 +3,7 @@ import { FRUIT_TAG, hitHooks, isPlayer, pget, pjson, pjsonSet, pset, setting, te
 import { FRUITS, castHooks, eatHooks, formHooks, formOf, fruitByItem, fruitOf, killHooks, levelOf } from "./fruits.js";
 
 export const LOGBOOK = "truepiece:logbook";
-const BLANK = { used: 0, foes: 0, players: 0, dmg: 0, deaths: 0, forms: 0, ftime: 0, play: 0, best: 0, eaten: 0 };
+const BLANK = { used: 0, foes: 0, players: 0, admirals: 0, dmg: 0, deaths: 0, forms: 0, ftime: 0, play: 0, best: 0, eaten: 0 };
 const BEAT = 100;
 const cache = new Map();
 const dirty = new Set();

@@ -514,9 +514,9 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
-Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_particles.py`,
-`gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_items.py`, `gen_drops.py`,
-`gen_menu.py`, `gen_hud.py`.
+Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
+`gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_items.py`,
+`gen_drops.py`, `gen_menu.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's name from `gen_kizaru.LANG` to the lang file.)
 
 | File | Makes |
 |---|---|
@@ -526,6 +526,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_pika.py` | The Pika Pika no Mi: the Pure Light gear (a head and a body attachable), the orb of light worn while flying, the effect entities `laser` and `sun`, `animations/pika.animation.json` and the glow layer's `render_controllers/light.render_controllers.json` |
+| `gen_kizaru.py` | Admiral Kizaru (see Admiral Kizaru below): his model, texture, animations, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_vfx.py` | The heavy effects (see Heavy effects below): 25 `truepiece:` particles, their textures in `textures/particle/truepiece/` (lightning, ground cracks, a vortex, shockwave rings, a flame flipbook, smoke, rubble, a cartoon fist…) and `scripts/vfx_data.js` (`THEMES`, `PRESETS`, `DARK`, `CALM`, `LIFT`, `READS`). It imports `gen_particles.py`'s helpers, so run it after |
 | `vfx_sim.py` | Not a generator (needs numpy). A particle simulator: it reads the shipped particle JSON, evaluates its Molang and renders the particles over a daytime scene. `python3 vfx_sim.py sheet -o out.png [--only impact,slam] [--night]` renders every preset at 0.05 to 1.4 s (`SHOW` lists the rows), `python3 vfx_sim.py gif --preset impact --theme azure -o out.gif` animates one |
@@ -538,11 +539,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
 | `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the bar frames and fills in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders five states in the desktop, touch and pocket layouts over a mock screen |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). Exit code 0 means it passed |
 
 ## How the items look
 
@@ -1015,6 +1016,81 @@ holding position, idle stance, slashes and attack animations. The first is the *
   `swords.js` (`SKILLS`), a README section with its skill table (test6 checks it and the grade table), and checks in
   `test16_swords`. Look at `python3 preview.py swords --sword <id> -o s.png` (all three sheets) before shipping.
 
+## Admiral Kizaru (`gen_kizaru.py`, `kizaru.js`)
+
+The first enemy: a boss that spawns in the world and fights with every skill of the Pika Pika no Mi. The look follows
+a reference the user sent: a tall man (3 blocks), tan, black slicked-back hair, small round tinted glasses, a thin
+mustache and a goatee, a yellow pinstripe double-breasted suit, a teal shirt, a violet tie, white shoes, and a white
+coat draped over his shoulders, blue-grey inside, with empty sleeves ending in gold cuffs at hip height. His hands rest
+in his pockets. **The coat's writing runs top to bottom: 正 above 義, never side by side** (the user's rule).
+
+- **Model** (`geometry.truepiece.kizaru`, a 512 atlas of 64-px tiles, 152 cubes, `minecraft:scale` 1.3):
+  - Bones: `root` → `waist` → `body`, `head`, `rightArm`/`leftArm` → `rFore`/`lFore` (elbow) → `rHand`/`lHand`,
+    legs without knees. Names match the player's, so the player's Pika poses play on him unchanged.
+  - The stance (`animation.truepiece.kizaru.stance`) bends the elbows into the pockets (`POCKET`) and shrinks the hands
+    to 5%. It fades out with `v.cast`, eased from the property `truepiece:cast`, so a pose shows whole.
+  - The coat: sloped shoulder pieces on the body (`CAPES`), then `coat` → `coat_low` for the back (`COAT_SLABS`). 正 is
+    on the first slab and 義 on the second, so the fold between them never cuts a character. `KANJI` holds their strokes,
+    painted on 128-px tiles (`BIG`, twice the coat's detail) by `paint_coat_back`.
+    - `coat_r`/`coat_l` and their lower halves (`…2`) lean the sides outward (`WING_TILT`, `LOW_TILT`; outward is +z on
+      his right, −z on his left) and carry the back's slanted edges (`GORE`), which close the corners. `wing_*` are the
+      side panels, hinged on the back corner (`HINGE`), and the sleeves hang from them.
+    - The coat animation swings it with the walk. While he casts it blows back (`BILLOW`) and its sides open (`OPEN`),
+      so his arms move freely.
+    - `python3 geo_check.py kizaru` poses him 187 ways (standing, walking, kicking and every skill) and fails if an arm,
+      a leg or a sleeve pokes through the coat. Run it after touching the coat, his arms or a Pika pose.
+  - The face: painted at 64×64 on the skull (`paint_face`), with raised brow ridges, nose, cheeks, mustache, lips and
+    chin (`relief`), and the glasses as lens plates with rims. The head has its own pick seed, so changing it doesn't
+    move the body's textures.
+  - The glow layer, like Pure Light's: `lt_aura_*` shells around every part, `lt_blade` (the sword of light, on
+    `rFore`) and `lt_orb`. Two render controllers: `kizaru` hides `lt_*` and everything while he's an orb,
+    `kizaru_glow` shows the parts for the property `truepiece:mode` (0 human, 1 Pure Light, 2 orb) and `truepiece:blade`.
+  - The mob kick is `v.attack_time` (the engine sets it for mobs), and `v.is_first_person = 0` in `pre_animation`
+    because the player poses read it.
+- **Entity:** families `kizaru`, `admiral`, `marine`, `truepiece_boss`, `monster`, `mob`; 600 health, a boss bar,
+  vanilla melee AI (6 damage) and targeting; no fall, lightning or freezing damage (damage sensor). He despawns when
+  nobody is within 64 blocks and he isn't persistent.
+- **Spawning** (`spawn_rules/kizaru.json`): like Asa's — `monster` population, surface, brightness 0–15, Easy to Hard,
+  weight 1, herd 1, density 1 — in biomes tagged `monster`, not the Nether, the End, oceans or mushroom fields. Its
+  `minecraft:spawn_event` fires `truepiece:natural`, which sets the property of that name. The script checks natural
+  spawns two ticks later: the world setting `kizaru_spawn` (percent) and no other admiral within `ALONE` (128) blocks.
+  Spawn eggs and `/summon` skip that check.
+  - `entitySpawn` also fires when a saved mob loads (cause `Loaded`): those never roll or arrive again. Entity
+    properties are saved too, so a new state resets his look (`truepiece:mode`, `cast`, `blade`). The next enemy needs
+    both.
+- **The script (`kizaru.js`)** casts the players' own skill functions from `pika.js`:
+  - Pika's skills aim with `look(p)` and measure with `sizeOf(p)`, which read the exported map `aims` (entity id →
+    `{ dir, size }`). Kizaru sets his aim every tick of a cast; players have none and use their view. `beam`, `kick`,
+    `jewels`, `flash`, `sword`, `sun`, `act`, `along` and `once` are exported for him.
+  - `KIZARU_SKILLS` holds each skill's distance range, cooldown (ticks), cast length and weight; `KIZARU_SETS` the
+    human and Pure Light sets. Every 5 ticks `think()` picks a target (the nearest player he sees within `SIGHT`, or
+    whoever hurt him in the last 30 s) and a weighted skill that suits the distance, recharged and in line of sight.
+  - A cast sets `truepiece:cast`, plants him (Slowness), turns him to the target every tick (`setRotation`) and sets
+    his damage: `POW` (0.6) × the difficulty (`DIFF`) × 1.4 in Pure Light. `castAs(k, id, target)` casts one by hand.
+  - Pure Light (`glow`, below `LIGHT_AT` 55% health, 40 s, again 60 s after it ends): Speed II and Resistance I.
+  - He flies his own way (`takeOff`, `flyTick`, `land`), not with `fly()`, which is for players' items. Yata no Kagami
+    lands next to the target; Speed of Light rams through it and lands past it.
+  - He can't cast in water, and he never casts in Peaceful.
+  - **Who he can hurt** is a filter in `core.js`'s `hitFilters` (`(src, e) => false` blocks a hit): players, tamed
+    pets and whoever hurt him, never another admiral. Every skill's `around()` goes through it, so animals and
+    villagers near him are safe.
+  - **The logia dodge** is a `beforeEvents.entityHurt` on him (melee and projectiles): 35%, 55% in Pure Light, all as an
+    orb. Skills always land (`skillMark`).
+  - **Level matching:** `mobScales` in `stats.js` (`(attacker, defender scale) => scale`) makes him count as a level
+    `BOSS_LEVEL` (50) or as his target's level, whichever is lower, so he hurts players up to level 50 at full
+    strength. Mobs that don't add one count as scale 1.
+  - **Rewards** (`defeated`): 150 level XP and the `admirals` record for every player who hurt him (or whose pet did)
+    in the last minute, and the Pika Pika no Mi `kizaru_fruit` percent of the time. The treasure is his loot table.
+    A state outlives its entity by 40 ticks, because the entity can be gone before its death event arrives.
+  - He says short lines in his drawl to players within 40 blocks, at most one every 12 s (`SAY`; never quotes from
+    the show).
+- **The next enemy** can use the same parts: a model whose bones have the player's names, the player's skill functions
+  through `aims`, a `hitFilters` entry, a `mobScales` entry, a natural-spawn property, and family `truepiece_boss` (the
+  mock gives such entities a head height from their collision box).
+- **Check:** `python3 geo_check.py kizaru`, `python3 preview.py kizaru -o k.png`, and `tests/test18_kizaru.mjs` (spawn control, every skill and its
+  pose, the aim, Pure Light, the dodge, level matching, difficulty, targets, water, the AI left alone, rewards, the
+  Guide and Records pages).
+
 ## Heavy effects (`gen_vfx.py`, `vfx.js`)
 
 The user asked for heavy effects on every skill, "dont copy it make your own", from a reference of a huge burst
@@ -1166,7 +1242,7 @@ The user's rule: "every skill that is used will get its own hand animations, pla
     ticks) and `exit(p, why)`. `limit` names the setting that caps its time (`dragon_time`, `monster_time`,
     `gear_time`, `buddha_time`), which the Logbook shows.
   - Hooks other files push into: `powerMods` (`(p) => k`), `cooldownMods` (`(p, move) => k`; not for toggles) and
-    `hurtMods` in `core.js` (`(src, e) => k`). The Logbook's records listen to `castHooks` (`(p, move)`), `formHooks`
+    `hurtMods` in `core.js` (`(src, e) => k`). `hitFilters` there (`(src, e) => false`) forbid a hit altogether. The Logbook's records listen to `castHooks` (`(p, move)`), `formHooks`
     (`(p, form)`), `eatHooks` (`(p, fid)`), `killHooks` (`(killer, victim)`) and `hitHooks` in `core.js`
     (`(src, e, dmg, dealt)`; `dealt` is capped by the target's health).
   - Mastery 1-100 with XP from hits and kills.
@@ -1237,9 +1313,10 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 
 ## Tests and build
 
-- `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`). Each
+- `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
+  a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

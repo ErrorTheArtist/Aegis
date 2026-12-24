@@ -28,6 +28,7 @@ import { ICON, PAGES, Page, bar, clock, fruitIcon, isAdmin, itemIcon, nav, num, 
 import { adminHub, playerPage } from "./admin.js";
 import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
 import { hudOn, refreshHud } from "./hud.js";
+import { BOSS_LEVEL } from "./kizaru.js";
 
 export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
 
@@ -535,6 +536,7 @@ function recordsPage(p) {
       `§7Skill damage dealt: §b${num(r.dmg)}`,
       `§7Foes defeated: §b${num(r.foes)}`,
       `§7Players defeated: §b${num(r.players)}`,
+      `§7Admirals defeated: §b${num(r.admirals)}`,
       `§7Transformations: §b${num(r.forms)}`,
       `§7Time transformed: §b${clock(r.ftime)}`,
       `§7Highest mastery: §b${r.best || "-"}`,
@@ -584,7 +586,7 @@ function card(p, q, back) {
   if (f) lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL}`, `§7Form: §3${formLabel(fid, formOf(q))}`);
   const blades = carried(q);
   if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
-  lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
+  lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Admirals defeated: §b${num(r.admirals)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
   const page = new Page(`${q.name}'s card`, lines.join("\n"));
   if (isAdmin(p)) page.add("Manage this player\n§8Admin tools", ICON("admin"), () => playerPage(p, q));
   if (back) page.add("Back", ICON("back"), back);
@@ -632,6 +634,7 @@ const TOPICS = {
   mastery: ["Mastery", "mastery"],
   forms: ["Transformations", "forms"],
   swords: ["Swords and grades", "grades"],
+  kizaru: ["Admiral Kizaru", "kizaru"],
   sea: ["The sea", "sea"],
   pvp: ["Fighting players", "pvp"],
   commands: ["Commands", "commands"],
@@ -717,6 +720,23 @@ function topicText(p, key) {
       "§7Hold the sword to take its stance and hit to slash. Three hits in a row end in a finishing cut. Sword hits don't count toward your fruit's mastery.",
       "",
       "§7Dropped swords float over the ground in 3D, like fruits.",
+    ];
+  }
+  if (key === "kizaru") {
+    const spawn = setting("kizaru_spawn");
+    const fruit = setting("kizaru_fruit");
+    return [
+      "§fAdmiral Kizaru roams this world.",
+      "",
+      "§7He appears on the surface at any hour, never two close together, and hunts the players he sees. He fights with every skill of the Pika Pika no Mi: lasers, kicks at the speed of light, storms of pearls, blinding flashes and flight as an orb of light. Hurt him badly and he becomes Pure Light, draws Ama no Murakumo and hurls a small sun.",
+      "",
+      "§7His body is light: many blows pass straight through him, and all of them while he flies. Skills always land. He can't use his skills in water.",
+      "",
+      `§7He fights as a level ${BOSS_LEVEL}: below that level he hurts you as if you were his equal.`,
+      "",
+      `§7Beat him for treasure, and everyone who fought him gets level XP${fruit > 0 ? `. He drops the Pika Pika no Mi §b${fruit}%§7 of the time` : ""}.`,
+      "",
+      spawn > 0 ? `§7Chance of a natural spawn in this world: §b${spawn}%` : "§7He doesn't appear on his own in this world.",
     ];
   }
   if (key === "sea") {

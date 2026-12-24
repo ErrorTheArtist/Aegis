@@ -117,6 +117,8 @@ const settings = {
   energy_cost: { label: "Skill energy cost (0 = skills are free)", def: 1, min: 0, max: 2, step: 0.25 },
   energy_regen: { label: "Energy regeneration speed", def: 1, min: 0.5, max: 3, step: 0.25 },
   level_xp: { label: "Level XP multiplier (0 = levels never change)", def: 1, min: 0, max: 10, step: 0.5 },
+  kizaru_spawn: { label: "Admiral Kizaru's natural spawn chance in percent (0 = never)", def: 100, min: 0, max: 100, step: 10 },
+  kizaru_fruit: { label: "Chance Admiral Kizaru drops the Pika Pika no Mi, in percent", def: 10, min: 0, max: 100, step: 5 },
 };
 
 export const SETTINGS = settings;
@@ -178,6 +180,7 @@ export function gameMode(p) {
 
 export const hitHooks = [];
 export const hurtMods = [];
+export const hitFilters = [];
 export const lastHit = new Map();
 export const skillMark = { id: "", tick: -1 };
 
@@ -198,6 +201,11 @@ export function canHit(src, e) {
     const tame = e.getComponent("minecraft:tameable");
     if (tame?.isTamed && tame.tamedToPlayerId === src.id) return false;
   } catch {}
+  for (const f of hitFilters) {
+    try {
+      if (f(src, e) === false) return false;
+    } catch {}
+  }
   return true;
 }
 

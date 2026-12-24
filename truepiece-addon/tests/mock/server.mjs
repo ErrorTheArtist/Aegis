@@ -30,6 +30,7 @@ export const world = {
   afterEvents: proxy("w."),
   beforeEvents: proxy("wb."),
   gameRules: { pvp: true },
+  getDifficulty: () => globalThis.H?.difficulty ?? "Normal",
   getAllPlayers: () => (globalThis.H?.players ?? []).filter((p) => p._valid),
   getDynamicProperty: (k) => wprops[k],
   setDynamicProperty(k, v) {
@@ -93,6 +94,7 @@ export const CustomCommandParamType = {
   PlayerSelector: "PlayerSelector",
   String: "String",
 };
+export const EntityInitializationCause = { Born: "Born", Event: "Event", Loaded: "Loaded", Spawned: "Spawned", Transformed: "Transformed" };
 export const EntityDamageCause = Object.fromEntries(
   [
     "anvil", "blockExplosion", "campfire", "charging", "contact", "drowning", "entityAttack", "entityExplosion", "fall",

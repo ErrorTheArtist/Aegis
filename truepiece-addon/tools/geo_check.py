@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+import json
 import math
 import sys
+from multiprocessing import Pool, cpu_count
 
 import gen_daibutsu as GD
 import gen_hito as GH
@@ -204,8 +206,96 @@ def check(name):
     return ok and not hits
 
 
+CLOAK = {"coat": (2, 1), "coat_low": (2, 1), "coat_r": (2, 1), "coat_r2": (2, 1), "coat_l": (2, 1), "coat_l2": (2, 1),
+         "wing_r": (0, -1), "wing_r2": (0, -1), "wing_l": (0, 1), "wing_l2": (0, 1)}
+LIMBS = ("body", "rightArm", "leftArm", "rFore", "lFore", "rHand", "lHand", "rightLeg", "leftLeg")
+SLEEVES = ("sleeve_r", "sleeve_l")
+KZ_POSES = ("pika_beam", "pika_kick", "pika_mirror", "pika_land", "pika_jewels", "pika_flash", "pika_glow", "light_sword",
+            "light_sun")
+POKE = 0.05
+
+
+def kizaru_states(P):
+    lib = json.loads((P.RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    out = [("standing", {"_lt": i * 0.8}) for i in range(8)]
+    out += [("walking", {"_v_move": 1.0, "_q_modified_distance_moved": i * 0.79, "_lt": i * 0.9}) for i in range(12)]
+    out += [("kicking", {"_v_attack_time": i / 8, "_v_move": float(m), "_q_modified_distance_moved": i * 1.1})
+            for i in range(1, 8) for m in (0, 1)]
+    for n in KZ_POSES:
+        end = lib[f"animation.truepiece.player.{n}"]["animation_length"]
+        out += [(n, {"_v_cast": 1.0, "_lt": i * 0.45, "pose": (n, end * i / 16)}) for i in range(17)]
+    return out
+
+
+def kizaru_pokes(job):
+    import numpy as np
+    import preview as P
+    label, st = job
+    st = dict(st)
+    pose = st.pop("pose", None)
+    env = {"_v_cast": 0.0, "_v_move": 0.0, "_lt": 0.0, "_q_modified_distance_moved": 0.0, "_v_attack_time": 0.0,
+           "_tx": 0.0, "_ty": 0.0, **st}
+    model = P.CP.load_geo(P.KZ_GEO, P.KZ_TEX)
+    own = json.loads((P.RP / "animations/kizaru.animation.json").read_text())["animations"]
+    anims = [(own[f"animation.truepiece.kizaru.{n}"], 0.0) for n in ("stance", "walk", "look", "kick", "coat", "light")]
+    if pose:
+        lib = json.loads((P.RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+        anims.append((lib[f"animation.truepiece.player.{pose[0]}"], pose[1]))
+    xf = P.bound_xforms(model, anims, 0.0, env=env)
+    cubes = {b["name"]: b.get("cubes", []) for b in model.bones}
+
+    def matrix(name):
+        o = np.array(xf[name]((0, 0, 0)), float)
+        return np.stack([np.array(xf[name](e), float) - o for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))], 1), o
+
+    def cloud(name):
+        pts = []
+        for c in cubes[name]:
+            if c.get("rotation"):
+                continue
+            axes = [np.linspace(0, w, max(2, int(w / 0.4) + 1)) + o for o, w in zip(c["origin"], c["size"])]
+            pts.append(np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3))
+        m, o = matrix(name)
+        return np.concatenate(pts) @ m.T + o
+    worst = {}
+    clouds = {n: cloud(n) for n in LIMBS + SLEEVES}
+    for panel, (axis, way) in CLOAK.items():
+        m, o = matrix(panel)
+        inv = np.linalg.inv(m)
+        for c in cubes[panel]:
+            lo = np.array(c["origin"], float)
+            hi = lo + np.array(c["size"], float)
+            flat = [k for k in range(3) if k != axis]
+            for name, pts in clouds.items():
+                if name in SLEEVES and axis == 0:
+                    continue
+                q = (pts - o) @ inv.T
+                deep = (q[:, axis] - hi[axis]) if way > 0 else (lo[axis] - q[:, axis])
+                hit = np.all((q[:, flat] > lo[flat]) & (q[:, flat] < hi[flat]), 1) & (deep > POKE)
+                if hit.any():
+                    worst[(name, panel)] = max(worst.get((name, panel), 0), round(float(deep[hit].max()), 2))
+    return label, worst
+
+
+def check_kizaru():
+    import preview as P
+    states = kizaru_states(P)
+    with Pool(min(4, cpu_count())) as pool:
+        found = pool.map(kizaru_pokes, states, chunksize=8)
+    worst = {}
+    for (label, st), (_, pokes) in zip(states, found):
+        for (limb, panel), d in pokes.items():
+            if d > worst.get((label, limb, panel), (0, 0))[0]:
+                worst[(label, limb, panel)] = (d, st.get("pose", ("", 0))[1])
+    for (label, limb, panel), (d, t) in sorted(worst.items(), key=lambda z: -z[1][0]):
+        print(f"kizaru {label} at {t:.2f} s: {limb} sticks {d} px out of {panel}")
+    print(f"kizaru coat: {'nothing pokes through' if not worst else f'{len(worst)} pokes'} in {len(states)} poses")
+    return not worst
+
+
 def main():
-    results = [check(n) for n in (sys.argv[1:] or list(GEARS))]
+    names = sys.argv[1:] or list(GEARS) + ["kizaru"]
+    results = [check_kizaru() if n == "kizaru" else check(n) for n in names]
     return 0 if all(results) else 1
 
 

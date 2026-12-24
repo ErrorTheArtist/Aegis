@@ -400,13 +400,50 @@ def m_stats():
     return img
 
 
+def m_kizaru():
+    img, d = plaque(core=(122, 92, 34), deep=(44, 30, 12))
+    for i in range(12):
+        a = math.radians(i * 30 + 15)
+        b = math.radians(i * 30 + 21)
+        d.polygon([(64, 50), (64 + math.cos(a) * 42, 50 + math.sin(a) * 42), (64 + math.cos(b) * 42, 50 + math.sin(b) * 42)], fill=rgba((255, 226, 120), 150))
+    white, shade, suit, suitd = (244, 246, 250), (188, 196, 214), (248, 206, 46), (206, 150, 28)
+    skin, skind, hair = (190, 128, 86), (142, 90, 58), (26, 24, 30)
+    d.polygon([(22, 107), (26, 82), (44, 72), (84, 72), (102, 82), (106, 107)], fill=rgba(white))
+    d.polygon([(22, 107), (26, 82), (38, 75), (36, 107)], fill=rgba(shade))
+    d.polygon([(106, 107), (102, 82), (90, 75), (92, 107)], fill=rgba(shade))
+    d.polygon([(42, 107), (46, 74), (82, 74), (86, 107)], fill=rgba(suit))
+    for x in (50, 56, 72, 78):
+        d.line((x, 78, x - 1 if x < 64 else x + 1, 107), fill=rgba(suitd), width=2)
+    d.polygon([(54, 73), (74, 73), (64, 96)], fill=rgba((22, 96, 104)))
+    d.polygon([(61, 76), (67, 76), (69, 92), (64, 98), (59, 92)], fill=rgba((112, 60, 164)))
+    d.polygon([(46, 74), (55, 72), (64, 98), (56, 95)], fill=rgba(suitd))
+    d.polygon([(82, 74), (73, 72), (64, 98), (72, 95)], fill=rgba(suitd))
+    d.rectangle((57, 62, 71, 76), fill=rgba(skind))
+    d.rounded_rectangle((47, 30, 81, 70), 13, fill=rgba(skin))
+    d.pieslice((45, 24, 83, 58), 180, 360, fill=rgba(hair))
+    d.rectangle((45, 40, 49, 52), fill=rgba(hair))
+    d.rectangle((79, 40, 83, 52), fill=rgba(hair))
+    d.line((49, 43, 60, 45), fill=rgba(hair), width=3)
+    d.line((68, 45, 79, 43), fill=rgba(hair), width=3)
+    for cx in (55, 73):
+        d.ellipse((cx - 8, 44, cx + 8, 58), fill=rgba(EDGE))
+        d.ellipse((cx - 6, 46, cx + 6, 56), fill=rgba((150, 82, 46)))
+        d.line((cx - 3, 48, cx + 1, 48), fill=rgba((240, 190, 140)), width=2)
+    d.line((62, 49, 66, 49), fill=rgba(EDGE), width=3)
+    d.line((56, 62, 72, 62), fill=rgba(hair), width=3)
+    d.line((60, 66, 68, 66), fill=rgba(skind), width=2)
+    d.polygon([(60, 68), (68, 68), (64, 74)], fill=rgba(hair))
+    sparkle(d, 94, 34, 11, (255, 246, 190))
+    return img
+
+
 MENU = {
     "profile": m_profile, "players": m_players, "skills": m_skills, "dex": m_dex, "hotbar": m_hotbar,
     "records": m_records, "guide": m_guide, "settings": m_settings, "admin": m_admin, "back": m_back,
     "close": m_close, "give": m_fruit_mark("give"), "take": m_fruit_mark("take"), "grant": m_fruit_mark("grant"),
     "mastery": m_mastery, "hourglass": m_hourglass, "film": m_film, "on": m_switch(True), "off": m_switch(False),
     "sea": m_sea, "pvp": m_pvp, "forms": m_forms, "commands": m_commands, "logbook": m_logbook, "fruits": m_fruit_book,
-    "swords": m_swords, "grades": m_grades, "stats": m_stats,
+    "swords": m_swords, "grades": m_grades, "stats": m_stats, "kizaru": m_kizaru,
 }
 
 

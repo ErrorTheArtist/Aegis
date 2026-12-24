@@ -119,6 +119,11 @@ const DIM_IDS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]
 const now = () => system.currentTick;
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 const vdist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+function bossHead(def) {
+  if (!def?.families.includes("truepiece_boss")) return undefined;
+  const box = def.comps["minecraft:collision_box"];
+  return box ? box.height * (def.comps["minecraft:scale"]?.value ?? 1) * 0.9 : undefined;
+}
 const finite = (v) => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 let nid = 0;
 
@@ -165,7 +170,7 @@ export class Ent {
     this._lastDmg = 0;
     this._riders = [];
     this._ridingOn = undefined;
-    this._head = v?.head ?? 0.9;
+    this._head = v?.head ?? bossHead(def) ?? 0.9;
     this._sneak = false;
     this._ground = true;
     this._water = false;
@@ -292,6 +297,7 @@ export class Ent {
     __guard("triggerEvent");
     if (H.defs[this.typeId] && !H.defs[this.typeId].events[x]) fail(`${this.typeId} has no event ${x}`);
     this._events.push(x);
+    for (const [k, v] of Object.entries(H.defs[this.typeId]?.events[x]?.set_property ?? {})) this._eprops[k] = v;
     if (x === "truepiece:vanish") this.remove();
   }
   addEffect(id, duration, o = {}) {
@@ -328,8 +334,25 @@ export class Ent {
     this._fire = 0;
     return true;
   }
-  _immune() {
-    return false;
+  _immune(cause) {
+    const t = H.defs[this.typeId]?.comps["minecraft:damage_sensor"]?.triggers ?? [];
+    return [t].flat().some((x) => x.cause && x.cause === cause && x.deals_damage === "no");
+  }
+  setRotation(r) {
+    this._alive("setRotation");
+    __guard("setRotation");
+    if (!Number.isFinite(r?.x) || !Number.isFinite(r?.y)) fail("bad rotation");
+    this._rot = { x: r.x, y: r.y };
+    const a = (r.x * Math.PI) / 180;
+    const b = (r.y * Math.PI) / 180;
+    this._view = { x: -Math.sin(b) * Math.cos(a), y: -Math.sin(a), z: Math.cos(b) * Math.cos(a) };
+  }
+  lookAt(l) {
+    if (!finite(l)) fail("bad lookAt");
+    const h = this.getHeadLocation();
+    const d = vdist(l, h) || 1;
+    const dir = { x: (l.x - h.x) / d, y: (l.y - h.y) / d, z: (l.z - h.z) / d };
+    this.setRotation({ x: (-Math.asin(dir.y) * 180) / Math.PI, y: (Math.atan2(-dir.x, dir.z) * 180) / Math.PI });
   }
   applyDamage(amount, opts = {}) {
     this._alive("applyDamage");
@@ -724,6 +747,15 @@ export class PlayerEnt extends Ent {
 }
 
 class Dim {
+  spawnItem(stack, loc) {
+    __guard("spawnItem");
+    if (!stack?.typeId || !finite(loc)) fail("bad spawnItem");
+    const e = new Ent("minecraft:item", loc, this.id);
+    e._item = stack;
+    H.entities.push(e);
+    H.queue.push(["w.entitySpawn", { entity: e, cause: "Spawned" }]);
+    return e;
+  }
   constructor(id) {
     this.id = id;
   }

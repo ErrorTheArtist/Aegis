@@ -10,3 +10,5 @@ entity.truepiece:lotus.name=Lotus
 entity.truepiece:sun.name=Amaterasu
 entity.truepiece:laser.name=Laser
 entity.truepiece:slash.name=Flying Slash
+entity.truepiece:kizaru.name=Admiral Kizaru
+item.spawn_egg.entity.truepiece:kizaru.name=Admiral Kizaru

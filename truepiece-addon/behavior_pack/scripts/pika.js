@@ -56,6 +56,7 @@ const SUN = { show: 6, launch: 23, step: 1.3, range: 32, radius: 5.5 };
 const orbs = new Map();
 const started = new Map();
 const spaced = new Map();
+export const aims = new Map();
 
 function alive(e) {
   try {
@@ -71,7 +72,7 @@ function play(p, name, controller, blendOutTime = 0.1) {
   } catch {}
 }
 
-function act(p, name) {
+export function act(p, name) {
   play(p, name, "truepiece_form", 0.2);
   play(p, `${name}.fp`, "truepiece_fp", 0.1);
 }
@@ -85,7 +86,20 @@ function after(p, delay, fn) {
   }, delay + 2);
 }
 
+function look(p) {
+  return aims.get(p.id)?.dir ?? p.getViewDirection();
+}
+
+function sizeOf(p) {
+  return aims.get(p.id)?.size ?? 1;
+}
+
 function rightOf(p) {
+  const aim = aims.get(p.id);
+  if (aim) {
+    const d = flat(aim.dir);
+    return { x: -d.z, y: 0, z: d.x };
+  }
   const a = p.getRotation().y * RAD;
   return { x: -Math.cos(a), y: 0, z: -Math.sin(a) };
 }
@@ -93,11 +107,12 @@ function rightOf(p) {
 const pitchOf = (dir) => -Math.asin(Math.max(-1, Math.min(1, dir.y))) / RAD;
 
 function hand(p, side = 1) {
-  const base = add(p.getHeadLocation(), { x: 0, y: -0.35, z: 0 });
-  return add(add(base, mul(rightOf(p), 0.32 * side)), mul(p.getViewDirection(), 0.75));
+  const k = sizeOf(p);
+  const base = add(p.getHeadLocation(), { x: 0, y: -0.35 * k, z: 0 });
+  return add(add(base, mul(rightOf(p), 0.32 * side * k)), mul(look(p), 0.75 * k));
 }
 
-function once(p, e, gap = 10) {
+export function once(p, e, gap = 10) {
   const key = `${p.id}|${e.id}`;
   const now = system.currentTick;
   if (now - (spaced.get(key) ?? -999) < gap) return false;
@@ -105,7 +120,7 @@ function once(p, e, gap = 10) {
   return true;
 }
 
-function along(p, from, dir, reach, r) {
+export function along(p, from, dir, reach, r) {
   const out = [];
   for (const e of around(p, add(from, mul(dir, reach / 2)), reach / 2 + r + 1)) {
     const c = add(e.location, MID);
@@ -131,12 +146,12 @@ function laser(p, from, dir, reach, size) {
   }, 12);
 }
 
-function beam(p, c) {
+export function beam(p, c) {
   act(p, "pika_beam");
   sound(c.dim, "mob.evocation_illager.cast_spell", c.eye, 0.7, 1.9);
   after(p, 5, () => {
     const dim = p.dimension;
-    const dir = p.getViewDirection();
+    const dir = look(p);
     const from = hand(p);
     const wall = rayBlock(dim, from, dir, 40);
     let reach = wall ? wall.dist : 40;
@@ -156,7 +171,7 @@ function beam(p, c) {
   });
 }
 
-function kick(p, c) {
+export function kick(p, c) {
   const dim = p.dimension;
   const start = p.location;
   const foe = cone(p, c.eye, c.dir, 16, 0.86).sort((a, b) => dist(a.location, start) - dist(b.location, start))[0];
@@ -178,8 +193,8 @@ function kick(p, c) {
   sound(dim, "mob.phantom.swoop", to, 1, 1.8);
   after(p, 4, () => {
     const eye = p.getHeadLocation();
-    const dir = p.getViewDirection();
-    const hits = new Set(cone(p, eye, dir, 3.4, 0.3));
+    const dir = look(p);
+    const hits = new Set(cone(p, eye, dir, 3.4 * sizeOf(p), 0.3));
     if (foe && alive(foe) && dist(foe.location, p.location) < 3.6) hits.add(foe);
     for (const e of hits) {
       hurt(p, e, 14 * c.pow, { push: { dir: flat(sub(e.location, p.location)), h: 2.6, v: 0.5 } });
@@ -210,7 +225,7 @@ function pearl(p, from, dir, pow) {
   }, ticks + 2);
 }
 
-function jewels(p, c) {
+export function jewels(p, c) {
   act(p, "pika_jewels");
   sound(c.dim, "beacon.activate", c.eye, 0.8, 1.6);
   let k = 0;
@@ -218,7 +233,7 @@ function jewels(p, c) {
     if (!alive(p)) return false;
     if (t > 44) return false;
     if (t < 7 || t % 2) return;
-    const dir = p.getViewDirection();
+    const dir = look(p);
     const side = k++ % 2 ? 1 : -1;
     const from = hand(p, side);
     const j = () => (Math.random() - 0.5) * 0.12;
@@ -227,7 +242,7 @@ function jewels(p, c) {
   }, 50);
 }
 
-function flash(p, c) {
+export function flash(p, c) {
   act(p, "pika_flash");
   after(p, 6, () => {
     const dim = p.dimension;
@@ -250,20 +265,20 @@ function flash(p, c) {
   });
 }
 
-function sword(p, c) {
+export function sword(p, c) {
   act(p, "light_sword");
   sound(c.dim, "item.trident.throw", c.eye, 0.8, 1.6);
   for (const [at, dmg, wide] of SWORD_CUTS) {
     after(p, at, () => {
       const dim = p.dimension;
       const eye = p.getHeadLocation();
-      const dir = p.getViewDirection();
+      const dir = look(p);
       const last = at === SWORD_CUTS[SWORD_CUTS.length - 1][0];
       sound(dim, "game.player.attack.strong", eye, 1, last ? 0.9 : 1.4);
       fx(dim, "truepiece:lightbeam", add(eye, dir), { dx: dir.x, dy: dir.y, dz: dir.z, len: last ? 10 : 4.5, size: 0.8 });
       vfx(dim, last ? "beam" : "punch", add(eye, dir), { theme: "light", dir, len: 10, size: last ? 1.1 : 0.8 });
       const hit = new Set();
-      for (const e of cone(p, eye, dir, 5.5, wide)) {
+      for (const e of cone(p, eye, dir, 5.5 * sizeOf(p), wide)) {
         hit.add(e.id);
         hurt(p, e, dmg * c.pow, { push: { dir: flat(dir), h: last ? 1.4 : 0.6, v: 0.25 } });
         vfx(dim, "hit", add(e.location, MID), { theme: "light", size: 0.8 });
@@ -281,7 +296,7 @@ function sword(p, c) {
 
 function aimAt(p, range) {
   const eye = p.getHeadLocation();
-  const dir = p.getViewDirection();
+  const dir = look(p);
   const wall = rayBlock(p.dimension, eye, dir, range);
   const reach = wall ? wall.dist : range;
   const first = along(p, eye, dir, reach, 1)[0];
@@ -304,10 +319,11 @@ function blast(p, at, pow) {
   }
 }
 
-function sun(p, c) {
+export function sun(p, c) {
   act(p, "light_sun");
   const dim = p.dimension;
-  const above = () => add(p.getHeadLocation(), { x: 0, y: 2.6, z: 0 });
+  const lift = 2.6 * sizeOf(p);
+  const above = () => add(p.getHeadLocation(), { x: 0, y: lift, z: 0 });
   let orb;
   let pos;
   let dir;

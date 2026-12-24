@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.kizaru": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": "q.property('truepiece:mode') != 2"
+        },
+        {
+          "lt_*": false
+        }
+      ]
+    },
+    "controller.render.truepiece.kizaru_glow": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_aura*": "q.property('truepiece:mode') == 1"
+        },
+        {
+          "lt_blade*": "q.property('truepiece:blade')"
+        },
+        {
+          "lt_orb*": "q.property('truepiece:mode') == 2"
+        }
+      ]
+    }
+  }
+}

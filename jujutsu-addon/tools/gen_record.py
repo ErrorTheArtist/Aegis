@@ -80,7 +80,7 @@ def prints():
 def screens():
     ui = RP / "ui"
     ui.mkdir(exist_ok=True)
-    (ui / "_ui_defs.json").write_text(U.dump({"ui_defs": ["ui/jujutsu_record.json", "ui/jujutsu_path.json"]}))
+    (ui / "_ui_defs.json").write_text(U.dump({"ui_defs": ["ui/jujutsu_record.json", "ui/jujutsu_path.json", "ui/jujutsu_inventory.json", "ui/jujutsu_hud.json"]}))
     (ui / "jujutsu_record.json").write_text(U.dump(U.record()))
     (ui / "server_form.json").write_text(U.dump(U.host(path=(f"fork@{V.NS}.screen", V.MAGIC))))
 

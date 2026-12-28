@@ -3,13 +3,14 @@ import { CHAPTERS, SEAL_NAMES, SKILL_ICON } from "./record_data.js";
 import { Leaf, follow, pic } from "./leaf.js";
 import { NEEDED, RESIST, cast, closest, everyone, kinds, stateOf } from "./mahoraga.js";
 import { SKILLS } from "./mahoraga_skills.js";
-import { SEALS, SIX, deeds, earned } from "./deeds.js";
+import { BLESSING, SEALS, SIX, deeds, earned } from "./deeds.js";
 import { PREFS, RULES, operator, pref, rule, ruleName, turnPref, turnRule } from "./rules.js";
 import { alive, dist, later } from "./core.js";
 import { BOOK, tidy } from "./book.js";
 import { call } from "./wheel.js";
 import { ICON, NAMES as PATHS, TRAITS } from "./path_data.js";
-import { GIFTS, daySworn, pathOf } from "./traits.js";
+import { GIFTS, PRICE, REFUND, daySworn, pathOf } from "./traits.js";
+import { energyOf, mostOf } from "./energy.js";
 import { again, choose } from "./paths.js";
 
 const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
@@ -174,7 +175,7 @@ PAGES.path = (p) => {
   if (!side) return PAGES.record(p);
   const text = TRAITS[side].map((k) => `\u00a74\u00a7l${GIFTS[k][0]}\u00a7r\n${GIFTS[k][1]}.`).join("\n\n");
   const page = leaf(p, "record", "path", PATHS[side], `still.${side}`, text);
-  page.fact("You are a", PATHS[side]).fact("Since", `Day ${num(daySworn(p) ?? 1)}`);
+  page.fact("Cursed energy", `${num(Math.floor(energyOf(p)))} of ${num(mostOf(p))}`).fact("You are a", PATHS[side]).fact("Since", `Day ${num(daySworn(p) ?? 1)}`);
   if (operator(p)) {
     page.act("Choose again", () => {
       again(p);
@@ -264,6 +265,10 @@ const TOPICS = {
     `After ${NEEDED} damage of one kind he adapts to it. Carry a sword, a bow and something that burns or explodes, and change before the wheel turns.`],
   paths: ["The two paths", "Jujutsu Sorcerer or Cursed Spirit",
     `Everyone chooses a path when they first arrive.\n\n\u00a74\u00a7lJujutsu Sorcerer\u00a7r\n${TRAITS.sorcerer.map((k) => GIFTS[k][0]).join(", ")}.\n\n\u00a74\u00a7lCursed Spirit\u00a7r\n${TRAITS.curse.map((k) => GIFTS[k][0]).join(", ")}.\n\nThe choice is made once. Yours is under My Record.`],
+  energy: ["Cursed energy", "What your gifts run on",
+    `The blue or violet bar. Gifts take from it:\n${GIFTS.ward[0]}: ${PRICE.ward} a blow\n${GIFTS.exorcist[0]}: ${PRICE.exorcist} a blow\n${GIFTS.regrowth[0]}: ${PRICE.regrowth} a heart\n${GIFTS.night[0]}: ${PRICE.night} a blow\n\nWhen it is empty they rest. It comes back by itself, twice as fast out of a fight. A ${GIFTS.flash[0]} returns ${REFUND}.\n\nEach seal you earn adds ${BLESSING} to your limit.`],
+  bars: ["Your bars", "What the corner shows",
+    "Red is health: green while poisoned, grey while withering, with a golden rim while absorption shields you. Below it are cursed energy, hunger and armour.\n\nThe ring around your emblem fills toward your next level.\n\nA sealed bar means you have no path yet."],
   seals: ["Seals", "Twelve deeds, twelve stamps",
     "Each seal is a deed against Mahoraga. Pale seals are still to be earned. Choose one to read what it asks.\n\nYour seals and numbers stay with you in this world."],
   book: ["This Record", "Opening it, and keeping it",
@@ -272,9 +277,11 @@ const TOPICS = {
 
 const basics = (page) => page.fact("Health", "800").fact("He sees you from", "32 blocks").fact("A blow lands after", "half a second");
 
+const MARKS = { energy: "flash", bars: "ward" };
+
 PAGES.guide = (p) => {
   const page = leaf(p, "guide", "guide", "Guide", "still.guide");
-  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", paths: "person", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
+  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, MARKS[k] ? pic(ICON[MARKS[k]]) : icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", paths: "person", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
   if (operator(p)) page.card("Credits", NOTES.credits, icon("credits"), go(p, "credits"));
   basics(page);
   return turn(p, page, go(p, "contents"));

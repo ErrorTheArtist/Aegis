@@ -3,6 +3,7 @@ import { TRAITS } from "./path_data.js";
 import { alive, chest, later, undead } from "./core.js";
 import { WHITE, fx, shake, sound } from "./vfx.js";
 import { rule } from "./rules.js";
+import { gain, pace, spark, spend } from "./energy.js";
 
 const WARD = 0.8;
 const EXORCISE = 1.25;
@@ -13,6 +14,9 @@ const HEART = 2;
 const EVERY = 80;
 const CALM = 100;
 export const SCORCH = 2;
+export const PRICE = { ward: 4, exorcist: 3, regrowth: 10, night: 3 };
+export const REFUND = 25;
+export const DARK = 1.5;
 const DUSK = 13000;
 const DAWN = 23000;
 const INK = [0.03, 0.0, 0.03];
@@ -70,6 +74,8 @@ export const night = (dim) => {
   return dim.id === "minecraft:overworld" && t >= DUSK && t < DAWN;
 };
 
+pace.push((p) => (pathOf(p) === "curse" && night(p.dimension) ? DARK : 1));
+
 export function flash(dim, at) {
   fx(dim, "ink", at, WHITE, { size: 1.7 }, true);
   fx(dim, "gloom", at, INK, { count: 12, time: 0.25, size: 3.6 }, true);
@@ -92,11 +98,13 @@ function told(p, e) {
 
 function strikes(p, e) {
   const path = pathOf(p);
-  if (path === "curse") return night(p.dimension) ? NIGHT : 1;
+  if (path === "curse") return night(p.dimension) && spend(p, PRICE.night) ? NIGHT : 1;
   if (path !== "sorcerer") return 1;
-  let k = undead(e) ? EXORCISE : 1;
+  let k = undead(e) && spend(p, PRICE.exorcist) ? EXORCISE : 1;
   if (Math.random() < LUCK) {
     k *= FLASH;
+    gain(p, REFUND);
+    spark(p);
     told(p, e);
   }
   return k;
@@ -112,7 +120,7 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   }
   if (!from || from.id === e.id || damagingProjectile || !CLOSE.includes(cause)) return;
   if (from.typeId === "minecraft:player") ev.damage *= strikes(from, e);
-  if (pathOf(e) === "sorcerer") ev.damage *= WARD;
+  if (ev.damage > 0 && pathOf(e) === "sorcerer" && spend(e, PRICE.ward)) ev.damage *= WARD;
 });
 
 world.afterEvents.entityHurt.subscribe(({ hurtEntity, damage }) => {
@@ -123,7 +131,7 @@ function regrow(p) {
   const now = system.currentTick;
   if (now < (heals.get(p.id) ?? 0)) return;
   const h = p.getComponent("minecraft:health");
-  if (h.currentValue >= h.effectiveMax) return;
+  if (h.currentValue >= h.effectiveMax || !spend(p, PRICE.regrowth)) return;
   h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + HEART));
   heals.set(p.id, now + EVERY);
   fx(p.dimension, "mote", p.location, CRIMSON, { count: 5, time: 0.3, size: 0.5, speed: 1.6 });

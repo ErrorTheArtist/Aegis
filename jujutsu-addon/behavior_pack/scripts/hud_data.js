@@ -1,0 +1,1 @@
+export const HUD = {"marker":"jjhud","pad":"~","version":"1","fields":[["v",1],["show",1],["path",1],["hp",2],["hpt",2],["hpc",1],["low",1],["abs",1],["hpx",11],["ce",2],["cet",2],["ces",1],["cex",9],["fd",2],["fdx",5],["fdc",1],["fed",1],["ar",2],["lv",4],["xp",2]],"nums":["hp","hpt","ce","cet","fd","xp"],"steps":99,"rings":48,"long":57};

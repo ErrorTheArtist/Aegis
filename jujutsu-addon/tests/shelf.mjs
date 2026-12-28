@@ -37,7 +37,7 @@ keep("unsworn");
 swear(p, "sorcerer");
 swear(q, "curse");
 if (world.getDay() + 1 !== p.dyn.path_day) throw new Error("the day is wrong");
-const jobs = { contents: ["contents"], mahoraga: ["mahoraga"], adapt: ["adapt"], wheel: ["wheel"], record: ["record"], path: ["path"], paths: ["topic", "paths"], seals: ["seals"], seal: ["seal", "victory"], unseal: ["seal", "power"], sorcerers: ["sorcerers"],
+const jobs = { contents: ["contents"], mahoraga: ["mahoraga"], adapt: ["adapt"], wheel: ["wheel"], record: ["record"], path: ["path"], paths: ["topic", "paths"], energy: ["topic", "energy"], bars: ["topic", "bars"], seals: ["seals"], seal: ["seal", "victory"], unseal: ["seal", "power"], sorcerers: ["sorcerers"],
   person: ["person", q.id], guide: ["guide"], topic: ["topic", "wheel"], settings: ["settings"], operator: ["operator"], command: ["command"], credits: ["credits"] };
 for (const n of ["extermination", "severance", "whirl", "descent", "uproot", "judgement"]) jobs[n] = ["skill", n];
 for (const [n, [page, ...rest]] of Object.entries(jobs)) {

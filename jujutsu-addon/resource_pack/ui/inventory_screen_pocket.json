@@ -1,0 +1,69 @@
+{
+  "namespace": "crafting_pocket",
+  "grid_item_for_inventory": {
+    "$background_images": "jujutsu_inventory.cells"
+  },
+  "hotbar_grid_item": {
+    "$background_images": "jujutsu_inventory.cells"
+  },
+  "crafting_input_grid_item": {
+    "$background_images": "jujutsu_inventory.cells_always"
+  },
+  "output_grid/work_bench_output": {
+    "$background_images": "jujutsu_inventory.cells_always"
+  },
+  "hotbar_panel/bg": {
+    "$dialog_background": "jujutsu_inventory.paper_strip"
+  },
+  "left_panel/left_background": {
+    "$dialog_background": "jujutsu_inventory.paper"
+  },
+  "right_panel/right_background": {
+    "$dialog_background": "jujutsu_inventory.paper"
+  },
+  "both_panels/offset_panel/center_bg": {
+    "texture": "textures/ui/jujutsu/inventory/fold",
+    "bilinear": true
+  },
+  "left_tab": {
+    "$tab_image": "jujutsu_inventory.tab_left"
+  },
+  "right_tab": {
+    "$tab_image": "jujutsu_inventory.tab_right"
+  },
+  "right_tab_navigation_panel_pocket/content/close": {
+    "texture": "textures/ui/jujutsu/inventory/tab_right_off",
+    "bilinear": true
+  },
+  "crafting_arrow_down": {
+    "texture": "textures/ui/jujutsu/inventory/arrow_down",
+    "bilinear": true
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/equipment/armor_grid/head_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/equipment/armor_grid/chest_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/equipment/armor_grid/legs_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/equipment/armor_grid/feet_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/equipment/offhand_grid/offhand_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/armor_panel/armor_and_player/player_preview_border": {
+    "texture": "textures/ui/jujutsu/inventory/scene",
+    "bilinear": true
+  },
+  "pocket_armor_tab_content/equipment_and_renderer/armor_panel/armor_and_player/player_preview_border/player_bg": {
+    "texture": "textures/ui/jujutsu/inventory/scene",
+    "bilinear": true,
+    "size": [
+      "100%",
+      "100%"
+    ]
+  }
+}

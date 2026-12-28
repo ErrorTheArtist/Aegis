@@ -1,0 +1,102 @@
+{
+  "namespace": "crafting",
+  "crafting_input_grid_item": {
+    "$background_images": "jujutsu_inventory.cells_always"
+  },
+  "output_grid_3x3/work_bench_output": {
+    "$background_images": "jujutsu_inventory.cells_always"
+  },
+  "output_grid_2x2/work_bench_output": {
+    "$background_images": "jujutsu_inventory.cells_always"
+  },
+  "grid_item_for_recipe_book": {
+    "$background_images": "jujutsu_inventory.recipes"
+  },
+  "player_inventory/common_panel": {
+    "$dialog_background": "jujutsu_inventory.paper_main"
+  },
+  "player_inventory/inventory_panel_bottom_half": {
+    "$background_images": "jujutsu_inventory.cells"
+  },
+  "player_inventory/hotbar_grid": {
+    "$background_images": "jujutsu_inventory.cells"
+  },
+  "recipe_book/bg": {
+    "$dialog_background": "jujutsu_inventory.paper_left"
+  },
+  "creative_hotbar_panel/creative_hotbar_background": {
+    "texture": "textures/ui/jujutsu/inventory/overlap",
+    "bilinear": true
+  },
+  "creative_hotbar_panel/creative_hotbar_background/hotbar_grid": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "player_armor_panel/player_preview_border": {
+    "texture": "textures/ui/jujutsu/inventory/scene",
+    "bilinear": true
+  },
+  "player_armor_panel/player_bg": {
+    "texture": "textures/ui/jujutsu/inventory/scene",
+    "bilinear": true,
+    "size": [
+      54,
+      72
+    ],
+    "offset": [
+      25,
+      7
+    ]
+  },
+  "player_armor_panel/armor_grid/head_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "player_armor_panel/armor_grid/chest_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "player_armor_panel/armor_grid/legs_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "player_armor_panel/armor_grid/feet_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "player_armor_panel/offhand_grid/offhand_grid_item": {
+    "$background_images": "jujutsu_inventory.worn"
+  },
+  "toolbar_panel/toolbar_background": {
+    "texture": "textures/ui/jujutsu/inventory/bar",
+    "bilinear": true
+  },
+  "creative_layout_toggle": {
+    "$template_toggle": "jujutsu_inventory.view_toggle"
+  },
+  "recipe_book_layout_toggle": {
+    "$template_toggle": "jujutsu_inventory.view_toggle"
+  },
+  "survival_layout_toggle": {
+    "$template_toggle": "jujutsu_inventory.view_toggle"
+  },
+  "top_tab": {
+    "$tab_image": "jujutsu_inventory.tab_top"
+  },
+  "crafting_arrow": {
+    "texture": "textures/ui/jujutsu/inventory/arrow",
+    "bilinear": true
+  },
+  "crafting_arrow_large": {
+    "texture": "textures/ui/jujutsu/inventory/arrow",
+    "bilinear": true
+  },
+  "scroll_panel": {
+    "$scroll_background_image_control": "jujutsu_inventory.pane",
+    "$scroll_track_image_control": "jujutsu_inventory.track",
+    "$scroll_box_mouse_image_control": "jujutsu_inventory.thumb"
+  },
+  "filter_toggle": {
+    "$default_texture": "textures/ui/jujutsu/inventory/craft_off",
+    "$hover_texture": "textures/ui/jujutsu/inventory/craft_on",
+    "$pressed_texture": "textures/ui/jujutsu/inventory/craft_off_lit",
+    "$pressed_no_hover_texture": "textures/ui/jujutsu/inventory/craft_on_lit",
+    "$unchecked_locked_texture": "textures/ui/jujutsu/inventory/craft_off",
+    "$checked_locked_texture": "textures/ui/jujutsu/inventory/craft_on"
+  }
+}

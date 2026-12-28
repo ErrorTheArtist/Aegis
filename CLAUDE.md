@@ -1429,6 +1429,10 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `gen_record.py` | The Jujutsu Record's screen (see The Jujutsu Record below): its art in `textures/ui/jujutsu/`, the prints, the JSON UI and `scripts/record_data.js`. `--screens` writes only the JSON UI and the data (instant), `--art` only the art (10 s), `--prints` only the prints (40 s) |
 | `gen_path.py` | The first-join choice (see The two paths below): its art in `textures/ui/jujutsu/path/`, the JSON UI, the awakening poses and `scripts/path_data.js`. `--screens` skips the art, `--only fork,mark` paints by name prefix |
 | `path_plan.py`, `path_ui.py`, `path_art.py`, `path_poses.py` | Not generators: the choice's measures and codes, its JSON UI, its painting, and the poses (`path_poses.py --preview out.png`) |
+| `gen_hud.py` | The bars, the hotbar and the credit (see The HUD below): `ui/jujutsu_hud.json`, `ui/hud_screen.json`, `textures/ui/jujutsu/hud/`, the hotbar's, experience bar's, air bubbles' and mount's own textures in `textures/ui/`, and `scripts/hud_data.js`. `--screens` writes only the UI and the data |
+| `gen_inventory.py` | The main inventory's look: `ui/jujutsu_inventory.json`, `ui/inventory_screen.json`, `ui/inventory_screen_pocket.json` and `textures/ui/jujutsu/inventory/`. `--screens` writes only the UI |
+| `hud_plan.py`, `hud_ui.py`, `hud_art.py` | Not generators: the bars' measures and data line, their JSON UI, their painting |
+| `screen_view.py`, `hud_view.py`, `container_view.py` | Not generators: a JSON UI renderer and its two commands, for the HUD and for the inventory screens (see The HUD below) |
 | `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
 | `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
@@ -1580,6 +1584,37 @@ grey buttons and never a page of the Record.
 - **See it:** `python3 stage.py -o out.png --only sorcerer,curse` (through the awakening's own camera; `--view pov` is a
   bystander), and the pages `fork`, `become_sorcerer`, `become_curse` from `shelf.mjs` with `record_view.py`.
 
+## The HUD, cursed energy and the inventory (`hud.js`, `energy.js`, `gen_hud.py`, `gen_inventory.py`)
+
+The user's rules, in their words: "Make customized asthetic hud and ui like ui on inventory and all hp bars , cursed energy bars and all",
+"only the hotbar and the main inventory and the bars and all", "Because we have bars hearts should nor be shown and hunger should not be
+shown and dont modify boss bars". So:
+
+- **Only** the bars, the hotbar row and the main inventory are ours. Chests, furnaces and every other screen stay vanilla (the crafting
+  table shares the inventory's screens, so it changes with them).
+- The vanilla hearts, hunger and armour rows are always off (`GONE` in `hud_ui.py`), in every layout. There is no switch.
+- Nothing may touch the boss bar: not its look, its place or its layer. It is 182 px wide at the top middle, so on a 427 px screen our bars
+  must end before x 122 (`test_hud.py` checks it).
+- **The credit** "This fan made addon belongs to Meric / discord - alwaysmeric" (`Q.LINES`) sits in the top right corner. It is one painted
+  texture with no bindings, so it shows even if the scripts fail. Never remove it, hide it or give it a switch.
+
+How it works:
+
+- **The bars read one line of text.** `hud.js` sends it with `setTitle(line)`: `jjhud`, then the fixed-width fields of `FIELDS` in
+  `hud_plan.py` (numbers padded with zeros, words with `~`). Change a field and raise `VERSION`. `hud_title_text` never draws such a line.
+- **A fill is an animated strip with a dark cover on top:** `cover/00` to `cover/99` hide what's missing, first pale at the value, then nearly
+  black at the trail. All three bars share them, so `SLANT` is a share of a bar's width.
+- `hud.js` sends at most a line every 2 ticks for `URGENT` fields and every 6 for the rest, repeats it every 200, and hides the bars in
+  creative, in spectator and while `watching(p)`. **Another title would be replaced by the next line,** so anything new that shows one must
+  pause the HUD the same way.
+- **Energy** (`energy.js`): `spend(p, n)` returns whether it was there, `gain(p, n)`, `energyOf`, `mostOf`. Other files add to `most` (functions
+  that raise the limit) and `pace` (functions that multiply the regeneration), so it imports none of them. Prices are `PRICE` in `traits.js`;
+  a new gift that acts should have one, in the README's table and the Record's guide too.
+- **The inventory** keeps vanilla's layout and controls and only swaps what draws them. The files change vanilla's by path, so they need its names.
+- **Look at every change.** The previews need Mojang's `bedrock-samples` resource pack in the scratchpad (never in the repo):
+  `python3 hud_view.py <pack> -o hud.png --boss "Divine General Mahoraga"` (`--touch`, `--size 390x240`, `--crop 0,0,150,62 -k 6`, `--gif 24`)
+  and `python3 container_view.py <pack> -o inv.png` (`--touch`). Its chest and furnace must look untouched.
+
 ## Checks
 
 - `tests/run.sh` runs all of these at once (a few seconds; a stuck one is stopped after 4 minutes): `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
@@ -1587,7 +1622,8 @@ grey buttons and never a page of the Record.
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
   adaptation, death and unloading, water, the command), `test_drops.mjs` (the drops, the wheel's poses and the calling), `test_record.mjs` (the book, every page and every button for guests
   and operators, the seals and numbers from real fights, the rules, the choices), `test_paths.mjs` (the first join, closing, busy players, both awakenings, the camera in caves, leaving halfway, every gift, the
-  operator's reset, the rule) and `test_screen.py` (the JSON UI's references
+  operator's reset, the rule), `test_hud.mjs` (the line, the trails, creative, the awakening, every energy cost and the regeneration), `test_hud.py`
+  (its lines drawn through the shipped JSON UI, no hearts, the boss bar untouched, the credit) and `test_screen.py` (the JSON UI's references
   and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.
 - `python3 preview.py -o out.png --only looks,close,attacks,roar,walk` renders groups or single shots; `--reel` with a

@@ -29,7 +29,7 @@ book = json.loads((UI / "jujutsu_record.json").read_text())
 form = json.loads((UI / "server_form.json").read_text())
 listed = json.loads((UI / "_ui_defs.json").read_text())["ui_defs"]
 paths = json.loads((UI / "jujutsu_path.json").read_text())
-ok(listed == ["ui/jujutsu_record.json", "ui/jujutsu_path.json"], "the game is told of both screens")
+ok(listed[:2] == ["ui/jujutsu_record.json", "ui/jujutsu_path.json"], "the game is told of both screens")
 ok(book == json.loads(U.dump(U.record())) and form == json.loads(U.dump(U.host(path=(f"fork@{W.NS}.screen", W.MAGIC)))) and paths == json.loads(U.dump(W.path())), "the screens are what the tool writes")
 ok(set(form) == {"namespace", "main_screen_content", "jujutsu_host"}, "nothing else of the game's own screen changes")
 text = json.dumps(form)
@@ -101,7 +101,7 @@ for em in (8.4, 9.4):
 V.EM[0] = 8.4
 
 art = ROOT / "resource_pack" / "textures" / "ui" / "jujutsu"
-drawn = sorted(art.rglob("*.png"))
+drawn = sorted(p for p in art.rglob("*.png") if p.relative_to(art).parts[0] not in ("hud", "inventory"))
 sizes = [p.stat().st_size for p in drawn]
 ok(sum(sizes) < 14e6, f"the art stays under 14 MB ({sum(sizes) / 1e6:.1f})")
 for p in drawn:

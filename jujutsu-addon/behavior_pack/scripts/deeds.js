@@ -4,6 +4,7 @@ import { ID, closest, everyone, hooks } from "./mahoraga.js";
 import { SKILLS } from "./mahoraga_skills.js";
 import { alive, dist, later, players } from "./core.js";
 import { pref } from "./rules.js";
+import { most } from "./energy.js";
 
 export const SIX = Object.keys(SKILLS).filter((n) => n !== "adapt");
 const REST = 1200;
@@ -56,6 +57,9 @@ function note(p, f) {
 }
 
 export const earned = (p) => Object.keys(SEALS).filter((k) => deeds(p).seals[k]);
+
+export const BLESSING = 10;
+most.push((p) => BLESSING * earned(p).length);
 
 export function award(p, key) {
   if (deeds(p).seals[key]) return;

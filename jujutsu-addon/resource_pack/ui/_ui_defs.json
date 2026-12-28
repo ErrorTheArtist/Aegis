@@ -1,6 +1,8 @@
 {
  "ui_defs": [
   "ui/jujutsu_record.json",
-  "ui/jujutsu_path.json"
+  "ui/jujutsu_path.json",
+  "ui/jujutsu_inventory.json",
+  "ui/jujutsu_hud.json"
  ]
 }

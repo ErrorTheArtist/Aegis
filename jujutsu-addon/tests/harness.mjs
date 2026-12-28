@@ -23,7 +23,7 @@ const FOGS = new Set(fs.readdirSync(path.join(ROOT, "resource_pack/fogs")).map((
 const ITEMS = new Set(walk(path.join(ROOT, "behavior_pack")).filter((f) => f.includes(`${path.sep}items${path.sep}`)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].description.identifier));
 const CATEGORIES = new Set(walk(path.join(ROOT, "behavior_pack/items")).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].components["minecraft:cooldown"]?.category));
 export const POSES = { ...read("resource_pack/animations/player.animation.json").animations, ...read("resource_pack/animations/player_path.animation.json").animations };
-const EFFECTS = new Set(["night_vision", "speed"]);
+const EFFECTS = new Set(["night_vision", "speed", "poison", "wither", "absorption", "hunger"]);
 const VANILLA_SOUNDS = new Set(["item.book.page_turn", "ui.cartography_table.take_result"]);
 
 export const T = [];
@@ -194,8 +194,9 @@ export class Entity {
       },
     };
     this.told = [];
+    this.titles = [];
     this.sendMessage = (m) => this.told.push(m);
-    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m), setHudVisibility: (v) => void (this.hidden = v === 0) };
+    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m), setTitle: (m, o) => this.titles.push([system.currentTick, m, o]), setHudVisibility: (v) => void (this.hidden = v === 0) };
     this.mode = "Survival";
     if (id !== "minecraft:player") return;
     this.name = `Player${ids}`;
@@ -204,6 +205,7 @@ export class Entity {
     this.heard = [];
     this.slots = Array(36).fill(undefined);
     this.selectedSlotIndex = 0;
+    Object.assign(this, { food: 20, juice: 5, armor: 0, level: 0, xpEarnedAtCurrentLevel: 0, totalXpNeededForNextLevel: 7 });
     this.poses = [];
     this.playAnimation = (name, o = {}) => {
       const known = POSES[name];
@@ -226,6 +228,11 @@ export class Entity {
     this.check();
     if (!EFFECTS.has(id) || !(ticks > 0)) errors.push(`bad effect ${id} ${ticks}`);
     this.effects[id] = { until: system.currentTick + ticks, ...o };
+  }
+  getEffect(id) {
+    this.check();
+    const e = this.effects[id];
+    return e && e.until > system.currentTick ? { typeId: id, ...e } : undefined;
   }
   removeEffect(id) {
     delete this.effects[id];
@@ -329,7 +336,9 @@ export class Entity {
       return { container: { size: slots.length, getItem: (i) => slots[i], setItem: (i, v) => void (slots[i] = v), addItem } };
     }
     if (n === "minecraft:item" && this.typeId === n) return { itemStack: this.stack };
-    if (n === "minecraft:equippable" && this.poses) return { getEquipment: (slot) => (slot === "Mainhand" ? this.slots[this.selectedSlotIndex] : undefined) };
+    if (n === "minecraft:equippable" && this.poses) return { totalArmor: this.armor, getEquipment: (slot) => (slot === "Mainhand" ? this.slots[this.selectedSlotIndex] : undefined) };
+    if (n === "minecraft:player.hunger" && this.poses) return { currentValue: this.food, effectiveMax: 20 };
+    if (n === "minecraft:player.saturation" && this.poses) return { currentValue: this.juice, effectiveMax: 20 };
     if (n === "minecraft:riding") return this.riding ? { entityRidingOn: this.riding } : undefined;
     if (n === "minecraft:tameable") return this.tamed ? { isTamed: true } : undefined;
     return undefined;

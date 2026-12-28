@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_5_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_6_0.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)
@@ -31,6 +31,42 @@ your path is painted in the air behind you.
 - **Players of an older version** are asked the next time they join.
 - In a narrow place, in water or while riding, you awaken without the camera.
 - "Blows" are hits by hand or with a weapon, not arrows, fire or falls. "Night" is night in the Overworld.
+
+## Your bars, hotbar and inventory
+
+The hearts, the hunger icons and the armour icons are gone. The top left corner shows everything instead:
+
+- **The emblem** is your path's: the sorcerer's talisman in blue flame, or the curse's maw in red flame. The ring around it
+  fills toward your next level, and the board below it holds the level.
+- **HP** is shaped like a blade. It turns green while you're poisoned and grey while you wither, gets a golden rim while
+  absorption shields you, and glows red when you're nearly dead. What you just lost stays pale for a moment.
+- **CE** is your cursed energy: blue for a sorcerer, violet for a curse. A Black Flash strikes through it. Without a path it
+  is tied shut with a paper seal (封).
+- **Hunger** is the third bar, with a rice ball in front of it. It glows while saturation keeps you fed. Armour is the number
+  beside it.
+- **The hotbar, the experience bar, the air bubbles, a mount's hearts and jump bar** are lacquer and gold too, and cursed flame
+  licks around the slot you hold.
+- **The inventory** (press E, or the three dots on a phone) is washi paper, lacquer and gold, with a painted scene behind you.
+  A crafting table opens the same screen, so it matches. Chests, furnaces and everything else look as they always did.
+- **The boss bar** is the game's own.
+- The bars hide in creative and spectator mode, like the game's own, and while you awaken.
+- The top right corner always says whose add-on this is.
+
+### Cursed energy
+
+Everyone with a path has 100, and 10 more for each seal they earn (up to 220). The gifts run on it:
+
+| Gift | Cost |
+|---|---|
+| Reinforced Body | 4 for each blow it softens |
+| Exorcist | 3 a blow |
+| Regrowth | 10 a heart |
+| Night Born | 3 for each stronger blow |
+
+- **Black Flash** costs nothing and gives 25 back.
+- **It comes back** by itself: 3 a second in a fight, 6 a second after 5 seconds without a blow given or taken. A curse's
+  returns half as fast again at night.
+- **When it's empty,** the gifts above rest until there is enough again. A new life starts with a full bar.
 
 ## Divine General Mahoraga
 
@@ -109,7 +145,7 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 | **My Record** | Damage dealt and taken, your hardest blow, victories, your fastest victory, defeats, and how often you made his wheel turn. Your path has a page of its own |
 | **Seals** | Twelve deeds, stamped in red with the day you earned them |
 | **Sorcerers** | Everyone in the world, their path, their seals and their numbers |
-| **Guide** | The two paths, meeting him, the fight, his skills, beating the wheel, seals and the Record |
+| **Guide** | The two paths, cursed energy, your bars, meeting him, the fight, his skills, beating the wheel, seals and the Record |
 | **Settings** | Carry the Record, show skill names, announce new seals |
 | **Operator** | For operators only (see below). Everyone else sees Credits there |
 
@@ -141,6 +177,7 @@ them choose their path again. The rules:
 | **Skill pace** | Slow, **Normal**, Fast: how long he waits between skills |
 | **Adaptation** | **On**, Off |
 | **Sorcerers and curses** | **On**, Off: nobody is asked, and the gifts rest |
+| **Gifts use cursed energy** | **On**, Off: the gifts are free, and the bar stays full |
 | **Everyone has the Record** | **On**, Off (the command still opens it) |
 
 ### With other add-ons
@@ -148,6 +185,10 @@ them choose their path again. The rules:
 The Record and the choice of a path draw their own screens and leave every other menu as it was. They do so by changing one part of
 `ui/server_form.json`: if another add-on changes the same part, the one higher in the list of packs wins. If they lose, they still open and
 work, as a plain list of buttons.
+
+The bars and the inventory change parts of `ui/hud_screen.json`, `ui/inventory_screen.json` and `ui/inventory_screen_pocket.json`. Another
+pack that changes the same parts can hide or move them; put True Jujutsu above it in the list of packs. The bars travel in the game's
+title text, so a title from another add-on or from `/title` is replaced as soon as a bar moves.
 
 ## For developers
 
@@ -160,6 +201,8 @@ python3 gen_effects.py
 python3 gen_particles.py
 python3 gen_path.py
 python3 gen_record.py
+python3 gen_inventory.py
+python3 gen_hud.py
 python3 gen_book.py
 python3 gen_wheel.py
 python3 gen_drops.py

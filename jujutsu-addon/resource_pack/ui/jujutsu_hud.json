@@ -1,0 +1,1392 @@
+{
+ "namespace": "jujutsu_hud",
+ "data": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ],
+  "property_bag": {
+   "#preserved_text": ""
+  },
+  "bindings": [
+   {
+    "binding_name": "#hud_title_text_string"
+   },
+   {
+    "binding_name": "#hud_title_text_string",
+    "binding_name_override": "#preserved_text",
+    "binding_condition": "visibility_changed"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not (#hud_title_text_string = #preserved_text) and not ((#hud_title_text_string - 'jjhud') = #hud_title_text_string))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "breathe": {
+  "anim_type": "alpha",
+  "easing": "in_out_sine",
+  "duration": 1.1,
+  "from": 0.25,
+  "to": 0.9,
+  "next": "@jujutsu_hud.breathe_back"
+ },
+ "breathe_back": {
+  "anim_type": "alpha",
+  "easing": "in_out_sine",
+  "duration": 1.1,
+  "from": 0.9,
+  "to": 0.25,
+  "next": "@jujutsu_hud.breathe"
+ },
+ "throb": {
+  "anim_type": "alpha",
+  "easing": "in_out_sine",
+  "duration": 0.4,
+  "from": 0.15,
+  "to": 1.0,
+  "next": "@jujutsu_hud.throb_back"
+ },
+ "throb_back": {
+  "anim_type": "alpha",
+  "easing": "in_out_sine",
+  "duration": 0.4,
+  "from": 1.0,
+  "to": 0.15,
+  "next": "@jujutsu_hud.throb"
+ },
+ "fire": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 16,
+  "frame_step": 256,
+  "fps": 14,
+  "easing": "linear"
+ },
+ "ooze": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 8,
+  "frame_step": 288,
+  "fps": 6,
+  "easing": "linear"
+ },
+ "surge": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 8,
+  "frame_step": 248,
+  "fps": 11,
+  "easing": "linear"
+ },
+ "strike": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 6,
+  "frame_step": 320,
+  "fps": 14,
+  "easing": "linear"
+ },
+ "burn": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 8,
+  "frame_step": 144,
+  "fps": 12,
+  "easing": "linear"
+ },
+ "hud": {
+  "type": "panel",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "offset": [
+   2,
+   2
+  ],
+  "size": [
+   134,
+   58
+  ],
+  "layer": 2,
+  "controls": [
+   {
+    "jj_data@jujutsu_hud.data": {}
+   },
+   {
+    "live": {
+     "type": "panel",
+     "size": [
+      134,
+      58
+     ],
+     "controls": [
+      {
+       "jj_data@jujutsu_hud.data": {}
+      },
+      {
+       "fire_s": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/fire_sorcerer",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         -10.5,
+         -12.5
+        ],
+        "size": [
+         76,
+         76
+        ],
+        "layer": 0,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.fire",
+        "uv_size": [
+         256,
+         256
+        ],
+        "disable_anim_fast_forward": true,
+        "alpha": 0.85,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 's') and (not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "fire_c": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/fire_curse",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         -10.5,
+         -12.5
+        ],
+        "size": [
+         76,
+         76
+        ],
+        "layer": 0,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.fire",
+        "uv_size": [
+         256,
+         256
+        ],
+        "disable_anim_fast_forward": true,
+        "alpha": 0.85,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 'c') and (not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "back": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/back",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "hp_n": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/blood",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         9
+        ],
+        "size": [
+         72,
+         9
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.ooze",
+        "uv_size": [
+         288,
+         36
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = 'n')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "hp_p": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/venom",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         9
+        ],
+        "size": [
+         72,
+         9
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.ooze",
+        "uv_size": [
+         288,
+         36
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = 'p')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "hp_w": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/ash",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         9
+        ],
+        "size": [
+         72,
+         9
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.ooze",
+        "uv_size": [
+         288,
+         36
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = 'w')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "ce_s": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/azure",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         49,
+         23
+        ],
+        "size": [
+         62,
+         8
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.surge",
+        "uv_size": [
+         248,
+         32
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 's') and (not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "ce_c": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/violet",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         49,
+         23
+        ],
+        "size": [
+         62,
+         8
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.surge",
+        "uv_size": [
+         248,
+         32
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 'c') and (not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "hp_lost": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/cover/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         9
+        ],
+        "size": [
+         72,
+         9
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "color": [
+         1.0,
+         0.86,
+         0.7
+        ],
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/cover/' + ('%.2s' * (#preserved_text - ('%.8s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "hp_empty": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/cover/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         9
+        ],
+        "size": [
+         72,
+         9
+        ],
+        "layer": 4,
+        "bilinear": true,
+        "color": [
+         0.075,
+         0.045,
+         0.085
+        ],
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/cover/' + ('%.2s' * (#preserved_text - ('%.10s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "ce_lost": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/cover/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         49,
+         23
+        ],
+        "size": [
+         62,
+         8
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "color": [
+         0.86,
+         0.93,
+         1.0
+        ],
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/cover/' + ('%.2s' * (#preserved_text - ('%.26s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "ce_empty": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/cover/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         49,
+         23
+        ],
+        "size": [
+         62,
+         8
+        ],
+        "layer": 4,
+        "bilinear": true,
+        "color": [
+         0.075,
+         0.045,
+         0.085
+        ],
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/cover/' + ('%.2s' * (#preserved_text - ('%.28s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "crest_s": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/crest_s",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         9.5,
+         9
+        ],
+        "size": [
+         36,
+         36
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 's')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "crest_c": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/crest_c",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         9.5,
+         9
+        ],
+        "size": [
+         36,
+         36
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 'c')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "crest_n": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/crest_n",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         9.5,
+         9
+        ],
+        "size": [
+         36,
+         36
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 'n')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "ring": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/ring/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         5.5,
+         5
+        ],
+        "size": [
+         44,
+         44
+        ],
+        "layer": 4,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/ring/' + ('%.2s' * (#preserved_text - ('%.55s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "front": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/front",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 5,
+        "bilinear": true
+       }
+      },
+      {
+       "sealed": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/sealed",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         45,
+         18
+        ],
+        "size": [
+         70,
+         18
+        ],
+        "layer": 6,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "fd_n": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/amber",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         54,
+         36
+        ],
+        "size": [
+         50,
+         7
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.ooze",
+        "uv_size": [
+         288,
+         36
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.47s' * #preserved_text))) = 'n')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "fd_h": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/venom",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         54,
+         36
+        ],
+        "size": [
+         50,
+         7
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.ooze",
+        "uv_size": [
+         288,
+         36
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.47s' * #preserved_text))) = 'h')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "fd_empty": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/cover/00",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         54,
+         36
+        ],
+        "size": [
+         50,
+         7
+        ],
+        "layer": 4,
+        "bilinear": true,
+        "color": [
+         0.075,
+         0.045,
+         0.085
+        ],
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "('textures/ui/jujutsu/hud/cover/' + ('%.2s' * (#preserved_text - ('%.40s' * #preserved_text))))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "meal": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/meal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         45.6,
+         34.6
+        ],
+        "size": [
+         10,
+         10
+        ],
+        "layer": 6,
+        "bilinear": true
+       }
+      },
+      {
+       "fed": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/fed",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 6,
+        "bilinear": true,
+        "alpha": "@jujutsu_hud.breathe",
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.48s' * #preserved_text))) = '1')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "plate": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/plate",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         109,
+         34.8
+        ],
+        "size": [
+         10,
+         10
+        ],
+        "layer": 6,
+        "bilinear": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(not (('%.2s' * (#preserved_text - ('%.49s' * #preserved_text))) = '~~'))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "full_s": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/brim_s",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 6,
+        "bilinear": true,
+        "alpha": "@jujutsu_hud.breathe",
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 's') and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'b'))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "full_c": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/brim_c",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 6,
+        "bilinear": true,
+        "alpha": "@jujutsu_hud.breathe",
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((('%.1s' * (#preserved_text - ('%.7s' * #preserved_text))) = 'c') and (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'b'))",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "golden": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/golden",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 7,
+        "bilinear": true,
+        "alpha": "@jujutsu_hud.breathe",
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.14s' * #preserved_text))) = '1')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "low": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/low",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "size": [
+         134,
+         58
+        ],
+        "layer": 7,
+        "bilinear": true,
+        "alpha": "@jujutsu_hud.throb",
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "flash": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/hud/flash",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         41,
+         14
+        ],
+        "size": [
+         80,
+         26
+        ],
+        "layer": 9,
+        "bilinear": true,
+        "uv": "@jujutsu_hud.strike",
+        "uv_size": [
+         320,
+         104
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'f')",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "hp_text": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         61,
+         9.4
+        ],
+        "size": [
+         48,
+         9
+        ],
+        "color": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "center",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.11s' * (#preserved_text - ('%.15s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         }
+        ],
+        "font_scale_factor": 0.95
+       }
+      },
+      {
+       "ce_text": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         63,
+         23.2
+        ],
+        "size": [
+         40,
+         9
+        ],
+        "color": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "center",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.9s' * (#preserved_text - ('%.31s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         },
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "((not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 's')) and (not (('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'l')))",
+          "target_property_name": "#visible"
+         }
+        ],
+        "font_scale_factor": 0.88
+       }
+      },
+      {
+       "ce_dry": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         63,
+         23.2
+        ],
+        "size": [
+         40,
+         9
+        ],
+        "color": [
+         1.0,
+         0.42,
+         0.36
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "center",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.9s' * (#preserved_text - ('%.31s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         },
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.1s' * (#preserved_text - ('%.30s' * #preserved_text))) = 'l')",
+          "target_property_name": "#visible"
+         }
+        ],
+        "font_scale_factor": 0.88
+       }
+      },
+      {
+       "fd_text": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         59,
+         36.2
+        ],
+        "size": [
+         36,
+         8
+        ],
+        "color": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "center",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.5s' * (#preserved_text - ('%.42s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         }
+        ],
+        "font_scale_factor": 0.8
+       }
+      },
+      {
+       "level": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         15.5,
+         48.4
+        ],
+        "size": [
+         24,
+         9
+        ],
+        "color": [
+         1.0,
+         0.94,
+         0.8
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "center",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.4s' * (#preserved_text - ('%.51s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         }
+        ]
+       }
+      },
+      {
+       "armor": {
+        "type": "label",
+        "text": "#text",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         119,
+         36
+        ],
+        "size": [
+         13,
+         9
+        ],
+        "color": [
+         1.0,
+         0.94,
+         0.8
+        ],
+        "shadow": true,
+        "localize": false,
+        "text_alignment": "left",
+        "layer": 12,
+        "bindings": [
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(('%.2s' * (#preserved_text - ('%.49s' * #preserved_text))) - '~')",
+          "target_property_name": "#text"
+         },
+         {
+          "binding_type": "view",
+          "source_control_name": "jj_data",
+          "resolve_sibling_scope": true,
+          "source_property_name": "(not (('%.2s' * (#preserved_text - ('%.49s' * #preserved_text))) = '~~'))",
+          "target_property_name": "#visible"
+         }
+        ],
+        "font_scale_factor": 0.95
+       }
+      }
+     ],
+     "bindings": [
+      {
+       "binding_type": "view",
+       "source_control_name": "jj_data",
+       "resolve_sibling_scope": true,
+       "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#hud_visible_centered",
+    "binding_type": "global",
+    "binding_condition": "always"
+   },
+   {
+    "binding_name": "#hud_visible_centered_touch",
+    "binding_type": "global",
+    "binding_condition": "always"
+   },
+   {
+    "binding_name": "#hud_visible_not_centered",
+    "binding_type": "global",
+    "binding_condition": "always"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(#hud_visible_centered or #hud_visible_centered_touch or #hud_visible_not_centered)",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "credit": {
+  "type": "panel",
+  "anchor_from": "top_right",
+  "anchor_to": "top_right",
+  "offset": [
+   -2,
+   2
+  ],
+  "size": [
+   108,
+   33
+  ],
+  "layer": 3,
+  "controls": [
+   {
+    "plaque": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/hud/credit",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "size": [
+      108,
+      33
+     ],
+     "layer": 1,
+     "bilinear": true
+    }
+   },
+   {
+    "glow": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/hud/credit_glow",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "size": [
+      108,
+      33
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "alpha": "@jujutsu_hud.breathe"
+    }
+   }
+  ]
+ },
+ "gap": {
+  "type": "panel",
+  "size": [
+   "100%",
+   30
+  ],
+  "bindings": [
+   {
+    "binding_type": "view",
+    "source_control_name": "jj_data",
+    "resolve_sibling_scope": true,
+    "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "gap_rest": {
+  "type": "panel",
+  "size": [
+   "100%",
+   32
+  ],
+  "property_bag": {
+   "#jj_text": ""
+  },
+  "bindings": [
+   {
+    "binding_name": "#hud_visible_not_centered",
+    "binding_condition": "always",
+    "binding_type": "global"
+   },
+   {
+    "binding_type": "view",
+    "source_control_name": "jj_data",
+    "resolve_sibling_scope": true,
+    "source_property_name": "#preserved_text",
+    "target_property_name": "#jj_text"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(((('%.1s' * (#jj_text - ('%.5s' * #jj_text))) = '1') and (('%.1s' * (#jj_text - ('%.6s' * #jj_text))) = '1')) and not #hud_visible_not_centered)",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "doll": {
+  "type": "panel",
+  "size": [
+   15,
+   15
+  ],
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "offset": [
+   15,
+   77
+  ],
+  "bindings": [
+   {
+    "binding_type": "view",
+    "source_control_name": "jj_vanilla",
+    "resolve_sibling_scope": true,
+    "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+    "target_property_name": "#visible"
+   }
+  ],
+  "controls": [
+   {
+    "figure": {
+     "type": "custom",
+     "renderer": "hud_player_renderer",
+     "layer": 1,
+     "bindings": [
+      {
+       "binding_name": "#paper_doll_visible",
+       "binding_name_override": "#visible"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

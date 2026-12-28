@@ -1,0 +1,211 @@
+import fs from "node:fs";
+import { world } from "@minecraft/server";
+import { answers } from "@minecraft/server-ui";
+import { H, boot, damage, done, fire, ok, player, spawn, step, system } from "./harness.mjs";
+
+await boot({ paths: true });
+const { HUD } = await import("./hud_data.mjs");
+const { decode, encode } = await import("./hud.mjs");
+const { energyOf, gain, mostOf, paceOf, spend } = await import("./energy.mjs");
+const { PRICE, REFUND, swear, unswear } = await import("./traits.mjs");
+const { deeds } = await import("./deeds.mjs");
+const { rule, turnRule } = await import("./rules.mjs");
+const { awaken, watching } = await import("./awaken.mjs");
+
+const luck = Math.random;
+Math.random = () => 0.5;
+let place = 0;
+const born = (side) => {
+  const p = player({ x: 200 * ++place, y: 64, z: 0 });
+  if (side) swear(p, side);
+  answers.push(new Promise(() => {}));
+  return p;
+};
+const line = (p) => p.titles.at(-1)?.[1];
+const seen = (p) => decode(line(p));
+const near = (a, b, d = 1.01) => Math.abs(a - b) <= d;
+const lines = {};
+const keep = (name, p) => {
+  lines[name] = line(p);
+};
+
+const s = born("sorcerer");
+ok(!s.titles.length, "nothing is sent the moment someone arrives");
+step(14);
+ok(s.titles.length === 1, `one line is enough while nothing changes (${s.titles.length})`);
+ok(line(s).length === HUD.long && /^[\x20-\x7e]+$/.test(line(s)), "the line is plain text of a fixed length");
+ok(encode(seen(s)) === line(s), "the line reads back as it was written");
+ok(s.titles.every(([, , o]) => o === undefined), "no title animation is asked for");
+let v = seen(s);
+ok(v.show === "1" && v.path === "s" && v.hp === HUD.steps && v.hpx === "20/20" && v.cex === "100/100" && v.ces === "b" && v.fdx === "20/20" && v.fed === "1" && v.ar === "" && v.lv === "0", `a fresh sorcerer's bars are full ${JSON.stringify(v)}`);
+keep("fresh", s);
+step(210);
+ok(s.titles.length === 2, "it is repeated now and then, so a late screen catches up");
+
+s.hp = 11;
+Object.assign(s, { food: 13, juice: 0, armor: 15, level: 24, xpEarnedAtCurrentLevel: 30, totalXpNeededForNextLevel: 60 });
+step(2);
+v = seen(s);
+ok(v.hpx === "11/20" && near(v.hp, 54.5, 1) && v.hpt === HUD.steps, `a wound leaves its trail (${v.hp}, ${v.hpt})`);
+ok(v.fdx === "13/20" && near(v.fd, 64, 1) && v.fed === "0" && v.ar === "15" && v.lv === "24" && v.xp === HUD.rings / 2, "hunger, armour, level and experience follow");
+step(8);
+ok(seen(s).hpt === HUD.steps, "the trail waits a moment");
+step(60);
+ok(seen(s).hpt === seen(s).hp, "then it catches up");
+keep("wounded", s);
+s.hp = 0.4;
+step(2);
+ok(seen(s).hpx === "1/20" && seen(s).hp >= 1 && seen(s).low === "1", "the last half heart still shows");
+s.hp = 20;
+for (const [effect, key, want] of [["poison", "hpc", "p"], ["wither", "hpc", "w"], ["absorption", "abs", "1"], ["hunger", "fdc", "h"]]) {
+  s.addEffect(effect, 40);
+  step(8);
+  ok(seen(s)[key] === want, `${effect} shows`);
+  keep(effect, s);
+  s.removeEffect(effect);
+  step(8);
+}
+s.max = 1000;
+s.hp = 1000;
+step(8);
+ok(seen(s).hpx === "1000/1000", "large numbers fit");
+s.max = 100000;
+s.hp = 100000;
+step(8);
+ok(seen(s).hpx === "100000", "larger ones drop the limit");
+s.max = 20;
+s.hp = 20;
+
+const count = s.titles.length;
+for (let i = 0; i < 60; i++) {
+  s.xpEarnedAtCurrentLevel = i;
+  step(1);
+}
+ok(s.titles.length - count <= 11, `small changes are gathered (${s.titles.length - count} lines in three seconds)`);
+
+s.mode = "Creative";
+step(4);
+ok(seen(s).show === "0", "no bars in creative");
+const quiet = s.titles.length;
+step(300);
+ok(s.titles.length === quiet, "and no lines either");
+s.mode = "Survival";
+step(4);
+ok(seen(s).show === "1", "they come back");
+
+const bare = born();
+step(14);
+v = seen(bare);
+ok(v.path === "n" && v.ces === "s" && v.cex === "" && v.ce === 0, "without a path the energy is sealed");
+keep("unsworn", bare);
+
+const film = born("curse");
+step(14);
+ok(seen(film).path === "c" && seen(film).show === "1", "a curse has bars too");
+awaken(film, "curse", () => {});
+step(6);
+ok(watching(film) && seen(film).show === "0", "they step aside for the awakening");
+step(100);
+ok(!watching(film) && seen(film).show === "1", "and return after it");
+keep("curse", film);
+
+const blow = (to, from, n = 4) => {
+  step(12);
+  const before = to.hp;
+  damage(to, n, "entityAttack", from);
+  return before - to.hp;
+};
+const golem = spawn("minecraft:iron_golem", { x: s.location.x + 2, y: 64, z: 2 });
+gain(s, 1000);
+step(1);
+ok(energyOf(s) === 100 && mostOf(s) === 100, "energy starts full");
+s.hp = 20;
+ok(near(blow(s, golem), 3.2, 1e-6) && energyOf(s) <= 100 - PRICE.ward && energyOf(s) > 90, `Reinforced Body takes ${PRICE.ward} (${energyOf(s)})`);
+spend(s, 50);
+const spent = energyOf(s);
+step(100 - 12);
+const tired = energyOf(s) - spent;
+ok(tired > 8 && tired < 16 && energyOf(s) <= 100, `it comes back slowly in a fight (${tired})`);
+ok(paceOf(s) === 3, "three a second");
+step(40);
+ok(paceOf(s) === 6, "six out of a fight");
+spend(s, energyOf(s) - 1);
+H.bars.length = 0;
+s.hp = 20;
+damage(s, 4, "entityAttack", golem);
+ok(near(20 - s.hp, 4, 1e-6), "an empty pool leaves the body as it was");
+step(4);
+ok(H.bars.filter((b) => b.includes("run out")).length === 1 && seen(s).ces === "l", "and says so once");
+keep("dry", s);
+step(12);
+damage(s, 4, "entityAttack", golem);
+step(3);
+ok(H.bars.filter((b) => b.includes("run out")).length === 1, "not at every blow");
+
+const zombie = spawn("minecraft:zombie", { x: s.location.x - 2, y: 64, z: 2 });
+zombie.hp = zombie.max = 1000;
+gain(s, 1000);
+ok(near(blow(zombie, s), 5, 1e-6) && energyOf(s) <= 100 - PRICE.exorcist, "Exorcist takes its share");
+spend(s, energyOf(s));
+Math.random = () => 0.01;
+const dealt = blow(zombie, s);
+ok(dealt > 9.9, `a Black Flash needs no energy (${dealt})`);
+ok(energyOf(s) >= REFUND - PRICE.exorcist, `and brings some back (${energyOf(s)})`);
+Math.random = () => 0.5;
+step(4);
+ok(seen(s).ces === "f", "the bar answers it");
+keep("flash", s);
+step(20);
+ok(seen(s).ces !== "f", "for a moment");
+
+const c = born("curse");
+H.time = 6000;
+step(110);
+c.hp = 10;
+spend(c, energyOf(c) - 12);
+const low = energyOf(c);
+step(10);
+ok(c.hp === 12 && energyOf(c) < low, "Regrowth takes its share");
+H.time = 18000;
+ok(paceOf(c) === 9, "a curse's energy comes back faster at night");
+const cow = spawn("minecraft:cow", { x: c.location.x + 2, y: 64, z: 2 });
+cow.hp = cow.max = 1000;
+ok(near(blow(cow, c), 5, 1e-6), "Night Born strikes harder");
+spend(c, energyOf(c));
+damage(c, 1, "entityAttack", cow);
+spend(c, energyOf(c));
+cow.hitAt = undefined;
+const plainBlow = cow.hp;
+damage(cow, 4, "entityAttack", c);
+ok(near(plainBlow - cow.hp, 4, 1e-6), "but not without energy");
+H.time = 6000;
+
+deeds(s).seals = { blood: 1, turn: 2 };
+ok(mostOf(s) === 120, "each seal adds ten");
+gain(s, 1000);
+step(8);
+ok(seen(s).cex === "120/120", "and the bar knows");
+spend(s, 60);
+step(120);
+ok(typeof s.dyn.energy === "number" && s.dyn.energy <= 120, "it is saved");
+spend(s, energyOf(s));
+fire("a.playerSpawn", { player: s, initialSpawn: false });
+ok(energyOf(s) === 120, "a new life starts full");
+unswear(s);
+step(14);
+ok(seen(s).ces === "s", "choosing anew seals it");
+swear(s, "sorcerer");
+
+ok(rule("energy") === 1, "gifts use energy unless the world says otherwise");
+turnRule("energy");
+s.hp = 20;
+ok(near(blow(s, golem), 3.2, 1e-6) && energyOf(s) === 120, "with the rule off they are free");
+turnRule("energy");
+turnRule("path");
+step(8);
+ok(seen(s).path === "n" && seen(s).ces === "s", "with paths off the bar is sealed");
+turnRule("path");
+Math.random = luck;
+ok(world.getAllPlayers().length > 3 && system.currentTick > 0, "everyone was here");
+if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(lines));
+done();

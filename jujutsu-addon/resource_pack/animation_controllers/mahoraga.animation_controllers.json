@@ -1,0 +1,135 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.jujutsu.mahoraga.attack": {
+      "initial_state": "ready",
+      "states": {
+        "ready": {
+          "transitions": [
+            {
+              "slash_a": "q.is_delayed_attacking && v.combo == 0"
+            },
+            {
+              "slash_b": "q.is_delayed_attacking && v.combo == 1"
+            },
+            {
+              "smash": "q.is_delayed_attacking && v.combo == 2"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "slash_a": {
+          "animations": [
+            "slash_a"
+          ],
+          "on_exit": [
+            "v.combo = 1;"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "ready": "q.all_animations_finished"
+            }
+          ]
+        },
+        "slash_b": {
+          "animations": [
+            "slash_b"
+          ],
+          "on_exit": [
+            "v.combo = 2;"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "ready": "q.all_animations_finished"
+            }
+          ]
+        },
+        "smash": {
+          "animations": [
+            "smash"
+          ],
+          "on_exit": [
+            "v.combo = 0;"
+          ],
+          "blend_transition": 0.12,
+          "transitions": [
+            {
+              "ready": "q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.jujutsu.mahoraga.mood": {
+      "initial_state": "calm",
+      "states": {
+        "calm": {
+          "on_entry": [
+            "v.anger = 0;"
+          ],
+          "transitions": [
+            {
+              "roar": "q.has_target && q.life_time >= v.quiet"
+            },
+            {
+              "fight": "q.has_target"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "roar": {
+          "animations": [
+            "roar"
+          ],
+          "on_entry": [
+            "v.anger = 1;",
+            "v.quiet = q.life_time + 25;"
+          ],
+          "blend_transition": 0.25,
+          "transitions": [
+            {
+              "fight": "q.all_animations_finished || q.is_delayed_attacking"
+            }
+          ]
+        },
+        "fight": {
+          "on_entry": [
+            "v.anger = 0.35;"
+          ],
+          "transitions": [
+            {
+              "calm": "!q.has_target"
+            }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    },
+    "controller.animation.jujutsu.mahoraga.wheel": {
+      "initial_state": "still",
+      "states": {
+        "still": {
+          "transitions": [
+            {
+              "turning": "math.abs(v.left) > 20"
+            }
+          ]
+        },
+        "turning": {
+          "sound_effects": [
+            {
+              "effect": "wheel"
+            }
+          ],
+          "transitions": [
+            {
+              "still": "math.abs(v.left) < 4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

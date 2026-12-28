@@ -1,0 +1,11 @@
+{
+  "resource_pack_name": "jujutsu",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "jujutsu_mahoraga_egg": {
+      "textures": [
+        "textures/items/jujutsu/mahoraga_egg"
+      ]
+    }
+  }
+}

@@ -1398,3 +1398,62 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   (no `minecraft:pushable`, no `simulate_waves`, rideable seats as an array, no animation without bones), and that no
   file has comments.
 - `./build.sh` writes `dist/TruePiece_v<version>.mcaddon`.
+
+---
+
+# True Jujutsu — `jujutsu-addon/`
+
+A brand-new Jujutsu Kaisen add-on. The user's words: "it will be a whole new addon nothing from jujutsu legacy". Never copy
+models, textures, scripts, tools or ids from `jjk-addon/`, and don't change `jjk-addon/` for it. "True Jujutsu" is a
+working title (the user hasn't named it); the namespace `jujutsu:` stays if the name changes.
+
+- **Never change its UUIDs:** BP header `9d529644-98b4-4d3e-bd2f-3f14c797db74`, data module
+  `3340f41b-b430-4294-9593-7d9d8f524b9e`; RP header `aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f`, resources module
+  `d550a645-d327-4955-a7c7-c50320830e83`.
+- It targets Minecraft 1.26.70, and the TruePiece notes about that version's schemas apply. There is no script module
+  yet: Mahoraga is JSON only.
+- The manifests credit errorlegend. The same general rules apply: no comments, everything visual is generated.
+
+| File (`tools/`) | Makes |
+|---|---|
+| `sculpt.py` | The kit. `Blob` (a rotated ellipsoid: one muscle), `Model` (bones, boxes, `loft`, `ring`, `ball`, culling, texture packing), colour and noise helpers. Pillow only |
+| `gen_mahoraga.py` | Mahoraga's model and texture, then calls the two below. `--anims` skips the model (a second instead of 12) |
+| `mahoraga_anims.py` | His animations, `pre_animation` and animation controllers |
+| `mahoraga_entity.py` | His behaviour, client entity, render controller, sounds |
+| `gen_pack.py` | Pack icons, the egg's icon, the lang file (needs numpy: it renders him with `view.py`) |
+| `view.py`, `preview.py`, `check.py` | Not generators (numpy): the renderer and Molang sampler, the preview sheets, the z-fighting check |
+
+## Sculpting (`sculpt.py`)
+
+- A body part is a list of `Blob`s. `g.loft(bone, blobs, lo, hi, paint, step, cost, most)` slices them into slabs and
+  fits a few boxes to each slab. Smaller `step` and `cost` mean more boxes.
+- **The paint is a function of the 3D point**, `paint(p, face, a, b)`, returning a colour or `None` for transparent.
+  `toon(blobs, palette)` shades by the nearest blob's normal and draws an ink line where two blobs meet, so shading runs
+  across box edges without seams.
+- `Model(tall=…, neck=…)` stretches everything below the neck, so proportions change in one place.
+- Two lofts on one bone that overlap need a `phase` (0.03 to 0.06), or their faces share a plane.
+- Keep a boss under about 4,500 faces: phones draw it too.
+
+## Mahoraga
+
+- The look follows the user's reference: white cel-shaded muscle, an eyeless ridged head with two pairs of feathered bone
+  wings, bared teeth, a tail from the back of the skull, the gold wheel lying flat above him, the ring chain mark on his
+  chest, a sash with a dark buckle, dark green balloon trousers, black rings on wrists and ankles, and the blade growing
+  from his bandaged right forearm.
+- Bones use the player's names, with elbows, knees, fingers and a jaw below them. `wheel` → `wheelTilt` → `wheelSpin`
+  hangs from the body.
+- **Clips are solved, not only keyed:** `solve()` puts the soles flat on the ground, keeps the wheel level above the head
+  and stops the tail from cutting through him, for every frame. Key poses are offsets from the stance.
+- The attack cycle follows vanilla's `minecraft:behavior.delayed_attack`, seen on the client as
+  `q.is_delayed_attacking`. The hit lands 0.5 s in (`attack_duration` × `hit_delay_pct`), and so must a clip's strike.
+- The wheel shows the int property `jujutsu:turn` (0 to 7, a notch each). A damage sensor event turns it; the client
+  takes the shortest way round (`math.min_angle`), so 7 → 0 turns onward. The adaptation itself isn't made yet.
+- Sounds are our own definitions over vanilla's sound files, pitched down.
+
+## Checks
+
+- `tests/run.sh` runs `check.py` (no visible faces share a plane) and `test_data.py` (references, UUIDs, Molang,
+  textures, feet on the ground, blade above it, no comments).
+- `python3 preview.py -o out.png --only looks,close,attacks,roar,walk` renders groups or single shots; `--reel` with a
+  `.gif` name renders him moving. Look at them before shipping.
+- `./build.sh` writes `dist/TrueJujutsu_v<version>.mcaddon`.

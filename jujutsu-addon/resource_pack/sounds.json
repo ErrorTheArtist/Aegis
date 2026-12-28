@@ -1,0 +1,19 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "jujutsu:mahoraga": {
+        "volume": 1.0,
+        "pitch": [
+          0.95,
+          1.05
+        ],
+        "events": {
+          "ambient": "jujutsu.mahoraga.ambient",
+          "hurt": "jujutsu.mahoraga.hurt",
+          "death": "jujutsu.mahoraga.death",
+          "step": "jujutsu.mahoraga.step"
+        }
+      }
+    }
+  }
+}

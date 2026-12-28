@@ -1,0 +1,233 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "jujutsu.mahoraga.ambient": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 24.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/idle_1",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_2",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_3",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_4",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_5",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_6",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_7",
+          "pitch": 0.8,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/mob/warden/idle_8",
+          "pitch": 0.8,
+          "volume": 0.9
+        }
+      ]
+    },
+    "jujutsu.mahoraga.hurt": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 24.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/hurt_1",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/hurt_2",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/hurt_3",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/hurt_4",
+          "pitch": 0.75,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.mahoraga.death": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/death_1",
+          "pitch": 0.75,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/death_2",
+          "pitch": 0.75,
+          "volume": 1.2
+        }
+      ]
+    },
+    "jujutsu.mahoraga.step": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 20.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/irongolem/walk1",
+          "pitch": 0.6,
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/mob/irongolem/walk2",
+          "pitch": 0.6,
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/mob/irongolem/walk3",
+          "pitch": 0.6,
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/mob/irongolem/walk4",
+          "pitch": 0.6,
+          "volume": 0.7
+        }
+      ]
+    },
+    "jujutsu.mahoraga.slash": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 24.0,
+      "sounds": [
+        {
+          "name": "sounds/item/trident/throw1",
+          "pitch": 0.7,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/item/trident/throw2",
+          "pitch": 0.7,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.mahoraga.heave": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 24.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/attack_impact_1",
+          "pitch": 0.6,
+          "volume": 0.6
+        },
+        {
+          "name": "sounds/mob/warden/attack_impact_2",
+          "pitch": 0.6,
+          "volume": 0.6
+        }
+      ]
+    },
+    "jujutsu.mahoraga.smash": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 32.0,
+      "sounds": [
+        {
+          "name": "sounds/item/mace/smash_ground1",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/item/mace/smash_ground2",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/item/mace/smash_ground3",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/item/mace/smash_ground4",
+          "pitch": 0.7,
+          "volume": 1.2
+        }
+      ]
+    },
+    "jujutsu.mahoraga.roar": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/roar_1",
+          "pitch": 0.72,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/mob/warden/roar_2",
+          "pitch": 0.72,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/mob/warden/roar_3",
+          "pitch": 0.72,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/mob/warden/roar_4",
+          "pitch": 0.72,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/mob/warden/roar_5",
+          "pitch": 0.72,
+          "volume": 1.4
+        }
+      ]
+    },
+    "jujutsu.mahoraga.wheel": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 32.0,
+      "sounds": [
+        {
+          "name": "sounds/block/bell/bell_use01",
+          "pitch": 0.55,
+          "volume": 0.9
+        },
+        {
+          "name": "sounds/block/bell/bell_use02",
+          "pitch": 0.55,
+          "volume": 0.9
+        }
+      ]
+    }
+  }
+}

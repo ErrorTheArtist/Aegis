@@ -1,0 +1,86 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:mahoraga",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jujutsu/mahoraga"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.mahoraga"
+      },
+      "animations": {
+        "stance": "animation.jujutsu.mahoraga.stance",
+        "breathe": "animation.jujutsu.mahoraga.breathe",
+        "walk": "animation.jujutsu.mahoraga.walk",
+        "look": "animation.jujutsu.mahoraga.look",
+        "wheel": "animation.jujutsu.mahoraga.wheel",
+        "tail": "animation.jujutsu.mahoraga.tail",
+        "wings": "animation.jujutsu.mahoraga.wings",
+        "sash": "animation.jujutsu.mahoraga.sash",
+        "slash_a": "animation.jujutsu.mahoraga.slash_a",
+        "slash_b": "animation.jujutsu.mahoraga.slash_b",
+        "smash": "animation.jujutsu.mahoraga.smash",
+        "roar": "animation.jujutsu.mahoraga.roar",
+        "attack_state": "controller.animation.jujutsu.mahoraga.attack",
+        "mood_state": "controller.animation.jujutsu.mahoraga.mood",
+        "wheel_state": "controller.animation.jujutsu.mahoraga.wheel"
+      },
+      "scripts": {
+        "initialize": [
+          "v.move = 0;",
+          "v.g = 0;",
+          "v.goal = 0;",
+          "v.wheel = q.property('jujutsu:turn') * 45;",
+          "v.left = 0;",
+          "v.pulse = 0;",
+          "v.flare = 0;",
+          "v.anger = 0;",
+          "v.quiet = 0;",
+          "v.combo = 0;"
+        ],
+        "pre_animation": [
+          "v.move = math.lerp(v.move, math.clamp(q.modified_move_speed * 1.8, 0, 1), math.min(1, q.delta_time * 7));",
+          "v.g = q.modified_distance_moved * 24;",
+          "v.goal = q.property('jujutsu:turn') * 45;",
+          "v.left = math.min_angle(v.goal - v.wheel);",
+          "v.pulse = math.lerp(v.pulse, math.abs(v.left) > 3 ? 1 : 0, math.min(1, q.delta_time * 9));",
+          "v.wheel = v.wheel + v.left * math.min(1, q.delta_time * 5);",
+          "v.flare = math.lerp(v.flare, v.anger, math.min(1, q.delta_time * 6));"
+        ],
+        "animate": [
+          "stance",
+          "breathe",
+          "walk",
+          "look",
+          "wheel",
+          "tail",
+          "wings",
+          "sash",
+          "attack_state",
+          "mood_state",
+          "wheel_state"
+        ],
+        "scale": "0.93"
+      },
+      "sound_effects": {
+        "slash": "jujutsu.mahoraga.slash",
+        "heave": "jujutsu.mahoraga.heave",
+        "smash": "jujutsu.mahoraga.smash",
+        "roar": "jujutsu.mahoraga.roar",
+        "wheel": "jujutsu.mahoraga.wheel"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.solid"
+      ],
+      "spawn_egg": {
+        "texture": "jujutsu_mahoraga_egg",
+        "texture_index": 0
+      },
+      "enable_attachables": false
+    }
+  }
+}

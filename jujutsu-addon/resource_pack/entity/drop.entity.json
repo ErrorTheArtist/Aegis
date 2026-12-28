@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:drop",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "divine_wheel": "textures/entity/jujutsu/divine_wheel",
+        "glow": "textures/entity/jujutsu/fx/drop_glow"
+      },
+      "geometry": {
+        "divine_wheel": "geometry.jujutsu.drop_divine_wheel",
+        "glow": "geometry.jujutsu.drop_glow"
+      },
+      "animations": {
+        "turn": "animation.jujutsu.drop.turn",
+        "live": "animation.jujutsu.drop.live",
+        "glow": "animation.jujutsu.drop.glow"
+      },
+      "scripts": {
+        "animate": [
+          "turn",
+          "live",
+          "glow"
+        ],
+        "scale": "q.property('jujutsu:size') * math.min(1, 0.05 + q.life_time * 5)"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.drop",
+        "controller.render.jujutsu.drop_glow"
+      ]
+    }
+  }
+}

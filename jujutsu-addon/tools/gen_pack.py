@@ -4,55 +4,15 @@ import math
 import random
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 import mahoraga_anims as MA
 import view as V
+from gen_drops import KINDS
 from sculpt import BP, NS, RP, wjson
 
 GOLD = ((255, 240, 160), (232, 196, 84), (176, 134, 40), (104, 74, 22))
 INK = (14, 18, 24)
-
-
-def gold(d):
-    if d > 0.62:
-        return GOLD[0]
-    if d > 0.05:
-        return GOLD[1]
-    return GOLD[2] if d > -0.5 else GOLD[3]
-
-
-def wheel_icon():
-    n = 32
-    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    px = img.load()
-    mid, light = (n - 1) / 2, (-0.6, -0.8)
-    balls = [(mid + 12.6 * math.sin(math.pi * k / 4), mid - 12.6 * math.cos(math.pi * k / 4)) for k in range(8)]
-    for y in range(n):
-        for x in range(n):
-            dx, dy = x - mid, y - mid
-            r = math.hypot(dx, dy)
-            a = math.atan2(dx, -dy)
-            c = None
-            off = abs(math.sin(4 * a)) * r / 4
-            if r < 12.5 and off < 0.55:
-                c = GOLD[1]
-            if abs(r - 7.6) < 1.1:
-                c = gold((dx * light[0] + dy * light[1]) / max(r, 1e-6) * (1 if r > 7.6 else -0.5))
-            for bx, by, br in [(mid, mid, 3.1), *((*b, 2.35) for b in balls)]:
-                q = math.hypot(x - bx, y - by)
-                if q <= br:
-                    c = gold(((x - bx) * light[0] + (y - by) * light[1]) / br + 0.15)
-            if c:
-                px[x, y] = (*c, 255)
-    a = img.getchannel("A")
-    edge = Image.new("L", (n, n), 0)
-    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        edge = ImageChops.lighter(edge, ImageChops.offset(a, *d))
-    out = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    out.paste((40, 26, 8, 255), (0, 0), edge)
-    out.alpha_composite(img)
-    return out
 
 
 def portrait(size):
@@ -102,19 +62,17 @@ def pack_icon(size=256):
 
 
 def main():
-    path = RP / "textures" / "items" / NS / "mahoraga_egg.png"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    wheel_icon().save(path)
     wjson(RP / "textures" / "item_texture.json", {"resource_pack_name": NS, "texture_name": "atlas.items", "texture_data": {
-        f"{NS}_mahoraga_egg": {"textures": [f"textures/items/{NS}/mahoraga_egg"]}, f"{NS}_record": {"textures": [f"textures/items/{NS}/record"]}}})
+        f"{NS}_{n}": {"textures": [f"textures/items/{NS}/{n}"]} for n in ('record', *KINDS)}})
     icon = pack_icon()
     for pack in (BP, RP):
         pack.mkdir(parents=True, exist_ok=True)
         icon.save(pack / "pack_icon.png")
     texts = {
         f"entity.{NS}:mahoraga.name": "Divine General Mahoraga",
-        f"item.spawn_egg.entity.{NS}:mahoraga.name": "Summon Mahoraga",
+        f"entity.{NS}:drop.name": "Treasure",
         f"item.{NS}:record.name": "Jujutsu Record",
+        **{f"item.{k['item']}.name": k["name"] for k in KINDS.values()},
     }
     (RP / "texts").mkdir(parents=True, exist_ok=True)
     wjson(RP / "texts" / "languages.json", ["en_US"])

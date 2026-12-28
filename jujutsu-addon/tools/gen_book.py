@@ -215,7 +215,7 @@ def icon():
 
 
 def item():
-    return {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": BOOK, "menu_category": {"category": "items"}}, "components": {
+    return {"format_version": "1.26.70", "minecraft:item": {"description": {"identifier": BOOK, "menu_category": {"category": "none"}}, "components": {
         "minecraft:icon": {"textures": {"default": f"{NS}_record"}}, "minecraft:display_name": {"value": f"item.{BOOK}.name"}, "minecraft:max_stack_size": 1,
         "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0}, "minecraft:cooldown": {"category": f"{NS}_record", "duration": 0.5},
         "minecraft:can_destroy_in_creative": False}}}

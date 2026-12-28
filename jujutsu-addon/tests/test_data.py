@@ -7,6 +7,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import gen_drops as GD
 import mahoraga_anims as MA
 import mahoraga_skills as MS
 import molang as M
@@ -68,7 +69,7 @@ ok((BP / script["entry"]).exists(), "the script entry exists")
 
 servers = {}
 for p, d in docs.items():
-    if "entities" not in p.parts:
+    if "entities" not in p.parts or "loot_tables" in p.parts:
         continue
     e = d["minecraft:entity"]
     who = e["description"]["identifier"]
@@ -89,10 +90,12 @@ for p, d in docs.items():
     if "jujutsu_fx" in e["components"]["minecraft:type_family"]["family"]:
         ok(not e["description"]["is_spawnable"] and named, f"{who}: an effect has no egg and ends by itself")
         continue
-    ok(f"entity.{who}.name" in lang and f"item.spawn_egg.entity.{who}.name" in lang, f"{who}: named, and so is its egg")
+    ok(f"entity.{who}.name" in lang and not e["description"]["is_spawnable"], f"{who}: it has a name, and no flat egg")
+    table = e["components"].get("minecraft:loot", {}).get("table")
+    ok(not table or (BP / table) in docs, f"{who}: its loot table exists")
 
 QUERIES = {"life_time", "delta_time", "modified_move_speed", "modified_distance_moved", "target_x_rotation", "target_y_rotation", "has_target",
-           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time"}
+           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time", "cooldown_time_remaining", "is_sneaking", "is_swimming", "is_riding", "is_sleeping", "is_gliding"}
 
 
 def molang(text, where, props=()):
@@ -147,8 +150,14 @@ for p, d in docs.items():
         names |= molang(when, f"{who} {rc}", props)
         ok(rc in renders, f"{who}: {rc} exists")
         r = renders[rc]
-        gid = c["geometry"].get(r["geometry"].split(".", 1)[1])
-        ok(gid, f"{rc}: its geometry is named")
+        shapes = r["geometry"]
+        if shapes.startswith("Array."):
+            key, index = shapes[:-1].split("[", 1)
+            names |= molang(index, rc, props)
+            shapes = r["arrays"]["geometries"][key]
+        gids = [c["geometry"].get(x.split(".", 1)[1]) for x in ([shapes] if isinstance(shapes, str) else shapes)]
+        gid = gids[0]
+        ok(all(gids), f"{rc}: its geometry is named")
         ok(all(v.split(".", 1)[1] in c["materials"] for m in r["materials"] for v in m.values()), f"{rc}: its materials are named")
         arrays = r.get("arrays", {}).get("textures", {})
         for t in r["textures"]:
@@ -158,10 +167,11 @@ for p, d in docs.items():
                 shorts = arrays[key]
             else:
                 shorts = [t]
-            for short in shorts:
+            ok(len(gids) in (1, len(shorts)), f"{rc}: a texture for every shape")
+            for i, short in enumerate(shorts):
                 short = short.split(".", 1)[1]
                 ok(short in c["textures"], f"{rc}: {short} is named")
-                pictures.setdefault(gid, set()).add(c["textures"][short])
+                pictures.setdefault(gids[i % len(gids)], set()).add(c["textures"][short])
         for part in r.get("part_visibility", []):
             for b, when in part.items():
                 ok(b == "*" or b in {x["name"] for x in geometry[gid]["bones"]}, f"{rc}: {b} exists")
@@ -196,10 +206,20 @@ for p, d in docs.items():
     given = {m for t in scripts.get("initialize", []) for m in re.findall(r"^v\.(\w+) =", t)}
     ok(names <= given, f"{who}: every variable starts with a value {names - given}")
 items = {d["minecraft:item"]["description"]["identifier"]: d for p, d in docs.items() if "items" in p.parts}
-ok(set(items) == {"jujutsu:record"}, "the Record is the only item")
+code = {p.name: p.read_text() for p in (BP / "scripts").glob("*.js")}
+ok(set(items) - {"jujutsu:record"} == {k["item"] for k in GD.KINDS.values()}, "every item that can be dropped has a 3D drop")
+ok(items["jujutsu:record"]["minecraft:item"]["description"]["menu_category"]["category"] == "none", "no loose copies of the Record in the creative menu")
+ok(re.findall(r'id: "([^"]+)"', code["drop_data.js"]) == [k["item"] for k in GD.KINDS.values()], "the script knows the drops in the same order")
+held = {d["minecraft:attachable"]["description"]["identifier"] for p, d in docs.items() if "attachables" in p.parts}
+ok(held == set(items), "every item is 3D in the hand")
+for p, d in docs.items():
+    for pool in d.get("pools", []) if "loot_tables" in p.parts else []:
+        ok(all(x["name"] in items for x in pool["entries"]), f"{p.name}: he leaves what exists")
 for who, d in items.items():
     parts = d["minecraft:item"]["components"]
     ok(d["format_version"] == "1.26.70" and parts["minecraft:icon"]["textures"]["default"] in atlas, f"{who}: it has an icon")
+    cd = parts.get("minecraft:cooldown")
+    ok(not cd or cd["category"].startswith("jujutsu_") and cd["duration"] <= 1, f"{who}: a slip doesn't lock it for long")
     ok(parts["minecraft:display_name"]["value"] in lang and parts["minecraft:max_stack_size"] == 1, f"{who}: it has a name")
 for p, d in docs.items():
     if "attachables" not in p.parts:
@@ -218,8 +238,16 @@ for p, d in docs.items():
         played.add(full)
         for text in strings(animations.get(full, {}).get("bones", {})):
             ok(not molang(text, full), f"{full}: it needs no variables")
+posed = {n: a for n, a in animations.items() if ".player." in n}
+for full, a in posed.items():
+    ok(full.replace("animation.jujutsu.player.", "") in re.findall(r'"([\w.]+)"', code["wheel.js"]), f"{full}: the script plays it")
+    ok(set(a["bones"]) <= {"root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"}, f"{full}: it moves the player's bones")
+    for text in strings(a):
+        if text != "hold_on_last_frame":
+            ok(not molang(text.replace("-this", "0").replace("v.is_first_person", "0"), full), f"{full}: it needs no variables")
+played |= set(posed)
 ok(set(animations) <= played, f"every animation is used {set(animations) - played}")
-ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} | {"textures/entity/jujutsu/record"} == {t for s in pictures.values() for t in s}, "every texture is drawn")
+ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} | {f"textures/entity/jujutsu/{n}" for n in ("record", *GD.KINDS)} == {t for s in pictures.values() for t in s}, "every texture is drawn")
 
 for p in sorted((RP / "particles").glob("*.json")):
     e = docs[p]["particle_effect"]
@@ -235,8 +263,7 @@ for p in sorted((RP / "particles").glob("*.json")):
 for p in sorted((RP / "fogs").glob("*.json")):
     air = docs[p]["minecraft:fog_settings"]["distance"]["air"]
     ok(docs[p]["minecraft:fog_settings"]["description"]["identifier"] == f"jujutsu:fog_{p.stem}" and air["fog_end"] > 30, f"{p.name}: named after its file, and he stays visible")
-code = {p.name: p.read_text() for p in (BP / "scripts").glob("*.js")}
-heard = {m for t in code.values() for m in re.findall(r"(?:c\.sound\(|sound\(dim, )\"(\w+)\"", t)}
+heard = {m for t in code.values() for m in re.findall(r"(?:c\.sound\(|sound\([\w.]+, )\"(\w+)\"", t)}
 ok(heard and all(f"jujutsu.fx.{n}" in sounds for n in heard), f"the scripts' sounds exist {[n for n in heard if f'jujutsu.fx.{n}' not in sounds]}")
 ok(all(n.split(".")[-1] in heard for n in sounds if ".fx." in n), f"every effect sound is heard {[n for n in sounds if '.fx.' in n and n.split('.')[-1] not in heard]}")
 guide = (ROOT / "README.md").read_text()

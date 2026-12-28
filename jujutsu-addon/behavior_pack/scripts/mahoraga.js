@@ -28,6 +28,10 @@ const TURNS = 8;
 const states = new Map();
 export const stateOf = (e) => states.get(e.id);
 export const kinds = Object.keys(KINDS);
+export const still = (e, ticks) => {
+  const s = know(e);
+  if (s) s.free = system.currentTick + ticks;
+};
 export const hooks = { cast: [], struck: [], over: [], learn: [] };
 
 function tell(name, ...about) {

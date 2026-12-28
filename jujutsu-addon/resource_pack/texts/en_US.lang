@@ -1,3 +1,4 @@
 entity.jujutsu:mahoraga.name=Divine General Mahoraga
-item.spawn_egg.entity.jujutsu:mahoraga.name=Summon Mahoraga
+entity.jujutsu:drop.name=Treasure
 item.jujutsu:record.name=Jujutsu Record
+item.jujutsu:divine_wheel.name=Mahoraga's Wheel

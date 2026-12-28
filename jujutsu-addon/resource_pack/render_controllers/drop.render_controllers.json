@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.drop": {
+      "arrays": {
+        "geometries": {
+          "Array.shapes": [
+            "Geometry.divine_wheel"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.divine_wheel"
+          ]
+        }
+      },
+      "geometry": "Array.shapes[q.property('jujutsu:kind')]",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('jujutsu:kind')]"
+      ]
+    },
+    "controller.render.jujutsu.drop_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.glow"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

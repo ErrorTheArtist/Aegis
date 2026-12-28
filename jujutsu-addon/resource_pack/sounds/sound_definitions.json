@@ -658,6 +658,23 @@
           "volume": 0.9
         }
       ]
+    },
+    "jujutsu.fx.take": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/random/pop",
+          "pitch": 1.0,
+          "volume": 0.5
+        },
+        {
+          "name": "sounds/random/orb",
+          "pitch": 0.7,
+          "volume": 0.35
+        }
+      ]
     }
   }
 }

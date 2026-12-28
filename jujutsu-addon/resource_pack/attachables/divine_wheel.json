@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "jujutsu:divine_wheel",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jujutsu/divine_wheel"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.divine_wheel"
+      },
+      "animations": {
+        "third": "animation.jujutsu.divine_wheel.third",
+        "first": "animation.jujutsu.divine_wheel.first",
+        "live": "animation.jujutsu.divine_wheel.live"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.record"
+      ]
+    }
+  }
+}

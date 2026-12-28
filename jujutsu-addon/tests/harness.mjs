@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { __subs, system } from "@minecraft/server";
+import { ItemStack, __subs, system } from "@minecraft/server";
 
 const ROOT = process.env.JJ_ROOT;
 const read = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -21,6 +21,8 @@ export const SOUNDS = new Set(Object.keys(read("resource_pack/sounds/sound_defin
 const FOGS = new Set(fs.readdirSync(path.join(ROOT, "resource_pack/fogs")).map((f) => read("resource_pack/fogs", f)["minecraft:fog_settings"].description.identifier));
 
 const ITEMS = new Set(walk(path.join(ROOT, "behavior_pack")).filter((f) => f.includes(`${path.sep}items${path.sep}`)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].description.identifier));
+const CATEGORIES = new Set(walk(path.join(ROOT, "behavior_pack/items")).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].components["minecraft:cooldown"]?.category));
+export const POSES = read("resource_pack/animations/player.animation.json").animations;
 const VANILLA_SOUNDS = new Set(["item.book.page_turn", "ui.cartography_table.take_result"]);
 
 export const T = [];
@@ -81,6 +83,7 @@ function ray(from, dir, far) {
 class Dim {
   constructor(id) {
     this.id = `minecraft:${id}`;
+    this.heightRange = id === "overworld" ? { min: -64, max: 320 } : { min: 0, max: 256 };
   }
   getBlockFromRay(from, dir, o = {}) {
     if (![from.x, from.y, from.z, dir.x, dir.y, dir.z].every(Number.isFinite)) throw new Error("bad ray");
@@ -116,9 +119,9 @@ class Dim {
 for (const d of ["overworld", "nether", "the_end"]) H.dims[d] = new Dim(d);
 
 const BOX = {
-  "minecraft:iron_golem": [1.4, 2.9], "minecraft:player": [0.6, 1.8], "minecraft:zombie": [0.6, 1.9], "minecraft:wolf": [0.6, 0.8], "minecraft:cow": [0.9, 1.3] };
+  "minecraft:iron_golem": [1.4, 2.9], "minecraft:player": [0.6, 1.8], "minecraft:zombie": [0.6, 1.9], "minecraft:wolf": [0.6, 0.8], "minecraft:cow": [0.9, 1.3], "minecraft:item": [0.25, 0.25] };
 const FAMILY = {
-  "minecraft:iron_golem": ["irongolem", "mob"], "minecraft:player": ["player"], "minecraft:zombie": ["zombie", "undead", "monster", "mob"], "minecraft:wolf": ["wolf", "mob"], "minecraft:cow": ["cow", "mob"] };
+  "minecraft:iron_golem": ["irongolem", "mob"], "minecraft:player": ["player"], "minecraft:zombie": ["zombie", "undead", "monster", "mob"], "minecraft:wolf": ["wolf", "mob"], "minecraft:cow": ["cow", "mob"], "minecraft:item": ["item"] };
 
 export class Entity {
   constructor(id, at, dim) {
@@ -144,6 +147,9 @@ export class Entity {
     this.families = this.def?.components["minecraft:type_family"].family ?? FAMILY[id];
     this.hurtLog = [];
     this.fogs = [];
+    this.nameTag = "";
+    const room = this.def?.components["minecraft:inventory"]?.inventory_size;
+    if (room) this.slots = Array(room).fill(undefined);
     this.fogSettings = {
       push: (f, tag) => {
         if (!FOGS.has(f)) errors.push(`unknown fog ${f}`);
@@ -169,6 +175,20 @@ export class Entity {
     this.commandPermissionLevel = 0;
     this.heard = [];
     this.slots = Array(36).fill(undefined);
+    this.selectedSlotIndex = 0;
+    this.poses = [];
+    this.playAnimation = (name, o = {}) => {
+      const known = POSES[name];
+      if (!known) errors.push(`unknown animation ${name}`);
+      if (o.players?.some((q) => !(q instanceof Entity))) throw new Error("players takes Player objects");
+      if (known?.loop && !o.stopExpression) errors.push(`${name} would never stop`);
+      this.poses.push({ name, tick: system.currentTick, ...o });
+    };
+    this.cooling = {};
+    this.startItemCooldown = (category, ticks) => {
+      if (!CATEGORIES.has(category)) errors.push(`no cooldown ${category}`);
+      this.cooling[category] = system.currentTick + ticks;
+    };
     this.playSound = (sound, o = {}) => {
       if (!SOUNDS.has(sound) && !VANILLA_SOUNDS.has(sound)) errors.push(`unknown sound ${sound}`);
       this.heard.push(sound);
@@ -264,8 +284,16 @@ export class Entity {
     }
     if (n === "minecraft:inventory" && this.slots) {
       const slots = this.slots;
-      return { container: { size: 36, getItem: (i) => slots[i], setItem: (i, v) => void (slots[i] = v) } };
+      const addItem = (v) => {
+        const i = slots.findIndex((s) => !s);
+        if (i < 0) return v;
+        slots[i] = v;
+        return undefined;
+      };
+      return { container: { size: slots.length, getItem: (i) => slots[i], setItem: (i, v) => void (slots[i] = v), addItem } };
     }
+    if (n === "minecraft:item" && this.typeId === n) return { itemStack: this.stack };
+    if (n === "minecraft:equippable" && this.poses) return { getEquipment: (slot) => (slot === "Mainhand" ? this.slots[this.selectedSlotIndex] : undefined) };
     if (n === "minecraft:tameable") return this.tamed ? { isTamed: true } : undefined;
     return undefined;
   }
@@ -286,6 +314,7 @@ export class Entity {
 }
 
 export function damage(e, n, cause, by) {
+  if (e.def?.components["minecraft:damage_sensor"]?.triggers.some((t) => t.deals_damage === "no" && !t.on_damage && (!t.cause || t.cause === cause))) return false;
   const ev = { hurtEntity: e, damage: n, damageSource: { cause, damagingEntity: by }, cancel: false };
   if (e.hitAt !== undefined && system.currentTick - e.hitAt < 10 && n <= e.lastHit) return false;
   fire("b.entityHurt", ev);
@@ -298,6 +327,8 @@ export function damage(e, n, cause, by) {
   if (e.hp <= 0) {
     fire("a.entityDie", { deadEntity: e, damageSource: ev.damageSource });
     e.isValid = false;
+    const loot = e.def?.components["minecraft:loot"]?.table;
+    if (loot) for (const pool of read("behavior_pack", loot).pools) for (const x of pool.entries) drop(x.name, e.location, e.dimension);
   }
   return true;
 }
@@ -308,6 +339,14 @@ export function spawn(id, at, dim = H.dims.overworld, o = {}) {
   H.entities.push(e);
   if (e.def?.events?.["minecraft:entity_spawned"]) e.triggerEvent("minecraft:entity_spawned");
   if (!o.quiet) fire("a.entitySpawn", { entity: e, cause: "Spawned" });
+  return e;
+}
+
+export function drop(typeId, at, dim = H.dims.overworld, more = {}) {
+  const e = spawn("minecraft:item", at, dim, { quiet: true });
+  e.stack = Object.assign(new ItemStack(typeId, 1), more);
+  e.vel = { x: 0.05, y: 0.2, z: 0 };
+  fire("a.entitySpawn", { entity: e, cause: "Spawned" });
   return e;
 }
 
@@ -332,6 +371,12 @@ function physics(e) {
   e.vel = { x: v.x * slide, y: down && v.y <= 0 ? 0 : (v.y - 0.08) * 0.98, z: v.z * slide };
 }
 
+const posing = (e) => {
+  const x = e.poses?.filter((q) => !q.name.endsWith(".fp")).at(-1);
+  const posed = system.currentTick - (x?.tick ?? 0);
+  return x && (x.stopExpression ? e.slots[e.selectedSlotIndex]?.typeId === "jujutsu:divine_wheel" : posed < POSES[x.name].animation_length * 20) ? { pose: x.name, posed } : {};
+};
+
 export function step(n = 1, each = undefined) {
   for (let i = 0; i < n; i++) {
     system.currentTick++;
@@ -347,7 +392,7 @@ export function step(n = 1, each = undefined) {
     if (H.trace) {
       H.trace.ticks.push({
         particles: H.trace.now.particles,
-        ents: H.entities.map((e) => ({ id: e.id, type: e.typeId, at: [e.location.x, e.location.y, e.location.z], yaw: e.rot.y, props: { ...e.props }, age: system.currentTick - e.born, hp: e.hp })),
+        ents: H.entities.map((e) => ({ id: e.id, type: e.typeId, at: [e.location.x, e.location.y, e.location.z], yaw: e.rot.y, props: { ...e.props }, age: system.currentTick - e.born, hp: e.hp, ...posing(e) })),
         fog: H.entities.find((e) => e.typeId === "minecraft:player")?.fogs.at(-1)?.[0],
       });
     }

@@ -5,22 +5,39 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_3_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_4_0.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## Divine General Mahoraga
 
 He stands 4.2 blocks tall, with the golden wheel turning above him.
 
-- **Meeting him:** the *Summon Mahoraga* egg in the creative inventory, or `/summon jujutsu:mahoraga`. He doesn't appear
-  in the world by himself yet.
+- **Meeting him:** call him with his wheel (below), or use `/summon jujutsu:mahoraga`. He doesn't appear in the world by
+  himself yet.
 - **Health:** 800, with a boss bar.
 - **Fighting:** he hunts players within 32 blocks and roars when he finds one. He attacks in a cycle of three: a blade
   slash from above, a wide backhand slash and a left-handed ground smash. Each winds up for half a second before
   it lands.
 - **Damage:** 16 on Normal, before armour.
 - **He can't be knocked back,** falls don't hurt him, and he climbs one-block steps without jumping.
-- **Reward:** 500 experience for the player who lands the last hit.
+- **Reward:** 500 experience for the player who lands the last hit, and he leaves his wheel behind.
+
+### Mahoraga's Wheel
+
+A golden wheel that floats and turns above your raised palm. It replaces the old summoning egg: eggs from version 0.3.0 and
+earlier are gone from the add-on.
+
+- **Getting one:** the creative inventory, `/give @s jujutsu:divine_wheel`, or beating Mahoraga.
+- **Using it:** hold it and use it on open ground. It flies up from your hand, grows, turns seven notches over a seal on the
+  ground, and he lands 9 blocks in front of you, facing you. He waits a moment before his first skill.
+- **It is spent** when it leaves your hand, except in creative. If there is no room or no ground in front of you, nothing is
+  spent and you're told why.
+
+### Everything is 3D
+
+Every item of this add-on is a 3D model in the hand, and on the ground too: a dropped wheel hovers and turns over a glowing
+seal. Walk into it to take it. It floats on water and lava, keeps the name you gave it and stays for ten minutes. The Jujutsu
+Record never lies on the ground, because it can't be dropped.
 
 ### His skills
 
@@ -58,8 +75,9 @@ A book every player carries, with everything about you and Mahoraga in it. It op
 book with washi pages, brushwork, a turning golden wheel, moving prints of his skills, ribbons and red seal stamps.
 
 - **Opening it:** hold the Record and use it, or type `/jujutsu:record`. The command needs no cheats.
-- **Keeping it:** it takes the last free hotbar slot, can't be dropped and stays with you when you die. If you'd rather not
-  carry it, switch it off in its Settings.
+- **Keeping it:** it takes the last free hotbar slot, stays with you when you die and **can't be dropped**, not even a copy
+  from `/give`. If one ends up on the ground anyway, it goes straight back to its slot. It isn't in the creative inventory,
+  since everyone already has one. If you'd rather not carry it, switch it off in its Settings.
 
 | Chapter | What it holds |
 |---|---|
@@ -116,10 +134,14 @@ python3 gen_effects.py
 python3 gen_particles.py
 python3 gen_record.py
 python3 gen_book.py
+python3 gen_wheel.py
+python3 gen_drops.py
 python3 gen_pack.py
 python3 preview.py -o mahoraga.png
 python3 stage.py -o skills.png
 python3 gen_book.py --preview book.png
+python3 gen_wheel.py --preview wheel.png
+python3 gen_drops.py --preview drops.png
 cd ..
 tests/run.sh
 ./build.sh

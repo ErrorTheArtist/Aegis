@@ -3,7 +3,7 @@
   "minecraft:entity": {
     "description": {
       "identifier": "jujutsu:mahoraga",
-      "is_spawnable": true,
+      "is_spawnable": false,
       "is_summonable": true,
       "properties": {
         "jujutsu:turn": {
@@ -183,6 +183,9 @@
         "event_name": "ambient"
       },
       "minecraft:nameable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/mahoraga.json"
+      },
       "minecraft:conditional_bandwidth_optimization": {},
       "minecraft:pushable_by_block": {}
     },

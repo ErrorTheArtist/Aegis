@@ -1430,7 +1430,9 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
 | `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
-| `gen_pack.py` | Pack icons, the egg's icon, `item_texture.json`, the lang file (needs numpy: it renders him with `view.py`). A new item's icon and name go here |
+| `gen_wheel.py` | Mahoraga's Wheel (`jujutsu:divine_wheel`): the 3D model, its hold, icon, item, the player's poses (`animation.jujutsu.player.*`) and `scripts/wheel_data.js`. `--preview out.png` |
+| `gen_drops.py` | The 3D drops: `jujutsu:drop` (both packs), a ground model per kind made from its held model, the glowing seal and `scripts/drop_data.js`. Run it after the items' own generators. `--preview out.png` |
+| `gen_pack.py` | Pack icons, `item_texture.json`, the lang file (needs numpy: it renders him with `view.py`). Items in `gen_drops.KINDS` get their icon and name by themselves |
 | `view.py`, `preview.py`, `check.py` | Not generators (numpy): the renderer and Molang sampler, the preview sheets, the z-fighting check |
 
 ## Sculpting (`sculpt.py`)
@@ -1498,6 +1500,25 @@ which `test_data.py` checks.
   real spawns, the particles, his clip, the fog. `--view pov` is what a player in the fight sees, `--ticks 12,20` picks
   moments and a `.gif` name with `--gif` animates it.
 
+## Everything is 3D: items, drops and the wheel
+
+The user's words: "Everything will be 3d even the drops". So no spawn eggs (they are always flat) and no flat items on the
+ground.
+
+- **Drops:** the game draws a dropped item flat, so `drops.js` swaps every `minecraft:item` holding one of ours for a
+  `jujutsu:drop` with the real `ItemStack` inside (its one-slot inventory, with the id and amount as a fallback).
+  `lay(dim, at, stack)` puts one down. Players take it by walking into it; it lasts ten minutes of loaded time.
+  - `KINDS` in `gen_drops.py` lists them. The int property `jujutsu:kind` is the place in that list and is saved in worlds, so
+    **add new kinds at the end**. An entry needs the held model's name, where its middle is, and its size and tilt on the ground.
+- **Mahoraga's Wheel** replaces the summoning egg. `wheel.js` holds the arm up while it's held (`wheel_hold`, sent again to
+  players who come near) and runs the calling: `call(p, paid)` returns why it can't, or nothing. The Record's operator page
+  uses it too. `LEAVES` and `STRIKES` (`gen_wheel.py`) tie the script to the pose. `still(boss, ticks)` in `mahoraga.js` gives
+  the caller a moment. His loot table leaves one wheel.
+- **The Record can't be dropped** (the user's rule). `book.js` locks every copy it finds, takes a book off the ground at
+  once and puts it back in its slot, and the item isn't in the creative menu. So it has no ground model.
+- See the calling and a drop with `python3 stage.py -o out.png --only calling` (`--view pov` is what the caller sees) and
+  `--only treasure`.
+
 ## The Jujutsu Record (呪術録)
 
 The user's words: "Make a menu and name it Jujutsu Record … it should be far more improvised, asthetic from the previous one".
@@ -1533,10 +1554,10 @@ that look.
 
 ## Checks
 
-- `tests/run.sh` runs five at a time: `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
+- `tests/run.sh` runs all of these at once (a few seconds; a stuck one is stopped after 4 minutes): `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
   Molang, textures, feet on the ground, the arcs following the blade, the README table, no comments),
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
-  adaptation, death and unloading, water, the command), `test_record.mjs` (the book, every page and every button for guests
+  adaptation, death and unloading, water, the command), `test_drops.mjs` (the drops, the wheel's poses and the calling), `test_record.mjs` (the book, every page and every button for guests
   and operators, the seals and numbers from real fights, the rules, the choices) and `test_screen.py` (the JSON UI's references
   and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.

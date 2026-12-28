@@ -247,7 +247,8 @@ for (const [mode, k] of [["Peaceful", 0], ["Easy", 0.6], ["Hard", 1.4]]) {
   step(60);
   ok(s.adapt.projectiles.lv === 1 && s.adapt.blows.lv === RESIST.length - 2, "changing weapons wears the old adaptation down");
   ok(JSON.parse(b.dyn.adapt).projectiles.lv === 1, "it is saved with him");
-  ok(hit(20, "fall") === 20 && !s.adapt.undefined, "the world's own harm is not learnt");
+  ok(hit(20, "void") === 20 && !s.adapt.undefined, "the world's own harm is not learnt");
+  ok(!hit(20, "fall"), "and a fall never hurts him");
 }
 
 {

@@ -13,7 +13,7 @@ const proxy = (pre, names) =>
 export const __subs = subs;
 
 export const world = {
-  afterEvents: proxy("a.", ["entitySpawn", "entityLoad", "entityDie", "entityHurt", "entityHitEntity", "playerSpawn", "playerLeave", "playerDimensionChange", "worldLoad", "entityRemove", "itemUse"]),
+  afterEvents: proxy("a.", ["entitySpawn", "entityLoad", "entityDie", "entityHurt", "entityHitEntity", "playerSpawn", "playerLeave", "playerDimensionChange", "worldLoad", "entityRemove", "itemUse", "playerHotbarSelectedSlotChange"]),
   beforeEvents: proxy("b.", ["entityHurt", "entityRemove", "playerLeave"]),
   _dyn: {},
   getDynamicProperty(k) {
@@ -50,6 +50,7 @@ export const system = {
 export const GameMode = { Adventure: "Adventure", Creative: "Creative", Spectator: "Spectator", Survival: "Survival" };
 export const CommandPermissionLevel = { Any: 0, GameDirectors: 1, Admin: 2, Host: 3, Owner: 4 };
 export const CustomCommandStatus = { Success: 0, Failure: 1 };
+export const EquipmentSlot = { Mainhand: "Mainhand", Offhand: "Offhand", Head: "Head", Chest: "Chest", Legs: "Legs", Feet: "Feet" };
 export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
 export class ItemStack {
   constructor(typeId, amount = 1) {

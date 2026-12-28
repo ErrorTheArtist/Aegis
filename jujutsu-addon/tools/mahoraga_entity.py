@@ -4,6 +4,7 @@ import mahoraga_skills as MS
 from sculpt import BP, FORMAT, NS, RP, wjson
 
 ID = f"{NS}:mahoraga"
+LOOT = "loot_tables/entities/mahoraga.json"
 LIMBS = ("stance", "breathe", "walk", "look", "wheel", "tail", "wings", "sash")
 CLIPS = (*MA.SWINGS, "roar", *MS.CASTS)
 WIDTH, HEIGHT = 1.4, 3.9
@@ -42,6 +43,7 @@ def behaviour():
         "experience_reward": {"on_death": "q.last_hit_by_player ? 500 : 0"},
         "ambient_sound_interval": {"value": 8.0, "range": 12.0, "event_name": "ambient"},
         "nameable": {},
+        "loot": {"table": LOOT},
         "conditional_bandwidth_optimization": {},
         "pushable_by_block": {},
     }
@@ -58,7 +60,7 @@ def behaviour():
     full = lambda d: {f"minecraft:{k}": v for k, v in d.items()}
     swap = lambda on, off: {"remove": {"component_groups": [off]}, "add": {"component_groups": [on]}}
     return {"format_version": FORMAT, "minecraft:entity": {
-        "description": {"identifier": ID, "is_spawnable": True, "is_summonable": True, "properties": {
+        "description": {"identifier": ID, "is_spawnable": False, "is_summonable": True, "properties": {
             turn: {"type": "int", "range": [0, TURNS - 1], "default": 0, "client_sync": True},
             cast: {"type": "int", "range": [0, len(MS.CASTS)], "default": 0, "client_sync": True},
             f"{NS}:soil": {"type": "int", "range": [0, len(SOILS) - 1], "default": 1, "client_sync": True}}},
@@ -107,7 +109,6 @@ def client():
         "scripts": {"initialize": MA.INIT, "pre_animation": MA.PRE, "animate": [*limbs, *(f"{n}_state" for n in moods)], "scale": str(MA.SCALE)},
         "sound_effects": {n: f"{NS}.mahoraga.{n}" for n in SOUNDS if n in ("slash", "heave", "smash", "roar", "wheel")},
         "render_controllers": shown,
-        "spawn_egg": {"texture": f"{NS}_mahoraga_egg", "texture_index": 0},
         "enable_attachables": False}}}
 
 
@@ -149,6 +150,7 @@ ALIKE = {
     "beam": (files("sounds/item/trident/thunder{}", 2, 1.15, 1.0), 72),
     "judge": ([{"name": "sounds/mob/wither/spawn", "pitch": 1.1, "volume": 1.0}], 128),
     "adapt": ([{"name": "sounds/random/use_totem", "pitch": 0.7, "volume": 0.9}], 64),
+    "take": ([{"name": "sounds/random/pop", "pitch": 1.0, "volume": 0.5}, {"name": "sounds/random/orb", "pitch": 0.7, "volume": 0.35}], 16),
 }
 
 
@@ -162,6 +164,7 @@ def sounds():
 
 def write():
     wjson(BP / "entities" / "mahoraga.json", behaviour())
+    wjson(BP / LOOT, {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": f"{NS}:divine_wheel", "weight": 1}]}]})
     wjson(RP / "entity" / "mahoraga.entity.json", client())
     wjson(RP / "render_controllers" / "mahoraga.render_controllers.json", {"format_version": "1.10.0", "render_controllers": layers()[0]})
     sounds()

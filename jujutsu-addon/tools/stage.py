@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import gen_wheel as GW
 import molang as M
 import view as V
 from sculpt import NS, ROOT, RP
@@ -115,8 +116,12 @@ def quads(ent, actor):
         if not actor.value(when):
             continue
         r = d["render"][name]
-        geo = d["geo"][doc["geometry"][r["geometry"].split(".", 1)[1]]]
-        tex = r["textures"][0]
+        shape, tex = r["geometry"], r["textures"][0]
+        if shape.startswith("Array."):
+            array, index = shape.split("[", 1)
+            names = r["arrays"]["geometries"][array]
+            shape = names[int(actor.value(index[:-1])) % len(names)]
+        geo = d["geo"][doc["geometry"][shape.split(".", 1)[1]]]
         if tex.startswith("Array."):
             array, index = tex.split("[", 1)
             names = r["arrays"]["textures"][array]
@@ -268,6 +273,10 @@ PEOPLE = {"leg": (58, 66, 120), "body": (60, 150, 156), "head": (196, 148, 118)}
 def people(ent):
     turn, at = matrix(ent)
     out = []
+    if ent.get("pose"):
+        t = ent["posed"] * DT
+        body = GW.held(t, "call", wheel=t < GW.LEAVES * DT) if ent["pose"].endswith("wheel_call") else GW.held(t)
+        return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in body]
     for name, o, s in (("leg", (-4, 0, -2), (8, 12, 4)), ("body", (-8, 12, -2), (16, 12, 4)), ("head", (-4, 24, -4), (8, 8, 8))):
         img = np.full((1, 1, 4), 255, np.uint8)
         img[0, 0, :3] = PEOPLE[name]
@@ -288,8 +297,9 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
                 if ent["id"] not in actors:
                     actors[ent["id"]] = Actor(d["client"][ent["type"]])
                 actors[ent["id"]].tick(ent)
-    boss = next(e for e in ticks[tick]["ents"] if e["type"] == f"{NS}:mahoraga")
-    first = next(e for e in ticks[0]["ents"] if e["type"] == f"{NS}:mahoraga")
+    lead = lambda ents: next((e for e in ents if e["type"] == f"{NS}:mahoraga"), ents[0])
+    first = lead(ticks[0]["ents"])
+    boss = lead(ticks[tick]["ents"])
     pos, look, fov = cam_spec[:3]
     home = boss if len(cam_spec) > 3 and cam_spec[3] == "follow" else first
     a = math.radians(first["yaw"])
@@ -300,8 +310,11 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
     for ent in ticks[tick]["ents"]:
         if ent["type"] in d["client"]:
             body += quads(ent, actors[ent["id"]])
-        else:
+        elif math.dist(cam.pos, np.array(ent["at"]) * (1, 1, -1) + (0, 1.62, 0)) > 0.3:
             body += people(ent)
+        elif ent.get("pose", "").endswith("wheel_call"):
+            turn, at = matrix(ent)
+            body += [((q @ turn.T) + at, turn @ n, uv, img) for q, n, uv, img in GW.held(ent["posed"] * DT, "call", first=True, wheel=ent["posed"] < GW.LEAVES)]
     seen = []
     for k in range(max(0, tick - 110), tick + 1):
         for j, p in enumerate(ticks[k]["particles"]):
@@ -346,6 +359,8 @@ VIEWS = {
     "descent": {"cam": ((9.0, 23.0, 6.0), (8.0, 0, 5.4), 62), "ticks": (6, 8, 10, 16, 23, 28, 31, 34, 36, 38, 42, 52), "pov": ((20.0, 8.5, 2.6), (13.0, 0, 3.6), 74)},
     "uproot": {"cam": ((8.5, 17.0, 5.5), (7.5, 0, 3.2), 66), "ticks": (8, 11, 18, 21, 25, 30, 32, 35, 40, 45, 47, 52), "pov": ((24.0, 6.0, 2.4), (10.0, 0, 3.4), 74)},
     "judgement": {"cam": ((-6.0, 22.0, 6.0), (6.0, 0, 9.0), 78), "ticks": (8, 12, 20, 30, 33, 52, 80, 101, 114, 118, 121, 128), "pov": ((15.0, 7.0, 1.7), (3.0, 0, 8.5), 84)},
+    "calling": {"cam": ((-3.5, 8.5, 3.2), (5.6, 0, 3.4), 62), "ticks": (1, 4, 6, 10, 16, 24, 32, 44, 52, 54, 58, 70), "pov": ((0, 0, 1.62), (9.0, 0, 3.6), 84)},
+    "treasure": {"cam": ((0.6, -1.4, 1.7), (4.0, 0, 0.5), 56), "ticks": (4, 10, 20, 30, 44, 52, 54, 56), "pov": ((0, 0, 1.62), (4.0, 0, 0.4), 70)},
     "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},
 }
 

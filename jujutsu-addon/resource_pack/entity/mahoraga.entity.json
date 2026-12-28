@@ -153,10 +153,6 @@
           "controller.render.jujutsu.mahoraga_sweep": "(v.cast == 1 && v.t > 1.19 && v.t < 1.62) || (v.cast == 2 && v.t > 0.82 && v.t < 1.26) || (v.cast == 3 && v.t > 0.52 && v.t < 1.62) || (v.cast == 4 && v.t > 1.57 && v.t < 2.1)"
         }
       ],
-      "spawn_egg": {
-        "texture": "jujutsu_mahoraga_egg",
-        "texture_index": 0
-      },
       "enable_attachables": false
     }
   }

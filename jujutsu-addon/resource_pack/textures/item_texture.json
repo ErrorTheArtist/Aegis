@@ -2,14 +2,14 @@
   "resource_pack_name": "jujutsu",
   "texture_name": "atlas.items",
   "texture_data": {
-    "jujutsu_mahoraga_egg": {
-      "textures": [
-        "textures/items/jujutsu/mahoraga_egg"
-      ]
-    },
     "jujutsu_record": {
       "textures": [
         "textures/items/jujutsu/record"
+      ]
+    },
+    "jujutsu_divine_wheel": {
+      "textures": [
+        "textures/items/jujutsu/divine_wheel"
       ]
     }
   }

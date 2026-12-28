@@ -1,12 +1,13 @@
 import { world, system, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
 import { CHAPTERS, SEAL_NAMES, SKILL_ICON } from "./record_data.js";
 import { Leaf, follow, pic } from "./leaf.js";
-import { ID, NEEDED, RESIST, cast, closest, everyone, kinds, stateOf } from "./mahoraga.js";
+import { NEEDED, RESIST, cast, closest, everyone, kinds, stateOf } from "./mahoraga.js";
 import { SKILLS } from "./mahoraga_skills.js";
 import { SEALS, SIX, deeds, earned } from "./deeds.js";
 import { PREFS, RULES, operator, pref, rule, ruleName, turnPref, turnRule } from "./rules.js";
-import { alive, dist, facing, ground } from "./core.js";
+import { alive, dist } from "./core.js";
 import { BOOK, tidy } from "./book.js";
+import { call } from "./wheel.js";
 
 const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
 const NOTES = {
@@ -214,7 +215,7 @@ PAGES.person = (p, id) => {
 
 const TOPICS = {
   meet: ["Meeting him", "Where Mahoraga comes from",
-    "He doesn't walk the world by himself yet. Use the Summon Mahoraga egg from the creative inventory, or the command\n\u00a74/summon jujutsu:mahoraga\u00a7r\n\nHe sees you from 32 blocks away and roars when he does."],
+    "He comes when his wheel calls him. Hold Mahoraga's Wheel and use it on open ground.\n\nWhen he falls he leaves a wheel behind, so you can call him again. The first one is in the creative inventory.\n\nHe sees you from 32 blocks away."],
   fight: ["The fight", "His blows, and when they land",
     "Up close he attacks in a cycle of three: a slash from above, a wide backhand and a ground smash. Each winds up for half a second. Step back in that moment.\n\nHe can't be knocked back, and falls don't hurt him."],
   skills: ["His skills", "Read the ground, not the blade",
@@ -224,7 +225,7 @@ const TOPICS = {
   seals: ["Seals", "Twelve deeds, twelve stamps",
     "Each seal is a deed against Mahoraga. Pale seals are still to be earned. Choose one to read what it asks.\n\nYour seals and numbers stay with you in this world."],
   book: ["This Record", "Opening it, and keeping it",
-    "Hold the Record and use it to open it. It stays with you when you die.\n\nYou can also open it with\n\u00a74/jujutsu:record\u00a7r\n\nIn Settings you can choose not to carry it."],
+    "Hold the Record and use it to open it. It can't be dropped, and it stays with you when you die.\n\nYou can also open it with\n\u00a74/jujutsu:record\u00a7r\n\nIn Settings you can choose not to carry it."],
 };
 
 const basics = (page) => page.fact("Health", "800").fact("He sees you from", "32 blocks").fact("A blow lands after", "half a second");
@@ -265,17 +266,8 @@ PAGES.settings = (p, how) => {
 };
 
 function summon(p) {
-  const f = facing(p.getRotation().y);
-  for (const d of [9, 7, 5]) {
-    const at = { x: p.location.x + f.x * d, y: p.location.y, z: p.location.z + f.z * d };
-    const g = ground(p.dimension, at, 4, 12);
-    if (!g) continue;
-    try {
-      p.dimension.spawnEntity(ID, { x: g.x, y: g.y + 0.05, z: g.z }, { initialRotation: p.getRotation().y + 180 });
-      return undefined;
-    } catch {}
-  }
-  return PAGES.operator(p, STILL, "There is no ground in front of you to stand him on.");
+  const why = call(p);
+  return why ? PAGES.operator(p, STILL, why) : undefined;
 }
 
 function dismiss(p) {

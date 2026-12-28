@@ -1,0 +1,96 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jujutsu.drop.turn": {
+      "loop": true,
+      "bones": {
+        "turn": {
+          "rotation": [
+            0,
+            "q.life_time * 42",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(q.life_time * 110) * 0.9",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.drop.live": {
+      "loop": true,
+      "bones": {
+        "spin": {
+          "rotation": [
+            0,
+            "-45 * (math.floor(q.life_time / 1.5) + math.min(1, math.mod(q.life_time, 1.5) * 3.2) + math.sin(math.min(1, math.mod(q.life_time, 1.5) * 1.6) * 360) * 0.06)",
+            0
+          ]
+        },
+        "shide0": {
+          "rotation": [
+            "math.sin(q.life_time * 95 + 0) * 9",
+            0,
+            "math.sin(q.life_time * 70 + 0) * 4"
+          ]
+        },
+        "shide1": {
+          "rotation": [
+            "math.sin(q.life_time * 95 + 70) * 9",
+            0,
+            "math.sin(q.life_time * 70 + 40) * 4"
+          ]
+        },
+        "shide2": {
+          "rotation": [
+            "math.sin(q.life_time * 95 + 140) * 9",
+            0,
+            "math.sin(q.life_time * 70 + 80) * 4"
+          ]
+        },
+        "shide3": {
+          "rotation": [
+            "math.sin(q.life_time * 95 + 210) * 9",
+            0,
+            "math.sin(q.life_time * 70 + 120) * 4"
+          ]
+        },
+        "cord": {
+          "rotation": [
+            "math.sin(q.life_time * 80) * 5",
+            0,
+            "math.sin(q.life_time * 63 + 40) * 5"
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.drop.glow": {
+      "loop": true,
+      "bones": {
+        "seal": {
+          "rotation": [
+            0,
+            "q.life_time * -36",
+            0
+          ],
+          "scale": [
+            "1 + math.sin(q.life_time * 130) * 0.04"
+          ]
+        },
+        "beam": {
+          "rotation": [
+            0,
+            "q.life_time * 20",
+            0
+          ],
+          "scale": [
+            1,
+            "0.92 + math.sin(q.life_time * 90) * 0.08",
+            1
+          ]
+        }
+      }
+    }
+  }
+}

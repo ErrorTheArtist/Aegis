@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { ItemStack } from "@minecraft/server";
 import { H, boot, errors, player, record, reset, spawn, step } from "./harness.mjs";
 
 const SETS = {
@@ -21,6 +22,9 @@ const seeded = (n) => () => {
 await boot();
 const { cast } = await import("./mahoraga.mjs");
 const { LONG } = await import("./mahoraga_data.mjs");
+const { call } = await import("./wheel.mjs");
+const { lay } = await import("./drops.mjs");
+const { KINDS } = await import("./drop_data.mjs");
 const out = {};
 for (const [name, set] of Object.entries(SETS)) {
   reset();
@@ -35,6 +39,29 @@ for (const [name, set] of Object.entries(SETS)) {
   if (!c) throw new Error(`${name} won't cast`);
   step(LONG[name] + set.wait);
   out[name] = { floor: 64, block: H.block, ticks: [...H.trace.ticks], hits: foes.map((f) => f.hurtLog) };
+}
+const SCENES = {
+  calling(p) {
+    p.slots[0] = new ItemStack("jujutsu:divine_wheel", 1);
+    p.mode = "Survival";
+    if (call(p, true)) throw new Error("he can't be called");
+    step(110);
+  },
+  treasure(p) {
+    KINDS.forEach((k, i) => lay(H.dims.overworld, { x: i * 2.2, y: 65.2, z: 4 }, new ItemStack(k.id, 1), { x: 0, y: 0.25, z: 0 }));
+    step(50);
+    p.location = { x: 0, y: 64, z: 2.6 };
+    step(12);
+  },
+};
+for (const [name, run] of Object.entries(SCENES)) {
+  reset();
+  Math.random = seeded(7);
+  const p = player({ x: 0, y: 64, z: 0 });
+  p.setRotation({ x: 0, y: 0 });
+  record();
+  run(p);
+  out[name] = { floor: 64, block: H.block, ticks: [...H.trace.ticks], hits: [] };
 }
 if (errors.length) console.log(errors.slice(0, 20).join("\n"));
 fs.writeFileSync(process.env.JJ_TRACE, JSON.stringify(out));

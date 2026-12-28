@@ -5,9 +5,12 @@ import { NEEDED, RESIST, cast, closest, everyone, kinds, stateOf } from "./mahor
 import { SKILLS } from "./mahoraga_skills.js";
 import { SEALS, SIX, deeds, earned } from "./deeds.js";
 import { PREFS, RULES, operator, pref, rule, ruleName, turnPref, turnRule } from "./rules.js";
-import { alive, dist } from "./core.js";
+import { alive, dist, later } from "./core.js";
 import { BOOK, tidy } from "./book.js";
 import { call } from "./wheel.js";
+import { ICON, NAMES as PATHS, TRAITS } from "./path_data.js";
+import { GIFTS, daySworn, pathOf } from "./traits.js";
+import { again, choose } from "./paths.js";
 
 const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
 const NOTES = {
@@ -59,7 +62,7 @@ const SKILL_PAGES = {
   extermination: {
     note: "A blade of holy light",
     facts: [["Damage", "26"], ["Reach", "Up to 14 blocks"], ["Recharge", "12 s"]],
-    text: "The blade on his arm ignites, grows over eleven blocks long and comes down, splitting the ground in a line. The undead take twice the damage.",
+    text: "The blade on his arm ignites, grows over eleven blocks long and comes down, splitting the ground in a line. The undead and Cursed Spirits take twice the damage.",
     dodge: "Step to the side of the line.",
   },
   severance: {
@@ -156,9 +159,29 @@ function numbers(page, d) {
 PAGES.record = (p) => {
   const d = deeds(p);
   const page = leaf(p, "record", "record", p.name, "portrait");
+  if (rule("path")) {
+    const side = pathOf(p);
+    if (side) page.card("Your path", PATHS[side], pic(ICON[side]), go(p, "path"));
+    else page.card("Choose your path", "Jujutsu Sorcerer or Cursed Spirit", pic(ICON.sorcerer), () => void later(5, () => choose(p)));
+  }
   numbers(page, d);
   page.fact("Name", p.name).fact("Seals", `${earned(p).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => d.seen[n]).length} of 6`);
   return turn(p, page, go(p, "contents"));
+};
+
+PAGES.path = (p) => {
+  const side = pathOf(p);
+  if (!side) return PAGES.record(p);
+  const text = TRAITS[side].map((k) => `\u00a74\u00a7l${GIFTS[k][0]}\u00a7r\n${GIFTS[k][1]}.`).join("\n\n");
+  const page = leaf(p, "record", "path", PATHS[side], `still.${side}`, text);
+  page.fact("You are a", PATHS[side]).fact("Since", `Day ${num(daySworn(p) ?? 1)}`);
+  if (operator(p)) {
+    page.act("Choose again", () => {
+      again(p);
+      return undefined;
+    });
+  }
+  return turn(p, page, go(p, "record"));
 };
 
 PAGES.seals = (p) => {
@@ -192,13 +215,20 @@ PAGES.seal = (p, key) => {
   return turn(p, page, go(p, "seals"));
 };
 
-const summary = (q) => `${many(earned(q).length, "seal")}, ${many(deeds(q).wins, "victory", "victories")}`;
+const kin = (q) => ({ sorcerer: "Sorcerer, ", curse: "Curse, " })[pathOf(q)] ?? "";
+const summary = (q) => `${kin(q)}${many(earned(q).length, "seal")}, ${many(deeds(q).wins, "victory", "victories")}`;
+
+const crowd = (all) => {
+  const curses = all.filter((q) => pathOf(q) === "curse").length;
+  const rest = all.length - curses;
+  return [rest && many(rest, "sorcerer"), curses && many(curses, "curse")].filter(Boolean).join(", ");
+};
 
 PAGES.sorcerers = (p) => {
   const all = world.getAllPlayers().sort((a, b) => earned(b).length - earned(a).length || deeds(b).dealt - deeds(a).dealt);
   const page = leaf(p, "sorcerers", "sorcerers", "Sorcerers", "still.sorcerers");
-  for (const q of all) page.card(q.id === p.id ? `${q.name} (you)` : q.name, summary(q), icon("person"), q.id === p.id ? go(p, "record") : go(p, "person", q.id));
-  page.fact("Here now", many(all.length, "sorcerer")).fact("Most seals", all[0]?.name ?? "Nobody");
+  for (const q of all) page.card(q.id === p.id ? `${q.name} (you)` : q.name, summary(q), pathOf(q) ? pic(ICON[pathOf(q)]) : icon("person"), q.id === p.id ? go(p, "record") : go(p, "person", q.id));
+  page.fact("Here now", crowd(all)).fact("Most seals", all[0]?.name ?? "Nobody");
   const strong = [...all].sort((a, b) => deeds(b).dealt - deeds(a).dealt)[0];
   page.fact("Most damage", strong?.name ?? "Nobody");
   return turn(p, page, go(p, "contents"));
@@ -209,7 +239,17 @@ PAGES.person = (p, id) => {
   if (!q) return PAGES.sorcerers(p);
   const page = leaf(p, "sorcerers", "sorcerers", q.name, "still.sorcerers");
   numbers(page, deeds(q));
-  page.fact("Name", q.name).fact("Seals", `${earned(q).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => deeds(q).seen[n]).length} of 6`);
+  page.fact("Name", q.name);
+  if (pathOf(q)) {
+    page.fact("Path", PATHS[pathOf(q)]);
+    if (operator(p)) {
+      page.act("Let them choose again", () => {
+        if (operator(p) && q.isValid) again(q);
+        return PAGES.person(p, id);
+      });
+    }
+  }
+  page.fact("Seals", `${earned(q).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => deeds(q).seen[n]).length} of 6`);
   return turn(p, page, go(p, "sorcerers"));
 };
 
@@ -222,6 +262,8 @@ const TOPICS = {
     "He picks the skill that suits the distance between you, every few seconds, and faster below half health.\n\nMost of them mark the ground first. Leave the mark, or put a wall between you."],
   wheel: ["Beating the wheel", "Why your sword stops working",
     `After ${NEEDED} damage of one kind he adapts to it. Carry a sword, a bow and something that burns or explodes, and change before the wheel turns.`],
+  paths: ["The two paths", "Jujutsu Sorcerer or Cursed Spirit",
+    `Everyone chooses a path when they first arrive.\n\n\u00a74\u00a7lJujutsu Sorcerer\u00a7r\n${TRAITS.sorcerer.map((k) => GIFTS[k][0]).join(", ")}.\n\n\u00a74\u00a7lCursed Spirit\u00a7r\n${TRAITS.curse.map((k) => GIFTS[k][0]).join(", ")}.\n\nThe choice is made once. Yours is under My Record.`],
   seals: ["Seals", "Twelve deeds, twelve stamps",
     "Each seal is a deed against Mahoraga. Pale seals are still to be earned. Choose one to read what it asks.\n\nYour seals and numbers stay with you in this world."],
   book: ["This Record", "Opening it, and keeping it",
@@ -232,7 +274,7 @@ const basics = (page) => page.fact("Health", "800").fact("He sees you from", "32
 
 PAGES.guide = (p) => {
   const page = leaf(p, "guide", "guide", "Guide", "still.guide");
-  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
+  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", paths: "person", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
   if (operator(p)) page.card("Credits", NOTES.credits, icon("credits"), go(p, "credits"));
   basics(page);
   return turn(p, page, go(p, "contents"));

@@ -1427,6 +1427,8 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `molang.py` | Not a generator: a Molang compiler, used by the previews and the tests |
 | `stage.py` | Not a generator: plays the real scripts in the mock world and renders what happens (see Skills below) |
 | `gen_record.py` | The Jujutsu Record's screen (see The Jujutsu Record below): its art in `textures/ui/jujutsu/`, the prints, the JSON UI and `scripts/record_data.js`. `--screens` writes only the JSON UI and the data (instant), `--art` only the art (10 s), `--prints` only the prints (40 s) |
+| `gen_path.py` | The first-join choice (see The two paths below): its art in `textures/ui/jujutsu/path/`, the JSON UI, the awakening poses and `scripts/path_data.js`. `--screens` skips the art, `--only fork,mark` paints by name prefix |
+| `path_plan.py`, `path_ui.py`, `path_art.py`, `path_poses.py` | Not generators: the choice's measures and codes, its JSON UI, its painting, and the poses (`path_poses.py --preview out.png`) |
 | `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
 | `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
@@ -1552,13 +1554,40 @@ that look.
   `python3 record_view.py forms.json -o out.png --only contents,seals --size 427x240` draws them from the shipped JSON
   UI, art and animations (`--t` picks the moment). The smallest screens are 427×240 and about 390×293.
 
+## The two paths (`paths.js`, `awaken.js`, `traits.js`, `gen_path.py`)
+
+The user's words: "when someone joins at the first time he will get a selection of if he wants to be a curse or a sorcerer and
+this will be fully asthetic and improvised it will have good icons and all". So it is a full-screen painting of its own, never
+grey buttons and never a page of the Record.
+
+- **The screen** is a second custom form, namespace `jujutsu_path`, drawn when the title starts with `MAGIC` (`§c§d§e`) and a
+  layout code (`fork`, `sorcerer`, `curse`). `gen_record.py` writes `server_form.json` and `_ui_defs.json` for both screens
+  (`U.host(path=…)`). Another custom screen joins them there with a magic of its own.
+  - A code inside a text must never equal the zone code before it: `-` removes every copy of a string (trait codes are 11 to
+    16 for that reason).
+- **`traits.js`** knows who is what. `pathOf(e)` is `"sorcerer"`, `"curse"` or `undefined` (also while the rule `path` is off);
+  `chosen(p)` ignores the rule. Player properties: `path` and `path_day`. The gifts' numbers and their texts (`GIFTS`) are there
+  together; the README table repeats them. It imports nothing that imports it, so any script may use it.
+- **`paths.js`** asks: `begin(p)` opens the choice for anyone without a path, `again(p)` lets someone choose anew. Closing it brings
+  it back after 6 s, three times, then every minute. `spare(p, ticks)` shelters a player who is choosing or awakening.
+- **`awaken.js`** plays the awakening (`awaken(p, path, then)`): the pose, the light, and the camera when there's room (`stage()`).
+  Everything it takes (camera, input, HUD, fog) comes back in `release()`, also after leaving the game halfway (player property
+  `film`). `LOOKS` holds each path's colours, sounds and pose.
+  - At most one camera command a tick: a cut, then its glide on the next tick. The mock fails on two.
+  - `oath_sorcerer` and `oath_curse` are the calligraphy particles, uncovered from top to bottom.
+- **A new gift:** its key in `TRAITS` in `path_plan.py` (`codes()` in `gen_path.py` numbers them), its icon in `path_art.py`, its text and effect in `traits.js`,
+  the README row and a check in `test_paths.mjs`.
+- **See it:** `python3 stage.py -o out.png --only sorcerer,curse` (through the awakening's own camera; `--view pov` is a
+  bystander), and the pages `fork`, `become_sorcerer`, `become_curse` from `shelf.mjs` with `record_view.py`.
+
 ## Checks
 
 - `tests/run.sh` runs all of these at once (a few seconds; a stuck one is stopped after 4 minutes): `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
   Molang, textures, feet on the ground, the arcs following the blade, the README table, no comments),
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
   adaptation, death and unloading, water, the command), `test_drops.mjs` (the drops, the wheel's poses and the calling), `test_record.mjs` (the book, every page and every button for guests
-  and operators, the seals and numbers from real fights, the rules, the choices) and `test_screen.py` (the JSON UI's references
+  and operators, the seals and numbers from real fights, the rules, the choices), `test_paths.mjs` (the first join, closing, busy players, both awakenings, the camera in caves, leaving halfway, every gift, the
+  operator's reset, the rule) and `test_screen.py` (the JSON UI's references
   and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.
 - `python3 preview.py -o out.png --only looks,close,attacks,roar,walk` renders groups or single shots; `--reel` with a

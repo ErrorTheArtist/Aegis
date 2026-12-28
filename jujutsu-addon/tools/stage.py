@@ -14,6 +14,7 @@ from PIL import Image
 
 import gen_wheel as GW
 import molang as M
+import path_poses as PP
 import view as V
 from sculpt import NS, ROOT, RP
 
@@ -275,6 +276,8 @@ def people(ent):
     out = []
     if ent.get("pose"):
         t = ent["posed"] * DT
+        if ".vow_" in ent["pose"]:
+            return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in PP.body(ent["pose"], t)]
         body = GW.held(t, "call", wheel=t < GW.LEAVES * DT) if ent["pose"].endswith("wheel_call") else GW.held(t)
         return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in body]
     for name, o, s in (("leg", (-4, 0, -2), (8, 12, 4)), ("body", (-8, 12, -2), (16, 12, 4)), ("head", (-4, 24, -4), (8, 8, 8))):
@@ -305,7 +308,12 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
     a = math.radians(first["yaw"])
     f, r = np.array((-math.sin(a), 0, math.cos(a))), np.array((-math.cos(a), 0, -math.sin(a)))
     spot = lambda k: (np.array(home["at"]) + f * k[0] + r * k[1] + np.array((0, k[2], 0))) * np.array((1, 1, -1))
-    cam = V.Camera(spot(pos), spot(look), size[0], size[1], fov)
+    lens = ticks[tick].get("lens") if len(cam_spec) > 3 and cam_spec[3] == "film" else None
+    if lens:
+        pos, look = (np.array(v) * (1, 1, -1) for v in lens["eye"])
+    else:
+        pos, look = spot(pos), spot(look)
+    cam = V.Camera(pos, look, size[0], size[1], fov)
     body = []
     for ent in ticks[tick]["ents"]:
         if ent["type"] in d["client"]:
@@ -341,14 +349,17 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
 
     cut = [q for q in body if len(q) < 5 or q[4] == "cut"]
     glow = [q for q in body if len(q) > 4 and q[4] != "cut"]
-    keys = sorted({q[5] for q in glow}, key=lambda k: -math.dist(k[:3], cam.pos))
+    keys = sorted(dict.fromkeys(q[5] for q in glow), key=lambda k: -math.dist(k[:3], cam.pos))
     glow = [q for k in keys for q in glow if q[5] == k]
 
     def clear(big, img, zb):
         for q in glow:
             V.draw(big, img, zb, q)
 
-    return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(*under, mist, clear, particles))
+    def dark(big, img, zb):
+        img *= 1 - (lens["dark"] if lens else 0)
+
+    return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(*under, mist, clear, particles, dark))
 
 
 SIDE = ((6.5, 15.5, 5.0), (5.5, 0, 3.0), 60)
@@ -361,6 +372,8 @@ VIEWS = {
     "judgement": {"cam": ((-6.0, 22.0, 6.0), (6.0, 0, 9.0), 78), "ticks": (8, 12, 20, 30, 33, 52, 80, 101, 114, 118, 121, 128), "pov": ((15.0, 7.0, 1.7), (3.0, 0, 8.5), 84)},
     "calling": {"cam": ((-3.5, 8.5, 3.2), (5.6, 0, 3.4), 62), "ticks": (1, 4, 6, 10, 16, 24, 32, 44, 52, 54, 58, 70), "pov": ((0, 0, 1.62), (9.0, 0, 3.6), 84)},
     "treasure": {"cam": ((0.6, -1.4, 1.7), (4.0, 0, 0.5), 56), "ticks": (4, 10, 20, 30, 44, 52, 54, 56), "pov": ((0, 0, 1.62), (4.0, 0, 0.4), 70)},
+    "sorcerer": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 66, "film"), "ticks": (2, 6, 14, 24, 30, 31, 33, 36, 40, 48, 60, 80), "pov": ((8.0, 6.0, 1.7), (0, 0, 1.6), 60)},
+    "curse": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 66, "film"), "ticks": (2, 6, 14, 24, 30, 31, 33, 36, 40, 48, 60, 80), "pov": ((8.0, 6.0, 1.7), (0, 0, 1.6), 60)},
     "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},
 }
 

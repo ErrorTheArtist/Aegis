@@ -8,6 +8,8 @@ import numpy as np
 from PIL import Image
 
 import paint as P
+import path_art as T
+import path_plan as Q
 from gen_effects import deep_space
 from sculpt import BP, NS, RP, wjson
 
@@ -258,7 +260,8 @@ def pool():
 
 PICTURES = {"flare": flare, "nova": nova, "halo": halo, "ripple": ripple, "seal": seal, "warn": warn, "closing": closing, "crackle": crackle, "scar": scar,
             "streak": streak, "mote": mote, "bolts": bolts, "smoke": smoke, "blaze": blaze, "cut": cut, "ink": ink, "feather": feather, "shaft": shaft, "pool": pool,
-            "rock": lambda: chips(32, 110, rock_chip), "space": lambda: chips(64, 130, space_chip), "gilt": lambda: chips(32, 150, gold_chip)}
+            "rock": lambda: chips(32, 110, rock_chip), "space": lambda: chips(64, 130, space_chip), "gilt": lambda: chips(32, 150, gold_chip),
+            **{f"oath_{w}": lambda w=w: T.column(w) for w in Q.PATHS}}
 
 
 def paint_one(name):
@@ -415,6 +418,21 @@ PARTICLES = {
 }
 
 
+WRITING = "math.clamp(v.particle_age * 2.4, 0.02, 1)"
+
+
+def oath(which):
+    w, h = Q.SCROLL[0], Q.SCROLL[1] * len(Q.PATHS[which][0])
+    return (f"oath_{which}", BLEND, {**burst(1), **point(), **life("variable.life"),
+            "minecraft:particle_motion_parametric": {"relative_position": [0, f"{SIZE} * (1 - {WRITING}) + v.particle_age * 0.05", 0]},
+            **bill([f"{SIZE} * {w / h:.4f}", f"{SIZE} * {WRITING}"], uv={"texture_width": w, "texture_height": h, "uv": [0, 0], "uv_size": [w, f"{h} * {WRITING}"]}),
+            "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, "math.clamp((variable.life - v.particle_age) * 2.2, 0, 1)"]}})
+
+
+PARTICLES.update({f"oath_{w}": oath(w) for w in Q.PATHS})
+PARTICLES["gloom"] = ("bolts", BLEND, {**PARTICLES["bolt"][2], **bill([f"{SIZE} * (0.34 + {R2} * 0.42)", f"{SIZE} * 0.15"], "lookat_direction", uv=flip(256, 32, 1, BOLTS, True), **ALONG)})
+
+
 def write(pid, texture, material, comps):
     base = {"minecraft:emitter_lifetime_once": {"active_time": 0.05}}
     base.update(comps)
@@ -429,6 +447,8 @@ def reads(pid):
 
 FOGS = {
     "sever": {"air": ("#14152C", 8.0, 54.0), "weather": ("#14152C", 8.0, 54.0)},
+    "sorcerer": {"air": ("#0B1E4E", 3.0, 44.0), "weather": ("#0B1E4E", 3.0, 44.0)},
+    "curse": {"air": ("#3E0407", 3.0, 44.0), "weather": ("#3E0407", 3.0, 44.0)},
     "judgement": {"air": ("#6B4A12", 4.0, 74.0), "weather": ("#4A3410", 4.0, 74.0)},
 }
 

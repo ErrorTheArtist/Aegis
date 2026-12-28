@@ -5,8 +5,32 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_4_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_5_0.mcaddon`, then turn on both packs in the world's
 settings.
+
+## The two paths (岐路)
+
+The first time you enter a world with this add-on, the screen is torn in two by a slash of light: on one side the moonlit
+**Jujutsu Sorcerer** (呪術師), on the other the blood-red **Cursed Spirit** (呪霊). Pick a side to read what it gives you, go
+back to compare, and confirm. Then you awaken: the camera steps in front of you, your whole body plays it, and the name of
+your path is painted in the air behind you.
+
+| Path | Gift | What it does |
+|---|---|---|
+| **Jujutsu Sorcerer** | Reinforced Body | Blows hurt you 20% less, Mahoraga's skills too |
+| | Black Flash | 1 blow in 20 lands 2.5 times as hard, in black lightning |
+| | Exorcist | Your blows wound the undead 25% more |
+| **Cursed Spirit** | Regrowth | Heal a heart every 4 s once nothing has hurt you for 5 s |
+| | Night Born | At night: see in the dark, move faster and strike 25% harder |
+| | Burned by Light | The Sword of Extermination wounds you twice as deeply |
+
+- **Once, for good.** Your path is saved with you. It shows in the Record, under My Record, and next to your name in
+  Sorcerers. Only an operator can let someone choose again.
+- **Take your time.** Nothing can hurt you while you choose (for two minutes at most) or while you awaken.
+- **If you close the screen,** nothing is chosen. It comes back a few seconds later, or type `/jujutsu:path`.
+- **Players of an older version** are asked the next time they join.
+- In a narrow place, in water or while riding, you awaken without the camera.
+- "Blows" are hits by hand or with a weapon, not arrows, fire or falls. "Night" is night in the Overworld.
 
 ## Divine General Mahoraga
 
@@ -46,7 +70,7 @@ seconds, and faster below half health. Damage is before armour on Normal; Easy i
 
 | Skill | What happens | Damage | Reach | Recharge | How to get away |
 |---|---|---|---|---|---|
-| **Sword of Extermination** | The blade ignites in holy light, grows over eleven blocks long and comes down, splitting the ground in a line | 26, ×2 to the undead | 0–14 blocks | 12 s | Step to the side of the line |
+| **Sword of Extermination** | The blade ignites in holy light, grows over eleven blocks long and comes down, splitting the ground in a line | 26, ×2 to the undead and Cursed Spirits | 0–14 blocks | 12 s | Step to the side of the line |
 | **World-Severing Slash** | The sky goes dark, and he throws a cut that tears space open as it flies | 22 | 6–32 blocks | 14 s | Step aside, or put a wall between you |
 | **Revolving Blade** | Two full turns with a blade of light, and a wall of wind | 15 a turn | 0–9 blocks | 10 s | Run out of the ring on the ground |
 | **Heaven's Fall** | He leaps some ten blocks up and falls, blade first, onto the golden ring | 26 in the middle, 9 at the edge | 8–30 blocks | 14 s | Leave the ring before he lands |
@@ -82,10 +106,10 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 | Chapter | What it holds |
 |---|---|
 | **Mahoraga** | What he is, his six skills (a moving print, the numbers, how to get away, how often you saw it and were hit) and how he adapts. Near one, *The wheel now* shows what he has learned |
-| **My Record** | Damage dealt and taken, your hardest blow, victories, your fastest victory, defeats, and how often you made his wheel turn |
+| **My Record** | Damage dealt and taken, your hardest blow, victories, your fastest victory, defeats, and how often you made his wheel turn. Your path has a page of its own |
 | **Seals** | Twelve deeds, stamped in red with the day you earned them |
-| **Sorcerers** | Everyone in the world, their seals and their numbers |
-| **Guide** | Meeting him, the fight, his skills, beating the wheel, seals and the Record |
+| **Sorcerers** | Everyone in the world, their path, their seals and their numbers |
+| **Guide** | The two paths, meeting him, the fight, his skills, beating the wheel, seals and the Record |
 | **Settings** | Carry the Record, show skill names, announce new seals |
 | **Operator** | For operators only (see below). Everyone else sees Credits there |
 
@@ -108,20 +132,22 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 
 ### For operators
 
-The Operator chapter summons Mahoraga, makes the nearest one use a skill, sends him away and changes this world's rules:
+The Operator chapter summons Mahoraga, makes the nearest one use a skill, sends him away and changes this world's rules. A player's page there lets
+them choose their path again. The rules:
 
 | Rule | Choices |
 |---|---|
 | **Skill damage** | Half, **Normal**, Heavy (×1.5), Double |
 | **Skill pace** | Slow, **Normal**, Fast: how long he waits between skills |
 | **Adaptation** | **On**, Off |
+| **Sorcerers and curses** | **On**, Off: nobody is asked, and the gifts rest |
 | **Everyone has the Record** | **On**, Off (the command still opens it) |
 
 ### With other add-ons
 
-The Record draws its own screen and leaves every other menu as it was. It does so by changing one part of
-`ui/server_form.json`: if another add-on changes the same part, the one higher in the list of packs wins. If the Record loses, it still opens and
-works, as a plain list of buttons.
+The Record and the choice of a path draw their own screens and leave every other menu as it was. They do so by changing one part of
+`ui/server_form.json`: if another add-on changes the same part, the one higher in the list of packs wins. If they lose, they still open and
+work, as a plain list of buttons.
 
 ## For developers
 
@@ -132,6 +158,7 @@ cd tools
 python3 gen_mahoraga.py
 python3 gen_effects.py
 python3 gen_particles.py
+python3 gen_path.py
 python3 gen_record.py
 python3 gen_book.py
 python3 gen_wheel.py
@@ -139,6 +166,7 @@ python3 gen_drops.py
 python3 gen_pack.py
 python3 preview.py -o mahoraga.png
 python3 stage.py -o skills.png
+python3 path_poses.py --preview poses.png
 python3 gen_book.py --preview book.png
 python3 gen_wheel.py --preview wheel.png
 python3 gen_drops.py --preview drops.png

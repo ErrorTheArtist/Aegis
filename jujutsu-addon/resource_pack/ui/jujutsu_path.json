@@ -1,0 +1,3211 @@
+{
+ "namespace": "jujutsu_path",
+ "screen": {
+  "type": "panel",
+  "size": [
+   380,
+   228
+  ],
+  "controls": [
+   {
+    "night": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/path/void",
+     "size": [
+      1280,
+      800
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center"
+    }
+   },
+   {
+    "cold0": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_cold",
+     "size": [
+      250,
+      125
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_path.cold0_a",
+     "alpha": "@jujutsu_path.cold0_in"
+    }
+   },
+   {
+    "cold1": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_cold",
+     "size": [
+      220,
+      110
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_path.cold1_a",
+     "alpha": "@jujutsu_path.cold1_in"
+    }
+   },
+   {
+    "warm0": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_dark",
+     "size": [
+      260,
+      130
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_path.warm0_a",
+     "alpha": "@jujutsu_path.warm0_in",
+     "color": [
+      1,
+      0.22,
+      0.14
+     ]
+    }
+   },
+   {
+    "warm1": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_dark",
+     "size": [
+      230,
+      115
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_path.warm1_a",
+     "alpha": "@jujutsu_path.warm1_in",
+     "color": [
+      1,
+      0.25,
+      0.16
+     ]
+    }
+   },
+   {
+    "fork": {
+     "type": "panel",
+     "size": [
+      380,
+      228
+     ],
+     "controls": [
+      {
+       "zone_sorcerer": {
+        "type": "stack_panel",
+        "size": [
+         172,
+         210
+        ],
+        "orientation": "vertical",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 2,
+        "factory": {
+         "name": "buttons",
+         "control_ids": {
+          "button": "@jujutsu_path.side_sorcerer",
+          "label": "@jujutsu_path.none",
+          "header": "@jujutsu_path.none",
+          "divider": "@jujutsu_path.none"
+         }
+        },
+        "collection_name": "form_buttons",
+        "bindings": [
+         {
+          "binding_name": "#form_button_contents",
+          "binding_name_override": "#collection_length"
+         }
+        ],
+        "offset": [
+         4,
+         14
+        ]
+       }
+      },
+      {
+       "zone_curse": {
+        "type": "stack_panel",
+        "size": [
+         172,
+         210
+        ],
+        "orientation": "vertical",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "layer": 3,
+        "factory": {
+         "name": "buttons",
+         "control_ids": {
+          "button": "@jujutsu_path.side_curse",
+          "label": "@jujutsu_path.none",
+          "header": "@jujutsu_path.none",
+          "divider": "@jujutsu_path.none"
+         }
+        },
+        "collection_name": "form_buttons",
+        "bindings": [
+         {
+          "binding_name": "#form_button_contents",
+          "binding_name_override": "#collection_length"
+         }
+        ],
+        "offset": [
+         204,
+         14
+        ]
+       }
+      },
+      {
+       "spark": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/spark",
+        "size": [
+         48,
+         228
+        ],
+        "layer": 60,
+        "bilinear": true,
+        "uv": "@jujutsu_path.arc",
+        "uv_size": [
+         96,
+         456
+        ],
+        "disable_anim_fast_forward": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         166,
+         0
+        ],
+        "alpha": "@jujutsu_path.strike"
+       }
+      },
+      {
+       "clash": {
+        "type": "panel",
+        "size": [
+         10,
+         10
+        ],
+        "controls": [
+         {
+          "flash": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/flash",
+           "size": "@jujutsu_path.clash",
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "center",
+           "anchor_to": "center",
+           "alpha": "@jujutsu_path.clash_wait"
+          }
+         }
+        ],
+        "layer": 62,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         185,
+         94
+        ]
+       }
+      },
+      {
+       "top": {
+        "type": "panel",
+        "size": [
+         146,
+         30
+        ],
+        "controls": [
+         {
+          "board": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/plaque",
+           "size": [
+            146,
+            30
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 64,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.hang"
+       }
+      },
+      {
+       "creed": {
+        "type": "panel",
+        "size": [
+         138,
+         15
+        ],
+        "controls": [
+         {
+          "board": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/creed",
+           "size": [
+            138,
+            15
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "words": {
+           "type": "label",
+           "size": [
+            130,
+            9
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.72,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            4,
+            3.3
+           ],
+           "text": "#form_text",
+           "layer": 4,
+           "bindings": [
+            {
+             "binding_name": "#form_text"
+            }
+           ],
+           "max_size": [
+            130,
+            9
+           ]
+          }
+         }
+        ],
+        "layer": 64,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.rise"
+       }
+      }
+     ],
+     "layer": 4,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7d\u00a7e\u00a71') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "oath_sorcerer": {
+     "type": "panel",
+     "size": [
+      380,
+      228
+     ],
+     "controls": [
+      {
+       "page": {
+        "type": "panel",
+        "size": [
+         202,
+         210
+        ],
+        "controls": [
+         {
+          "sheet": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/page_sorcerer",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ]
+          }
+         },
+         {
+          "head": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/head_sorcerer",
+           "size": [
+            160,
+            32
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            34,
+            10
+           ]
+          }
+         },
+         {
+          "words": {
+           "type": "label",
+           "size": [
+            158,
+            30
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.82,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            35,
+            46
+           ],
+           "text": "#form_text",
+           "layer": 4,
+           "bindings": [
+            {
+             "binding_name": "#form_text"
+            }
+           ],
+           "line_padding": 0.6
+          }
+         },
+         {
+          "traits": {
+           "type": "stack_panel",
+           "size": [
+            160,
+            81
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 5,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.none",
+             "label": "@jujutsu_path.trait_sorcerer",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            34,
+            75
+           ]
+          }
+         },
+         {
+          "vow": {
+           "type": "stack_panel",
+           "size": [
+            160,
+            27
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 6,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.vow_sorcerer",
+             "label": "@jujutsu_path.none",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            34,
+            157.5
+           ]
+          }
+         },
+         {
+          "back": {
+           "type": "stack_panel",
+           "size": [
+            70,
+            14
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 6,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.back",
+             "label": "@jujutsu_path.none",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            79,
+            186.5
+           ]
+          }
+         }
+        ],
+        "layer": 2,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.turn_sorcerer"
+       }
+      },
+      {
+       "picture": {
+        "type": "panel",
+        "size": [
+         380,
+         228
+        ],
+        "controls": [
+         {
+          "scene": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/scene_sorcerer",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            4,
+            14
+           ]
+          }
+         },
+         {
+          "float": {
+           "type": "panel",
+           "size": [
+            10,
+            10
+           ],
+           "controls": [
+            {
+             "halo": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/halo_sorcerer",
+              "size": [
+               156,
+               156
+              ],
+              "layer": 1,
+              "bilinear": true,
+              "alpha": "@jujutsu_path.pulse",
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               21,
+               5
+              ]
+             }
+            },
+            {
+             "fire": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/fire_sorcerer",
+              "size": [
+               168,
+               168
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "uv": "@jujutsu_path.burn",
+              "uv_size": [
+               256,
+               256
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               15,
+               -7
+              ]
+             }
+            },
+            {
+             "crest": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/crest_sorcerer",
+              "size": [
+               112,
+               112
+              ],
+              "layer": 3,
+              "bilinear": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               43,
+               27
+              ]
+             }
+            }
+           ],
+           "layer": 2,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": "@jujutsu_path.float"
+          }
+         },
+         {
+          "name": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/name_sorcerer",
+           "size": [
+            158,
+            46
+           ],
+           "layer": 8,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            15,
+            144
+           ]
+          }
+         }
+        ],
+        "layer": 20,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "spark": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/spark",
+        "size": [
+         48,
+         228
+        ],
+        "layer": 60,
+        "bilinear": true,
+        "uv": "@jujutsu_path.arc",
+        "uv_size": [
+         96,
+         456
+        ],
+        "disable_anim_fast_forward": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         166,
+         0
+        ],
+        "alpha": "@jujutsu_path.strike_soon"
+       }
+      }
+     ],
+     "layer": 4,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7d\u00a7e\u00a72') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "oath_curse": {
+     "type": "panel",
+     "size": [
+      380,
+      228
+     ],
+     "controls": [
+      {
+       "page": {
+        "type": "panel",
+        "size": [
+         202,
+         210
+        ],
+        "controls": [
+         {
+          "sheet": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/page_curse",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ]
+          }
+         },
+         {
+          "head": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/head_curse",
+           "size": [
+            160,
+            32
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            8,
+            10
+           ]
+          }
+         },
+         {
+          "words": {
+           "type": "label",
+           "size": [
+            158,
+            30
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.82,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            9,
+            46
+           ],
+           "text": "#form_text",
+           "layer": 4,
+           "bindings": [
+            {
+             "binding_name": "#form_text"
+            }
+           ],
+           "line_padding": 0.6
+          }
+         },
+         {
+          "traits": {
+           "type": "stack_panel",
+           "size": [
+            160,
+            81
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 5,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.none",
+             "label": "@jujutsu_path.trait_curse",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            8,
+            75
+           ]
+          }
+         },
+         {
+          "vow": {
+           "type": "stack_panel",
+           "size": [
+            160,
+            27
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 6,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.vow_curse",
+             "label": "@jujutsu_path.none",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            8,
+            157.5
+           ]
+          }
+         },
+         {
+          "back": {
+           "type": "stack_panel",
+           "size": [
+            70,
+            14
+           ],
+           "orientation": "vertical",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "layer": 6,
+           "factory": {
+            "name": "buttons",
+            "control_ids": {
+             "button": "@jujutsu_path.back",
+             "label": "@jujutsu_path.none",
+             "header": "@jujutsu_path.none",
+             "divider": "@jujutsu_path.none"
+            }
+           },
+           "collection_name": "form_buttons",
+           "bindings": [
+            {
+             "binding_name": "#form_button_contents",
+             "binding_name_override": "#collection_length"
+            }
+           ],
+           "offset": [
+            53,
+            186.5
+           ]
+          }
+         }
+        ],
+        "layer": 2,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.turn_curse"
+       }
+      },
+      {
+       "picture": {
+        "type": "panel",
+        "size": [
+         380,
+         228
+        ],
+        "controls": [
+         {
+          "scene": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/scene_curse",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            174,
+            14
+           ]
+          }
+         },
+         {
+          "float": {
+           "type": "panel",
+           "size": [
+            10,
+            10
+           ],
+           "controls": [
+            {
+             "halo": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/halo_curse",
+              "size": [
+               156,
+               156
+              ],
+              "layer": 1,
+              "bilinear": true,
+              "alpha": "@jujutsu_path.pulse",
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               207,
+               5
+              ]
+             }
+            },
+            {
+             "fire": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/fire_curse",
+              "size": [
+               168,
+               168
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "uv": "@jujutsu_path.burn",
+              "uv_size": [
+               256,
+               256
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               201,
+               -7
+              ]
+             }
+            },
+            {
+             "crest": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/crest_curse",
+              "size": [
+               112,
+               112
+              ],
+              "layer": 3,
+              "bilinear": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               229,
+               27
+              ]
+             }
+            },
+            {
+             "eye": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/eye",
+              "size": [
+               48,
+               48
+              ],
+              "layer": 4,
+              "bilinear": true,
+              "uv": "@jujutsu_path.wink",
+              "uv_size": [
+               192,
+               192
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               261,
+               62.36
+              ]
+             }
+            }
+           ],
+           "layer": 2,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": "@jujutsu_path.float"
+          }
+         },
+         {
+          "name": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/name_curse",
+           "size": [
+            158,
+            46
+           ],
+           "layer": 8,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            201,
+            144
+           ]
+          }
+         }
+        ],
+        "layer": 20,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "spark": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/spark",
+        "size": [
+         48,
+         228
+        ],
+        "layer": 60,
+        "bilinear": true,
+        "uv": "@jujutsu_path.arc",
+        "uv_size": [
+         96,
+         456
+        ],
+        "disable_anim_fast_forward": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         166,
+         0
+        ],
+        "alpha": "@jujutsu_path.strike_soon"
+       }
+      }
+     ],
+     "layer": 4,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7d\u00a7e\u00a73') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "motes": {
+     "type": "panel",
+     "size": [
+      380,
+      228
+     ],
+     "controls": [
+      {
+       "spirit": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/dust",
+        "size": [
+         190,
+         220
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "offset": "@jujutsu_path.spirit_a",
+        "alpha": "@jujutsu_path.spirit_in",
+        "color": [
+         0.55,
+         0.82,
+         1
+        ]
+       }
+      },
+      {
+       "ash": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/path/dust",
+        "size": [
+         190,
+         220
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "offset": "@jujutsu_path.ash_a",
+        "alpha": "@jujutsu_path.ash_in",
+        "color": [
+         1,
+         0.42,
+         0.2
+        ]
+       }
+      }
+     ],
+     "layer": 58,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7d\u00a7e\u00a71') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "layer": 2
+ },
+ "none": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ]
+ },
+ "side_sorcerer": {
+  "type": "panel",
+  "size": [
+   172,
+   210
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      172,
+      210
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "lit": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/lit_sorcerer",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 7,
+           "bilinear": true,
+           "alpha": "@jujutsu_path.glow",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "lit": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/lit_sorcerer",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 7,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      },
+      {
+       "slide": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "scene": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/scene_sorcerer",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            0
+           ]
+          }
+         },
+         {
+          "float": {
+           "type": "panel",
+           "size": [
+            10,
+            10
+           ],
+           "controls": [
+            {
+             "halo": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/halo_sorcerer",
+              "size": [
+               156,
+               156
+              ],
+              "layer": 1,
+              "bilinear": true,
+              "alpha": "@jujutsu_path.pulse",
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               17,
+               -9
+              ]
+             }
+            },
+            {
+             "fire": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/fire_sorcerer",
+              "size": [
+               168,
+               168
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "uv": "@jujutsu_path.burn",
+              "uv_size": [
+               256,
+               256
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               11,
+               -21
+              ]
+             }
+            },
+            {
+             "crest": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/crest_sorcerer",
+              "size": [
+               112,
+               112
+              ],
+              "layer": 3,
+              "bilinear": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               39,
+               13
+              ]
+             }
+            }
+           ],
+           "layer": 2,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": "@jujutsu_path.float"
+          }
+         },
+         {
+          "name": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/name_sorcerer",
+           "size": [
+            158,
+            46
+           ],
+           "layer": 8,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            11,
+            130
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "size": [
+            158,
+            11
+           ],
+           "color": [
+            0.74,
+            0.86,
+            1
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.85,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            11,
+            177
+           ],
+           "text": "#text",
+           "layer": 9,
+           "max_size": [
+            158,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.40s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.slam_sorcerer"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a71') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "trait_sorcerer": {
+  "type": "panel",
+  "size": [
+   160,
+   27
+  ],
+  "controls": [
+   {
+    "icon": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/path/trait_11",
+     "size": [
+      26,
+      26
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0.5
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('textures/ui/jujutsu/path/trait_' + ((('%.12s' * #form_button_text) - ('%.6s' * #form_button_text)) - '\u00a7'))",
+       "target_property_name": "#texture"
+      }
+     ]
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "size": [
+      129,
+      10
+     ],
+     "color": [
+      1,
+      0.86,
+      0.52
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.95,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      30,
+      1.4
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      129,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(('%.45s' * #form_button_text) - ('%.15s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   },
+   {
+    "note": {
+     "type": "label",
+     "size": [
+      129,
+      "default"
+     ],
+     "color": [
+      1,
+      0.95,
+      0.86
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.72,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      30,
+      11.4
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      129,
+      15
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.45s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a73') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "vow_sorcerer": {
+  "type": "panel",
+  "size": [
+   160,
+   27
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      160,
+      27
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_sorcerer_default",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_sorcerer_hover",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "glow": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_sorcerer_hover",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "alpha": "@jujutsu_path.glow"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_sorcerer_pressed",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a74') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "side_curse": {
+  "type": "panel",
+  "size": [
+   172,
+   210
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      172,
+      210
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "lit": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/lit_curse",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 7,
+           "bilinear": true,
+           "alpha": "@jujutsu_path.glow",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            -30,
+            0
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "lit": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/lit_curse",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 7,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            -30,
+            0
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      },
+      {
+       "slide": {
+        "type": "panel",
+        "size": [
+         172,
+         210
+        ],
+        "controls": [
+         {
+          "scene": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/scene_curse",
+           "size": [
+            202,
+            210
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            -30,
+            0
+           ]
+          }
+         },
+         {
+          "float": {
+           "type": "panel",
+           "size": [
+            10,
+            10
+           ],
+           "controls": [
+            {
+             "halo": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/halo_curse",
+              "size": [
+               156,
+               156
+              ],
+              "layer": 1,
+              "bilinear": true,
+              "alpha": "@jujutsu_path.pulse",
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               3,
+               -9
+              ]
+             }
+            },
+            {
+             "fire": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/fire_curse",
+              "size": [
+               168,
+               168
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "uv": "@jujutsu_path.burn",
+              "uv_size": [
+               256,
+               256
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               -3,
+               -21
+              ]
+             }
+            },
+            {
+             "crest": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/crest_curse",
+              "size": [
+               112,
+               112
+              ],
+              "layer": 3,
+              "bilinear": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               25,
+               13
+              ]
+             }
+            },
+            {
+             "eye": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/path/eye",
+              "size": [
+               48,
+               48
+              ],
+              "layer": 4,
+              "bilinear": true,
+              "uv": "@jujutsu_path.wink",
+              "uv_size": [
+               192,
+               192
+              ],
+              "disable_anim_fast_forward": true,
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               57,
+               48.36
+              ]
+             }
+            }
+           ],
+           "layer": 2,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": "@jujutsu_path.float"
+          }
+         },
+         {
+          "name": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/name_curse",
+           "size": [
+            158,
+            46
+           ],
+           "layer": 8,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            -3,
+            130
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "size": [
+            158,
+            11
+           ],
+           "color": [
+            1,
+            0.76,
+            0.68
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.85,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            -3,
+            177
+           ],
+           "text": "#text",
+           "layer": 9,
+           "max_size": [
+            158,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.40s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": "@jujutsu_path.slam_curse"
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a72') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "trait_curse": {
+  "type": "panel",
+  "size": [
+   160,
+   27
+  ],
+  "controls": [
+   {
+    "icon": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/path/trait_11",
+     "size": [
+      26,
+      26
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0.5
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('textures/ui/jujutsu/path/trait_' + ((('%.12s' * #form_button_text) - ('%.6s' * #form_button_text)) - '\u00a7'))",
+       "target_property_name": "#texture"
+      }
+     ]
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "size": [
+      129,
+      10
+     ],
+     "color": [
+      1,
+      0.66,
+      0.46
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.95,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      30,
+      1.4
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      129,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(('%.45s' * #form_button_text) - ('%.15s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   },
+   {
+    "note": {
+     "type": "label",
+     "size": [
+      129,
+      "default"
+     ],
+     "color": [
+      1,
+      0.95,
+      0.86
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.72,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      30,
+      11.4
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      129,
+      15
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.45s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a73') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "vow_curse": {
+  "type": "panel",
+  "size": [
+   160,
+   27
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      160,
+      27
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_curse_default",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_curse_hover",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "glow": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_curse_hover",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "alpha": "@jujutsu_path.glow"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         160,
+         27
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/vow_curse_pressed",
+           "size": [
+            160,
+            27
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            126,
+            11
+           ],
+           "color": [
+            1,
+            0.95,
+            0.86
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.05,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.8
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            126,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a74') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "back": {
+  "type": "panel",
+  "size": [
+   70,
+   14
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      70,
+      14
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         70,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/back_default",
+           "size": [
+            70,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         70,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/back_hover",
+           "size": [
+            70,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         70,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/path/back_hover",
+           "size": [
+            70,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a75') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "burn": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 16,
+  "frame_step": 256,
+  "fps": 11,
+  "easing": "linear"
+ },
+ "wink": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 20,
+  "frame_step": 192,
+  "fps": 5,
+  "easing": "linear"
+ },
+ "arc": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 12,
+  "frame_step": 96,
+  "fps": 13,
+  "easing": "linear"
+ },
+ "pulse": {
+  "anim_type": "alpha",
+  "duration": 1.4,
+  "easing": "in_out_sine",
+  "from": 0.45,
+  "to": 1,
+  "next": "@jujutsu_path.pulse_back"
+ },
+ "pulse_back": {
+  "anim_type": "alpha",
+  "duration": 1.4,
+  "easing": "in_out_sine",
+  "from": 1,
+  "to": 0.45,
+  "next": "@jujutsu_path.pulse"
+ },
+ "glow": {
+  "anim_type": "alpha",
+  "duration": 0.45,
+  "easing": "in_out_sine",
+  "from": 0.55,
+  "to": 1,
+  "next": "@jujutsu_path.glow_back"
+ },
+ "glow_back": {
+  "anim_type": "alpha",
+  "duration": 0.45,
+  "easing": "in_out_sine",
+  "from": 1,
+  "to": 0.55,
+  "next": "@jujutsu_path.glow"
+ },
+ "float": {
+  "anim_type": "offset",
+  "duration": 1.9,
+  "easing": "in_out_sine",
+  "from": [
+   0,
+   -1.4
+  ],
+  "to": [
+   0,
+   1.4
+  ],
+  "next": "@jujutsu_path.float_back"
+ },
+ "float_back": {
+  "anim_type": "offset",
+  "duration": 1.9,
+  "easing": "in_out_sine",
+  "from": [
+   0,
+   1.4
+  ],
+  "to": [
+   0,
+   -1.4
+  ],
+  "next": "@jujutsu_path.float"
+ },
+ "slam_sorcerer": {
+  "anim_type": "offset",
+  "duration": 0.5,
+  "easing": "in_cubic",
+  "from": [
+   -240,
+   0
+  ],
+  "to": [
+   0,
+   0
+  ]
+ },
+ "slam_curse": {
+  "anim_type": "offset",
+  "duration": 0.5,
+  "easing": "in_cubic",
+  "from": [
+   240,
+   0
+  ],
+  "to": [
+   0,
+   0
+  ]
+ },
+ "turn_sorcerer": {
+  "anim_type": "offset",
+  "duration": 0.34,
+  "easing": "out_cubic",
+  "from": [
+   404,
+   14
+  ],
+  "to": [
+   174,
+   14
+  ]
+ },
+ "turn_curse": {
+  "anim_type": "offset",
+  "duration": 0.34,
+  "easing": "out_cubic",
+  "from": [
+   -226,
+   14
+  ],
+  "to": [
+   4,
+   14
+  ]
+ },
+ "strike": {
+  "anim_type": "alpha",
+  "duration": 0.5,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.strike_on"
+ },
+ "strike_on": {
+  "anim_type": "alpha",
+  "duration": 0.12,
+  "easing": "out_quad",
+  "from": 0,
+  "to": 1
+ },
+ "strike_soon": {
+  "anim_type": "alpha",
+  "duration": 0.238,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.strike_on"
+ },
+ "clash": {
+  "anim_type": "size",
+  "duration": 0.5,
+  "from": [
+   30,
+   30
+  ],
+  "to": [
+   30,
+   30
+  ],
+  "next": "@jujutsu_path.clash_grow"
+ },
+ "clash_grow": {
+  "anim_type": "size",
+  "duration": 0.65,
+  "easing": "out_cubic",
+  "from": [
+   60,
+   60
+  ],
+  "to": [
+   760,
+   760
+  ]
+ },
+ "clash_wait": {
+  "anim_type": "alpha",
+  "duration": 0.5,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.clash_fade"
+ },
+ "clash_fade": {
+  "anim_type": "alpha",
+  "duration": 0.65,
+  "easing": "in_quad",
+  "from": 1,
+  "to": 0
+ },
+ "hang": {
+  "anim_type": "offset",
+  "duration": 0.5,
+  "from": [
+   117,
+   -90
+  ],
+  "to": [
+   117,
+   -90
+  ],
+  "next": "@jujutsu_path.hang_drop"
+ },
+ "hang_drop": {
+  "anim_type": "offset",
+  "duration": 0.3,
+  "easing": "out_cubic",
+  "from": [
+   117,
+   -90
+  ],
+  "to": [
+   117,
+   0
+  ]
+ },
+ "rise": {
+  "anim_type": "offset",
+  "duration": 0.5,
+  "from": [
+   121,
+   292.5
+  ],
+  "to": [
+   121,
+   292.5
+  ],
+  "next": "@jujutsu_path.rise_up"
+ },
+ "rise_up": {
+  "anim_type": "offset",
+  "duration": 0.3,
+  "easing": "out_cubic",
+  "from": [
+   121,
+   292.5
+  ],
+  "to": [
+   121,
+   212.5
+  ]
+ },
+ "cold0_a": {
+  "anim_type": "offset",
+  "duration": 13,
+  "from": [
+   -270,
+   -70
+  ],
+  "to": [
+   -60,
+   -92
+  ],
+  "next": "@jujutsu_path.cold0_b"
+ },
+ "cold0_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   -270,
+   -70
+  ],
+  "to": [
+   -270,
+   -70
+  ],
+  "next": "@jujutsu_path.cold0_a"
+ },
+ "cold0_in": {
+  "anim_type": "alpha",
+  "duration": 6.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.cold0_out"
+ },
+ "cold0_out": {
+  "anim_type": "alpha",
+  "duration": 6.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.cold0_rest"
+ },
+ "cold0_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.cold0_in"
+ },
+ "cold1_a": {
+  "anim_type": "offset",
+  "duration": 17,
+  "from": [
+   -70,
+   78
+  ],
+  "to": [
+   -260,
+   98
+  ],
+  "next": "@jujutsu_path.cold1_b"
+ },
+ "cold1_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   -70,
+   78
+  ],
+  "to": [
+   -70,
+   78
+  ],
+  "next": "@jujutsu_path.cold1_a"
+ },
+ "cold1_in": {
+  "anim_type": "alpha",
+  "duration": 8.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.cold1_out"
+ },
+ "cold1_out": {
+  "anim_type": "alpha",
+  "duration": 8.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.cold1_rest"
+ },
+ "cold1_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.cold1_in"
+ },
+ "warm0_a": {
+  "anim_type": "offset",
+  "duration": 15,
+  "from": [
+   270,
+   66
+  ],
+  "to": [
+   70,
+   88
+  ],
+  "next": "@jujutsu_path.warm0_b"
+ },
+ "warm0_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   270,
+   66
+  ],
+  "to": [
+   270,
+   66
+  ],
+  "next": "@jujutsu_path.warm0_a"
+ },
+ "warm0_in": {
+  "anim_type": "alpha",
+  "duration": 7.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.warm0_out"
+ },
+ "warm0_out": {
+  "anim_type": "alpha",
+  "duration": 7.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.warm0_rest"
+ },
+ "warm0_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.warm0_in"
+ },
+ "warm1_a": {
+  "anim_type": "offset",
+  "duration": 19,
+  "from": [
+   60,
+   -92
+  ],
+  "to": [
+   270,
+   -70
+  ],
+  "next": "@jujutsu_path.warm1_b"
+ },
+ "warm1_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   60,
+   -92
+  ],
+  "to": [
+   60,
+   -92
+  ],
+  "next": "@jujutsu_path.warm1_a"
+ },
+ "warm1_in": {
+  "anim_type": "alpha",
+  "duration": 9.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.warm1_out"
+ },
+ "warm1_out": {
+  "anim_type": "alpha",
+  "duration": 9.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.warm1_rest"
+ },
+ "warm1_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.warm1_in"
+ },
+ "spirit_a": {
+  "anim_type": "offset",
+  "duration": 11,
+  "from": [
+   -104,
+   120
+  ],
+  "to": [
+   -92,
+   -110
+  ],
+  "next": "@jujutsu_path.spirit_b"
+ },
+ "spirit_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   -104,
+   120
+  ],
+  "to": [
+   -104,
+   120
+  ],
+  "next": "@jujutsu_path.spirit_a"
+ },
+ "spirit_in": {
+  "anim_type": "alpha",
+  "duration": 5.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.spirit_out"
+ },
+ "spirit_out": {
+  "anim_type": "alpha",
+  "duration": 5.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.spirit_rest"
+ },
+ "spirit_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.spirit_in"
+ },
+ "ash_a": {
+  "anim_type": "offset",
+  "duration": 9,
+  "from": [
+   104,
+   120
+  ],
+  "to": [
+   92,
+   -110
+  ],
+  "next": "@jujutsu_path.ash_b"
+ },
+ "ash_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   104,
+   120
+  ],
+  "to": [
+   104,
+   120
+  ],
+  "next": "@jujutsu_path.ash_a"
+ },
+ "ash_in": {
+  "anim_type": "alpha",
+  "duration": 4.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_path.ash_out"
+ },
+ "ash_out": {
+  "anim_type": "alpha",
+  "duration": 4.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_path.ash_rest"
+ },
+ "ash_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_path.ash_in"
+ }
+}

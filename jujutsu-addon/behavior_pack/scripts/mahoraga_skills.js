@@ -2,6 +2,7 @@ import { NOTCHES, PLUNGE, RELEASE, PALMS, TIPS } from "./mahoraga_data.js";
 import { add, beside, chest, clamp, dirt, dist, flat, ground, mix, mul, players, rand, soil, sub, undead, unit, up, wallAhead } from "./core.js";
 import { AMBER, DEEP, GOLD, HOLY, VOID, WHITE, fog, fx, gone, model, prop, ring, shake, sound } from "./vfx.js";
 import { aura, burst, ignite, quake, rend, shatter, strike, trail, windRing } from "./mahoraga_vfx.js";
+import { SCORCH, pathOf } from "./traits.js";
 
 const tipOf = (c, t) => {
   const d = TIPS[c.name];
@@ -56,7 +57,7 @@ export const SKILLS = {
       if (between(t, 26, 34)) {
         const f = 3 + (t - 26) * 2.45;
         const spot = rend(c.dim, c.at([f, rand(-0.25, 0.25), 0]), c.yaw + rand(-7, 7));
-        if (spot) hits(c, spot, 2.5, 6, (d, e) => (undead(e) ? 52 : 26), { seen: c.seen, push: 0.9, lift: 0.75 });
+        if (spot) hits(c, spot, 2.5, 6, (d, e) => 26 * (undead(e) || pathOf(e) === "curse" ? SCORCH : 1), { seen: c.seen, push: 0.9, lift: 0.75 });
       }
       if (between(t, 28, 40, 4)) fx(c.dim, "mote", c.floor([5 + (t - 28), 0, 0]), HOLY, { count: 14, time: 0.4, size: 3.2, speed: 3 });
     },

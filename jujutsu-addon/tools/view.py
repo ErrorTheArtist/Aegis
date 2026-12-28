@@ -211,7 +211,7 @@ def render(cam, quads, ss=2, floor=True, sky=SKY, after=(), base=0.0, ground=FLO
         zb[hit] = 1 / t[hit]
     solid = [q for q in quads if len(q) < 5 or q[4] == "cut"]
     clear = [q for q in quads if len(q) > 4 and q[4] != "cut"]
-    layers = sorted({q[5] for q in clear}, key=lambda k: -math.dist(k[:3], cam.pos))
+    layers = sorted(dict.fromkeys(q[5] for q in clear), key=lambda k: -math.dist(k[:3], cam.pos))
     order = [q for k in layers for q in clear if q[5] == k]
     for quad in (*solid, *order):
         draw(big, img, zb, quad)

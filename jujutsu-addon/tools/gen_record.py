@@ -3,6 +3,9 @@ from concurrent.futures import ProcessPoolExecutor
 
 from PIL import Image
 
+import path_art as T
+import path_plan as Q
+import path_ui as V
 import record_art as A
 import record_plan as R
 import record_plates as PL
@@ -60,7 +63,7 @@ def art(pool):
 
 def prints():
     PL.setup()
-    shots = PL.render([(n, i) for n in R.PLATES for i in range(PL.FRAMES)] + [(n, None) for n in ("banner", *R.STILLS)])
+    shots = PL.render([(n, i) for n in R.PLATES for i in range(PL.FRAMES)] + [(n, None) for n in ("banner", *PL.STILLS)])
     out = {}
     w, h, n = R.STRIP
     for name in R.PLATES:
@@ -69,7 +72,7 @@ def prints():
             strip.paste(shots[name, i], (i * w, 0))
         out[f"plate/{R.PLATE_CODE[name]}"] = strip
     for name in R.STILLS:
-        out[f"still/{R.STILL_CODE[name]}"] = shots[name, None]
+        out[f"still/{R.STILL_CODE[name]}"] = shots[name, None] if name in PL.STILLS else T.still(name, (PL.SW, PL.SH))
     out["icon_mahoraga_wide"] = A.tile("mahoraga", *R.HEADS["mahoraga"], R.HERO, "default", 5, shots["banner", None])
     return out
 
@@ -77,9 +80,9 @@ def prints():
 def screens():
     ui = RP / "ui"
     ui.mkdir(exist_ok=True)
-    (ui / "_ui_defs.json").write_text(U.dump({"ui_defs": ["ui/jujutsu_record.json"]}))
+    (ui / "_ui_defs.json").write_text(U.dump({"ui_defs": ["ui/jujutsu_record.json", "ui/jujutsu_path.json"]}))
     (ui / "jujutsu_record.json").write_text(U.dump(U.record()))
-    (ui / "server_form.json").write_text(U.dump(U.host()))
+    (ui / "server_form.json").write_text(U.dump(U.host(path=(f"fork@{V.NS}.screen", V.MAGIC))))
 
 
 def data():

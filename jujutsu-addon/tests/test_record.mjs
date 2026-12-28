@@ -11,6 +11,7 @@ const { PAGES, clock, open } = await import("./record.mjs");
 const { SEALS, SIX, deeds, earned } = await import("./deeds.mjs");
 const { RULES, rule, turnRule } = await import("./rules.mjs");
 const { bytes, fit, pad } = await import("./leaf.mjs");
+const { swear } = await import("./traits.mjs");
 const D = await import("./record_data.mjs");
 
 const ID = "jujutsu:mahoraga";
@@ -176,17 +177,20 @@ async function crawl(who, make) {
   return [met.size, doors];
 }
 
-for (const [who, level, near] of [["guest", 1, false], ["guest by him", 1, true], ["operator", 2, false], ["operator by him", 2, true]]) {
+for (const [who, level, near, side] of [["guest", 1, false], ["guest by him", 1, true, "curse"], ["operator", 2, false, "sorcerer"], ["operator by him", 2, true, "curse"]]) {
   const [pages, doors] = await crawl(who, () => {
     reset();
     for (const k of Object.keys(RULES)) while (rule(k) !== RULES[k].steps[RULES[k].first][0]) turnRule(k);
     if (near) boss();
-    player(at(5, 40)).name = "Kasumi";
-    return Object.assign(player(at(0, 40)), { name: "errorlegend", playerPermissionLevel: level });
+    const q = Object.assign(player(at(5, 40)), { name: "Kasumi" });
+    const p = player(at(0, 40));
+    if (side) for (const x of [p, q]) swear(x, x === p ? side : "sorcerer");
+    return Object.assign(p, { name: "errorlegend", playerPermissionLevel: level });
   });
   seen.set(who, pages);
   ok(pages >= 35 && doors > 350, `${who}: ${pages} pages, ${doors} doors, all lead somewhere`);
 }
+while (rule("path")) turnRule("path");
 ok(seen.get("operator by him") > seen.get("guest by him"), "operators have pages of their own");
 
 {

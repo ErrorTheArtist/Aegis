@@ -1,0 +1,9 @@
+export const MAGIC = "\u00a7c\u00a7d\u00a7e";
+export const LAYOUT = {"fork": "\u00a71", "sorcerer": "\u00a72", "curse": "\u00a73"};
+export const ZONE = {"sorcerer": "\u00a70\u00a71\u00a7r", "curse": "\u00a70\u00a72\u00a7r", "trait": "\u00a70\u00a73\u00a7r", "vow": "\u00a70\u00a74\u00a7r", "back": "\u00a70\u00a75\u00a7r"};
+export const NAMED = 30;
+export const NAMES = {"sorcerer": "Jujutsu Sorcerer", "curse": "Cursed Spirit"};
+export const KANJI = {"sorcerer": "\u546a\u8853\u5e2b", "curse": "\u546a\u970a"};
+export const TRAITS = {"sorcerer": ["ward", "flash", "exorcist"], "curse": ["regrowth", "night", "light"]};
+export const TRAIT = {"ward": "\u00a70\u00a73\u00a71\u00a71\u00a7r", "flash": "\u00a70\u00a73\u00a71\u00a72\u00a7r", "exorcist": "\u00a70\u00a73\u00a71\u00a73\u00a7r", "regrowth": "\u00a70\u00a73\u00a71\u00a74\u00a7r", "night": "\u00a70\u00a73\u00a71\u00a75\u00a7r", "light": "\u00a70\u00a73\u00a71\u00a76\u00a7r"};
+export const ICON = {"ward": "path/trait_11", "flash": "path/trait_12", "exorcist": "path/trait_13", "regrowth": "path/trait_14", "night": "path/trait_15", "light": "path/trait_16", "sorcerer": "path/mark_sorcerer", "curse": "path/mark_curse"};

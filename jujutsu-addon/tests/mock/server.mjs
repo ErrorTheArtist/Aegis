@@ -23,6 +23,7 @@ export const world = {
     if (v !== undefined && !["string", "number", "boolean"].includes(typeof v)) throw new Error(`setDynamicProperty ${k}`);
     this._dyn[k] = v;
   },
+  getTimeOfDay: () => globalThis.H.time,
   getDay: () => Math.floor(system.currentTick / 24000),
   getDifficulty: () => globalThis.H.difficulty,
   getAllPlayers: () => globalThis.H.entities.filter((e) => e.typeId === "minecraft:player" && e.isValid),
@@ -61,6 +62,9 @@ export class ItemStack {
     this.keepOnDeath = false;
   }
 }
+export const EasingType = Object.fromEntries(["Linear", "Spring", "InOutSine", "OutCubic", "InCubic", "OutQuad"].map((k) => [k, k]));
+export const HudVisibility = { Hide: 0, Reset: 1 };
+export const InputPermissionCategory = { Camera: 1, Movement: 2, LateralMovement: 4, Sneak: 5, Jump: 6, Mount: 7, Dismount: 8 };
 export const CameraShakeType = { Positional: "Positional", Rotational: "Rotational" };
 export const EntityDamageCause = Object.fromEntries(
   [

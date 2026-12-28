@@ -29,7 +29,8 @@ export class ActionFormData {
   }
   async show(player) {
     forms.push({ player, form: this });
-    const pick = answers.shift();
+    let pick = answers.shift();
+    if (typeof pick?.then === "function") pick = await pick;
     if (pick === undefined) return { canceled: true, cancelationReason: FormCancelationReason.UserClosed };
     if (pick === "busy") return { canceled: true, cancelationReason: FormCancelationReason.UserBusy };
     if (Number.isInteger(pick)) return { canceled: false, selection: pick };

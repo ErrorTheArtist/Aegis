@@ -24,6 +24,7 @@ const { cast } = await import("./mahoraga.mjs");
 const { LONG } = await import("./mahoraga_data.mjs");
 const { call } = await import("./wheel.mjs");
 const { lay } = await import("./drops.mjs");
+const { awaken } = await import("./awaken.mjs");
 const { KINDS } = await import("./drop_data.mjs");
 const out = {};
 for (const [name, set] of Object.entries(SETS)) {
@@ -46,6 +47,14 @@ const SCENES = {
     p.mode = "Survival";
     if (call(p, true)) throw new Error("he can't be called");
     step(110);
+  },
+  sorcerer(p) {
+    awaken(p, "sorcerer");
+    step(100);
+  },
+  curse(p) {
+    awaken(p, "curse");
+    step(100);
   },
   treasure(p) {
     KINDS.forEach((k, i) => lay(H.dims.overworld, { x: i * 2.2, y: 65.2, z: 4 }, new ItemStack(k.id, 1), { x: 0, y: 0.25, z: 0 }));

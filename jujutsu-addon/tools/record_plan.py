@@ -49,9 +49,10 @@ HEADS = {
     "settings": ("\u8a2d\u5b9a", "Settings"),
     "operator": ("\u7ba1\u7406", "Operator"),
     "credits": ("\u8457\u8005", "Credits"),
+    "path": ("\u9053", "Your Path"),
 }
 PLATES = ["mahoraga", "extermination", "severance", "whirl", "descent", "uproot", "judgement", "adapt"]
-STILLS = ["seals", "sorcerers", "guide", "settings", "operator"]
+STILLS = ["seals", "sorcerers", "guide", "settings", "operator", "sorcerer", "curse"]
 SEALS = {
     "meeting": ("\u9047", "First Meeting"),
     "blood": ("\u50b7", "First Blood"),
@@ -67,7 +68,7 @@ SEALS = {
     "power": ("\u529b", "Ten Thousand"),
 }
 CHAPTERS = ["mahoraga", "record", "seals", "sorcerers", "guide", "settings", "operator"]
-EXTRA = "\u546a\u8853\u9332\u7ae0\u9801\u6249\u8868\u7d19\u8fd4\u9589\u53f0\u5f71\u6211\u6bba\u5f0f\u5370\u8f2a\u76ee"
+EXTRA = "\u5c90\u8def\u9053\u8a93\u7d04\u970a\u5e2b\u9078\u546a\u8853\u9332\u7ae0\u9801\u6249\u8868\u7d19\u8fd4\u9589\u53f0\u5f71\u6211\u6bba\u5f0f\u5370\u8f2a\u76ee"
 
 
 def codes(names):

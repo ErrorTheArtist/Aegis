@@ -195,20 +195,19 @@ def ease(u, fast):
     return 1 - (1 - u) ** 3 if fast else u * u * (3 - 2 * u)
 
 
-def baked(keys, long, fps=20):
+def baked(keys, long, fps=20, fast=None, quiver=None):
+    fast = FAST if fast is None else fast
+    quiver = quiver or (lambda t: {"rightArm": (0, 0, 1.4 * math.sin(t * 61) if 0.4 < t < 2.4 else 0.0)})
     out = {b: {} for b in PARTS}
     root = {}
     for i in range(int(round(long * fps)) + 1):
         t = i / fps
         (t0, a), (t1, b) = next(((p, q) for p, q in zip(keys, keys[1:]) if p[0] <= t <= q[0] + 1e-9), (keys[-1], keys[-1]))
-        u = ease((t - t0) / (t1 - t0), t1 in FAST) if t1 > t0 else 1.0
+        u = ease((t - t0) / (t1 - t0), t1 in fast) if t1 > t0 else 1.0
         blend = lambda n: [x + (y - x) * u for x, y in zip(a.get(n, (0, 0, 0)), b.get(n, (0, 0, 0)))]
-        shake = 1.4 * math.sin(t * 61) if 0.4 < t < 2.4 else 0.0
+        shake = quiver(t)
         for n in PARTS:
-            v = blend(n)
-            if n == "rightArm":
-                v[2] += shake
-            out[n][f"{t:.2f}"] = v
+            out[n][f"{t:.2f}"] = [x + d for x, d in zip(blend(n), shake.get(n, (0, 0, 0)))]
         root[f"{t:.2f}"] = [0, round(a.get("drop", 0) + (b.get("drop", 0) - a.get("drop", 0)) * u, 3), 0]
     return out, root
 

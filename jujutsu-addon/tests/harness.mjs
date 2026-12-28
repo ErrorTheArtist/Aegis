@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ItemStack, __subs, system } from "@minecraft/server";
+import { EasingType, InputPermissionCategory, ItemStack, __subs, system, world } from "@minecraft/server";
 
 const ROOT = process.env.JJ_ROOT;
 const read = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
@@ -22,7 +22,8 @@ const FOGS = new Set(fs.readdirSync(path.join(ROOT, "resource_pack/fogs")).map((
 
 const ITEMS = new Set(walk(path.join(ROOT, "behavior_pack")).filter((f) => f.includes(`${path.sep}items${path.sep}`)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].description.identifier));
 const CATEGORIES = new Set(walk(path.join(ROOT, "behavior_pack/items")).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].components["minecraft:cooldown"]?.category));
-export const POSES = read("resource_pack/animations/player.animation.json").animations;
+export const POSES = { ...read("resource_pack/animations/player.animation.json").animations, ...read("resource_pack/animations/player_path.animation.json").animations };
+const EFFECTS = new Set(["night_vision", "speed"]);
 const VANILLA_SOUNDS = new Set(["item.book.page_turn", "ui.cartography_table.take_result"]);
 
 export const T = [];
@@ -43,7 +44,7 @@ export function done() {
 }
 console.warn = (m) => errors.push(String(m));
 
-const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], items: ITEMS, restricted: false });
+const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], items: ITEMS, time: 6000 });
 let ids = 1;
 const fire = (n, ev) => {
   for (const { f } of __subs[n] ?? []) f(ev);
@@ -164,10 +165,37 @@ export class Entity {
         if (!(o.intensity > 0 && o.intensity <= 4 && o.duration > 0)) errors.push(`bad shake ${JSON.stringify(o)}`);
         this.shaken = (this.shaken ?? 0) + 1;
       },
+      setCamera: (id, o) => {
+        this.check();
+        if (id !== "minecraft:free") errors.push(`unknown camera ${id}`);
+        const points = [o.location, o.facingLocation];
+        if (!points.every((v) => v && [v.x, v.y, v.z].every(Number.isFinite))) errors.push(`bad camera ${JSON.stringify(o)}`);
+        const e = o.easeOptions;
+        if (e && !(e.easeTime > 0 && e.easeType in EasingType)) errors.push(`bad ease ${JSON.stringify(e)}`);
+        const from = e && this.lens ? sight(this) : points;
+        this.lens = { from, to: points, tick: system.currentTick, secs: e?.easeTime ?? 0 };
+        if (this.lensTick === system.currentTick) errors.push("two camera commands in one tick");
+        this.lensTick = system.currentTick;
+        this.lenses = [...(this.lenses ?? []), points];
+      },
+      clear: () => {
+        this.lens = undefined;
+      },
+      fade: ({ fadeColor: c, fadeTime: t }) => {
+        if (![c.red, c.green, c.blue].every((v) => v >= 0 && v <= 1) || ![t.fadeInTime, t.holdTime, t.fadeOutTime].every((v) => v >= 0 && v <= 10)) errors.push("bad fade");
+        this.faded = { tick: system.currentTick, hold: t.fadeInTime + t.holdTime, out: t.fadeOutTime };
+      },
+    };
+    this.locked = new Set();
+    this.inputPermissions = {
+      setPermissionCategory: (k, free) => {
+        if (!Object.values(InputPermissionCategory).includes(k)) errors.push(`no input ${k}`);
+        this.locked[free ? "delete" : "add"](k);
+      },
     };
     this.told = [];
     this.sendMessage = (m) => this.told.push(m);
-    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m) };
+    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m), setHudVisibility: (v) => void (this.hidden = v === 0) };
     this.mode = "Survival";
     if (id !== "minecraft:player") return;
     this.name = `Player${ids}`;
@@ -193,6 +221,14 @@ export class Entity {
       if (!SOUNDS.has(sound) && !VANILLA_SOUNDS.has(sound)) errors.push(`unknown sound ${sound}`);
       this.heard.push(sound);
     };
+  }
+  addEffect(id, ticks, o = {}) {
+    this.check();
+    if (!EFFECTS.has(id) || !(ticks > 0)) errors.push(`bad effect ${id} ${ticks}`);
+    this.effects[id] = { until: system.currentTick + ticks, ...o };
+  }
+  removeEffect(id) {
+    delete this.effects[id];
   }
   check() {
     if (!this.isValid) throw new Error(`${this.typeId} is invalid`);
@@ -294,6 +330,7 @@ export class Entity {
     }
     if (n === "minecraft:item" && this.typeId === n) return { itemStack: this.stack };
     if (n === "minecraft:equippable" && this.poses) return { getEquipment: (slot) => (slot === "Mainhand" ? this.slots[this.selectedSlotIndex] : undefined) };
+    if (n === "minecraft:riding") return this.riding ? { entityRidingOn: this.riding } : undefined;
     if (n === "minecraft:tameable") return this.tamed ? { isTamed: true } : undefined;
     return undefined;
   }
@@ -313,9 +350,9 @@ export class Entity {
   }
 }
 
-export function damage(e, n, cause, by) {
+export function damage(e, n, cause, by, damagingProjectile = undefined) {
   if (e.def?.components["minecraft:damage_sensor"]?.triggers.some((t) => t.deals_damage === "no" && !t.on_damage && (!t.cause || t.cause === cause))) return false;
-  const ev = { hurtEntity: e, damage: n, damageSource: { cause, damagingEntity: by }, cancel: false };
+  const ev = { hurtEntity: e, damage: n, damageSource: { cause, damagingEntity: by, damagingProjectile }, cancel: false };
   if (e.hitAt !== undefined && system.currentTick - e.hitAt < 10 && n <= e.lastHit) return false;
   fire("b.entityHurt", ev);
   if (ev.cancel) return false;
@@ -371,6 +408,21 @@ function physics(e) {
   e.vel = { x: v.x * slide, y: down && v.y <= 0 ? 0 : (v.y - 0.08) * 0.98, z: v.z * slide };
 }
 
+export function sight(p) {
+  const { from, to, tick, secs } = p.lens;
+  const t = secs ? Math.min(1, (system.currentTick - tick) / 20 / secs) : 1;
+  const k = 1 - (1 - t) ** 3;
+  return from.map((a, i) => ({ x: a.x + (to[i].x - a.x) * k, y: a.y + (to[i].y - a.y) * k, z: a.z + (to[i].z - a.z) * k }));
+}
+
+function lens() {
+  const p = H.entities.find((e) => e.lens);
+  if (!p) return undefined;
+  const { tick = -99, hold = 0, out = 0 } = p.faded ?? {};
+  const t = (system.currentTick - tick) / 20;
+  return { eye: sight(p).map((v) => [v.x, v.y, v.z]), dark: t < hold ? 1 : out ? Math.max(0, 1 - (t - hold) / out) : 0 };
+}
+
 const posing = (e) => {
   const x = e.poses?.filter((q) => !q.name.endsWith(".fp")).at(-1);
   const posed = system.currentTick - (x?.tick ?? 0);
@@ -394,6 +446,7 @@ export function step(n = 1, each = undefined) {
         particles: H.trace.now.particles,
         ents: H.entities.map((e) => ({ id: e.id, type: e.typeId, at: [e.location.x, e.location.y, e.location.z], yaw: e.rot.y, props: { ...e.props }, age: system.currentTick - e.born, hp: e.hp, ...posing(e) })),
         fog: H.entities.find((e) => e.typeId === "minecraft:player")?.fogs.at(-1)?.[0],
+        lens: lens(),
       });
     }
   }
@@ -412,11 +465,12 @@ export function player(at) {
 export function reset() {
   for (const e of H.entities) if (e.isValid) e.isValid = false;
   step(3);
-  Object.assign(H, { entities: [], solids: [], difficulty: "Normal", block: "minecraft:grass_block", trace: undefined, sounds: [], particles: [], bars: [] });
+  Object.assign(H, { entities: [], solids: [], difficulty: "Normal", block: "minecraft:grass_block", trace: undefined, sounds: [], particles: [], bars: [], time: 6000 });
 }
 
 export const commands = {};
-export async function boot() {
+export async function boot({ paths = false } = {}) {
+  if (!paths) world.setDynamicProperty("rule_path", 1);
   await import("./main.mjs");
   fire("sb.startup", { customCommandRegistry: { registerCommand: (c, f) => (commands[c.name] = { ...c, f }) } });
   fire("a.worldLoad", {});

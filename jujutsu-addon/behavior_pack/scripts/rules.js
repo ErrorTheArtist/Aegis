@@ -4,6 +4,7 @@ export const RULES = {
   damage: { title: "Skill damage", steps: [[0.5, "Half"], [1, "Normal"], [1.5, "Heavy"], [2, "Double"]], first: 1 },
   pace: { title: "Skill pace", steps: [[1.6, "Slow"], [1, "Normal"], [0.6, "Fast"]], first: 1 },
   adapt: { title: "Adaptation", steps: [[1, "On"], [0, "Off"]], first: 0 },
+  path: { title: "Sorcerers and curses", steps: [[1, "On"], [0, "Off"]], first: 0 },
   book: { title: "Everyone has the Record", steps: [[1, "On"], [0, "Off"]], first: 0 },
 };
 export const PREFS = {

@@ -239,8 +239,11 @@ for p, d in docs.items():
         for text in strings(animations.get(full, {}).get("bones", {})):
             ok(not molang(text, full), f"{full}: it needs no variables")
 posed = {n: a for n, a in animations.items() if ".player." in n}
+said = {w for text in code.values() for w in re.findall(r'"([\w.]+)"', text)}
+for name in said:
+    ok(not name.startswith("animation.") or name.endswith(".") or name in animations, f"{name}: the pose a script plays exists")
 for full, a in posed.items():
-    ok(full.replace("animation.jujutsu.player.", "") in re.findall(r'"([\w.]+)"', code["wheel.js"]), f"{full}: the script plays it")
+    ok(full in said or full.replace("animation.jujutsu.player.", "") in said, f"{full}: the script plays it")
     ok(set(a["bones"]) <= {"root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"}, f"{full}: it moves the player's bones")
     for text in strings(a):
         if text != "hold_on_last_frame":

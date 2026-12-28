@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+import path_plan as Q
 import record_plan as R
 from sculpt import RP
 
@@ -101,9 +102,13 @@ def evaluate(expr, props):
     return v
 
 
+def look(title):
+    return "jujutsu_path.json" if title.startswith("".join(R.FLAG + c for c in Q.MAGIC)) else "jujutsu_record.json"
+
+
 class Screen:
     def __init__(self, form, t=9.0, state=None, scroll=0.0):
-        self.defs = json.loads((UI / "jujutsu_record.json").read_text())
+        self.defs = json.loads((UI / look(form["title"])).read_text())
         self.ns = self.defs["namespace"]
         self.form, self.t, self.state, self.scroll = form, t, state or {}, scroll
         self.out = []
@@ -305,6 +310,8 @@ class Screen:
         if x1 <= x0 or y1 <= y0:
             return
         top = tex.resize((x1 - x0, y1 - y0), Image.BILINEAR if tex.width < (x1 - x0) else Image.BOX)
+        if "color" in c:
+            top = Image.merge("RGBA", [ch.point(lambda v, m=m: int(v * m)) for ch, m in zip(top.split(), (*c["color"], 1.0))])
         if n["alpha"] < 1:
             top.putalpha(top.getchannel("A").point(lambda v: int(v * n["alpha"])))
         paste(img, top, x0, y0, clip, k)
@@ -439,7 +446,7 @@ if __name__ == "__main__":
     w, h = map(int, a.size.split("x"))
     forms = pages(a.forms)
     names = [n for n in a.only.split(",") if n] or list(forms)
-    shots = [Screen(forms[n], a.t, forms[n].get("state")).draw(w, h, a.k) for n in names]
+    shots = [Screen(forms[n], a.t, {int(k): v for k, v in forms[n].get("state", {}).items()}).draw(w, h, a.k) for n in names]
     rows = (len(shots) + a.cols - 1) // a.cols
     o = Image.new("RGB", (w * a.k * min(a.cols, len(shots)), h * a.k * rows))
     for i, s in enumerate(shots):

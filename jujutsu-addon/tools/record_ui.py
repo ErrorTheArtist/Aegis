@@ -353,15 +353,15 @@ def record():
     return out
 
 
-def host():
-    mine = has(TITLE, MAGIC)
-    theirs = f"(({TITLE} - '{MAGIC}') = {TITLE})"
+def host(**screens):
+    looks = {"record": (f"book@{NS}.screen", MAGIC), **screens}
+    theirs = " and ".join(f"(({TITLE} - '{m}') = {TITLE})" for _, m in looks.values())
+    parts = [{"plain": {"type": "panel", "size": [0, 0], "controls": [{"form@server_form.long_form": {}}], "bindings": titled(view(f"({theirs})", "#visible"))}}]
+    parts += [{n: {"type": "panel", "size": [0, 0], "controls": [{ref: {}}], "bindings": titled(view(has(TITLE, m), "#visible"))}} for n, (ref, m) in looks.items()]
     return {"namespace": "server_form",
             "main_screen_content": {"type": "panel", "size": [0, 0], "controls": [{"server_form_factory": {"type": "factory", "control_ids": {
                 "long_form": "@server_form.jujutsu_host", "custom_form": "@server_form.custom_form"}}}]},
-            "jujutsu_host": {"type": "panel", "size": [0, 0], "anchor_from": "center", "anchor_to": "center", "controls": [
-                {"plain": {"type": "panel", "size": [0, 0], "controls": [{"form@server_form.long_form": {}}], "bindings": titled(view(theirs, "#visible"))}},
-                {"record": {"type": "panel", "size": [0, 0], "controls": [{f"book@{NS}.screen": {}}], "bindings": titled(view(mine, "#visible"))}}]}}
+            "jujutsu_host": {"type": "panel", "size": [0, 0], "anchor_from": "center", "anchor_to": "center", "controls": parts}}
 
 
 def dump(data):

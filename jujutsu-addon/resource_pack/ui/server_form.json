@@ -45,7 +45,7 @@
       },
       {
        "binding_type": "view",
-       "source_property_name": "((#title_text - '\u00a7c\u00a7e') = #title_text)",
+       "source_property_name": "(((#title_text - '\u00a7c\u00a7e') = #title_text) and ((#title_text - '\u00a7c\u00a7d\u00a7e') = #title_text))",
        "target_property_name": "#visible"
       }
      ]
@@ -70,6 +70,30 @@
       {
        "binding_type": "view",
        "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "path": {
+     "type": "panel",
+     "size": [
+      0,
+      0
+     ],
+     "controls": [
+      {
+       "fork@jujutsu_path.screen": {}
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7d\u00a7e') = #title_text))",
        "target_property_name": "#visible"
       }
      ]

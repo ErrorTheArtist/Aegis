@@ -207,7 +207,7 @@ def hills(w, h, seed, top, soft=0.55):
     return out * (0.55 + 0.8 * n)
 
 
-def corner(n, seed=3):
+def corner(n, seed=3, ramp=GOLD):
     k = 2
     x, y = grid(n * k, n * k)
     u, v = x / (n * k), y / (n * k)
@@ -226,7 +226,7 @@ def corner(n, seed=3):
     vine = np.abs(np.sin(ang * 3 + r * 17)) < 0.13
     h = h - 0.014 * vine * (bead > 0.155) * (shape > 0.9)
     h = h + 0.012 * (np.abs(reach - 0.055) < 0.018) * (shape > 0.9)
-    rgb = relief(h * n * k, GOLD, 1.0, 0.44, noise(n * k, n * k, seed, 24, 3))
+    rgb = relief(h * n * k, ramp, 1.0, 0.44, noise(n * k, n * k, seed, 24, 3))
     return P.shrink(layer(rgb, (shape > 0.4).astype(float)), k)
 
 

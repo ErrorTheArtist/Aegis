@@ -106,7 +106,7 @@ def main():
     path.parent.mkdir(parents=True, exist_ok=True)
     wheel_icon().save(path)
     wjson(RP / "textures" / "item_texture.json", {"resource_pack_name": NS, "texture_name": "atlas.items", "texture_data": {
-        f"{NS}_mahoraga_egg": {"textures": [f"textures/items/{NS}/mahoraga_egg"]}}})
+        f"{NS}_mahoraga_egg": {"textures": [f"textures/items/{NS}/mahoraga_egg"]}, f"{NS}_record": {"textures": [f"textures/items/{NS}/record"]}}})
     icon = pack_icon()
     for pack in (BP, RP):
         pack.mkdir(parents=True, exist_ok=True)
@@ -114,6 +114,7 @@ def main():
     texts = {
         f"entity.{NS}:mahoraga.name": "Divine General Mahoraga",
         f"item.spawn_egg.entity.{NS}:mahoraga.name": "Summon Mahoraga",
+        f"item.{NS}:record.name": "Jujutsu Record",
     }
     (RP / "texts").mkdir(parents=True, exist_ok=True)
     wjson(RP / "texts" / "languages.json", ["en_US"])

@@ -62,6 +62,7 @@ for k, m in man.items():
 needs = lambda k: [d.get("uuid") for d in man[k]["dependencies"]]
 ok(UUIDS["rp"][0] in needs("bp") and UUIDS["bp"][0] in needs("rp"), "the packs depend on each other")
 ok({"module_name": "@minecraft/server", "version": "2.12.0"} in man["bp"]["dependencies"], "the scripts ask for @minecraft/server 2.12.0")
+ok({"module_name": "@minecraft/server-ui", "version": "2.4.0"} in man["bp"]["dependencies"], "and for @minecraft/server-ui 2.4.0")
 script = next(m for m in man["bp"]["modules"] if m["type"] == "script")
 ok((BP / script["entry"]).exists(), "the script entry exists")
 
@@ -194,8 +195,31 @@ for p, d in docs.items():
             ok(cue["effect"] in c["sound_effects"], f"{full}: {cue['effect']} is one of its sounds")
     given = {m for t in scripts.get("initialize", []) for m in re.findall(r"^v\.(\w+) =", t)}
     ok(names <= given, f"{who}: every variable starts with a value {names - given}")
+items = {d["minecraft:item"]["description"]["identifier"]: d for p, d in docs.items() if "items" in p.parts}
+ok(set(items) == {"jujutsu:record"}, "the Record is the only item")
+for who, d in items.items():
+    parts = d["minecraft:item"]["components"]
+    ok(d["format_version"] == "1.26.70" and parts["minecraft:icon"]["textures"]["default"] in atlas, f"{who}: it has an icon")
+    ok(parts["minecraft:display_name"]["value"] in lang and parts["minecraft:max_stack_size"] == 1, f"{who}: it has a name")
+for p, d in docs.items():
+    if "attachables" not in p.parts:
+        continue
+    c = d["minecraft:attachable"]["description"]
+    who = c["identifier"]
+    ok(who in items, f"{who}: it is held by an item")
+    gid = c["geometry"]["default"]
+    ok(gid in geometry and all((RP / f"{v}.png").exists() for v in c["textures"].values()), f"{who}: its model and texture exist")
+    pictures.setdefault(gid, set()).update(c["textures"].values())
+    ok(all(r in renders for r in c["render_controllers"]), f"{who}: its render controller exists")
+    bones = {b["name"] for b in geometry[gid]["bones"]}
+    ok({n if isinstance(n, str) else next(iter(n)) for n in c["scripts"]["animate"]} == set(c["animations"]), f"{who}: it plays every animation it has")
+    for full in c["animations"].values():
+        ok(full in animations and set(animations[full]["bones"]) <= bones, f"{who}: {full} moves bones it has")
+        played.add(full)
+        for text in strings(animations.get(full, {}).get("bones", {})):
+            ok(not molang(text, full), f"{full}: it needs no variables")
 ok(set(animations) <= played, f"every animation is used {set(animations) - played}")
-ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} == {t for s in pictures.values() for t in s}, "every texture is drawn")
+ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} | {"textures/entity/jujutsu/record"} == {t for s in pictures.values() for t in s}, "every texture is drawn")
 
 for p in sorted((RP / "particles").glob("*.json")):
     e = docs[p]["particle_effect"]

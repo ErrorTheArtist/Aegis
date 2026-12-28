@@ -1,0 +1,4856 @@
+{
+ "namespace": "jujutsu_record",
+ "screen": {
+  "type": "panel",
+  "size": [
+   372,
+   222
+  ],
+  "controls": [
+   {
+    "night": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/veil",
+     "size": [
+      1280,
+      800
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center"
+    }
+   },
+   {
+    "wisp0": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_cold",
+     "size": [
+      230,
+      115
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_record.wisp0_a",
+     "alpha": "@jujutsu_record.wisp0_in"
+    }
+   },
+   {
+    "wisp1": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/wisp_dark",
+     "size": [
+      260,
+      130
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_record.wisp1_a",
+     "alpha": "@jujutsu_record.wisp1_in"
+    }
+   },
+   {
+    "ember0": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/embers",
+     "size": [
+      230,
+      230
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_record.ember0_a",
+     "alpha": "@jujutsu_record.ember0_in"
+    }
+   },
+   {
+    "ember1": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/embers",
+     "size": [
+      230,
+      230
+     ],
+     "layer": 2,
+     "bilinear": true,
+     "anchor_from": "center",
+     "anchor_to": "center",
+     "offset": "@jujutsu_record.ember1_a",
+     "alpha": "@jujutsu_record.ember1_in"
+    }
+   },
+   {
+    "book": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/book",
+     "size": [
+      372,
+      222
+     ],
+     "layer": 4,
+     "bilinear": true,
+     "controls": []
+    }
+   },
+   {
+    "ribbon": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/ribbon",
+     "size": [
+      14,
+      34
+     ],
+     "layer": 6,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      168,
+      188
+     ]
+    }
+   },
+   {
+    "tabs": {
+     "type": "stack_panel",
+     "size": [
+      29,
+      161
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 3,
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.tabs",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ],
+     "offset": [
+      339,
+      31
+     ]
+    }
+   },
+   {
+    "cover": {
+     "type": "panel",
+     "size": [
+      372,
+      222
+     ],
+     "controls": [
+      {
+       "aura": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/aura",
+        "size": [
+         150,
+         150
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "alpha": "@jujutsu_record.aura",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         17,
+         0
+        ]
+       }
+      },
+      {
+       "wheel": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/dial",
+        "size": [
+         120,
+         120
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         32,
+         15
+        ],
+        "uv": "@jujutsu_record.dial_turn",
+        "uv_size": [
+         256,
+         256
+        ],
+        "disable_anim_fast_forward": true
+       }
+      },
+      {
+       "name": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/title",
+        "size": [
+         128,
+         50
+        ],
+        "layer": 3,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         28,
+         133
+        ]
+       }
+      }
+     ],
+     "layer": 6,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e\u00a71') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "print": {
+     "type": "panel",
+     "size": [
+      162,
+      113
+     ],
+     "controls": [
+      {
+       "picture": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/plate/01",
+        "size": [
+         150,
+         101
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         6,
+         6
+        ],
+        "uv": "@jujutsu_record.plate_flip",
+        "uv_size": [
+         256,
+         172
+        ],
+        "disable_anim_fast_forward": true,
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "('textures/ui/jujutsu/plate/' + ((('%.21s' * #title_text) - ('%.15s' * #title_text)) - '\u00a7'))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "mount": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/frame",
+        "size": [
+         162,
+         113
+        ],
+        "layer": 3,
+        "bilinear": true
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      11,
+      15
+     ],
+     "layer": 6,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e\u00a72') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "still": {
+     "type": "panel",
+     "size": [
+      162,
+      113
+     ],
+     "controls": [
+      {
+       "picture": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/still/01",
+        "size": [
+         150,
+         101
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         6,
+         6
+        ],
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "('textures/ui/jujutsu/still/' + ((('%.21s' * #title_text) - ('%.15s' * #title_text)) - '\u00a7'))",
+          "target_property_name": "#texture"
+         }
+        ]
+       }
+      },
+      {
+       "mount": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/frame",
+        "size": [
+         162,
+         113
+        ],
+        "layer": 3,
+        "bilinear": true
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      11,
+      15
+     ],
+     "layer": 6,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e\u00a73') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "portrait": {
+     "type": "panel",
+     "size": [
+      372,
+      222
+     ],
+     "controls": [
+      {
+       "alcove": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/alcove",
+        "size": [
+         92,
+         113
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         46,
+         14
+        ]
+       }
+      },
+      {
+       "stand": {
+        "type": "panel",
+        "size": [
+         42,
+         42
+        ],
+        "controls": [
+         {
+          "model": {
+           "type": "custom",
+           "renderer": "live_player_renderer",
+           "property_bag": {
+            "#look_at_cursor": true
+           },
+           "layer": 6,
+           "anchor_from": "center",
+           "anchor_to": "center"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         71,
+         30.5
+        ],
+        "layer": 2
+       }
+      }
+     ],
+     "layer": 6,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e\u00a74') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "stamp": {
+     "type": "panel",
+     "size": [
+      372,
+      222
+     ],
+     "controls": [
+      {
+       "desk": {
+        "type": "panel",
+        "size": [
+         104,
+         104
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/stamp/01",
+           "size": "@jujutsu_record.stamped",
+           "layer": 2,
+           "bilinear": true,
+           "anchor_from": "center",
+           "anchor_to": "center",
+           "alpha": "@jujutsu_record.stamped_in",
+           "bindings": [
+            {
+             "binding_name": "#title_text"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "('textures/ui/jujutsu/stamp/' + ((('%.21s' * #title_text) - ('%.15s' * #title_text)) - '\u00a7'))",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         40,
+         24
+        ]
+       }
+      }
+     ],
+     "layer": 6,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e\u00a75') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "heading": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/head/01",
+     "size": [
+      154,
+      31
+     ],
+     "layer": 6,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      182,
+      14
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('textures/ui/jujutsu/head/' + ((('%.15s' * #title_text) - ('%.9s' * #title_text)) - '\u00a7'))",
+       "target_property_name": "#texture"
+      }
+     ]
+    }
+   },
+   {
+    "facts": {
+     "type": "stack_panel",
+     "size": [
+      148,
+      58
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 7,
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.none",
+       "label": "@jujutsu_record.fact",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ],
+     "offset": [
+      18,
+      130
+     ]
+    }
+   },
+   {
+    "back": {
+     "type": "stack_panel",
+     "size": [
+      46,
+      14
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "layer": 8,
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.back",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ],
+     "offset": [
+      15,
+      188
+     ]
+    }
+   },
+   {
+    "scroll@common.scrolling_panel": {
+     "$show_background": false,
+     "size": [
+      156,
+      154
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      182,
+      48
+     ],
+     "layer": 7,
+     "$scrolling_content": "jujutsu_record.content",
+     "$allow_scrolling_even_when_content_fits": false,
+     "$scroll_size": [
+      4,
+      "100%"
+     ],
+     "$scrolling_pane_size": [
+      "100%",
+      "100%"
+     ],
+     "$scroll_bar_left_padding_size": [
+      1,
+      0
+     ],
+     "$scroll_bar_right_padding_size": [
+      0,
+      0
+     ],
+     "$scroll_track_image_control": "jujutsu_record.track",
+     "$scroll_box_mouse_image_control": "jujutsu_record.thumb"
+    }
+   },
+   {
+    "leaf_right": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/leaf_right",
+     "size": "@jujutsu_record.leaf_lift",
+     "layer": 80,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      177,
+      12
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#title_text - '\u00a7b\u00a7b') = #title_text)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "leaf_left": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/leaf_left",
+     "size": "@jujutsu_record.leaf_wait",
+     "layer": 80,
+     "bilinear": true,
+     "anchor_from": "top_left",
+     "anchor_to": "top_right",
+     "offset": [
+      173,
+      12
+     ],
+     "alpha": "@jujutsu_record.leaf_stay",
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#title_text - '\u00a7b\u00a7b') = #title_text)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "opening": {
+     "type": "panel",
+     "size": [
+      372,
+      222
+     ],
+     "controls": [
+      {
+       "flash": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/aura",
+        "size": "@jujutsu_record.burst",
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "alpha": "@jujutsu_record.burst_fade"
+       }
+      }
+     ],
+     "layer": 90,
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7e\u00a7e') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "close@common.button": {
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      350,
+      0
+     ],
+     "size": [
+      21,
+      21
+     ],
+     "layer": 60,
+     "$pressed_button_name": "button.menu_exit",
+     "$button_tts_name": "accessibility.button.close",
+     "controls": [
+      {
+       "default": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/close_default",
+        "size": [
+         21,
+         21
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "hover": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/close_hover",
+        "size": [
+         21,
+         21
+        ],
+        "layer": 2,
+        "bilinear": true
+       }
+      },
+      {
+       "pressed": {
+        "type": "image",
+        "texture": "textures/ui/jujutsu/close_hover",
+        "size": [
+         21,
+         21
+        ],
+        "layer": 3,
+        "bilinear": true
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "layer": 2
+ },
+ "content": {
+  "type": "stack_panel",
+  "size": [
+   150,
+   "100%c"
+  ],
+  "orientation": "vertical",
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "controls": [
+   {
+    "words": {
+     "type": "panel",
+     "size": [
+      150,
+      "100%c + 5px"
+     ],
+     "controls": [
+      {
+       "body": {
+        "type": "label",
+        "size": [
+         145,
+         "default"
+        ],
+        "color": [
+         0.118,
+         0.086,
+         0.102
+        ],
+        "font_type": "smooth",
+        "font_scale_factor": 0.85,
+        "line_padding": 1,
+        "shadow": false,
+        "text": "#form_text",
+        "layer": 2,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         1,
+         1
+        ],
+        "bindings": [
+         {
+          "binding_name": "#form_text"
+         }
+        ]
+       }
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not (#form_text = ''))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "hero_zone": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.hero",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "tile_zone_1": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.tile1",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "tile_zone_2": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.tile2",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "tile_zone_3": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.tile3",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "seal_zone_1": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.seal1",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "seal_zone_2": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.seal2",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "seal_zone_3": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "horizontal",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.seal3",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "row_zone": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.none",
+       "label": "@jujutsu_record.row",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "card_zone": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.card",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "act_zone": {
+     "type": "stack_panel",
+     "size": [
+      150,
+      "100%c"
+     ],
+     "orientation": "vertical",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@jujutsu_record.act",
+       "label": "@jujutsu_record.none",
+       "header": "@jujutsu_record.none",
+       "divider": "@jujutsu_record.none"
+      }
+     },
+     "collection_name": "form_buttons",
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      150,
+      1.5
+     ],
+     "controls": []
+    }
+   }
+  ]
+ },
+ "none": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ]
+ },
+ "track": {
+  "type": "image",
+  "texture": "textures/ui/jujutsu/track",
+  "size": [
+   3,
+   "100%"
+  ],
+  "layer": 3,
+  "bilinear": true
+ },
+ "thumb": {
+  "type": "image",
+  "texture": "textures/ui/jujutsu/thumb",
+  "size": [
+   4,
+   "100%"
+  ],
+  "layer": 4,
+  "bilinear": true
+ },
+ "hero": {
+  "type": "panel",
+  "size": [
+   150,
+   57.5
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      150,
+      56
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         150,
+         57.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga_wide",
+           "size": [
+            150,
+            56
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_wide')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         150,
+         57.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga_wide",
+           "size": [
+            150,
+            56
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_wide')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         },
+         {
+          "gleam": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/gleam",
+           "size": [
+            150,
+            56
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "alpha": "@jujutsu_record.breathe"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         150,
+         57.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga_wide",
+           "size": [
+            150,
+            56
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_wide')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a74') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "tile1": {
+  "type": "panel",
+  "size": [
+   76,
+   31.5
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      74,
+      30
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         },
+         {
+          "gleam": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/gleam",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "alpha": "@jujutsu_record.breathe"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a75') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "tile2": {
+  "type": "panel",
+  "size": [
+   76,
+   31.5
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      74,
+      30
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         },
+         {
+          "gleam": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/gleam",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "alpha": "@jujutsu_record.breathe"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a76') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "tile3": {
+  "type": "panel",
+  "size": [
+   76,
+   31.5
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      74,
+      30
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         },
+         {
+          "gleam": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/gleam",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 3,
+           "bilinear": true,
+           "alpha": "@jujutsu_record.breathe"
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         76,
+         31.5
+        ],
+        "controls": [
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_record_tile",
+           "size": [
+            74,
+            30
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_texture + '_tile')",
+             "target_property_name": "#texture"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a77') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "seal1": {
+  "type": "panel",
+  "size": [
+   37.5,
+   47
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      36,
+      47
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "ring": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/ring",
+           "size": [
+            36,
+            36
+           ],
+           "layer": 5,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            -2
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a7b') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "seal2": {
+  "type": "panel",
+  "size": [
+   37.5,
+   47
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      36,
+      47
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "ring": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/ring",
+           "size": [
+            36,
+            36
+           ],
+           "layer": 5,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            -2
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a7c') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "seal3": {
+  "type": "panel",
+  "size": [
+   37.5,
+   47
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      36,
+      47
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "ring": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/ring",
+           "size": [
+            36,
+            36
+           ],
+           "layer": 5,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            0,
+            -2
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         36,
+         47
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            32,
+            32
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            2,
+            0
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            37,
+            "default"
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.6,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_middle",
+           "anchor_to": "top_middle",
+           "offset": [
+            0,
+            32.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            37,
+            16
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a7d') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "card": {
+  "type": "panel",
+  "size": [
+   150,
+   28.5
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      150,
+      28
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         150,
+         28.5
+        ],
+        "controls": [
+         {
+          "slip": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/slip_default",
+           "size": [
+            150,
+            28
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            22,
+            22
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            4,
+            2
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            118,
+            11
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.96,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            3
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            118,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "('%.51s' * #form_button_text)",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "size": [
+            116,
+            10
+           ],
+           "color": [
+            0.44,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.75,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            14.5
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            116,
+            10
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.52s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         150,
+         28.5
+        ],
+        "controls": [
+         {
+          "slip": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/slip_hover",
+           "size": [
+            150,
+            28
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            22,
+            22
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            4,
+            2
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            118,
+            11
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.96,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            3
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            118,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "('%.51s' * #form_button_text)",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "size": [
+            116,
+            10
+           ],
+           "color": [
+            0.72,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.75,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            14.5
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            116,
+            10
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.52s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         150,
+         28.5
+        ],
+        "controls": [
+         {
+          "slip": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/slip_pressed",
+           "size": [
+            150,
+            28
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/icon_mahoraga",
+           "size": [
+            22,
+            22
+           ],
+           "layer": 4,
+           "bilinear": true,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            4,
+            2
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "name": {
+           "type": "label",
+           "size": [
+            118,
+            11
+           ],
+           "color": [
+            0.118,
+            0.086,
+            0.102
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.96,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            3
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            118,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "('%.51s' * #form_button_text)",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "size": [
+            116,
+            10
+           ],
+           "color": [
+            0.44,
+            0.13,
+            0.09
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.75,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            14.5
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            116,
+            10
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.52s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a78') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "act": {
+  "type": "panel",
+  "size": [
+   150,
+   21
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      150,
+      20
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         150,
+         21
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/act_default",
+           "size": [
+            150,
+            20
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            138,
+            11
+           ],
+           "color": [
+            1,
+            0.93,
+            0.79
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            138,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         150,
+         21
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/act_hover",
+           "size": [
+            150,
+            20
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            138,
+            11
+           ],
+           "color": [
+            1,
+            0.93,
+            0.79
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            138,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         150,
+         21
+        ],
+        "controls": [
+         {
+          "plate": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/act_pressed",
+           "size": [
+            150,
+            20
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "word": {
+           "type": "label",
+           "size": [
+            138,
+            11
+           ],
+           "color": [
+            1,
+            0.93,
+            0.79
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1,
+           "text_alignment": "center",
+           "shadow": false,
+           "localize": false,
+           "offset": [
+            0,
+            -0.6
+           ],
+           "text": "#text",
+           "layer": 4,
+           "max_size": [
+            138,
+            11
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "#form_button_text",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a79') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "tabs": {
+  "type": "panel",
+  "size": [
+   29,
+   23
+  ],
+  "controls": [
+   {
+    "tab": {
+     "type": "panel",
+     "size": [
+      29,
+      22
+     ],
+     "controls": [
+      {
+       "press@common.button": {
+        "size": [
+         29,
+         22
+        ],
+        "$pressed_button_name": "button.form_button_click",
+        "$button_tts_name": "#form_button_text",
+        "$button_bindings": [
+         {
+          "binding_name": "#form_button_text",
+          "binding_type": "collection",
+          "binding_collection_name": "form_buttons"
+         },
+         {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+         }
+        ],
+        "controls": [
+         {
+          "default": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_tab",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_tab')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               0,
+               0
+              ]
+             }
+            }
+           ],
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_tab",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_tab')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               2.5,
+               0
+              ]
+             }
+            },
+            {
+             "tag": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/tag",
+              "size": [
+               58,
+               15
+              ],
+              "layer": 6,
+              "bilinear": true,
+              "anchor_from": "left_middle",
+              "anchor_to": "right_middle",
+              "offset": [
+               3,
+               0
+              ],
+              "controls": [
+               {
+                "word": {
+                 "type": "label",
+                 "size": [
+                  52,
+                  10
+                 ],
+                 "color": [
+                  1,
+                  0.93,
+                  0.79
+                 ],
+                 "font_type": "smooth",
+                 "font_scale_factor": 0.85,
+                 "text_alignment": "center",
+                 "shadow": false,
+                 "localize": false,
+                 "text": "#text",
+                 "layer": 2,
+                 "max_size": [
+                  52,
+                  10
+                 ],
+                 "bindings": [
+                  {
+                   "binding_name": "#form_button_text",
+                   "binding_type": "collection",
+                   "binding_collection_name": "form_buttons"
+                  },
+                  {
+                   "binding_type": "view",
+                   "source_property_name": "#form_button_text",
+                   "target_property_name": "#text"
+                  }
+                 ]
+                }
+               }
+              ]
+             }
+            }
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "pressed": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_tab",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_tab')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               2.5,
+               0
+              ]
+             }
+            }
+           ],
+           "layer": 3,
+           "offset": [
+            0,
+            0.6
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#form_button_text - '\u00a70\u00a71') = #form_button_text))",
+       "target_property_name": "#visible"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "here": {
+     "type": "panel",
+     "size": [
+      29,
+      22
+     ],
+     "controls": [
+      {
+       "press@common.button": {
+        "size": [
+         29,
+         22
+        ],
+        "$pressed_button_name": "button.form_button_click",
+        "$button_tts_name": "#form_button_text",
+        "$button_bindings": [
+         {
+          "binding_name": "#form_button_text",
+          "binding_type": "collection",
+          "binding_collection_name": "form_buttons"
+         },
+         {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+         }
+        ],
+        "controls": [
+         {
+          "default": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_here",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_here')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               0,
+               0
+              ]
+             }
+            }
+           ],
+           "layer": 1
+          }
+         },
+         {
+          "hover": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_here",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_here')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               0,
+               0
+              ]
+             }
+            },
+            {
+             "tag": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/tag",
+              "size": [
+               58,
+               15
+              ],
+              "layer": 6,
+              "bilinear": true,
+              "anchor_from": "left_middle",
+              "anchor_to": "right_middle",
+              "offset": [
+               3,
+               0
+              ],
+              "controls": [
+               {
+                "word": {
+                 "type": "label",
+                 "size": [
+                  52,
+                  10
+                 ],
+                 "color": [
+                  1,
+                  0.93,
+                  0.79
+                 ],
+                 "font_type": "smooth",
+                 "font_scale_factor": 0.85,
+                 "text_alignment": "center",
+                 "shadow": false,
+                 "localize": false,
+                 "text": "#text",
+                 "layer": 2,
+                 "max_size": [
+                  52,
+                  10
+                 ],
+                 "bindings": [
+                  {
+                   "binding_name": "#form_button_text",
+                   "binding_type": "collection",
+                   "binding_collection_name": "form_buttons"
+                  },
+                  {
+                   "binding_type": "view",
+                   "source_property_name": "#form_button_text",
+                   "target_property_name": "#text"
+                  }
+                 ]
+                }
+               }
+              ]
+             }
+            }
+           ],
+           "layer": 2
+          }
+         },
+         {
+          "pressed": {
+           "type": "panel",
+           "size": [
+            29,
+            22
+           ],
+           "controls": [
+            {
+             "silk": {
+              "type": "image",
+              "texture": "textures/ui/jujutsu/icon_mahoraga_here",
+              "size": [
+               29,
+               22
+              ],
+              "layer": 2,
+              "bilinear": true,
+              "bindings": [
+               {
+                "binding_name": "#form_button_texture",
+                "binding_type": "collection",
+                "binding_collection_name": "form_buttons"
+               },
+               {
+                "binding_type": "view",
+                "source_property_name": "(#form_button_texture + '_here')",
+                "target_property_name": "#texture"
+               }
+              ],
+              "anchor_from": "top_left",
+              "anchor_to": "top_left",
+              "offset": [
+               0,
+               0
+              ]
+             }
+            }
+           ],
+           "layer": 3,
+           "offset": [
+            0,
+            0.6
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#form_button_text - '\u00a70\u00a72') = #form_button_text))",
+       "target_property_name": "#visible"
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((not ((#form_button_text - '\u00a70\u00a71') = #form_button_text)) or (not ((#form_button_text - '\u00a70\u00a72') = #form_button_text)))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "back": {
+  "type": "panel",
+  "size": [
+   46,
+   14
+  ],
+  "controls": [
+   {
+    "press@common.button": {
+     "size": [
+      46,
+      14
+     ],
+     "$pressed_button_name": "button.form_button_click",
+     "$button_tts_name": "#form_button_text",
+     "$button_bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "collection_details",
+       "binding_collection_name": "form_buttons"
+      }
+     ],
+     "controls": [
+      {
+       "default": {
+        "type": "panel",
+        "size": [
+         46,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/back_default",
+           "size": [
+            46,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "hover": {
+        "type": "panel",
+        "size": [
+         46,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/back_hover",
+           "size": [
+            46,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "pressed": {
+        "type": "panel",
+        "size": [
+         46,
+         14
+        ],
+        "controls": [
+         {
+          "mark": {
+           "type": "image",
+           "texture": "textures/ui/jujutsu/back_hover",
+           "size": [
+            46,
+            14
+           ],
+           "layer": 2,
+           "bilinear": true
+          }
+         }
+        ],
+        "layer": 3,
+        "offset": [
+         0,
+         0.6
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a73') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "fact": {
+  "type": "panel",
+  "size": [
+   148,
+   11.5
+  ],
+  "controls": [
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/rule",
+     "size": [
+      148,
+      2
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle"
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "size": [
+      144,
+      10
+     ],
+     "color": [
+      0.118,
+      0.086,
+      0.102
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.8,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      1.2
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      144,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('%.33s' * #form_button_text)",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   },
+   {
+    "value": {
+     "type": "label",
+     "size": [
+      144,
+      10
+     ],
+     "color": [
+      0.44,
+      0.13,
+      0.09
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.8,
+     "text_alignment": "right",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      1.2
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      144,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.33s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a7e') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "row": {
+  "type": "panel",
+  "size": [
+   150,
+   14
+  ],
+  "controls": [
+   {
+    "rule": {
+     "type": "image",
+     "texture": "textures/ui/jujutsu/rule",
+     "size": [
+      150,
+      2
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "anchor_from": "bottom_middle",
+     "anchor_to": "bottom_middle"
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "size": [
+      146,
+      10
+     ],
+     "color": [
+      0.118,
+      0.086,
+      0.102
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.9,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      1.8
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      146,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "('%.33s' * #form_button_text)",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   },
+   {
+    "value": {
+     "type": "label",
+     "size": [
+      146,
+      10
+     ],
+     "color": [
+      0.44,
+      0.13,
+      0.09
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.9,
+     "text_alignment": "right",
+     "shadow": false,
+     "localize": false,
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      2,
+      1.8
+     ],
+     "text": "#text",
+     "layer": 2,
+     "max_size": [
+      146,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.33s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#form_button_text - '\u00a70\u00a7f') = #form_button_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "plate_flip": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 16,
+  "frame_step": 256,
+  "fps": 9,
+  "easing": "linear"
+ },
+ "dial_turn": {
+  "anim_type": "flip_book",
+  "initial_uv": [
+   0,
+   0
+  ],
+  "frame_count": 16,
+  "frame_step": 256,
+  "fps": 9,
+  "easing": "linear"
+ },
+ "breathe": {
+  "anim_type": "alpha",
+  "duration": 0.55,
+  "easing": "in_out_sine",
+  "from": 0.45,
+  "to": 1,
+  "next": "@jujutsu_record.breathe_out"
+ },
+ "breathe_out": {
+  "anim_type": "alpha",
+  "duration": 0.55,
+  "easing": "in_out_sine",
+  "from": 1,
+  "to": 0.45,
+  "next": "@jujutsu_record.breathe"
+ },
+ "aura": {
+  "anim_type": "alpha",
+  "duration": 1.8,
+  "easing": "in_out_sine",
+  "from": 0.25,
+  "to": 0.75,
+  "next": "@jujutsu_record.aura_out"
+ },
+ "aura_out": {
+  "anim_type": "alpha",
+  "duration": 1.8,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0.25,
+  "next": "@jujutsu_record.aura"
+ },
+ "leaf_lift": {
+  "anim_type": "size",
+  "duration": 0.17,
+  "easing": "in_quad",
+  "from": [
+   163,
+   194
+  ],
+  "to": [
+   0,
+   194
+  ]
+ },
+ "leaf_wait": {
+  "anim_type": "size",
+  "duration": 0.17,
+  "from": [
+   0,
+   194
+  ],
+  "to": [
+   0,
+   194
+  ],
+  "next": "@jujutsu_record.leaf_lay"
+ },
+ "leaf_lay": {
+  "anim_type": "size",
+  "duration": 0.17,
+  "easing": "out_quad",
+  "from": [
+   0,
+   194
+  ],
+  "to": [
+   163,
+   194
+  ]
+ },
+ "leaf_stay": {
+  "anim_type": "alpha",
+  "duration": 0.36,
+  "from": 1,
+  "to": 1,
+  "next": "@jujutsu_record.leaf_fade"
+ },
+ "leaf_fade": {
+  "anim_type": "alpha",
+  "duration": 0.16,
+  "easing": "out_quad",
+  "from": 1,
+  "to": 0
+ },
+ "burst": {
+  "anim_type": "size",
+  "duration": 0.7,
+  "easing": "out_cubic",
+  "from": [
+   30,
+   30
+  ],
+  "to": [
+   620,
+   620
+  ]
+ },
+ "burst_fade": {
+  "anim_type": "alpha",
+  "duration": 0.7,
+  "easing": "in_quad",
+  "from": 0.95,
+  "to": 0
+ },
+ "stamped": {
+  "anim_type": "size",
+  "duration": 0.22,
+  "easing": "in_cubic",
+  "from": [
+   176.8,
+   176.8
+  ],
+  "to": [
+   104,
+   104
+  ]
+ },
+ "stamped_in": {
+  "anim_type": "alpha",
+  "duration": 0.22,
+  "easing": "in_quad",
+  "from": 0,
+  "to": 1
+ },
+ "wisp0_a": {
+  "anim_type": "offset",
+  "duration": 17,
+  "from": [
+   -250,
+   -92
+  ],
+  "to": [
+   150,
+   -108
+  ],
+  "next": "@jujutsu_record.wisp0_b"
+ },
+ "wisp0_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   -250,
+   -92
+  ],
+  "to": [
+   -250,
+   -92
+  ],
+  "next": "@jujutsu_record.wisp0_a"
+ },
+ "wisp0_in": {
+  "anim_type": "alpha",
+  "duration": 8.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_record.wisp0_out"
+ },
+ "wisp0_out": {
+  "anim_type": "alpha",
+  "duration": 8.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_record.wisp0_rest"
+ },
+ "wisp0_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_record.wisp0_in"
+ },
+ "wisp1_a": {
+  "anim_type": "offset",
+  "duration": 23,
+  "from": [
+   230,
+   96
+  ],
+  "to": [
+   -190,
+   82
+  ],
+  "next": "@jujutsu_record.wisp1_b"
+ },
+ "wisp1_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   230,
+   96
+  ],
+  "to": [
+   230,
+   96
+  ],
+  "next": "@jujutsu_record.wisp1_a"
+ },
+ "wisp1_in": {
+  "anim_type": "alpha",
+  "duration": 11.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_record.wisp1_out"
+ },
+ "wisp1_out": {
+  "anim_type": "alpha",
+  "duration": 11.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_record.wisp1_rest"
+ },
+ "wisp1_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_record.wisp1_in"
+ },
+ "ember0_a": {
+  "anim_type": "offset",
+  "duration": 14,
+  "from": [
+   -120,
+   130
+  ],
+  "to": [
+   -96,
+   -130
+  ],
+  "next": "@jujutsu_record.ember0_b"
+ },
+ "ember0_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   -120,
+   130
+  ],
+  "to": [
+   -120,
+   130
+  ],
+  "next": "@jujutsu_record.ember0_a"
+ },
+ "ember0_in": {
+  "anim_type": "alpha",
+  "duration": 7,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_record.ember0_out"
+ },
+ "ember0_out": {
+  "anim_type": "alpha",
+  "duration": 7,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_record.ember0_rest"
+ },
+ "ember0_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_record.ember0_in"
+ },
+ "ember1_a": {
+  "anim_type": "offset",
+  "duration": 19,
+  "from": [
+   150,
+   150
+  ],
+  "to": [
+   128,
+   -120
+  ],
+  "next": "@jujutsu_record.ember1_b"
+ },
+ "ember1_b": {
+  "anim_type": "offset",
+  "duration": 0.05,
+  "from": [
+   150,
+   150
+  ],
+  "to": [
+   150,
+   150
+  ],
+  "next": "@jujutsu_record.ember1_a"
+ },
+ "ember1_in": {
+  "anim_type": "alpha",
+  "duration": 9.5,
+  "easing": "in_out_sine",
+  "from": 0,
+  "to": 0.75,
+  "next": "@jujutsu_record.ember1_out"
+ },
+ "ember1_out": {
+  "anim_type": "alpha",
+  "duration": 9.5,
+  "easing": "in_out_sine",
+  "from": 0.75,
+  "to": 0,
+  "next": "@jujutsu_record.ember1_rest"
+ },
+ "ember1_rest": {
+  "anim_type": "alpha",
+  "duration": 0.05,
+  "from": 0,
+  "to": 0,
+  "next": "@jujutsu_record.ember1_in"
+ }
+}

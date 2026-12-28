@@ -1,0 +1,359 @@
+import { world, system, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
+import { CHAPTERS, SEAL_NAMES, SKILL_ICON } from "./record_data.js";
+import { Leaf, follow, pic } from "./leaf.js";
+import { ID, NEEDED, RESIST, cast, closest, everyone, kinds, stateOf } from "./mahoraga.js";
+import { SKILLS } from "./mahoraga_skills.js";
+import { SEALS, SIX, deeds, earned } from "./deeds.js";
+import { PREFS, RULES, operator, pref, rule, ruleName, turnPref, turnRule } from "./rules.js";
+import { alive, dist, facing, ground } from "./core.js";
+import { BOOK, tidy } from "./book.js";
+
+const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
+const NOTES = {
+  mahoraga: "The Divine General and his six skills",
+  record: "Your battles in numbers",
+  seals: "Twelve deeds to earn",
+  sorcerers: "Everyone in this world",
+  guide: "How to fight, and how to win",
+  settings: "The Record, your way",
+  operator: "Rules of this world",
+  credits: "Who made this",
+};
+export const PAGES = {};
+const ALL = Object.keys(SEALS);
+
+const num = (n) => String(Math.round(n ?? 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const times = (n) => (!n ? "Never" : n === 1 ? "once" : n === 2 ? "twice" : `${num(n)} times`);
+const many = (n, one, more = `${one}s`) => `${num(n)} ${n === 1 ? one : more}`;
+export function clock(ticks) {
+  const s = Math.max(1, Math.round(ticks / 20));
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+}
+
+const chapters = (p) => (operator(p) ? CHAPTERS : [...CHAPTERS.slice(0, -1), "credits"]);
+const icon = (name) => pic(`icon_${name}`);
+const go = (p, name, ...rest) => () => PAGES[name](p, ...rest);
+
+function leaf(p, chapter, head, title, picture, body) {
+  const out = new Leaf(head, title, picture, body);
+  out.chapter = chapter;
+  return out;
+}
+
+function turn(p, page, back, how) {
+  for (const n of chapters(p)) page.put(n === page.chapter ? "here" : "tab", NAMES[n], icon(n), go(p, n));
+  if (back) page.back(back);
+  return page.open(p, how);
+}
+
+PAGES.contents = (p, how) => {
+  const page = leaf(p, "contents", "contents", "Jujutsu Record");
+  const [first, ...rest] = chapters(p);
+  page.put("hero", `${NAMES[first]}\n${NOTES[first]}`, icon(first), go(p, first));
+  rest.forEach((n, i) => page.put(`tile${1 + Math.floor(i / 2)}`, `${NAMES[n]}\n${NOTES[n]}`, icon(n), go(p, n)));
+  return turn(p, page, undefined, how);
+};
+
+const SKILL_PAGES = {
+  extermination: {
+    note: "A blade of holy light",
+    facts: [["Damage", "26"], ["Reach", "Up to 14 blocks"], ["Recharge", "12 s"]],
+    text: "The blade on his arm ignites, grows over eleven blocks long and comes down, splitting the ground in a line. The undead take twice the damage.",
+    dodge: "Step to the side of the line.",
+  },
+  severance: {
+    note: "A cut that tears space",
+    facts: [["Damage", "22"], ["Reach", "6 to 32 blocks"], ["Recharge", "14 s"]],
+    text: "The sky goes dark, and he throws a cut that tears space open as it flies.",
+    dodge: "Step aside, or put a wall between you.",
+  },
+  whirl: {
+    note: "Two turns and a wall of wind",
+    facts: [["Damage", "15 a turn"], ["Reach", "Up to 9 blocks"], ["Recharge", "10 s"]],
+    text: "He spins twice with a blade of light, and the wind throws back whatever it reaches.",
+    dodge: "Run out of the ring on the ground.",
+  },
+  descent: {
+    note: "He falls out of the sky",
+    facts: [["Damage", "26, 9 at the edge"], ["Reach", "8 to 30 blocks"], ["Recharge", "14 s"]],
+    text: "He leaps some ten blocks up, then falls blade first onto the golden ring. He leaves this skill out under a low roof.",
+    dodge: "Leave the ring before he lands.",
+  },
+  uproot: {
+    note: "A boulder, thrown at you",
+    facts: [["Damage", "20, 12 near it"], ["Reach", "9 to 34 blocks"], ["Recharge", "12 s"]],
+    text: "He tears a boulder out of the ground and throws it at the spot you are heading for.",
+    dodge: "Change direction, or put a wall between you.",
+  },
+  judgement: {
+    note: "The wheel opens in the sky",
+    facts: [["Damage", "14, 30 at the end"], ["Reach", "Up to 30 blocks"], ["Recharge", "48 s"]],
+    text: "Only below half health. At each of the eight notches of a golden wheel, pillars of light fall. Then all of its light comes down at once.",
+    dodge: "Watch the rings on the ground and keep moving.",
+  },
+};
+
+PAGES.mahoraga = (p) => {
+  const d = deeds(p);
+  const near = closest(p);
+  const page = leaf(p, "mahoraga", "mahoraga", "Mahoraga", "print.mahoraga",
+    "The Divine General. A golden wheel turns above him, and with each turn he learns what hurt him. Nothing works on him for long.");
+  const h = near?.getComponent("minecraft:health");
+  page.fact("Health", h ? `${num(h.currentValue)} of ${num(h.effectiveMax)} now` : "800").fact("Blow", "16 before armour").fact("Reward", "500 experience");
+  page.fact("Skills you saw", `${SIX.filter((n) => d.seen[n]).length} of 6`);
+  if (near) page.card("The wheel now", "What he has learned so far", icon("turn"), go(p, "wheel"));
+  for (const n of SIX) page.card(SKILLS[n].title, SKILL_PAGES[n].note, SKILL_ICON[n], go(p, "skill", n));
+  page.card("Adaptation", "How the wheel learns", SKILL_ICON.adapt, go(p, "adapt"));
+  return turn(p, page, go(p, "contents"));
+};
+
+PAGES.skill = (p, name) => {
+  const k = SKILL_PAGES[name];
+  const d = deeds(p);
+  const page = leaf(p, "mahoraga", name, SKILLS[name].title, `print.${name}`, `${k.text}\n\n\u00a74\u00a7lTo escape\u00a7r\n${k.dodge}`);
+  for (const [what, how] of k.facts) page.fact(what, what === "Damage" ? how.replace(/\d+/g, (n) => num(n * rule("damage"))) : how);
+  page.fact("You saw it", d.seen[name] ? times(d.seen[name]) : "Not yet").fact("It hit you", times(d.struck[name]));
+  if (operator(p) && closest(p)) page.act("Make him use it", () => command(p, name));
+  const next = SIX[(SIX.indexOf(name) + 1) % SIX.length];
+  page.act("Next skill", go(p, "skill", next));
+  return turn(p, page, go(p, "mahoraga"));
+};
+
+PAGES.adapt = (p) => {
+  const page = leaf(p, "mahoraga", "adapt", "Adaptation", "print.adapt",
+    `He sorts everything that hurts him into five kinds: blows, projectiles, fire, explosions and sorcery.\n\nAfter ${NEEDED} damage of one kind he stops, and the wheel turns. Each turn also heals him and makes him forget part of the other kinds.\n\n\u00a74\u00a7lTo win\u00a7r\nChange weapons.`);
+  page.fact("First turn", `${pct(1)} less damage`).fact("Second turn", `${pct(2)} less damage`).fact("Third turn", `${pct(3)} less damage`).fact("Each turn", "heals him 5%");
+  page.fact("Learned from you", times(deeds(p).turns));
+  if (closest(p)) page.act("The wheel now", go(p, "wheel"));
+  return turn(p, page, go(p, "mahoraga"));
+};
+
+const pct = (lv) => `${Math.round(RESIST[lv] * 100)}%`;
+const KIND_NAMES = { blows: "Blows", projectiles: "Projectiles", fire: "Fire", explosions: "Explosions", sorcery: "Sorcery" };
+
+PAGES.wheel = (p) => {
+  const near = closest(p);
+  if (!near) return PAGES.mahoraga(p);
+  const s = stateOf(near);
+  const page = leaf(p, "mahoraga", "adapt", "The wheel now", "print.adapt", "What the one near you has learned, and how close he is to learning more.");
+  for (const k of kinds) {
+    const a = s?.adapt[k] ?? { lv: 0, sum: 0 };
+    page.row(KIND_NAMES[k], a.lv >= RESIST.length - 1 ? `${pct(a.lv)} less, all he can` : `${a.lv ? `${pct(a.lv)} less, ` : ""}${Math.floor(a.sum)}/${NEEDED}`);
+  }
+  const h = near.getComponent("minecraft:health");
+  page.fact("Health", `${num(h.currentValue)} of ${num(h.effectiveMax)}`).fact("Learned from you", times(deeds(p).turns));
+  if (!rule("adapt")) page.body = "Adaptation is switched off in this world.";
+  page.act("Look again", go(p, "wheel"));
+  return turn(p, page, go(p, "mahoraga"));
+};
+
+function numbers(page, d) {
+  page.row("Damage dealt", num(d.dealt)).row("Hardest blow", num(d.best)).row("Blows landed", num(d.hits)).row("Damage taken", num(d.taken));
+  page.row("Victories", num(d.wins)).row("Won alone", num(d.solo)).row("Fastest victory", d.quick ? clock(d.quick) : "None yet").row("Defeats", num(d.falls)).row("Turns of the wheel", num(d.turns));
+}
+
+PAGES.record = (p) => {
+  const d = deeds(p);
+  const page = leaf(p, "record", "record", p.name, "portrait");
+  numbers(page, d);
+  page.fact("Name", p.name).fact("Seals", `${earned(p).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => d.seen[n]).length} of 6`);
+  return turn(p, page, go(p, "contents"));
+};
+
+PAGES.seals = (p) => {
+  const d = deeds(p);
+  const page = leaf(p, "seals", "seals", "Seals", "still.seals");
+  ALL.forEach((k, i) => page.put(`seal${1 + Math.floor(i / 4)}`, SEAL_NAMES[k], pic(d.seals[k] ? `seal_${k}` : `seal_${k}_no`), go(p, "seal", k)));
+  const n = earned(p).length;
+  page.fact("Earned", `${n} of ${ALL.length}`);
+  const last = ALL.filter((k) => d.seals[k]).sort((a, b) => d.seals[b] - d.seals[a])[0];
+  page.fact("Latest", last ? SEAL_NAMES[last] : "None yet");
+  const left = ALL.find((k) => !d.seals[k]);
+  page.fact("Next to try", left ? SEAL_NAMES[left] : "All earned");
+  return turn(p, page, go(p, "contents"));
+};
+
+const PROGRESS = {
+  witness: (d) => `${SIX.filter((n) => d.seen[n]).length} of 6`,
+  power: (d) => `${num(Math.min(10000, d.dealt))} of 10,000`,
+  swift: (d) => (d.quick ? `Best: ${clock(d.quick)}` : "No victory yet"),
+};
+
+PAGES.seal = (p, key) => {
+  const d = deeds(p);
+  const day = d.seals[key];
+  const page = leaf(p, "seals", "seals", SEAL_NAMES[key], day ? `stamp.${key}` : `stamp.${key}.no`, `\u00a7l${SEAL_NAMES[key]}\u00a7r\n\n${SEALS[key]}`);
+  page.fact("Seal", SEAL_NAMES[key]).fact("Stamped", day ? `Day ${num(day)}` : "Not yet");
+  if (PROGRESS[key]) page.fact("Progress", PROGRESS[key](d));
+  const i = ALL.indexOf(key);
+  page.act("Next seal", go(p, "seal", ALL[(i + 1) % ALL.length]));
+  page.act("Previous seal", go(p, "seal", ALL[(i + ALL.length - 1) % ALL.length]));
+  return turn(p, page, go(p, "seals"));
+};
+
+const summary = (q) => `${many(earned(q).length, "seal")}, ${many(deeds(q).wins, "victory", "victories")}`;
+
+PAGES.sorcerers = (p) => {
+  const all = world.getAllPlayers().sort((a, b) => earned(b).length - earned(a).length || deeds(b).dealt - deeds(a).dealt);
+  const page = leaf(p, "sorcerers", "sorcerers", "Sorcerers", "still.sorcerers");
+  for (const q of all) page.card(q.id === p.id ? `${q.name} (you)` : q.name, summary(q), icon("person"), q.id === p.id ? go(p, "record") : go(p, "person", q.id));
+  page.fact("Here now", many(all.length, "sorcerer")).fact("Most seals", all[0]?.name ?? "Nobody");
+  const strong = [...all].sort((a, b) => deeds(b).dealt - deeds(a).dealt)[0];
+  page.fact("Most damage", strong?.name ?? "Nobody");
+  return turn(p, page, go(p, "contents"));
+};
+
+PAGES.person = (p, id) => {
+  const q = world.getAllPlayers().find((x) => x.id === id);
+  if (!q) return PAGES.sorcerers(p);
+  const page = leaf(p, "sorcerers", "sorcerers", q.name, "still.sorcerers");
+  numbers(page, deeds(q));
+  page.fact("Name", q.name).fact("Seals", `${earned(q).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => deeds(q).seen[n]).length} of 6`);
+  return turn(p, page, go(p, "sorcerers"));
+};
+
+const TOPICS = {
+  meet: ["Meeting him", "Where Mahoraga comes from",
+    "He doesn't walk the world by himself yet. Use the Summon Mahoraga egg from the creative inventory, or the command\n\u00a74/summon jujutsu:mahoraga\u00a7r\n\nHe sees you from 32 blocks away and roars when he does."],
+  fight: ["The fight", "His blows, and when they land",
+    "Up close he attacks in a cycle of three: a slash from above, a wide backhand and a ground smash. Each winds up for half a second. Step back in that moment.\n\nHe can't be knocked back, and falls don't hurt him."],
+  skills: ["His skills", "Read the ground, not the blade",
+    "He picks the skill that suits the distance between you, every few seconds, and faster below half health.\n\nMost of them mark the ground first. Leave the mark, or put a wall between you."],
+  wheel: ["Beating the wheel", "Why your sword stops working",
+    `After ${NEEDED} damage of one kind he adapts to it. Carry a sword, a bow and something that burns or explodes, and change before the wheel turns.`],
+  seals: ["Seals", "Twelve deeds, twelve stamps",
+    "Each seal is a deed against Mahoraga. Pale seals are still to be earned. Choose one to read what it asks.\n\nYour seals and numbers stay with you in this world."],
+  book: ["This Record", "Opening it, and keeping it",
+    "Hold the Record and use it to open it. It stays with you when you die.\n\nYou can also open it with\n\u00a74/jujutsu:record\u00a7r\n\nIn Settings you can choose not to carry it."],
+};
+
+const basics = (page) => page.fact("Health", "800").fact("He sees you from", "32 blocks").fact("A blow lands after", "half a second");
+
+PAGES.guide = (p) => {
+  const page = leaf(p, "guide", "guide", "Guide", "still.guide");
+  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
+  if (operator(p)) page.card("Credits", NOTES.credits, icon("credits"), go(p, "credits"));
+  basics(page);
+  return turn(p, page, go(p, "contents"));
+};
+
+PAGES.topic = (p, key) => {
+  const [name, , text] = TOPICS[key];
+  const page = leaf(p, "guide", "guide", name, "still.guide", `\u00a7l${name}\u00a7r\n\n${text}`);
+  basics(page);
+  const list = Object.keys(TOPICS);
+  const next = list[(list.indexOf(key) + 1) % list.length];
+  page.act(`Next: ${TOPICS[next][0]}`, go(p, "topic", next));
+  return turn(p, page, go(p, "guide"));
+};
+
+const STILL = { still: true, quiet: true };
+
+PAGES.settings = (p, how) => {
+  const page = leaf(p, "settings", "settings", "Settings", "still.settings");
+  for (const [k, r] of Object.entries(PREFS)) {
+    if (k === "book" && !rule("book")) continue;
+    const on = pref(p, k);
+    page.card(r.title, on ? r.on : r.off, pic(on ? "switch_on" : "switch_off"), () => {
+      turnPref(p, k);
+      if (k === "book") tidy(p);
+      return PAGES.settings(p, STILL);
+    });
+  }
+  page.fact("Open it with", "/jujutsu:record").fact("Your settings", "in this world");
+  return turn(p, page, go(p, "contents"), how);
+};
+
+function summon(p) {
+  const f = facing(p.getRotation().y);
+  for (const d of [9, 7, 5]) {
+    const at = { x: p.location.x + f.x * d, y: p.location.y, z: p.location.z + f.z * d };
+    const g = ground(p.dimension, at, 4, 12);
+    if (!g) continue;
+    try {
+      p.dimension.spawnEntity(ID, { x: g.x, y: g.y + 0.05, z: g.z }, { initialRotation: p.getRotation().y + 180 });
+      return undefined;
+    } catch {}
+  }
+  return PAGES.operator(p, STILL, "There is no ground in front of you to stand him on.");
+}
+
+function dismiss(p) {
+  const near = closest(p);
+  if (!near) return PAGES.operator(p, STILL, "No Mahoraga is near you.");
+  near.remove();
+  return PAGES.operator(p, STILL, "He is gone.");
+}
+
+function command(p, name) {
+  const near = closest(p);
+  if (!near) return PAGES.operator(p, STILL, "No Mahoraga is near you.");
+  if (!cast(near, name)) return PAGES.operator(p, STILL, "He is already using a skill. Try again in a moment.");
+  return undefined;
+}
+
+PAGES.command = (p) => {
+  if (!operator(p)) return PAGES.contents(p);
+  const page = leaf(p, "operator", "operator", "Choose a skill", "still.operator", "The nearest Mahoraga uses the one you choose, and the Record closes so you can watch.");
+  for (const n of [...SIX, "adapt"]) page.card(SKILLS[n].title, SKILL_PAGES[n]?.note ?? "The wheel turns", SKILL_ICON[n], () => command(p, n));
+  const near = closest(p);
+  page.fact("Nearest", near ? `${Math.round(dist(near.location, p.location))} blocks away` : "None near you");
+  return turn(p, page, go(p, "operator"));
+};
+
+PAGES.operator = (p, how, word = "") => {
+  if (!operator(p)) return PAGES.contents(p);
+  const near = closest(p);
+  const page = leaf(p, "operator", "operator", "Operator", "still.operator", word);
+  page.card("Summon Mahoraga", "He appears in front of you", icon("mahoraga"), () => summon(p));
+  if (near) {
+    page.card("Make him use a skill", "Choose one and watch", icon("turn"), go(p, "command"));
+    page.card("Send him away", "Removes the nearest one", icon("operator"), () => dismiss(p));
+  }
+  for (const [k, r] of Object.entries(RULES)) {
+    const plain = r.steps.length === 2;
+    page.card(r.title, plain ? ruleName(k) : `${ruleName(k)} (press to change)`, plain ? pic(rule(k) ? "switch_on" : "switch_off") : icon("settings"), () => {
+      if (!operator(p)) return undefined;
+      turnRule(k);
+      if (k === "book") for (const q of world.getAllPlayers()) tidy(q);
+      return PAGES.operator(p, STILL);
+    });
+  }
+  page.fact("Mahoragas awake", num(everyone().length)).fact("Skill damage", ruleName("damage")).fact("Skill pace", ruleName("pace"));
+  return turn(p, page, go(p, "contents"), how);
+};
+
+PAGES.credits = (p) => {
+  const page = leaf(p, "credits", "credits", "Credits", "cover",
+    "\u00a7lTrue Jujutsu\u00a7r\nMade by \u00a74\u00a7lerrorlegend\u00a7r\nDiscord: \u00a74errorlegend_\u00a7r\n\nAn original add-on: its models, prints, brushwork, effects and scripts were made for it.\n\nThe lettering uses Yuji Boku and Zen Antique, under the SIL Open Font License.\n\nJujutsu Kaisen belongs to its creator, Gege Akutami, and its publishers. This is a fan work.");
+  return turn(p, page, go(p, "contents"));
+};
+
+const reading = new Set();
+
+export function open(p, start = "contents") {
+  if (reading.has(p.id)) return;
+  reading.add(p.id);
+  const id = p.id;
+  const shut = () => reading.delete(id);
+  follow(p, () => PAGES[start](p, { fresh: true })).then(shut, shut);
+}
+
+world.afterEvents.itemUse.subscribe(({ source, itemStack }) => {
+  if (itemStack?.typeId === BOOK && source?.typeId === "minecraft:player") open(source);
+});
+
+system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
+  customCommandRegistry.registerCommand(
+    { name: BOOK, description: "Open your Jujutsu Record", permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false },
+    ({ sourceEntity }) => {
+      if (sourceEntity?.typeId !== "minecraft:player") return { status: CustomCommandStatus.Failure, message: "Only a player can open the Record." };
+      system.run(() => open(sourceEntity));
+      return { status: CustomCommandStatus.Success };
+    },
+  );
+});
+
+system.runInterval(() => {
+  for (const p of world.getAllPlayers()) if (alive(p)) tidy(p);
+}, 60);

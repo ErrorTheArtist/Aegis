@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "jujutsu:record",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jujutsu/record"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.record"
+      },
+      "animations": {
+        "third": "animation.jujutsu.record.third",
+        "first": "animation.jujutsu.record.first",
+        "live": "animation.jujutsu.record.live"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          "live"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.record"
+      ]
+    }
+  }
+}

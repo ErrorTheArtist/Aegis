@@ -6,6 +6,11 @@
       "textures": [
         "textures/items/jujutsu/mahoraga_egg"
       ]
+    },
+    "jujutsu_record": {
+      "textures": [
+        "textures/items/jujutsu/record"
+      ]
     }
   }
 }

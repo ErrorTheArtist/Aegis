@@ -1,0 +1,80 @@
+{
+ "namespace": "server_form",
+ "main_screen_content": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ],
+  "controls": [
+   {
+    "server_form_factory": {
+     "type": "factory",
+     "control_ids": {
+      "long_form": "@server_form.jujutsu_host",
+      "custom_form": "@server_form.custom_form"
+     }
+    }
+   }
+  ]
+ },
+ "jujutsu_host": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "controls": [
+   {
+    "plain": {
+     "type": "panel",
+     "size": [
+      0,
+      0
+     ],
+     "controls": [
+      {
+       "form@server_form.long_form": {}
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#title_text - '\u00a7c\u00a7e') = #title_text)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "record": {
+     "type": "panel",
+     "size": [
+      0,
+      0
+     ],
+     "controls": [
+      {
+       "book@jujutsu_record.screen": {}
+      }
+     ],
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - '\u00a7c\u00a7e') = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

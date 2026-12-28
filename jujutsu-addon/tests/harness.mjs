@@ -20,6 +20,9 @@ for (const f of walk(path.join(ROOT, "resource_pack/particles"))) {
 export const SOUNDS = new Set(Object.keys(read("resource_pack/sounds/sound_definitions.json").sound_definitions));
 const FOGS = new Set(fs.readdirSync(path.join(ROOT, "resource_pack/fogs")).map((f) => read("resource_pack/fogs", f)["minecraft:fog_settings"].description.identifier));
 
+const ITEMS = new Set(walk(path.join(ROOT, "behavior_pack")).filter((f) => f.includes(`${path.sep}items${path.sep}`)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].description.identifier));
+const VANILLA_SOUNDS = new Set(["item.book.page_turn", "ui.cartography_table.take_result"]);
+
 export const T = [];
 export const errors = [];
 let failed = 0;
@@ -38,7 +41,7 @@ export function done() {
 }
 console.warn = (m) => errors.push(String(m));
 
-const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], restricted: false });
+const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], items: ITEMS, restricted: false });
 let ids = 1;
 const fire = (n, ev) => {
   for (const { f } of __subs[n] ?? []) f(ev);
@@ -160,6 +163,16 @@ export class Entity {
     this.sendMessage = (m) => this.told.push(m);
     this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m) };
     this.mode = "Survival";
+    if (id !== "minecraft:player") return;
+    this.name = `Player${ids}`;
+    this.playerPermissionLevel = 1;
+    this.commandPermissionLevel = 0;
+    this.heard = [];
+    this.slots = Array(36).fill(undefined);
+    this.playSound = (sound, o = {}) => {
+      if (!SOUNDS.has(sound) && !VANILLA_SOUNDS.has(sound)) errors.push(`unknown sound ${sound}`);
+      this.heard.push(sound);
+    };
   }
   check() {
     if (!this.isValid) throw new Error(`${this.typeId} is invalid`);
@@ -232,6 +245,7 @@ export class Entity {
     return this.dyn[k];
   }
   setDynamicProperty(k, v) {
+    if (v !== undefined && !["string", "number", "boolean"].includes(typeof v)) throw new Error(`setDynamicProperty ${k}`);
     this.dyn[k] = v;
   }
   getComponent(n) {
@@ -247,6 +261,10 @@ export class Entity {
           e.hp = v;
         },
       };
+    }
+    if (n === "minecraft:inventory" && this.slots) {
+      const slots = this.slots;
+      return { container: { size: 36, getItem: (i) => slots[i], setItem: (i, v) => void (slots[i] = v) } };
     }
     if (n === "minecraft:tameable") return this.tamed ? { isTamed: true } : undefined;
     return undefined;
@@ -276,6 +294,7 @@ export function damage(e, n, cause, by) {
   e.lastHit = n;
   e.hp -= ev.damage;
   e.hurtLog.push({ n: ev.damage, tick: system.currentTick, by: by?.typeId });
+  fire("a.entityHurt", { hurtEntity: e, damage: ev.damage, damageSource: ev.damageSource });
   if (e.hp <= 0) {
     fire("a.entityDie", { deadEntity: e, damageSource: ev.damageSource });
     e.isValid = false;
@@ -351,8 +370,10 @@ export function reset() {
   Object.assign(H, { entities: [], solids: [], difficulty: "Normal", block: "minecraft:grass_block", trace: undefined, sounds: [], particles: [], bars: [] });
 }
 
+export const commands = {};
 export async function boot() {
   await import("./main.mjs");
+  fire("sb.startup", { customCommandRegistry: { registerCommand: (c, f) => (commands[c.name] = { ...c, f }) } });
   fire("a.worldLoad", {});
   step(2);
 }

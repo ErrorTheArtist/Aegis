@@ -4,13 +4,13 @@
     "name": "True Jujutsu (Resources)",
     "description": "An original Jujutsu add-on for Bedrock \u2014 made by errorlegend \u00b7 Discord: errorlegend_",
     "uuid": "aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f",
-    "version": [0, 2, 0],
+    "version": [0, 3, 0],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
-    { "type": "resources", "uuid": "d550a645-d327-4955-a7c7-c50320830e83", "version": [0, 2, 0] }
+    { "type": "resources", "uuid": "d550a645-d327-4955-a7c7-c50320830e83", "version": [0, 3, 0] }
   ],
   "dependencies": [
-    { "uuid": "9d529644-98b4-4d3e-bd2f-3f14c797db74", "version": [0, 2, 0] }
+    { "uuid": "9d529644-98b4-4d3e-bd2f-3f14c797db74", "version": [0, 3, 0] }
   ]
 }

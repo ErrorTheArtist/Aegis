@@ -262,20 +262,22 @@ def sprites(cam, seen):
     return sorted((q for q in out if q[4] == "mix"), key=order) + [q for q in out if q[4] == "add"]
 
 
+PEOPLE = {"leg": (58, 66, 120), "body": (60, 150, 156), "head": (196, 148, 118)}
+
+
 def people(ent):
     turn, at = matrix(ent)
-    tones = {"leg": (58, 66, 120), "body": (60, 150, 156), "head": (196, 148, 118)}
     out = []
     for name, o, s in (("leg", (-4, 0, -2), (8, 12, 4)), ("body", (-8, 12, -2), (16, 12, 4)), ("head", (-4, 24, -4), (8, 8, 8))):
         img = np.full((1, 1, 4), 255, np.uint8)
-        img[0, 0, :3] = tones[name]
+        img[0, 0, :3] = PEOPLE[name]
         c = {"origin": o, "size": s, "uv": {f: {"uv": [0, 0], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}}
         for _, q, n, uv in V.corners(c):
             out.append(((q / 16) @ turn.T + at, turn @ n, uv, img))
     return out
 
 
-def scene(name, tick, cam_spec, size, ss=1):
+def scene(name, tick, cam_spec, size, ss=1, under=()):
     tr = TRACE[name]
     d = docs()
     ticks = tr["ticks"]
@@ -333,7 +335,7 @@ def scene(name, tick, cam_spec, size, ss=1):
         for q in glow:
             V.draw(big, img, zb, q)
 
-    return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(mist, clear, particles))
+    return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(*under, mist, clear, particles))
 
 
 SIDE = ((6.5, 15.5, 5.0), (5.5, 0, 3.0), 60)

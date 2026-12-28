@@ -13,8 +13,17 @@ const proxy = (pre, names) =>
 export const __subs = subs;
 
 export const world = {
-  afterEvents: proxy("a.", ["entitySpawn", "entityLoad", "entityDie", "entityHurt", "entityHitEntity", "playerSpawn", "playerLeave", "playerDimensionChange", "worldLoad", "entityRemove"]),
+  afterEvents: proxy("a.", ["entitySpawn", "entityLoad", "entityDie", "entityHurt", "entityHitEntity", "playerSpawn", "playerLeave", "playerDimensionChange", "worldLoad", "entityRemove", "itemUse"]),
   beforeEvents: proxy("b.", ["entityHurt", "entityRemove", "playerLeave"]),
+  _dyn: {},
+  getDynamicProperty(k) {
+    return this._dyn[k];
+  },
+  setDynamicProperty(k, v) {
+    if (v !== undefined && !["string", "number", "boolean"].includes(typeof v)) throw new Error(`setDynamicProperty ${k}`);
+    this._dyn[k] = v;
+  },
+  getDay: () => Math.floor(system.currentTick / 24000),
   getDifficulty: () => globalThis.H.difficulty,
   getAllPlayers: () => globalThis.H.entities.filter((e) => e.typeId === "minecraft:player" && e.isValid),
   getDimension: (id) => globalThis.H.dims[id.replace("minecraft:", "")],
@@ -23,6 +32,7 @@ export const world = {
 export const system = {
   currentTick: 0,
   afterEvents: proxy("s.", ["scriptEventReceive"]),
+  beforeEvents: proxy("sb.", ["startup"]),
   _intervals: [],
   _timeouts: [],
   runInterval(f, per = 1) {
@@ -38,6 +48,18 @@ export const system = {
 };
 
 export const GameMode = { Adventure: "Adventure", Creative: "Creative", Spectator: "Spectator", Survival: "Survival" };
+export const CommandPermissionLevel = { Any: 0, GameDirectors: 1, Admin: 2, Host: 3, Owner: 4 };
+export const CustomCommandStatus = { Success: 0, Failure: 1 };
+export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
+export class ItemStack {
+  constructor(typeId, amount = 1) {
+    if (typeId.startsWith("jujutsu:") && !globalThis.H.items.has(typeId)) throw new Error(`unknown item ${typeId}`);
+    this.typeId = typeId;
+    this.amount = amount;
+    this.lockMode = "none";
+    this.keepOnDeath = false;
+  }
+}
 export const CameraShakeType = { Positional: "Positional", Rotational: "Rotational" };
 export const EntityDamageCause = Object.fromEntries(
   [

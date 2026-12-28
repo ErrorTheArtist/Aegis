@@ -1,0 +1,84 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jujutsu.record.third": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            0.71,
+            2.98,
+            -9.6
+          ],
+          "rotation": [
+            65.0,
+            0,
+            0
+          ]
+        },
+        "base": {
+          "rotation": [
+            -51.0,
+            0,
+            0
+          ]
+        },
+        "tome": {
+          "position": [
+            0.4,
+            0.3,
+            -2.9
+          ],
+          "rotation": [
+            0.0,
+            "math.sin(q.life_time * 60) * 5 + 58.0",
+            0.0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.record.first": {
+      "loop": true,
+      "bones": {
+        "item": {
+          "position": [
+            32.686,
+            16.29,
+            0.481
+          ],
+          "rotation": [
+            104.872,
+            52.997,
+            -10.462
+          ]
+        },
+        "tome": {
+          "rotation": [
+            "math.sin(q.life_time * 70) * 1.5",
+            "math.sin(q.life_time * 50) * 3",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.record.live": {
+      "loop": true,
+      "bones": {
+        "wheel": {
+          "rotation": [
+            0,
+            0,
+            "-45 * (math.floor(q.life_time / 1.6) + math.clamp(math.mod(q.life_time, 1.6) * 2.2, 0, 1))"
+          ]
+        },
+        "cord": {
+          "rotation": [
+            "math.sin(q.life_time * 110) * 7",
+            0,
+            "math.sin(q.life_time * 85) * 6"
+          ]
+        }
+      }
+    }
+  }
+}

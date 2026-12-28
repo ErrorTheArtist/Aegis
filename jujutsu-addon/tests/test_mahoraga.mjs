@@ -30,7 +30,7 @@ ok(Object.keys(SKILLS).join() === CASTS.join(), "every cast has a script and an 
 }
 
 const NEAR = { extermination: [0.5, 9], severance: [1, 14], whirl: [2, 4], descent: [2, 17], uproot: [-3, 21], judgement: [1, 9], adapt: [2, 8] };
-const LEAST = { extermination: 26, severance: 22, whirl: 30, descent: 15, uproot: 12, judgement: 100, adapt: 0 };
+const LEAST = { extermination: 26, severance: 22, whirl: 30, descent: 15, uproot: 12, judgement: 4 * 14 + 30, adapt: 0 };
 for (const name of CASTS) {
   reset();
   const b = quiet(boss());

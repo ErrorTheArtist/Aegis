@@ -1426,7 +1426,11 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `paint.py`, `planes.py` | Not generators: the texture kit (numpy) and the kit for flat glowing planes |
 | `molang.py` | Not a generator: a Molang compiler, used by the previews and the tests |
 | `stage.py` | Not a generator: plays the real scripts in the mock world and renders what happens (see Skills below) |
-| `gen_pack.py` | Pack icons, the egg's icon, the lang file (needs numpy: it renders him with `view.py`) |
+| `gen_record.py` | The Jujutsu Record's screen (see The Jujutsu Record below): its art in `textures/ui/jujutsu/`, the prints, the JSON UI and `scripts/record_data.js`. `--screens` writes only the JSON UI and the data (instant), `--art` only the art (10 s), `--prints` only the prints (40 s) |
+| `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
+| `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
+| `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
+| `gen_pack.py` | Pack icons, the egg's icon, `item_texture.json`, the lang file (needs numpy: it renders him with `view.py`). A new item's icon and name go here |
 | `view.py`, `preview.py`, `check.py` | Not generators (numpy): the renderer and Molang sampler, the preview sheets, the z-fighting check |
 
 ## Sculpting (`sculpt.py`)
@@ -1494,12 +1498,47 @@ which `test_data.py` checks.
   real spawns, the particles, his clip, the fog. `--view pov` is what a player in the fight sees, `--ticks 12,20` picks
   moments and a `.gif` name with `--gif` animates it.
 
+## The Jujutsu Record (呪術録)
+
+The user's words: "Make a menu and name it Jujutsu Record … it should be far more improvised, asthetic from the previous one".
+So it isn't the game's grey buttons: it is our own JSON UI screen, a lacquered book with washi pages. Keep every new page in
+that look.
+
+- **How a form becomes the book:** `ui/server_form.json` replaces only `main_screen_content`. A form whose title starts with
+  `MAGIC` (`§c§e`) is drawn by `jujutsu_record.screen`; every other form keeps the game's `long_form`. If the file loses to
+  another pack, the Record still opens as plain buttons.
+- **The title says what to draw**, in colour codes: `MAGIC`, one code for the layout (`LAYOUTS`: cover, print, still,
+  portrait, stamp), two for the heading (`HEADS`), two for the picture (`PLATES`, `STILLS`, `SEALS`), then `FRESH` (the
+  opening flash) or `STAY` (no page turn), `§r` and the words a screen reader gets. The UI cuts them out by bytes
+  (`cut()`), so a code must stay two characters.
+- **A button or line's text starts with its zone** (`ZONES`): `tab`, `here`, `back`, `hero`, `tile1`–`3`, `card`, `act`,
+  `seal1`–`3`, `fact` (the left page), `row`. Card names are padded to `NAMED` bytes and line names to `VALUE` with `§r`,
+  so the UI can split them. Buttons always come before labels.
+- **Icons with derived art:** a chapter's icon `icon_<id>` also needs `_tab`, `_here` and `_tile` (or `_wide` for the hero).
+- **Labels don't grow by themselves.** Text that is too long for its box is cut, so keep names and notes short;
+  `test_screen.py` finds the ones that don't fit.
+- **Scripts:** `leaf.js` builds and shows a page (`Leaf`: `card`, `act`, `fact`, `row`, `put`, `back`, `open`; `follow` runs
+  steps). `record.js` has the pages (`PAGES`), the item and the `/jujutsu:record` command. `deeds.js` keeps each player's
+  numbers and the seals (player property `deeds`). `rules.js` holds the world's rules (`RULES`, world properties
+  `rule_<key>`) and each player's choices (`PREFS`, `pref_<key>`). `book.js` gives everyone one book.
+- `mahoraga.js` tells the rest of the pack what happens through `hooks` (`cast`, `struck`, `over`, `learn`), and `closest(p)`
+  and `everyone()` find him. Use those for anything new that follows his fights.
+- The Record's numbers for his skills are in `SKILL_PAGES` (`record.js`). Change them with the skill and the README.
+- **Adding a page:** its heading in `HEADS` (add it at the end), a picture (`STILLS` or `PLATES`), the page in `PAGES`, a line in
+  `shelf.mjs`, then `gen_record.py`. A new seal goes at the end of `SEALS` in `record_plan.py`, with its deed in `deeds.js`.
+- **Look at every change:** `tests/stage.sh <dir>`, then in that folder
+  `JJ_ROOT=<repo>/jujutsu-addon node shelf.mjs forms.json` writes every page as the script sends it, and
+  `python3 record_view.py forms.json -o out.png --only contents,seals --size 427x240` draws them from the shipped JSON
+  UI, art and animations (`--t` picks the moment). The smallest screens are 427×240 and about 390×293.
+
 ## Checks
 
-- `tests/run.sh` runs three at a time: `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
-  Molang, textures, feet on the ground, the arcs following the blade, the README table, no comments) and
+- `tests/run.sh` runs five at a time: `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
+  Molang, textures, feet on the ground, the arcs following the blade, the README table, no comments),
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
-  adaptation, death and unloading, water, the command) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
+  adaptation, death and unloading, water, the command), `test_record.mjs` (the book, every page and every button for guests
+  and operators, the seals and numbers from real fights, the rules, the choices) and `test_screen.py` (the JSON UI's references
+  and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.
 - `python3 preview.py -o out.png --only looks,close,attacks,roar,walk` renders groups or single shots; `--reel` with a
   `.gif` name renders him moving. Look at them before shipping.

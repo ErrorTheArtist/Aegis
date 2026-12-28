@@ -4,6 +4,7 @@ import { SKILLS } from "./mahoraga_skills.js";
 import { NS, RAD, alive, chest, clamp, dist, facing, fighting, flat, ground, onLoad, place, players, rand, sees, sub, task, up, wallAhead, wrap, yawTo } from "./core.js";
 import { blow, fall } from "./mahoraga_vfx.js";
 import { clearFog, prop, sound, tidyFog } from "./vfx.js";
+import { pref, rule } from "./rules.js";
 
 export const ID = `${NS}mahoraga`;
 const SIGHT = 40;
@@ -26,6 +27,25 @@ const TURNS = 8;
 
 const states = new Map();
 export const stateOf = (e) => states.get(e.id);
+export const kinds = Object.keys(KINDS);
+export const hooks = { cast: [], struck: [], over: [], learn: [] };
+
+function tell(name, ...about) {
+  for (const f of hooks[name]) {
+    try {
+      f(...about);
+    } catch (err) {
+      console.warn(`jujutsu: ${name} ${err}\n${err?.stack ?? ""}`);
+    }
+  }
+}
+
+export const everyone = () => [...states.values()].map((s) => s.e).filter(alive);
+
+export function closest(p, r = 64) {
+  const near = everyone().filter((e) => e.dimension.id === p.dimension.id && dist(e.location, p.location) < r);
+  return near.sort((a, b) => dist(a.location, p.location) - dist(b.location, p.location))[0];
+}
 
 function know(e) {
   if (!e?.isValid || e.typeId !== ID) return undefined;
@@ -84,8 +104,17 @@ function wound(s, e, amount, { from, push = 0, lift = 0, seen } = {}) {
   } catch {}
 }
 
+const health = (e) => {
+  try {
+    return e.isValid ? (e.getComponent("minecraft:health")?.currentValue ?? 0) : 0;
+  } catch {
+    return 0;
+  }
+};
+
 function say(at, dim, text, r = 48) {
   for (const p of players(dim, at, r)) {
+    if (!pref(p, "names")) continue;
     try {
       p.onScreenDisplay.setActionBar(text);
     } catch {}
@@ -102,6 +131,8 @@ class Cast {
     this.yaw = foe ? yawTo(s.e.location, foe.location) : s.e.getRotation().y;
     this.t = 0;
     this.marks = {};
+    this.struck = new Set();
+    this.since = system.currentTick;
   }
   get pos() {
     return this.e.location;
@@ -121,7 +152,12 @@ class Cast {
     return foes(this.s, at, r);
   }
   hurt(e, dmg, o) {
-    wound(this.s, e, dmg, o);
+    if (o?.seen?.has(e.id)) return;
+    const before = health(e);
+    wound(this.s, e, dmg * rule("damage"), o);
+    if (health(e) >= before) return;
+    if (!this.struck.has(e.id)) tell("struck", this, e);
+    this.struck.add(e.id);
   }
   face(to, most) {
     this.yaw = wrap(this.yaw + clamp(wrap(yawTo(this.pos, to) - this.yaw), -most, most));
@@ -178,7 +214,7 @@ function finish(s) {
   } catch {}
   s.cd[c.name] = system.currentTick + SKILLS[c.name].cd;
   const rage = s.e.isValid && share(s.e) < 0.5 ? 0.65 : 1;
-  s.free = system.currentTick + (c.name === "adapt" ? 12 : rand(...GAP) * rage);
+  s.free = system.currentTick + (c.name === "adapt" ? 12 : rand(...GAP) * rage * rule("pace"));
   if (!s.e.isValid) return;
   prop(s.e, "cast", 0);
   try {
@@ -197,13 +233,17 @@ export function cast(e, name, foe = undefined) {
     e.triggerEvent(`${NS}cast_start`);
   } catch {}
   if (name !== "adapt") say(e.location, e.dimension, `${k.tint}\u2726 ${k.title} \u2726`);
+  tell("cast", c);
   return c;
 }
 
 function run(s) {
   const c = s.cast;
   const k = SKILLS[c.name];
-  if (c.t > LONG[c.name]) return finish(s);
+  if (c.t > LONG[c.name]) {
+    finish(s);
+    return tell("over", c);
+  }
   if (c.t <= k.turn[0] && c.foe?.isValid) c.face(c.foe.location, k.turn[1]);
   try {
     s.e.setRotation({ x: 0, y: c.yaw });
@@ -265,8 +305,10 @@ function learn(s, kind) {
   const a = (s.adapt[kind] ??= { lv: 0, sum: 0 });
   a.lv = Math.min(RESIST.length - 1, a.lv + 1);
   a.sum = 0;
+  const lost = [];
   for (const [k, v] of Object.entries(s.adapt)) {
     if (k === kind) continue;
+    if (v.lv) lost.push(k);
     v.lv = Math.max(0, v.lv - 1);
     v.sum = 0;
   }
@@ -277,6 +319,7 @@ function learn(s, kind) {
   } catch {}
   const pct = Math.round(RESIST[a.lv] * 100);
   say(s.e.location, s.e.dimension, `\u00a76\u2726 The wheel turns: Mahoraga adapts to ${kind} \u00a7e(${pct}%)`);
+  tell("learn", { e: s.e, kind, lv: a.lv, by: world.getAllPlayers().find((p) => p.id === s.by?.[kind]), lost });
 }
 
 world.beforeEvents.entityHurt.subscribe((ev) => {
@@ -287,7 +330,8 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const from = ev.damageSource.damagingEntity;
   if (from && from.id !== e.id) s.foes.set(from.id, system.currentTick);
   const kind = KIND[ev.damageSource.cause];
-  if (!kind) return;
+  if (!kind || !rule("adapt")) return;
+  if (from?.typeId === "minecraft:player") (s.by ??= {})[kind] = from.id;
   const a = (s.adapt[kind] ??= { lv: 0, sum: 0 });
   a.sum += ev.damage;
   ev.damage *= 1 - RESIST[a.lv];
@@ -340,16 +384,14 @@ system.afterEvents.scriptEventReceive.subscribe(
   ({ id, message, sourceEntity }) => {
     if (id !== `${NS}skill`) return;
     const name = message.trim().toLowerCase();
-    const tell = (m) => sourceEntity?.typeId === "minecraft:player" && sourceEntity.sendMessage(m);
+    const answer = (m) => sourceEntity?.typeId === "minecraft:player" && sourceEntity.sendMessage(m);
     if (!SKILLS[name]) {
-      tell(`\u00a7eSkills: ${CASTS.join(", ")}`);
+      answer(`\u00a7eSkills: ${CASTS.join(", ")}`);
       return;
     }
-    const at = sourceEntity?.location;
-    const near = [...states.values()].filter((s) => alive(s.e) && (!at || (s.e.dimension.id === sourceEntity.dimension.id && dist(s.e.location, at) < 64)));
-    const s = near.sort((a, b) => (at ? dist(a.e.location, at) - dist(b.e.location, at) : 0))[0];
-    if (!s) tell("\u00a7eMahoraga isn't near you.");
-    else if (!cast(s.e, name)) tell("\u00a7eHe is already using a skill.");
+    const near = sourceEntity ? closest(sourceEntity) : everyone()[0];
+    if (!near) answer("\u00a7eMahoraga isn't near you.");
+    else if (!cast(near, name)) answer("\u00a7eHe is already using a skill.");
   },
   { namespaces: ["jujutsu"] },
 );

@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sorcerer_kit import (  # noqa: E402
+from sorcerer_kit import (
     SIDES, NONE, Skin, Gear, Hair, w, mul, mix, palette, head_base, face, hair_skin, hair_on, outfit, jjh_uniform, sneakers,
     sandals, boots, bake, body_geometry, collar, high_collar, hem, cuffs, soles, muscles, on_back, glasses, coat_skirt,
     wide_legs, lapels, earrings,

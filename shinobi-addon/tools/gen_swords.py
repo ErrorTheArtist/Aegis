@@ -340,9 +340,9 @@ def held_cube(cu):
             "uv": {f: dict(face) for f in ("north", "south", "east", "west", "up", "down")}}
 
 
-import sys  # noqa: E402
+import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import anim_preview as _AP  # noqa: E402  (the same bone maths the game uses)
+import anim_preview as _AP
 
 HOLD_ROT, HOLD_POS = 65.0, [0.71, 2.98, -9.6]
 _PIVOT_TO_GRIP = 24 - GRIP_Y

@@ -10,10 +10,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT.parent / "shinobi-addon" / "tools"))
 sys.path.insert(0, str(HERE))
-import anim_preview as AP  # noqa: E402
-import cine_preview as CP  # noqa: E402
-import gen_sorcerers as GS  # noqa: E402
-import gen_tools as GT  # noqa: E402
+import anim_preview as AP
+import cine_preview as CP
+import gen_sorcerers as GS
+import gen_tools as GT
 
 RP = ROOT / "resource_pack"
 ITEM_PIVOT = (-6.0, 15.0, 1.0)

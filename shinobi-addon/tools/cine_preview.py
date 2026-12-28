@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import anim_preview as AP  # noqa: E402
+import anim_preview as AP
 
 ROOT = Path(__file__).resolve().parent.parent
 RP = ROOT / "resource_pack"

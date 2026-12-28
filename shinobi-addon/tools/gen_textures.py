@@ -333,6 +333,6 @@ import sys
 
 subprocess.run([sys.executable, str(ROOT / "tools" / "gen_icons.py")], check=True)
 
-import subprocess as _sp  # noqa: E402
-import sys as _sys  # noqa: E402
+import subprocess as _sp
+import sys as _sys
 _sp.run([_sys.executable, str(Path(__file__).resolve().parent / "gen_particles.py")], check=True)

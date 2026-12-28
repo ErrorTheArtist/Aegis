@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from PIL import Image, ImageDraw  # noqa: E402
-import gen_icons as G  # noqa: E402
+from PIL import Image, ImageDraw
+import gen_icons as G
 
 ROOT = Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "behavior_pack", ROOT / "resource_pack"

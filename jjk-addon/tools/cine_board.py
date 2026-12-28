@@ -14,7 +14,7 @@ ROOT = TOOLS.parent
 RP = ROOT / "resource_pack"
 TEX = RP / "textures" / "entity" / "jjk"
 sys.path.insert(0, str(ROOT.parent / "shinobi-addon" / "tools"))
-import cine_preview as CP  # noqa: E402
+import cine_preview as CP
 
 PLAYER_SCALE = 0.9375
 CASTER = {"void": "gojo", "shrine": "sukuna", "garden": "megumi", "moon": "naoya", "volcano": "jogo", "perfection": "mahito", "tides": "jogo",

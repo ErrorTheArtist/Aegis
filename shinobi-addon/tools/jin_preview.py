@@ -8,8 +8,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import anim_preview as AP  # noqa: E402
-import cine_preview as CP  # noqa: E402
+import anim_preview as AP
+import cine_preview as CP
 
 ROOT = CP.ROOT
 RP = CP.RP

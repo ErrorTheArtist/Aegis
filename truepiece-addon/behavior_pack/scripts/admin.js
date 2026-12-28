@@ -18,6 +18,7 @@ import {
 } from "./fruits.js";
 import { dexOf, records } from "./records.js";
 import { GRADES, SWORDS, carried, giveSword } from "./swords.js";
+import { SHIPS, afloat, giveShip } from "./ships.js";
 import { ICON, PAGES, Page, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
 import { MAX_PLV, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, setPlv } from "./stats.js";
 
@@ -48,6 +49,7 @@ export function adminHub(p) {
   page.add(`Players\n§8${list.length} online`, ICON("players"), () => playerList(p));
   page.add(`Devil Fruits\n§8${Object.keys(FRUITS).length} in the game`, ICON("fruits"), () => fruitList(p));
   page.add(`Swords\n§8${Object.keys(SWORDS).length} in the game`, ICON("swords"), () => swordList(p));
+  page.add(`Ships\n§8${afloat().length} on the water near players`, ICON("ships"), () => shipList(p));
   page.add("World settings\n§8Rules for everyone", ICON("settings"), async () => {
     await openSettings(p);
     return () => adminHub(p);
@@ -110,6 +112,11 @@ export function playerPage(p, q) {
   page.add("Give a sword\n§8As an item", ICON("swords"), async () => {
     const pick = await pickSword(p, `Give ${q.name} a sword`);
     if (pick && valid(q) && handSword(q, pick)) tell(p, `§aGave the ${SWORDS[pick].title}§a to ${q.name}.`);
+    return here;
+  });
+  page.add("Give a ship\n§8As an item", ICON("ships"), async () => {
+    const pick = await pickShip(p, `Give ${q.name} a ship`);
+    if (pick && valid(q) && handShip(q, pick)) tell(p, `§aGave the ${SHIPS[pick].title}§a to ${q.name}.`);
     return here;
   });
   page.add(`Set level\n§8Now ${plvOf(q)}`, ICON("stats"), async () => {
@@ -209,6 +216,38 @@ function swordAdmin(p, sid) {
     return here;
   });
   page.add("Back", ICON("back"), () => swordList(p));
+  return page.open(p);
+}
+
+async function pickShip(p, title) {
+  const ids = Object.keys(SHIPS);
+  if (ids.length === 1) return ids[0];
+  const form = new ModalFormData().title(title).dropdown("Ship", ids.map((id) => SHIPS[id].name)).submitButton("Choose");
+  const r = await show(p, form);
+  if (r.canceled || !r.formValues) return undefined;
+  return ids[r.formValues[0]];
+}
+
+export function handShip(target, type) {
+  if (!giveShip(target, type)) return false;
+  tell(target, `§bYou received the ${SHIPS[type].title}§b. §7Use it on open water to launch it.`);
+  return true;
+}
+
+function shipList(p) {
+  const page = new Page("Ships", "§7Every ship in the game. A ship is an item that launches on open water.");
+  for (const [type, k] of Object.entries(SHIPS)) {
+    page.add(`Give me the ${k.name}\n§8As an item`, itemIcon(k.item), () => {
+      handShip(p, type);
+      return () => shipList(p);
+    });
+    page.add(`Give the ${k.name} to a player\n§8As an item`, ICON("players"), async () => {
+      const q = await pickPlayer(p, `Give the ${k.name}`);
+      if (q && valid(q) && handShip(q, type)) tell(p, `§aGave the ${k.title}§a to ${q.name}.`);
+      return () => shipList(p);
+    });
+  }
+  page.add("Back", ICON("back"), () => adminHub(p));
   return page.open(p);
 }
 

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "truepiece:copper_narwhal"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WNW",
+      "CBC",
+      "PPP"
+    ],
+    "key": {
+      "W": {
+        "tag": "minecraft:wool"
+      },
+      "N": {
+        "item": "minecraft:copper_lantern"
+      },
+      "C": {
+        "item": "minecraft:copper_block"
+      },
+      "B": {
+        "item": "minecraft:oak_boat"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:oak_boat"
+      },
+      {
+        "item": "minecraft:copper_lantern"
+      }
+    ],
+    "result": {
+      "item": "truepiece:copper_narwhal",
+      "count": 1
+    }
+  }
+}

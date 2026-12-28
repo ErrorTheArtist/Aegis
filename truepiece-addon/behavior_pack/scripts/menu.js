@@ -29,12 +29,14 @@ import { adminHub, playerPage } from "./admin.js";
 import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
 import { hudOn, refreshHud } from "./hud.js";
 import { BOSS_LEVEL } from "./kizaru.js";
+import { SHIPS, fleet, giveShip, packUp } from "./ships.js";
 
 export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
 
 const TITLE = "TruePiece Logbook";
 const PLACES = ["Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6", "Slot 7", "Slot 8", "Slot 9", "Inventory", "Don't carry"];
 const AIM = 8;
+const WORLDS = { "minecraft:overworld": "the Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End" };
 
 const movesOf = (fid) => Object.keys(FRUITS[fid]?.moves ?? {}).map((id) => MOVES[id]);
 const unlocked = (p, id) => levelOf(p) >= MOVES[id].lv;
@@ -132,6 +134,7 @@ function tip() {
     "Each mastery level makes your skills 1% stronger.",
     "A form swaps your skills for three of its own.",
     "A fruit's page fills in when you hold one or see a user's card.",
+    "Use a ship on open water to launch it. Five can sail together.",
   ];
   if (setting("sea_weakness")) tips.push("Devil Fruit users sink in deep water.");
   return tips[Math.floor(Math.random() * tips.length)];
@@ -161,6 +164,8 @@ function hub(p) {
   } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
   const blades = carried(p);
   page.add(`Swords\n§8${blades.length ? `${blades.length} carried` : "Graded blades and their skills"}`, ICON("swords"), () => swordsPage(p));
+  const mine = fleet(p).length;
+  page.add(`Ships\n§8${mine ? `${mine} of yours on the water` : "Sail with a crew of five"}`, ICON("ships"), () => shipsPage(p));
   page.add(`My Stats\n§8Level ${plvOf(p)} · HP and energy`, ICON("stats"), () => statsPage(p));
   page.add("Fruit Encyclopedia\n§8Every fruit you've found", ICON("dex"), () => dexPage(p));
   page.add("Records\n§8Your journey so far", ICON("records"), () => recordsPage(p));
@@ -482,6 +487,63 @@ function swordSkill(p, id) {
   return page.open(p);
 }
 
+function shipLines() {
+  return [
+    "§fA ship is an item until you launch it.",
+    "",
+    "§7Face open water and use the ship to launch it, then board it like any boat. The first aboard takes the wheel. The others sit on the benches and can still use their skills.",
+    "",
+    "§7At the wheel, push forward to sail where you look and pull back to back up. Sneak to get off. If the captain leaves, the next in line takes the wheel.",
+    "",
+    "§7Nothing can sink a ship. Sneak and hit yours when it's empty to pack it up. Others may sail it, but only you can pack it up.",
+    "",
+    `§7Ship speed in this world: §b×${setting("ship_speed")}`,
+  ];
+}
+
+function shipPlace(o) {
+  const at = `${Math.round(o.at.x)} ${Math.round(o.at.y)} ${Math.round(o.at.z)}`;
+  return o.far === undefined ? `in ${WORLDS[o.dim]} at ${at}` : `${num(o.far)} block${o.far === 1 ? "" : "s"} away at ${at}`;
+}
+
+function shipsPage(p) {
+  const mine = fleet(p);
+  const page = new Page("Ships", shipLines().join("\n"));
+  for (const [type, k] of Object.entries(SHIPS)) {
+    const n = mine.filter((o) => o.type === type).length;
+    page.add(`${k.name}\n${n ? `§2${n} on the water` : `§8${k.seats} seats`}`, itemIcon(k.item), () => shipPage(p, type));
+  }
+  page.add("Back", ICON("back"), () => hub(p));
+  return page.open(p);
+}
+
+function shipPage(p, type) {
+  const k = SHIPS[type];
+  const mine = fleet(p).filter((o) => o.type === type);
+  const lines = [`§l${k.title}§r`, `§f${k.lore}.`, "", "§fCraft it at a crafting table", ...k.recipe.map((row) => `§7  ${row}`), "", "§fYours"];
+  if (!mine.length) lines.push("§7  None on the water");
+  for (const o of mine) lines.push(`§7  ${shipPlace(o)}${o.close ? "" : " §8· get closer to pack it up"}`);
+  const page = new Page(k.name, lines.join("\n"));
+  const here = () => shipPage(p, type);
+  for (const o of mine) {
+    if (!o.close) continue;
+    page.add(`Pack it up\n§8${o.far} block${o.far === 1 ? "" : "s"} away`, ICON("ships"), () => {
+      const why = packUp(p, o.live);
+      if (!why) return undefined;
+      tell(p, why);
+      return here;
+    });
+  }
+  if (isAdmin(p)) {
+    page.add("Give me this ship\n§8Admin", ICON("give"), () => {
+      if (giveShip(p, type)) tell(p, `§bYou now carry the ${k.title}§b.`);
+      return here;
+    });
+  }
+  page.add("Back", ICON("back"), () => shipsPage(p));
+  return page.open(p);
+}
+
 function dexPage(p) {
   const dex = dexOf(p);
   const ids = Object.keys(FRUITS);
@@ -634,6 +696,7 @@ const TOPICS = {
   mastery: ["Mastery", "mastery"],
   forms: ["Transformations", "forms"],
   swords: ["Swords and grades", "grades"],
+  ships: ["Ships", "ships"],
   kizaru: ["Admiral Kizaru", "kizaru"],
   sea: ["The sea", "sea"],
   pvp: ["Fighting players", "pvp"],
@@ -722,6 +785,7 @@ function topicText(p, key) {
       "§7Dropped swords float over the ground in 3D, like fruits.",
     ];
   }
+  if (key === "ships") return shipLines();
   if (key === "kizaru") {
     const spawn = setting("kizaru_spawn");
     const fruit = setting("kizaru_fruit");
@@ -741,7 +805,7 @@ function topicText(p, key) {
   }
   if (key === "sea") {
     return on("sea_weakness")
-      ? ["§fThe sea hates Devil Fruit users.", "", "§7In deep water you sink, grow weak and can't use your skills, and any form ends. Stay out of the sea, or bring a boat."]
+      ? ["§fThe sea hates Devil Fruit users.", "", "§7In deep water you sink, grow weak and can't use your skills, and any form ends. Stay out of the sea, or sail on a ship."]
       : ["§fThe sea is calm here.", "", "§7In this world the sea doesn't drain Devil Fruit users."];
   }
   if (key === "pvp") {
@@ -756,6 +820,8 @@ function topicText(p, key) {
       "§f/truepiece:admin §7· the admin panel",
       "§f/truepiece:givefruit <players> <fruit> §7· give fruit items",
       "§f/truepiece:setfruit <players> <fruit> §7· grant a power",
+      "§f/truepiece:givesword <players> <sword> §7· give a sword",
+      "§f/truepiece:giveship <players> <ship> §7· give a ship",
       "§f/truepiece:mastery <players> <level> §7· set mastery",
       "§f/truepiece:level <players> <level> §7· set level",
       "§f/truepiece:removefruit <players> §7· take a power",

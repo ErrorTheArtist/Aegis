@@ -12,7 +12,8 @@
         "fruit_nika": "textures/models/truepiece/fruit_nika",
         "fruit_daibutsu": "textures/models/truepiece/fruit_daibutsu",
         "fruit_pika": "textures/models/truepiece/fruit_pika",
-        "wado_ichimonji": "textures/models/truepiece/sword_wado_ichimonji"
+        "wado_ichimonji": "textures/models/truepiece/sword_wado_ichimonji",
+        "copper_narwhal": "textures/models/truepiece/copper_narwhal"
       },
       "geometry": {
         "fruit_seiryu": "geometry.truepiece.drop_fruit_seiryu",
@@ -20,27 +21,31 @@
         "fruit_nika": "geometry.truepiece.drop_fruit_nika",
         "fruit_daibutsu": "geometry.truepiece.drop_fruit_daibutsu",
         "fruit_pika": "geometry.truepiece.drop_fruit_pika",
-        "wado_ichimonji": "geometry.truepiece.drop_wado_ichimonji"
+        "wado_ichimonji": "geometry.truepiece.drop_wado_ichimonji",
+        "copper_narwhal": "geometry.truepiece.drop_copper_narwhal"
       },
       "animations": {
         "float": "animation.truepiece.drop.float",
         "stem": "animation.truepiece.fruit.stem"
       },
       "scripts": {
-        "scale": "q.property('truepiece:kind') >= 32 ? 0.75 : 1.4",
+        "scale": "q.property('truepiece:kind') < 32 ? 1.4 : (q.property('truepiece:kind') >= 96 ? 0.9 : 0.75)",
         "animate": [
           "float",
           {
-            "stem": "!(q.property('truepiece:kind') >= 32)"
+            "stem": "q.property('truepiece:kind') < 32"
           }
         ]
       },
       "render_controllers": [
         {
-          "controller.render.truepiece.drop": "!(q.property('truepiece:kind') >= 32)"
+          "controller.render.truepiece.drop": "q.property('truepiece:kind') < 32"
         },
         {
-          "controller.render.truepiece.drop_sword": "q.property('truepiece:kind') >= 32"
+          "controller.render.truepiece.drop_sword": "q.property('truepiece:kind') >= 32 && q.property('truepiece:kind') < 96"
+        },
+        {
+          "controller.render.truepiece.drop_ship": "q.property('truepiece:kind') >= 96"
         }
       ]
     }

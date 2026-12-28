@@ -86,6 +86,7 @@ export const SOUNDS = new Set([
   "mob.slime.big", "mob.horse.jump", "mob.horse.land", "mob.horse.angry", "mob.horse.gallop", "mob.horse.breathe",
   "random.anvil_land", "random.eat", "random.burp", "mob.polarbear.warning", "armor.equip_leather", "block.bell.hit",
   "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar", "random.bow", "mob.warden.heartbeat", "note.bd",
+  "random.splash", "dig.wood",
 ]);
 export const OWN_SOUNDS = new Set();
 const SOUND_DEFS = pjoin(RP, "sounds", "sound_definitions.json");
@@ -176,6 +177,7 @@ export class Ent {
     this._water = false;
     this._peak = loc.y;
     this._physics = !def || (!!def.comps["minecraft:physics"] && def.comps["minecraft:physics"].has_gravity !== false);
+    this._floats = def?.comps["minecraft:physics"]?.has_gravity === false;
     this._comps = {};
     if (def?.comps["minecraft:flying_speed"]) this._comps.flying = { value: def.comps["minecraft:flying_speed"].value };
     this.nameTag = "";
@@ -247,15 +249,26 @@ export class Ent {
     }
     if (n === "minecraft:riding") return e._ridingOn && e._ridingOn._valid ? { entityRidingOn: e._ridingOn } : undefined;
     if (n === "minecraft:rideable" && H.defs[e.typeId]?.comps["minecraft:rideable"]) {
+      const ride = H.defs[e.typeId].comps["minecraft:rideable"];
+      const seats = ride.seat_count ?? 1;
       return {
+        seatCount: seats,
+        controllingSeat: ride.controlling_seat ?? 0,
+        crouchingSkipInteract: ride.crouching_skip_interact ?? true,
         addRider(r) {
           __guard("addRider");
-          if (H.noRoom || e._riders.length) return false;
+          if (H.noRoom || e._riders.length >= seats || !r._families.some((f) => ride.family_types.includes(f))) return false;
+          if (r._ridingOn) r._ridingOn._riders = r._ridingOn._riders.filter((o) => o !== r);
           r._ridingOn = e;
           e._riders.push(r);
           return true;
         },
         getRiders: () => e._riders.filter((r) => r._valid),
+        ejectRider(r) {
+          __guard("ejectRider");
+          r._ridingOn = undefined;
+          e._riders = e._riders.filter((o) => o !== r);
+        },
         ejectRiders() {
           for (const r of e._riders) r._ridingOn = undefined;
           e._riders = [];
@@ -445,12 +458,12 @@ export class Ent {
     for (const k of Object.keys(opts)) {
       if (!["blendOutTime", "controller", "nextState", "players", "stopExpression"].includes(k)) fail(`bad playAnimation option ${k}`);
     }
-    if (opts.players !== undefined && !(Array.isArray(opts.players) && opts.players.every((n) => typeof n === "string"))) {
-      fail("playAnimation players must be a list of player names");
+    if (opts.players !== undefined && !(Array.isArray(opts.players) && opts.players.every((o) => o instanceof PlayerEnt))) {
+      fail("playAnimation players must be a list of players");
     }
     if (opts.stopExpression !== undefined && typeof opts.stopExpression !== "string") fail("bad stopExpression");
     this._anims.push([name, now()]);
-    H.played.push([this.id, name, now(), opts.controller, opts.players, opts.stopExpression]);
+    H.played.push([this.id, name, now(), opts.controller, opts.players?.map((o) => o.name), opts.stopExpression]);
   }
   getHeadLocation() {
     this._alive("getHeadLocation");
@@ -796,6 +809,13 @@ class Dim {
     }
     H.particles.push({ id, l: { ...loc }, v: { ...(vars?.v ?? {}) }, t: now() });
   }
+  runCommand(c) {
+    __guard("Dimension.runCommand");
+    H.cmds.push([this.id, c, now()]);
+    const set = /^setblock (-?\d+) (-?\d+) (-?\d+) ([a-z_:]+)( destroy)?$/.exec(c);
+    if (set) H.blocks.set(`${set[1]},${set[2]},${set[3]}`, set[4].includes(":") ? set[4] : `minecraft:${set[4]}`);
+    return { successCount: 1 };
+  }
   playSound(id, loc, o = {}) {
     if (!SOUNDS.has(id)) fail(`unknown sound ${id}`);
     if (!finite(loc)) fail(`bad sound location for ${id}`);
@@ -852,19 +872,55 @@ function floorBetween(e, fromY, toY) {
   return undefined;
 }
 
+const PASSABLE = /vine|sign|torch|seagrass|kelp|bubble_column|light_block|reeds|coral$/;
+
+function boxed(e, l) {
+  const box = H.defs[e.typeId]?.comps["minecraft:collision_box"] ?? { width: 0.6, height: 1.8 };
+  const d = H.dim(e._dim);
+  const h = box.width / 2 - 1e-6;
+  for (let x = Math.floor(l.x - h); x <= Math.floor(l.x + h); x++) {
+    for (let y = Math.floor(l.y + 1e-6); y <= Math.floor(l.y + box.height - 1e-6); y++) {
+      for (let z = Math.floor(l.z - h); z <= Math.floor(l.z + h); z++) if (solidAt(d, x, y, z) && !PASSABLE.test(d._block(x, y, z).typeId)) return true;
+    }
+  }
+  return false;
+}
+
+function drift(e) {
+  if (H.current && H.dim(e._dim).getBlock({ x: Math.floor(e._loc.x), y: Math.floor(e._loc.y), z: Math.floor(e._loc.z) }).isLiquid) {
+    e._vel.x += H.current.x;
+    e._vel.z += H.current.z;
+  }
+  if (H.becalmed || !(e._vel.x || e._vel.y || e._vel.z)) return;
+  for (const k of ["y", "x", "z"]) {
+    const next = { ...e._loc, [k]: e._loc[k] + e._vel[k] };
+    if (boxed(e, next)) e._vel[k] = 0;
+    else e._loc = next;
+  }
+  e._vel = { x: e._vel.x * 0.91, y: e._vel.y * 0.98, z: e._vel.z * 0.91 };
+}
+
+function seated(m, r) {
+  const seats = H.defs[m.typeId]?.comps["minecraft:rideable"]?.seats ?? [];
+  if (seats.length < 2) return { x: m._loc.x, y: m._loc.y + 1.15, z: m._loc.z };
+  const [x, y, z] = seats[m._riders.indexOf(r)].position;
+  const a = (m._rot.y * Math.PI) / 180;
+  return { x: m._loc.x - Math.sin(a) * z + Math.cos(a) * x, y: m._loc.y + y - 0.35, z: m._loc.z + Math.cos(a) * z + Math.sin(a) * x };
+}
+
 function physics() {
   for (const e of H.entities) {
     if (!e._valid) continue;
     if (e._ridingOn) {
       if (!e._ridingOn._valid) e._ridingOn = undefined;
       else {
-        const m = e._ridingOn._loc;
-        e._loc = { x: m.x, y: m.y + 1.15, z: m.z };
+        e._loc = seated(e._ridingOn, e);
         e._ground = false;
         e._peak = e._loc.y;
         continue;
       }
     }
+    if (e._floats) drift(e);
     if (!e._physics || e._dead) continue;
     if (!(e._vel.x || e._vel.y || e._vel.z || !e._ground)) continue;
     const fromY = e._loc.y;
@@ -1032,6 +1088,17 @@ export async function press(p, button = "Jump", state = "Pressed") {
 
 export function steer(p, forward = 0, left = 0) {
   p._move = { x: left, y: forward };
+}
+
+export async function board(p, e) {
+  if (!e.getComponent("minecraft:rideable").addRider(p)) return false;
+  await tick(1);
+  return true;
+}
+
+export async function hit(p, e) {
+  await fire("w.playerSwingStart", { player: p, swingSource: "Attack", heldItemStack: p._inv.getItem(p.selectedSlotIndex) });
+  await fire("w.entityHitEntity", { damagingEntity: p, hitEntity: e });
 }
 
 export async function dismount(p) {

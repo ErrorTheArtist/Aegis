@@ -492,6 +492,54 @@ def pika_particles():
         **bill([f"0.45 * {SIZE}"] * 2, 32, 32), **grad(PEARL)})
 
 
+FOAM = {"0.0": "#00FFFFFF", "0.1": "#E0FFFFFF", "0.5": "#98F2FBFF", "1.0": "#00E2F5FF"}
+SPRAY = {"0.0": "#F0FFFFFF", "0.6": "#D0DDF3FF", "1.0": "#00BFE4FF"}
+
+
+def foam_texture():
+    cells = [(rnd.uniform(-1.1, 1.1), rnd.uniform(-1.1, 1.1)) for _ in range(64)]
+
+    def noise(x, y, k):
+        u, v = (x + 1) * k, (y + 1) * k
+        i, j = int(u), int(v)
+        fu, fv = u - i, v - j
+        at = lambda a, b: NOISE[a % 32][b % 32]
+        return (at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv
+
+    def foam(x, y):
+        near = sorted(math.hypot(x - a, y - b) for a, b in cells)
+        lace = 1.15 - (near[1] - near[0]) * 9
+        body = (noise(x, y, 2.6) * 0.65 + noise(x, y, 6.5) * 0.35 - 0.4) * 5
+        edge = 1 - math.hypot(x, y) - 0.34 * noise(x + 0.3, y - 0.2, 3.1)
+        return max(0.0, min(1.0, max(lace, body * 0.9))) * max(0.0, min(1.0, edge * 3.2))
+    tex("foam", 64, 64, foam)
+
+
+def ship_particles():
+    foam_texture()
+    effect("wake", "foam", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": 2},
+        "minecraft:emitter_shape_point": {"offset": [f"math.random(-0.35, 0.35) * {SIZE}", "math.random(0, 0.03)",
+                                                     f"math.random(-0.35, 0.35) * {SIZE}"],
+                                          "direction": ["variable.dx + math.random(-0.2, 0.2)", 0, "variable.dz + math.random(-0.2, 0.2)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(1.7, 2.6)"},
+        "minecraft:particle_initial_speed": f"math.random(0.35, 0.75) * {SIZE}",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 0.5},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-12, 12)"},
+        "minecraft:particle_appearance_lighting": {},
+        **bill([f"(0.42 + {AGE} * 0.75) * {SIZE}"] * 2, 64, 64, "emitter_transform_xz"), **grad(FOAM)})
+    effect("spray", "ember", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp(9 * {SIZE}, 3, 22)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.16 * {SIZE}",
+                                           "direction": ["variable.dx + math.random(-0.14, 0.14)", "variable.dy + math.random(-0.12, 0.2)",
+                                                         "variable.dz + math.random(-0.14, 0.14)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.35, 0.7)"},
+        "minecraft:particle_initial_speed": "variable.speed * math.random(0.75, 1.15)",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -9, 0], "linear_drag_coefficient": 0.6},
+        "minecraft:particle_appearance_lighting": {},
+        **bill([f"0.05 + v.particle_random_1 * 0.075"] * 2, 8, 8), **grad(SPRAY)})
+
+
 def main():
     textures()
     pow_texture()
@@ -502,6 +550,7 @@ def main():
     awakening_particles()
     daibutsu_particles()
     pika_particles()
+    ship_particles()
     print("particles written")
 
 

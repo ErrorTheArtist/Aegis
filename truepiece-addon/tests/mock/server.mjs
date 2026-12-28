@@ -33,6 +33,7 @@ export const world = {
   getDifficulty: () => globalThis.H?.difficulty ?? "Normal",
   getAllPlayers: () => (globalThis.H?.players ?? []).filter((p) => p._valid),
   getDynamicProperty: (k) => wprops[k],
+  getDynamicPropertyIds: () => Object.keys(wprops),
   setDynamicProperty(k, v) {
     guard("World.setDynamicProperty");
     checkValue(k, v);

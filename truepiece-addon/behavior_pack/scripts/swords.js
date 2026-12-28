@@ -113,7 +113,7 @@ function stopFor(sid) {
 }
 
 function play(p, name, sid, to) {
-  const only = to ? { players: to.map((o) => o.name) } : {};
+  const only = to ? { players: to } : {};
   for (const [a, controller] of [[name, "truepiece_sword"], [`${name}.fp`, "truepiece_sword_fp"]]) {
     try {
       p.playAnimation(anim(a), { controller, blendOutTime: 0.12, stopExpression: stopFor(sid), ...only });

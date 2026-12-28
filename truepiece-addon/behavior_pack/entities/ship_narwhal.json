@@ -1,0 +1,160 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "truepiece:ship_narwhal",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "truepiece:run": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "truepiece:helm": {
+          "type": "float",
+          "range": [
+            -1.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        },
+        "truepiece:open": {
+          "type": "float",
+          "range": [
+            0.0,
+            1.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "truepiece_ship",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 2.6,
+        "height": 1.375
+      },
+      "minecraft:custom_hit_test": {
+        "hitboxes": [
+          {
+            "width": 4.2,
+            "height": 2.4,
+            "pivot": [
+              0,
+              1.2,
+              0
+            ]
+          }
+        ]
+      },
+      "minecraft:is_collidable": {},
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "suffocate_time": 0
+      },
+      "minecraft:persistent": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/ship_narwhal.json"
+      },
+      "minecraft:rideable": {
+        "seat_count": 5,
+        "family_types": [
+          "player"
+        ],
+        "crouching_skip_interact": true,
+        "pull_in_entities": false,
+        "dismount_mode": "on_top_center",
+        "interact_text": "action.interact.ride.boat",
+        "seats": [
+          {
+            "min_rider_count": 0,
+            "max_rider_count": 5,
+            "position": [
+              0,
+              2.014,
+              -2.562
+            ],
+            "third_person_camera_radius": 9.5,
+            "camera_relax_distance_smoothing": 6.0
+          },
+          {
+            "min_rider_count": 1,
+            "max_rider_count": 5,
+            "position": [
+              -0.75,
+              1.514,
+              -0.688
+            ],
+            "third_person_camera_radius": 9.5,
+            "camera_relax_distance_smoothing": 6.0
+          },
+          {
+            "min_rider_count": 2,
+            "max_rider_count": 5,
+            "position": [
+              0.75,
+              1.514,
+              -0.688
+            ],
+            "third_person_camera_radius": 9.5,
+            "camera_relax_distance_smoothing": 6.0
+          },
+          {
+            "min_rider_count": 3,
+            "max_rider_count": 5,
+            "position": [
+              -0.75,
+              1.514,
+              0.75
+            ],
+            "third_person_camera_radius": 9.5,
+            "camera_relax_distance_smoothing": 6.0
+          },
+          {
+            "min_rider_count": 4,
+            "max_rider_count": 5,
+            "position": [
+              0.75,
+              1.514,
+              0.75
+            ],
+            "third_person_camera_radius": 9.5,
+            "camera_relax_distance_smoothing": 6.0
+          }
+        ]
+      }
+    }
+  }
+}

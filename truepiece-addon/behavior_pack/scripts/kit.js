@@ -182,7 +182,7 @@ export function giant(p, name, stop, to) {
       blendOutTime: 0.35,
       controller: "truepiece_giant",
       stopExpression: stop,
-      ...(to ? { players: to.map((o) => o.name) } : {}),
+      ...(to ? { players: to } : {}),
     });
   } catch {}
 }

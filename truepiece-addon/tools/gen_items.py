@@ -12,6 +12,7 @@ import gen_kizaru as GK
 import gen_nika as GN
 import gen_pika as GP
 import gen_seiryu as GS
+import gen_ship as GSH
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
 S = 128
@@ -1726,6 +1727,7 @@ DRAW = {
     "pika_orb": icon_pika_orb,
     "logbook": icon_logbook,
     **SWORD_ICONS,
+    GSH.ITEM: GSH.icon,
 }
 
 
@@ -1825,7 +1827,7 @@ def main():
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
-            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG]
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG, *GSH.LANG]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

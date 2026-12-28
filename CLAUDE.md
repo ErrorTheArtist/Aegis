@@ -496,6 +496,7 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
   - The Naruto and JJK notes about API 1.16.0 don't apply here. `Entity.isValid` is a property,
     `applyKnockback({x, z}, vertical)` takes a vector, enums are capitalised (`GameMode.Survival`,
     `EquipmentSlot.Head`), and commands are custom commands (`system.beforeEvents.startup`).
+  - `playAnimation`'s `players` option takes `Player` objects, not names. Names throw, and a `catch` hides it.
   - Before-event and command callbacks run in restricted mode: do world changes in `system.run`.
   - **Entity and animation JSON must follow the current schema**, or the game refuses the whole file and logs it in
     the content log. From format 1.26.30, `minecraft:pushable` is gone: `minecraft:pushable_by_block: {}` lets
@@ -515,7 +516,7 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
-`gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_items.py`,
+`gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`, `gen_items.py`,
 `gen_drops.py`, `gen_menu.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's name from `gen_kizaru.LANG` to the lang file.)
 
 | File | Makes |
@@ -535,16 +536,18 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_blades.py` | Swords (see Swords below): `GRADES` and `SWORDS`, each sword's 3D model with its scabbard and its 3D drop model, the hold, stance, slash and skill animations (`animations/truepiece_sword.animation.json`), the sword and its skill items and attachables, the `truepiece:slash` crescent (entity, model, texture, animation) and `scripts/sword_data.js`. `gen_items.py` (the icons, `SWORD_ICONS`) and `gen_drops.py` (the drop kinds) import it, so run it before them |
+| `gen_ship.py` | The Copper Narwhal (see Ships below): the ship's model, texture, animations, render controllers and entities, its item, recipe, loot table and icon, the toy ship held in hand and its 3D drop, the captain's poses (`animation.truepiece.player.helm`…) and `scripts/ship_data.js`. `gen_items.py`, `gen_drops.py` and `gen_menu.py` import it, so run it before them |
+| `ship_art.py` | Not a generator: the ship's painted textures (planks, engravings, sails, flags), imported by `gen_ship.py` |
 | `gen_items.py` | Every item (fruits, skills, form pieces), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, a `locked_<id>` copy of every skill icon, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
 | `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, and `<out>_screens.png` shows the HUD on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
 | `hud_art.py` | Not a generator: the HUD's drawings, imported by `gen_hud.py` (see The HUD's look below) |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru,ship} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `ship [--only <labels>]` renders the Copper Narwhal from its shipped files with five riders: every side, the captain's and the crew's views, the engravings, at night, the sails opening, the toy in hand, the drop and the icon (`SHIP_SHOTS`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [ship]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -577,7 +580,8 @@ applies bone scale |
     `gen_items.py`. Drops in players' worlds store that index, so **add new fruits at the end of `FRUITS`**.
   - Dropped swords are drops too: their kind is `SWORD_BASE` (32) plus the sword's index in `SWORD_KINDS`, which
     follows the order of `SWORDS` in `gen_blades.py`. **Add new swords at the end of `SWORDS`**, and keep fruits below
-    32 (the property's range is 0–63).
+    32. Ships start at `SHIP_BASE` (96), in the order of `SHIP_KINDS`, so keep swords below 96 (the property's range is
+    0–127).
 
 ## The Seiryu forms (`gen_seiryu.py`, `gen_anims.py`, `seiryu.js`)
 
@@ -1017,6 +1021,43 @@ holding position, idle stance, slashes and attack animations. The first is the *
   `swords.js` (`SKILLS`), a README section with its skill table (test6 checks it and the grade table), and checks in
   `test16_swords`. Look at `python3 preview.py swords --sword <id> -o s.png` (all three sheets) before shipping.
 
+## Ships (`gen_ship.py`, `ship_art.py`, `ships.js`)
+
+The user asked for "a designed custom pirate boat with sails and flags and engravings in which 5 players can sit". The
+**Copper Narwhal** is our own design (teal hull, copper trim and engravings, a narwhal with a lantern under the bow,
+saffron fan sails, its own flag mark). Ships are never copies of the anime's or another add-on's. A ship is a vehicle, so
+riding it is fine; transformations are never ridden.
+
+- **The model** is built in pixels with the bow at −Z. `SEATS`, `SINK`, `WATER` (the draught), `BOX` and `HULL` in
+  `gen_ship.py` are shared with the entity and the script, so they always agree. A seat's position in the entity is
+  `(x / 16, y / 16, −z / 16)`. `lt_*` bones (lanterns, windows) are drawn again unlit, like Pure Light's.
+- **The entity** (`truepiece:ship_narwhal`, families `truepiece_ship` and `inanimate`, so skills never target it): no
+  gravity, `is_collidable`, a damage sensor that blocks everything, five seats (`min_rider_count` = the seat's index),
+  no control component. 1 health, so riding it doesn't draw rows of hearts.
+  - Synced floats: `truepiece:run` (sails filled, 0–1), `truepiece:helm` (the wheel, −1 to 1, + is right) and
+    `truepiece:open` (unfolded, 0–1). The client eases them in `pre_animation`.
+  - Leave out `minecraft:body_rotation_always_follows_head`: the body must follow the facing that `setRotation` turns.
+- **Sailing** is all script (`sail()`, every tick while awake, every 5 ticks at rest):
+  - The captain is `getRiders()[0]`. `steer()` turns `getMovementVector()` and the look into a wanted speed and turn
+    (`SAIL`; `ship_speed` scales it), and eases both.
+  - `course()` tries the full move, then sliding along the shore, then only turning. `pilot()` is the judge: no new hull
+    point (`kind.hull`, at most 0.95 blocks apart so a single post can't slip through) and no new rider's head
+    (`kind.heads`) may touch a solid block, and other ships may not get closer (`crowd()`). **Every move goes through
+    it, however small**: an unchecked nudge once let the ship creep ashore.
+  - `shift()` applies the move: `clearVelocity()`, `applyImpulse()`, `setRotation()`. When pushes haven't moved the ship
+    for `STUCK` ticks it teleports along the same checked course. At rest it holds its mooring (`holdFast`) against
+    currents and blasts. `stir` nudges it by 0.004 blocks after it loads or turns on the spot, because a mob's body only
+    follows its facing while it moves.
+  - The height follows the water's surface (`waterline`, `lineAt`). Without water it settles on the ground.
+- **Launching:** `berth()` tries `BERTHS` along the look and needs water under every `hull` and `deck` point, head room,
+  a clear line of sight and no other ship. The item is spent only after the entity exists. **Packing up:** `packUp()`
+  folds it for `FOLD` ticks, and stops if someone boards.
+- **Owners and places:** `tp:owner` and `tp:owner_name` on the ship; the world property `tp:ship_<entity id>` holds the
+  owner and the last known place, so `fleet(p)` can list ships that aren't loaded.
+- **The captain's hands:** `helm`, `helm_right` and `helm_left` on the controller `truepiece_ship`, sent again to players
+  who come near later. A skill or a blow takes them off the wheel for a moment (`rest`).
+- **Check:** `python3 geo_check.py ship`, `python3 preview.py ship -o ship.png` and `tests/run.sh test19_ship`.
+
 ## Admiral Kizaru (`gen_kizaru.py`, `kizaru.js`)
 
 The first enemy: a boss that spawns in the world and fights with every skill of the Pika Pika no Mi. The look follows
@@ -1285,7 +1326,7 @@ The user's rule: "every skill that is used will get its own hand animations, pla
     ridden forms (a sweeper removes mounts nobody rides);
   - `spawnFx`/`killFx` for effect entities, `cone`, `shake`, `grow`, `holdProp`;
   - `pose(p, name)` and `unpose(p, name)` for the skill poses (see Skill poses);
-  - `giant(p, name, stop, to)`, `seenBy(p)`, `keepGiant(p, name, stop)` and `forgetGiant(p)` for giant forms (the
+  - `giant(p, name, stop, to)` (`to`: players to send it to), `seenBy(p)`, `keepGiant(p, name, stop)` and `forgetGiant(p)` for giant forms (the
     Great Buddha and Monster Point).
 - **`seiryu.js`**, **`hito.js`**, **`nika.js`** and **`daibutsu.js`** are the fruits. Write a new fruit as its own
   file with `registerFruit`, import it from `main.js`, and add its items, icons and models to the generators.
@@ -1320,7 +1361,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   - `show()` retries a busy player (`UserBusy`) for 10 s.
   - `PAGES.hub` lets `admin.js` go back to the hub without importing `menu.js`.
 - **Pages (`menu.js`):** the hub, My Devil Fruit (a page per form, with Transform), the Skill Book (a page per skill:
-  carry it or not, change its slot), the Hotbar Layout, Swords (see Swords), the Fruit Encyclopedia, Records, Players
+  carry it or not, change its slot), the Hotbar Layout, Swords (see Swords), Ships (`shipsPage`, `shipPage`), the Fruit Encyclopedia, Records, Players
   Online and player cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
   - A fruit file adds rows to its fruit page with `menuHooks.extra`: `(p) => [[label, act, icon, stay]]`. With `stay`,
     the page opens again after `act`.
@@ -1334,7 +1375,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   hooks listed under `fruits.js`. The encyclopedia is the key `dex`: `see(p, fid, 1 | 2)` (seen, eaten). Holding a
   fruit, eating one or opening a user's card fills its page. Players Online hides fruits the viewer hasn't found.
 - **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set the level or mastery,
-  `resetCooldowns`, take the fruit, give a sword), Devil Fruits, Swords, and `openSettings` (a ModalForm built from
+  `resetCooldowns`, take the fruit, give a sword or a ship), Devil Fruits, Swords, Ships, and `openSettings` (a ModalForm built from
   `SETTINGS`). An admin's card on a player adds "Manage this player".
 
 ## Tests and build
@@ -1342,7 +1383,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

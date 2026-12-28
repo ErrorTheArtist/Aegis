@@ -1,14 +1,28 @@
 #!/usr/bin/env python3
 import fruit_model as FM
 import gen_blades as GB
+import gen_ship as GSH
 from gen_items import FRUITS
 from tp_kit import BP, ENTITY_FORMAT, RP, wjson
 
 DROPS = list(FRUITS)
 SWORDS = list(GB.SWORDS)
-SWORD_BASE = 32
+SHIPS = [GSH.ITEM]
+SWORD_BASE, SHIP_BASE = 32, 96
 SCALE = 1.4
-IS_SWORD = f"q.property('truepiece:kind') >= {SWORD_BASE}"
+KIND = "q.property('truepiece:kind')"
+IS_FRUIT = f"{KIND} < {SWORD_BASE}"
+IS_SWORD = f"{KIND} >= {SWORD_BASE} && {KIND} < {SHIP_BASE}"
+IS_SHIP = f"{KIND} >= {SHIP_BASE}"
+
+
+def controller(names, base):
+    at = KIND + (f" - {base}" if base else "")
+    return {"arrays": {"geometries": {"Array.geo": [f"Geometry.{n}" for n in names]},
+                       "textures": {"Array.tex": [f"Texture.{n}" for n in names]}},
+            "geometry": f"Array.geo[{at}]",
+            "materials": [{"*": "Material.default"}],
+            "textures": [f"Array.tex[{at}]"]}
 
 
 def main():
@@ -19,29 +33,23 @@ def main():
         "identifier": "truepiece:drop",
         "materials": {"default": "entity_alphatest"},
         "textures": {**{fid: f"textures/models/truepiece/{fid}" for fid in DROPS},
-                     **{sid: f"textures/models/truepiece/sword_{sid}" for sid in SWORDS}},
+                     **{sid: f"textures/models/truepiece/sword_{sid}" for sid in SWORDS},
+                     **{sid: f"textures/models/truepiece/{sid}" for sid in SHIPS}},
         "geometry": {**{fid: f"geometry.truepiece.drop_{fid}" for fid in DROPS},
-                     **{sid: f"geometry.truepiece.drop_{sid}" for sid in SWORDS}},
+                     **{sid: f"geometry.truepiece.drop_{sid}" for sid in SWORDS + SHIPS}},
         "animations": {"float": "animation.truepiece.drop.float", "stem": "animation.truepiece.fruit.stem"},
-        "scripts": {"scale": f"{IS_SWORD} ? {GB.DROP_SCALE} : {SCALE}", "animate": ["float", {"stem": f"!({IS_SWORD})"}]},
-        "render_controllers": [{"controller.render.truepiece.drop": f"!({IS_SWORD})"},
-                               {"controller.render.truepiece.drop_sword": IS_SWORD}]}}})
+        "scripts": {"scale": f"{IS_FRUIT} ? {SCALE} : ({IS_SHIP} ? {GSH.DROP_SCALE} : {GB.DROP_SCALE})",
+                    "animate": ["float", {"stem": IS_FRUIT}]},
+        "render_controllers": [{"controller.render.truepiece.drop": IS_FRUIT},
+                               {"controller.render.truepiece.drop_sword": IS_SWORD},
+                               {"controller.render.truepiece.drop_ship": IS_SHIP}]}}})
     wjson(RP / "render_controllers" / "drop.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {
-        "controller.render.truepiece.drop": {
-            "arrays": {"geometries": {"Array.geo": [f"Geometry.{fid}" for fid in DROPS]},
-                       "textures": {"Array.tex": [f"Texture.{fid}" for fid in DROPS]}},
-            "geometry": "Array.geo[q.property('truepiece:kind')]",
-            "materials": [{"*": "Material.default"}],
-            "textures": ["Array.tex[q.property('truepiece:kind')]"]},
-        "controller.render.truepiece.drop_sword": {
-            "arrays": {"geometries": {"Array.geo": [f"Geometry.{sid}" for sid in SWORDS]},
-                       "textures": {"Array.tex": [f"Texture.{sid}" for sid in SWORDS]}},
-            "geometry": f"Array.geo[q.property('truepiece:kind') - {SWORD_BASE}]",
-            "materials": [{"*": "Material.default"}],
-            "textures": [f"Array.tex[q.property('truepiece:kind') - {SWORD_BASE}]"]}}})
+        "controller.render.truepiece.drop": controller(DROPS, 0),
+        "controller.render.truepiece.drop_sword": controller(SWORDS, SWORD_BASE),
+        "controller.render.truepiece.drop_ship": controller(SHIPS, SHIP_BASE)}})
     wjson(BP / "entities" / "drop.json", {"format_version": ENTITY_FORMAT, "minecraft:entity": {
         "description": {"identifier": "truepiece:drop", "is_spawnable": False, "is_summonable": True,
-                        "properties": {"truepiece:kind": {"type": "int", "range": [0, 63], "default": 0, "client_sync": True}}},
+                        "properties": {"truepiece:kind": {"type": "int", "range": [0, 127], "default": 0, "client_sync": True}}},
         "component_groups": {"truepiece:gone": {"minecraft:instant_despawn": {}}},
         "events": {"truepiece:vanish": {"add": {"component_groups": ["truepiece:gone"]}}},
         "components": {
@@ -61,7 +69,9 @@ def main():
         }}})
     js = ("export const DROP_KINDS = [" + ", ".join(f'"truepiece:{fid}"' for fid in DROPS) + "];\n"
           + f"export const SWORD_BASE = {SWORD_BASE};\n"
-          + "export const SWORD_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in SWORDS) + "];\n")
+          + "export const SWORD_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in SWORDS) + "];\n"
+          + f"export const SHIP_BASE = {SHIP_BASE};\n"
+          + "export const SHIP_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in SHIPS) + "];\n")
     (BP / "scripts" / "drop_kinds.js").write_text(js)
     print("drops written:", len(DROPS))
 

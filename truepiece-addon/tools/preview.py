@@ -22,6 +22,7 @@ import gen_menu as MN
 import gen_blades as GB
 import gen_hito as GH
 import gen_seiryu as GS
+import gen_ship as SH
 import tp_kit as TK
 
 RP = HERE.parent / "resource_pack"
@@ -1492,13 +1493,138 @@ def kizaru_sheet(path):
     sheet(frames, 4).save(path)
 
 
+SEA = (38, 96, 132)
+SHIP_RIDE = {"bones": {"rightArm": {"rotation": [-36, 0, 0]}, "leftArm": {"rotation": [-36, 0, 0]},
+                       "rightLeg": {"rotation": [-81, 18, 0]}, "leftLeg": {"rotation": [-81, -18, 0]}}}
+SHIP_BIG = (640, 440)
+SHIP_SHOTS = [
+    ("starboard side", {}, ((-15.0, 3.6, -0.5), (0, 3.3, -0.8), 45)),
+    ("port bow, sailing", {"run": 0.7}, ((9.5, 5.0, -12.5), (0, 3.0, -0.6), 48)),
+    ("from behind, turning right", {"run": 1.0, "helm": 0.8}, ((0.8, 5.6, 14.5), (0, 3.3, 0), 48)),
+    ("front, full speed", {"run": 1.0, "t": 2.3}, ((-1.5, 3.4, -16.5), (0, 3.6, 0), 45)),
+    ("the captain's view", {"run": 0.6, "me": 0}, ((0, 2.87, 2.5), (0, 2.6, -6), 70)),
+    ("the captain's camera", {"run": 1.0}, ((0, 5.0, 11.8), (0, 2.9, 2.5), 70)),
+    ("captain at the wheel", {"run": 0.5}, ((-2.9, 3.4, -0.2), (0, 2.3, 2.6), 60)),
+    ("captain turning right", {"run": 0.7, "helm": 1.0}, ((2.6, 3.5, -0.1), (0, 2.3, 2.6), 60)),
+    ("a crew member's view", {"run": 0.6, "me": 1}, ((-0.75, 2.4, 0.7), (0.6, 2.6, -6), 70)),
+    ("the crew", {}, ((-3.8, 3.4, -3.2), (0.2, 1.7, 0.6), 60)),
+    ("engravings", {"empty": 1}, ((-4.6, 1.7, 0.4), (0, 1.0, 0.2), 55)),
+    ("the narwhal", {"empty": 1}, ((-4.4, 2.2, -8.4), (0, 1.3, -4.6), 50)),
+    ("the stern", {}, ((1.4, 2.4, 7.6), (0, 1.6, 2.6), 55)),
+    ("at night", {"run": 0.4, "day": 0.0}, ((8.6, 4.2, -11.5), (0, 2.8, -0.6), 48)),
+    ("sails opening 30%", {"open": 0.3, "empty": 1}, ((-12.0, 4.6, -8.0), (0, 2.8, -0.6), 48)),
+    ("sails opening 65%", {"open": 0.65, "empty": 1}, ((-12.0, 4.6, -8.0), (0, 2.8, -0.6), 48)),
+]
+
+
+@lru_cache(maxsize=None)
+def ship_files():
+    bones = json.loads((RP / f"models/entity/{SH.SHIP}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+    tex = Image.open(RP / f"{SH.TEX}.png").convert("RGBA")
+    anims = json.loads((RP / "animations/truepiece_ship.animation.json").read_text())["animations"]
+    client = json.loads((RP / f"entity/{SH.SHIP}.entity.json").read_text())["minecraft:client_entity"]["description"]
+    ride = json.loads((RP.parent / f"behavior_pack/entities/{SH.SHIP}.json").read_text())["minecraft:entity"]["components"]["minecraft:rideable"]
+    return bones, tex, anims, client["scripts"]["pre_animation"], ride["seats"]
+
+
+def ship_env(st, pre):
+    env = Env({"_lt": float(st.get("t", 1.0)), "_q_time_of_day": float(st.get("day", 0.5)), "_v_is_first_person": 0.0})
+    for line in pre:
+        name, expr = line.rstrip(";").split(" = ", 1)
+        key = name.replace("v.", "_v_")
+        env[key] = float(st.get(name[2:], 1.0 if name == "v.open" else 0.0)) if "??" in expr else molang(expr, env)
+    return env
+
+
+def ship_job(job):
+    label, st, (pos, at, fov), size = job
+    bones, tex, anims, pre, seats = ship_files()
+    env = ship_env(st, pre)
+    lit = lambda b: b["name"].startswith("lt_")
+    solid = CP.Model([dict(b, cubes=[] if lit(b) else b.get("cubes", [])) for b in bones], tex)
+    glow = CP.Model([b if lit(b) else dict(b, cubes=[]) for b in bones], tex)
+    sway = [(anims["animation.truepiece.ship.sail"], 0)]
+    lift = -SH.WATER / 16
+    pl = place((0, lift, 0))
+    fs = zfaces(solid, bound_xforms(solid, sway, 0, env=env), pl)
+    side = "helm" + ("_right" if st.get("helm", 0) > 0.4 else "_left" if st.get("helm", 0) < -0.4 else "")
+    for i, seat in enumerate([] if st.get("empty") else seats):
+        if i == st.get("me"):
+            continue
+        body = rider_model(SKIN_REF)
+        pose = [(SHIP_RIDE, 0)] + ([(anims[f"animation.truepiece.player.{side}"], 0)] if i == 0 else [])
+        x, y, z = seat["position"]
+        fs += zfaces(body, bound_xforms(body, pose, 0, env=env), place((x, lift + y - 0.35, -z)))
+    cam = CP.Camera(pos, at, size[0], size[1], fov)
+    night = env["_v_night"]
+    sky = tuple(tuple(int(c * (1 - 0.86 * night)) for c in s) for s in SKY)
+    img, zb = zrender(cam, fs, sky=sky, ground=SEA, clip=True, depth=True)
+    if night > 0:
+        img = Image.fromarray((np.asarray(img, float) * (1 - 0.62 * night)).astype(np.uint8))
+    return zglow(img, zb, cam, zfaces(glow, bound_xforms(glow, sway, 0, env=env), pl)), label
+
+
+def ship_toy():
+    tex = Image.open(RP / f"{SH.TOY_TEX}.png").convert("RGBA")
+    big = tex.resize((tex.width * 4, tex.height * 4), Image.NEAREST)
+    anims = json.loads((RP / "animations/truepiece_ship.animation.json").read_text())["animations"]
+    env = Env({"_lt": 1.0})
+    out = []
+    bones = json.loads((RP / f"models/entity/held_{SH.ITEM}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+    toy = CP.Model(bones, big)
+    toy.scale = 0.9375
+    for label, hold, cams in (("in hand", "third", (((-2.0, 1.5, -2.6), (-0.3, 0.95, -0.3), 45), ((-3.2, 1.6, 0.2), (-0.3, 0.95, -0.4), 40))),
+                              ("in hand, first person", "first", (((0, FP_EYE, 0), (0, FP_EYE, 1), 70),))):
+        fp = hold == "first"
+        body = rider_model(SKIN_REF)
+        body.bones.append({"name": "rightItem", "parent": "rightArm", "pivot": list(ITEM_PIVOT), "cubes": []})
+        xf = bound_xforms(body, [(FP_VANILLA, 0)] if fp else [({"bones": {"rightArm": {"rotation": [-18, 0, 0]}}}, 0)], 0,
+                          env={"_v_is_first_person": float(fp)})
+        grip = anims["animation.truepiece.ship.toy_first"] if fp else FM.held_animations()["animation.truepiece.held.third"]
+        rot, at = grip["bones"]["item"]["rotation"], grip["bones"]["item"]["position"]
+        own = [(anims["animation.truepiece.ship.toy"], 0)] + ([] if fp else [(grip, 0)])
+        m = AP.rot_matrix(*rot)
+
+        def root(q, m=m, at=at, xf=xf):
+            r = AP.apply(m, (q[0], q[1] - 24, q[2]))
+            return xf["rightItem"]((r[0] - at[0] + ITEM_PIVOT[0], r[1] + at[1] + ITEM_PIVOT[1], r[2] + at[2] + ITEM_PIVOT[2]))
+        if fp:
+            body.bones = [b if b["name"] == "rightArm" else dict(b, cubes=[]) for b in body.bones]
+        fs = zfaces(body, xf, place()) + zfaces(toy, bound_xforms(toy, own, 0, {"item": root}, env), place())
+        for i, (pos, look, fov) in enumerate(cams):
+            img = zrender(CP.Camera(pos, look, *SHIP_BIG, fov), fs, clip=True)
+            out.append((img.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if fp else img, label + ("" if not i else ", side")))
+    bones = json.loads((RP / f"models/entity/drop_{SH.ITEM}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+    drop = CP.Model(bones, big)
+    fs = zfaces(drop, bound_xforms(drop, [(anims["animation.truepiece.ship.toy"], 0)], 0, env=env), place())
+    out.append((zrender(CP.Camera((-1.5, 1.1, -1.7), (0, 0.42, 0), *SHIP_BIG, 45), fs), "dropped"))
+    icon = Image.new("RGB", SHIP_BIG, (139, 139, 139))
+    art = Image.open(RP / f"textures/items/truepiece/{SH.ITEM}.png").convert("RGBA") if (RP / f"textures/items/truepiece/{SH.ITEM}.png").exists() else None
+    if art:
+        for k, x in ((10, 30), (4, 380), (2, 540)):
+            icon.paste(art.resize((32 * k, 32 * k), Image.NEAREST), (x, 60), art.resize((32 * k, 32 * k), Image.NEAREST))
+    out.append((icon, "icon"))
+    return out
+
+
+def ship_sheet(path, only=""):
+    names = [n for n in only.split(",") if n]
+    jobs = [(label, st, cam, SHIP_BIG) for label, st, cam in SHIP_SHOTS if not names or any(n in label for n in names)]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(ship_job, jobs, chunksize=1)
+    if not names or "toy" in names:
+        frames += ship_toy()
+    sheet(frames, 2 if names else 4).save(path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "ship"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
+    ap.add_argument("--only", default="")
     ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy"], default="seiryu")
     ap.add_argument("--sword", choices=list(GB.SWORDS), default="wado_ichimonji")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
@@ -1535,6 +1661,8 @@ def main():
         sword_sheet(a.out, a.sword)
     elif a.what == "kizaru":
         kizaru_sheet(a.out)
+    elif a.what == "ship":
+        ship_sheet(a.out, a.only)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

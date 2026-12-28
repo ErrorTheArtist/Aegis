@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 import fruit_model as FM
 import gen_items as G
+import gen_ship as GSH
 from gen_items import GOLD, GOLDD, GOLDL, LEATHER, LEATHERD, LEATHERL, PAGE, PAGED, RED, canvas, draw_compass, finish, mix
 from tp_kit import RP, Atlas, Geo, jitter, noise_fill, save, wjson
 
@@ -376,6 +377,17 @@ def m_swords():
     return img
 
 
+def m_ships():
+    img, d = plaque(core=(96, 150, 190), deep=(24, 62, 96))
+    for y, col in ((98, (38, 92, 134)), (102, (28, 74, 112))):
+        d.rectangle((23, y, 105, 106), fill=rgba(col))
+    ship = GSH.icon().resize((86, 86), Image.LANCZOS)
+    img.alpha_composite(ship, (21, 21))
+    for x in (26, 46, 66, 86):
+        d.arc((x, 96, x + 16, 106), 200, 340, fill=rgba((214, 238, 250)), width=3)
+    return img
+
+
 def m_grades():
     img, d = plaque(core=(70, 46, 30), deep=(30, 18, 10))
     for i, h in enumerate((18, 30, 42, 56)):
@@ -443,7 +455,7 @@ MENU = {
     "close": m_close, "give": m_fruit_mark("give"), "take": m_fruit_mark("take"), "grant": m_fruit_mark("grant"),
     "mastery": m_mastery, "hourglass": m_hourglass, "film": m_film, "on": m_switch(True), "off": m_switch(False),
     "sea": m_sea, "pvp": m_pvp, "forms": m_forms, "commands": m_commands, "logbook": m_logbook, "fruits": m_fruit_book,
-    "swords": m_swords, "grades": m_grades, "stats": m_stats, "kizaru": m_kizaru,
+    "swords": m_swords, "ships": m_ships, "grades": m_grades, "stats": m_stats, "kizaru": m_kizaru,
 }
 
 

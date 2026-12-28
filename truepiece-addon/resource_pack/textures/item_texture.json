@@ -301,6 +301,9 @@
     },
     "truepiece_wado_blaze": {
       "textures": "textures/items/truepiece/wado_blaze"
+    },
+    "truepiece_copper_narwhal": {
+      "textures": "textures/items/truepiece/copper_narwhal"
     }
   }
 }

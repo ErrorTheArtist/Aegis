@@ -12,6 +12,7 @@ import "./pika.js";
 import "./swords.js";
 import "./stats.js";
 import "./kizaru.js";
+import "./ships.js";
 import "./hud.js";
 import "./admin.js";
 import "./menu.js";

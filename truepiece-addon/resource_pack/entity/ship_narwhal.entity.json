@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:ship_narwhal",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/ship_narwhal"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.ship_narwhal"
+      },
+      "animations": {
+        "sail": "animation.truepiece.ship.sail"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.run = math.lerp(v.run ?? 0, q.property('truepiece:run'), math.min(1, q.delta_time * 1.2));",
+          "v.helm = math.lerp(v.helm ?? 0, q.property('truepiece:helm'), math.min(1, q.delta_time * 3.5));",
+          "v.open = math.lerp(v.open ?? q.property('truepiece:open'), q.property('truepiece:open'), math.min(1, q.delta_time * 2.4));",
+          "v.grow = math.clamp(v.open * 2.4, 0, 1);",
+          "v.sails = math.clamp(v.open * 1.5 - 0.5, 0, 1);",
+          "v.fill = (4 + 6 * v.run + 0.6 * math.sin(q.life_time * 130)) * v.sails;",
+          "v.trim = (14 + 36 * v.run + 1.5 * math.sin(q.life_time * 43)) * v.sails;",
+          "v.night = math.clamp(math.abs(q.time_of_day - 0.5) * 8 - 1.2, 0, 1);"
+        ],
+        "animate": [
+          "sail"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.ship",
+        "controller.render.truepiece.ship_glow"
+      ],
+      "enable_attachables": false
+    }
+  }
+}

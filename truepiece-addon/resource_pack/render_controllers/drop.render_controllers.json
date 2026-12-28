@@ -54,6 +54,29 @@
       "textures": [
         "Array.tex[q.property('truepiece:kind') - 32]"
       ]
+    },
+    "controller.render.truepiece.drop_ship": {
+      "arrays": {
+        "geometries": {
+          "Array.geo": [
+            "Geometry.copper_narwhal"
+          ]
+        },
+        "textures": {
+          "Array.tex": [
+            "Texture.copper_narwhal"
+          ]
+        }
+      },
+      "geometry": "Array.geo[q.property('truepiece:kind') - 96]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[q.property('truepiece:kind') - 96]"
+      ]
     }
   }
 }

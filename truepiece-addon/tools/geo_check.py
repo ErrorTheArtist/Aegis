@@ -293,9 +293,43 @@ def check_kizaru():
     return not worst
 
 
+PLAYER = 0.9375
+SITTER = {"body": ((-4, 12, -2), (8, 12, 4)), "head": ((-4, 24, -4), (8, 8, 8)), "right thigh": ((-4.2, 10.2, -9), (4, 3.6, 8)),
+          "left thigh": ((0.2, 10.2, -9), (4, 3.6, 8))}
+
+
+def ship_overlaps(solids, seats, step=1.0):
+    out = []
+    for i, seat in enumerate(seats):
+        x, y, z = (v * 16 for v in seat["position"])
+        feet = (x, y - 0.35 * 16, -z)
+        for part, (o, size) in SITTER.items():
+            lo = [feet[k] + o[k] * PLAYER for k in range(3)]
+            hi = [lo[k] + size[k] * PLAYER for k in range(3)]
+            near = [s for s in solids if all(s[1][k] + sum(max(0, ax[k]) for ax in s[2]) > lo[k]
+                                             and s[1][k] + sum(min(0, ax[k]) for ax in s[2]) < hi[k] for k in range(3))]
+            span = [[lo[k] + 0.35 + j * step for j in range(int((hi[k] - lo[k] - 0.7) / step) + 1)] for k in range(3)]
+            hit = {s[0][1] for s in near for px in span[0] for py in span[1] for pz in span[2] if inside((px, py, pz), s)}
+            if hit:
+                out.append(f"seat {i + 1}: {part} in {sorted(hit)}")
+    return out
+
+
+def check_ship():
+    import gen_ship as SH
+    g, _ = SH.ship()
+    bones = [dict(b, rotation=[a + e for a, e in zip(b.get("rotation", (0, 0, 0)), SH.toy_turn(b["name"], 0.0))]) for b in g.bones]
+    fs, solids = faces(bones, SH.SHIP)
+    fights = zfight(fs, solids)
+    seats = json.loads((TK.BP / "entities" / f"{SH.SHIP}.json").read_text())["minecraft:entity"]["components"]["minecraft:rideable"]["seats"]
+    clash = ship_overlaps(solids, seats)
+    print(f"ship: {len(fs)} faces, coplanar pairs {len(fights)} {fights[:4]}, {len(seats)} seats, riders in the ship's parts {clash[:6]}")
+    return not fights and not clash
+
+
 def main():
-    names = sys.argv[1:] or list(GEARS) + ["kizaru"]
-    results = [check_kizaru() if n == "kizaru" else check(n) for n in names]
+    names = sys.argv[1:] or list(GEARS) + ["kizaru", "ship"]
+    results = [check_kizaru() if n == "kizaru" else check_ship() if n == "ship" else check(n) for n in names]
     return 0 if all(results) else 1
 
 

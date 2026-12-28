@@ -14,6 +14,8 @@ system and five fruits:
 Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD. And
 out in the wild, [**Admiral Kizaru**](#admiral-kizaru) hunts players with the power of light.
 
+The sea is yours to sail, too: the [**Copper Narwhal**](#ships) is a pirate ship with seats for a crew of five.
+
 More fruits will follow on the same system.
 
 ## Requirements
@@ -486,6 +488,39 @@ Damage values are for its grade.
 | Sanjūroku Pondo Hō | 8 s | 35 | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
 | Hiryū Kaen | 14 s | 50 | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
 
+## Ships
+
+### Copper Narwhal
+
+A small two-masted pirate ship, TruePiece's own design: a teal hull with copper trim and engraved scrollwork, a narwhal
+under the bow with a lantern on its horn, saffron fan-shaped sails, a pirate flag at the top of the mast, a ship's wheel
+and **five seats** (item id `copper_narwhal`). The flags wave, the sails fill as it gathers speed, the wheel turns with
+the captain's hands, the lantern glows at night, and it leaves a wake behind it.
+
+Craft it at a crafting table:
+
+| | | |
+|---|---|---|
+| Wool | Copper Lantern | Wool |
+| Block of Copper | Oak Boat | Block of Copper |
+| Planks | Planks | Planks |
+
+- **Launch it:** stand at the edge of open water, face it and use the ship. It needs a stretch about 8 blocks long and
+  3 wide, and it finds the nearest berth that fits.
+- **Get aboard** like any boat. The first aboard has the wheel at the stern, and up to four more sit on the benches.
+  The crew and the captain can use the skills that work while riding. Sneak to get off, and you step onto the deck.
+- **Steer** by looking: push forward and the ship turns to where the captain looks and sails there, about 10 blocks a
+  second at full speed. Push sideways to sail left or right of your look, pull back to back up, and let go to glide to a
+  stop. When the captain leaves, the next in line takes the wheel.
+- It stops at the shore, at other ships and at bridges too low for the crew, and breaks lily pads in its way.
+- **Nothing can sink or damage it.** Left alone it stays moored where you leave it.
+- **Pack it up** when it's empty: sneak and hit it, or use its page in the Logbook when you're within 64 blocks. It
+  folds up and goes back to your inventory. Anyone may sail your ship, but only you (or an admin) can pack it up.
+- **Lost it?** The Logbook's Ships page shows where each of your ships lies.
+- Its cannons are decoration.
+
+A dropped ship floats over the ground in 3D, like a fruit.
+
 ## Admiral Kizaru
 
 The Marine admiral of light: a tall man in a yellow pinstripe suit and tinted glasses, his white coat draped over his
@@ -561,10 +596,11 @@ Its pages:
 | Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
 | My Stats | Your level and level XP, HP, energy and how fast it comes back now, what the next level brings, how much of a mob's damage reaches you, and a switch for the HUD |
 | Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; pick a skill to read it, see where you carry it, stop carrying it or change its slot. **Change their slots** lays out the sword's three skills on your hotbar |
+| Ships | How ships work, every ship with its recipe, where each of yours lies, and a button to pack up one that's near |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
 | Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How fruits, levels and energy, mastery, forms, swords and their grades, the sea and fighting players work, with this world's own settings, and the commands you can use |
+| Guide | How fruits, levels and energy, mastery, forms, swords and their grades, ships, the sea and fighting players work, with this world's own settings, and the commands you can use |
 | Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes, show the TruePiece HUD |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
@@ -577,7 +613,7 @@ and time played.
   at it.
 - Walk into it to pick it up (after a short moment, so you don't grab back what you just threw).
 - It vanishes after 10 minutes on the ground.
-- Dropped swords do the same: a spinning 3D blade with its name.
+- Dropped swords and ships do the same: a spinning 3D blade or a little ship with its name.
 
 ## Admin
 
@@ -591,6 +627,7 @@ button in the Logbook (or use `/truepiece:admin`):
 - **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
 - **Swords:** every sword, its grade and who carries it online. Give yourself one or give one to a player. A player's
   page can give them a sword too.
+- **Ships:** give yourself a ship or give one to a player.
 - **World settings:** the settings below.
 
 Commands (none need cheats):
@@ -602,13 +639,15 @@ Commands (none need cheats):
 | `/truepiece:admin` | admins | Opens the admin panel |
 | `/truepiece:givefruit <players> <fruit>` | admins | Gives the fruit item (dropped at their feet if their inventory is full) |
 | `/truepiece:givesword <players> <sword>` | admins | Gives the sword (dropped at their feet if their inventory is full) |
+| `/truepiece:giveship <players> <ship>` | admins | Gives the ship as an item (dropped at their feet if their inventory is full) |
 | `/truepiece:setfruit <players> <fruit>` | admins | Gives the fruit's power directly, replacing any other |
 | `/truepiece:mastery <players> <1-100>` | admins | Sets the mastery of players who have a fruit |
 | `/truepiece:level <players> <1-100>` | admins | Sets players' level, which sets their max HP and energy, and fills both |
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's level, fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`. Sword ids: `wado_ichimonji`.
+Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`. Sword ids: `wado_ichimonji`. Ship ids:
+`copper_narwhal`.
 
 Settings (Admin Panel → World settings, saved with the world):
 
@@ -631,6 +670,7 @@ Settings (Admin Panel → World settings, saved with the world):
 | Skill energy cost (0 = skills are free) | 1 | 0 – 2 |
 | Energy regeneration speed | 1 | 0.5 – 3 |
 | Level XP multiplier (0 = levels never change) | 1 | 0 – 10 |
+| Ship speed | 1 | 0.5 – 2 |
 | Admiral Kizaru's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
 | Chance Admiral Kizaru drops the Pika Pika no Mi, in percent | 10 | 0 – 100 |
 

@@ -1,15 +1,17 @@
 import { system, CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus } from "@minecraft/server";
 import { isPlayer } from "./core.js";
 import { FRUITS, MAX_LEVEL, clearFruit, fruitOf, grantFruit, levelOf, setLevel } from "./fruits.js";
-import { giveFruitItem, handSword, openAdmin } from "./admin.js";
+import { giveFruitItem, handShip, handSword, openAdmin } from "./admin.js";
 import { openHub } from "./menu.js";
 import { SWORDS } from "./swords.js";
+import { SHIP_IDS } from "./ships.js";
 import { MAX_PLV, plvOf, setPlv } from "./stats.js";
 
 const OK = CustomCommandStatus.Success;
 const FAIL = CustomCommandStatus.Failure;
 const FRUIT_ENUM = "truepiece:fruit";
 const SWORD_ENUM = "truepiece:sword";
+const SHIP_ENUM = "truepiece:ship";
 
 function caller(origin) {
   const e = origin.sourceEntity ?? origin.initiator;
@@ -25,6 +27,7 @@ function each(targets, fn) {
 export function registerCommands(reg) {
   reg.registerEnum(FRUIT_ENUM, Object.keys(FRUITS));
   reg.registerEnum(SWORD_ENUM, Object.keys(SWORDS));
+  reg.registerEnum(SHIP_ENUM, Object.keys(SHIP_IDS));
   for (const [name, description] of [
     ["truepiece:fruit", "Open your TruePiece Logbook"],
     ["truepiece:logbook", "Open your TruePiece Logbook"],
@@ -77,6 +80,23 @@ export function registerCommands(reg) {
       if (!SWORDS[sid]) return { status: FAIL, message: `Unknown sword: ${sid}` };
       const n = each(targets, (q) => handSword(q, sid));
       return { status: n ? OK : FAIL, message: `Gave the sword to ${n} player(s).` };
+    },
+  );
+  reg.registerCommand(
+    {
+      name: "truepiece:giveship",
+      description: "Give players a ship",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: false,
+      mandatoryParameters: [
+        { name: "players", type: CustomCommandParamType.PlayerSelector },
+        { name: SHIP_ENUM, type: CustomCommandParamType.Enum },
+      ],
+    },
+    (origin, targets, id) => {
+      if (!SHIP_IDS[id]) return { status: FAIL, message: `Unknown ship: ${id}` };
+      const n = each(targets, (q) => handShip(q, SHIP_IDS[id]));
+      return { status: n ? OK : FAIL, message: `Gave the ship to ${n} player(s).` };
     },
   );
   reg.registerCommand(

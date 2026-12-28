@@ -12,3 +12,7 @@ entity.truepiece:laser.name=Laser
 entity.truepiece:slash.name=Flying Slash
 entity.truepiece:kizaru.name=Admiral Kizaru
 item.spawn_egg.entity.truepiece:kizaru.name=Admiral Kizaru
+entity.truepiece:ship_narwhal.name=Copper Narwhal
+action.hint.exit.truepiece:ship_narwhal=Tap sneak to leave the ship
+action.hint.exit.scheme.truepiece:ship_narwhal=Tap dismount to leave the ship
+action.hint.exit.console.truepiece:ship_narwhal=Press :_input_key.sneak: to leave the ship

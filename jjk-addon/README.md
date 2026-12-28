@@ -1,4 +1,4 @@
-# Jujutsu Legacy — v1.6.0
+# Jujutsu Legacy — v1.7.0
 
 **Made by errorlegend.** Questions, ideas or bug reports: DM **errorlegend_** on Discord.
 

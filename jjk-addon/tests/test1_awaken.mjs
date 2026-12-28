@@ -13,7 +13,7 @@ await tick(61);
 const tech = p._props["jjk:technique"];
 check("technique awakened", !!T.TECHNIQUES[tech], tech);
 const want = T.itemsFor(p);
-check("two starting moves (grade 4)", want.length === 2, JSON.stringify(want));
+check("the starting moves (grade 4)", want.length === (want.includes("playful_cloud") ? 3 : 2), JSON.stringify(want));
 const items = inv(p);
 check("moves + record in inventory", want.every((id) => items.includes("jjk:" + id)) && items.includes("jjk:jujutsu_record"), JSON.stringify(items));
 check("items locked and kept on death", p._inv._slots.filter(Boolean).every((s) => s.lockMode === "inventory" && s.keepOnDeath));

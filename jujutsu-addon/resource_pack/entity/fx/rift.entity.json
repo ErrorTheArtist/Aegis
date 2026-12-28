@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:rift",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/jujutsu/fx/rift_0",
+        "f1": "textures/entity/jujutsu/fx/rift_1",
+        "f2": "textures/entity/jujutsu/fx/rift_2"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.rift"
+      },
+      "animations": {
+        "fly": "animation.jujutsu.rift.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.rift"
+      ]
+    }
+  }
+}

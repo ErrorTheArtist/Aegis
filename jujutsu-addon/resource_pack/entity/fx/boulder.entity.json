@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:boulder",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "grass": "textures/entity/jujutsu/fx/boulder_grass",
+        "stone": "textures/entity/jujutsu/fx/boulder_stone",
+        "sand": "textures/entity/jujutsu/fx/boulder_sand",
+        "snow": "textures/entity/jujutsu/fx/boulder_snow",
+        "nether": "textures/entity/jujutsu/fx/boulder_nether",
+        "end": "textures/entity/jujutsu/fx/boulder_end",
+        "slate": "textures/entity/jujutsu/fx/boulder_slate"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.boulder"
+      },
+      "animations": {
+        "tumble": "animation.jujutsu.boulder.tumble"
+      },
+      "scripts": {
+        "animate": [
+          "tumble"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.soil"
+      ]
+    }
+  }
+}

@@ -1408,10 +1408,10 @@ models, textures, scripts, tools or ids from `jjk-addon/`, and don't change `jjk
 working title (the user hasn't named it); the namespace `jujutsu:` stays if the name changes.
 
 - **Never change its UUIDs:** BP header `9d529644-98b4-4d3e-bd2f-3f14c797db74`, data module
-  `3340f41b-b430-4294-9593-7d9d8f524b9e`; RP header `aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f`, resources module
+  `3340f41b-b430-4294-9593-7d9d8f524b9e`, script module `9b6ac7d1-401b-4e26-93be-4a7500d924b3`; RP header `aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f`, resources module
   `d550a645-d327-4955-a7c7-c50320830e83`.
-- It targets Minecraft 1.26.70, and the TruePiece notes about that version's schemas apply. There is no script module
-  yet: Mahoraga is JSON only.
+- It targets Minecraft 1.26.70 and `@minecraft/server` 2.12.0. The TruePiece notes about that version's schemas and API
+  apply.
 - The manifests credit errorlegend. The same general rules apply: no comments, everything visual is generated.
 
 | File (`tools/`) | Makes |
@@ -1419,7 +1419,13 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `sculpt.py` | The kit. `Blob` (a rotated ellipsoid: one muscle), `Model` (bones, boxes, `loft`, `ring`, `ball`, culling, texture packing), colour and noise helpers. Pillow only |
 | `gen_mahoraga.py` | Mahoraga's model and texture, then calls the two below. `--anims` skips the model (a second instead of 12) |
 | `mahoraga_anims.py` | His animations, `pre_animation` and animation controllers |
-| `mahoraga_entity.py` | His behaviour, client entity, render controller, sounds |
+| `mahoraga_skills.py` | His skill clips (`CASTS`), the blade of light and its arcs, and `scripts/mahoraga_data.js`. `mahoraga_anims.py` calls it |
+| `mahoraga_entity.py` | His behaviour, client entity, render controllers, sounds |
+| `gen_effects.py` | The effect models and textures (numpy; about a minute): the blade of light, its arcs, the great wheel, the flying cut and its tear, the pillar, craters, rends, debris and boulders in seven soils. `--planes`, `--solids` or `--entities` runs one part. It calls `effects_entity.py` for their entities |
+| `gen_particles.py` | `jujutsu:` particles, their textures, the fogs and `scripts/vfx_data.js` (numpy) |
+| `paint.py`, `planes.py` | Not generators: the texture kit (numpy) and the kit for flat glowing planes |
+| `molang.py` | Not a generator: a Molang compiler, used by the previews and the tests |
+| `stage.py` | Not a generator: plays the real scripts in the mock world and renders what happens (see Skills below) |
 | `gen_pack.py` | Pack icons, the egg's icon, the lang file (needs numpy: it renders him with `view.py`) |
 | `view.py`, `preview.py`, `check.py` | Not generators (numpy): the renderer and Molang sampler, the preview sheets, the z-fighting check |
 
@@ -1446,14 +1452,55 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
   and stops the tail from cutting through him, for every frame. Key poses are offsets from the stance.
 - The attack cycle follows vanilla's `minecraft:behavior.delayed_attack`, seen on the client as
   `q.is_delayed_attacking`. The hit lands 0.5 s in (`attack_duration` × `hit_delay_pct`), and so must a clip's strike.
-- The wheel shows the int property `jujutsu:turn` (0 to 7, a notch each). A damage sensor event turns it; the client
-  takes the shortest way round (`math.min_angle`), so 7 → 0 turns onward. The adaptation itself isn't made yet.
+- The wheel shows the int property `jujutsu:turn` (0 to 7, a notch each). The script turns it (`notch()`); the client
+  takes the shortest way round (`math.min_angle`), so 7 → 0 turns onward.
 - Sounds are our own definitions over vanilla's sound files, pitched down.
+
+## Skills
+
+The user asked for "his own high quality, massive vfx skills". They are `extermination`, `severance`, `whirl`, `descent`,
+`uproot` and `judgement`, plus `adapt`; titles and numbers are in `SKILLS` (`mahoraga_skills.js`) and the README table,
+which `test_data.py` checks.
+
+- **How a cast works:** the script sets the int property `jujutsu:cast` (the clip's place in `CASTS` plus 1) and fires
+  `jujutsu:cast_start`, which swaps the group `jujutsu:free` (walking, melee) for `jujutsu:casting` (he stands). The
+  client plays the clip from an animation controller on that property. `finish()` undoes both. Entity groups are saved, so
+  `know()` also ends any cast left over when he loads.
+- **Timing comes from the clips.** `mahoraga_skills.py` writes `mahoraga_data.js` from the solved animation: each clip's
+  length in ticks, where the blade's root and tip are at every tick, the rock's release and the judgement's notches. Effects
+  use these (`blade(c, t, k)`), so they follow his body. Change a clip and re-run `gen_mahoraga.py --anims`.
+- **Layers on his body:** the blade of light (`mahoraga_saber`), its arc (`mahoraga_sweep`) and the held boulder are extra
+  geometries on his client entity, each with its own render controller, following his bones by name. The arc is one plane;
+  `arcs()` solves its place, tilt and size from the path of the blade's tip. `SABER` and `SWEEPS` hold when they show and
+  their tone.
+- **Effect entities** (family `jujutsu_fx`, no AI, no collision, they remove themselves): `wheel`, `rift` (the flying cut),
+  `tear`, `pillar`, `wave` (rings and domes), `crater`, `rend`, `debris` and `boulder`. `model()` in `vfx.js` spawns one, sets its
+  properties and removes it after `life` ticks. Broken ground is only a model: skills never change blocks.
+- **Soil:** `soil(block)` in `core.js` maps the ground to one of the seven soils in `SOILS` (`mahoraga_entity.py`). Keep
+  their order the same in both.
+- **Particles:** `fx(dim, id, at, colour, variables, core)` in `vfx.js` spawns at most 64 emitters a tick, none where nobody is
+  within 96 blocks, and passes only the variables in `READS`.
+- **Compound effects** (`mahoraga_vfx.js`): `quake`, `burst`, `strike`, `ignite`, `aura`, `rend`, `trail`, `blow`, `fall` and others. Tones are `holy`
+  (teal), `gilt` (gold) and `void` (black and blue). On water they raise spray and open no ground.
+- **Fog** goes through `fog(p, name, secs)`, which `tidyFog()` ends. It must lift on the cast's end, his death, his
+  unloading, a respawn, a change of dimension and a world load. Keep `fog_end` above 30, or he disappears in it.
+- **Who he hits** (`hostile`): survival and adventure players, tamed pets and whoever hurt him in the last 30 s.
+- **Adaptation** (`learn`): damage is sorted into `KINDS` by its cause. `NEEDED` (90) of one kind makes him cast `adapt`,
+  which raises that kind's step in `RESIST` and lowers the others' by one. It is saved in the dynamic property `adapt`.
+- `/scriptevent jujutsu:skill <name>` makes the nearest one cast.
+- **A new skill:** a clip in `mahoraga_skills.py` (add it at the end of `CASTS`, and raise the range of `jujutsu:cast`), an
+  entry in `SKILLS`, a README row, cameras in `VIEWS` (`stage.py`) and numbers in `test_mahoraga.mjs` (`NEAR`, `LEAST`).
+- **Look at every change:** `python3 stage.py -o out.png --only whirl` renders a skill from the shipped files: the script's
+  real spawns, the particles, his clip, the fog. `--view pov` is what a player in the fight sees, `--ticks 12,20` picks
+  moments and a `.gif` name with `--gif` animates it.
 
 ## Checks
 
-- `tests/run.sh` runs `check.py` (no visible faces share a plane) and `test_data.py` (references, UUIDs, Molang,
-  textures, feet on the ground, blade above it, no comments).
+- `tests/run.sh` runs three at a time: `check.py` (no visible faces share a plane), `test_data.py` (references, UUIDs,
+  Molang, textures, feet on the ground, the arcs following the blade, the README table, no comments) and
+  `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
+  adaptation, death and unloading, water, the command) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
+  scripts there and checks their syntax.
 - `python3 preview.py -o out.png --only looks,close,attacks,roar,walk` renders groups or single shots; `--reel` with a
   `.gif` name renders him moving. Look at them before shipping.
 - `./build.sh` writes `dist/TrueJujutsu_v<version>.mcaddon`.

@@ -1,0 +1,53 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:wave",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "holy0": "textures/entity/jujutsu/fx/wave_holy_0",
+        "holy1": "textures/entity/jujutsu/fx/wave_holy_1",
+        "holy2": "textures/entity/jujutsu/fx/wave_holy_2",
+        "holy3": "textures/entity/jujutsu/fx/wave_holy_3",
+        "holy4": "textures/entity/jujutsu/fx/wave_holy_4",
+        "holy5": "textures/entity/jujutsu/fx/wave_holy_5",
+        "gilt0": "textures/entity/jujutsu/fx/wave_gilt_0",
+        "gilt1": "textures/entity/jujutsu/fx/wave_gilt_1",
+        "gilt2": "textures/entity/jujutsu/fx/wave_gilt_2",
+        "gilt3": "textures/entity/jujutsu/fx/wave_gilt_3",
+        "gilt4": "textures/entity/jujutsu/fx/wave_gilt_4",
+        "gilt5": "textures/entity/jujutsu/fx/wave_gilt_5",
+        "void0": "textures/entity/jujutsu/fx/wave_void_0",
+        "void1": "textures/entity/jujutsu/fx/wave_void_1",
+        "void2": "textures/entity/jujutsu/fx/wave_void_2",
+        "void3": "textures/entity/jujutsu/fx/wave_void_3",
+        "void4": "textures/entity/jujutsu/fx/wave_void_4",
+        "void5": "textures/entity/jujutsu/fx/wave_void_5",
+        "dust0": "textures/entity/jujutsu/fx/wave_dust_0",
+        "dust1": "textures/entity/jujutsu/fx/wave_dust_1",
+        "dust2": "textures/entity/jujutsu/fx/wave_dust_2",
+        "dust3": "textures/entity/jujutsu/fx/wave_dust_3",
+        "dust4": "textures/entity/jujutsu/fx/wave_dust_4",
+        "dust5": "textures/entity/jujutsu/fx/wave_dust_5"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.wave"
+      },
+      "animations": {
+        "burst": "animation.jujutsu.wave.burst"
+      },
+      "scripts": {
+        "animate": [
+          "burst"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.wave"
+      ]
+    }
+  }
+}

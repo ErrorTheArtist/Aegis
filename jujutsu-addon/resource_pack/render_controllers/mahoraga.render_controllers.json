@@ -1,0 +1,112 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.solid": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.jujutsu.mahoraga_saber": {
+      "geometry": "Geometry.saber",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.saber_holy0",
+            "Texture.saber_holy1",
+            "Texture.saber_holy2",
+            "Texture.saber_holy3",
+            "Texture.saber_void0",
+            "Texture.saber_void1",
+            "Texture.saber_void2",
+            "Texture.saber_void3",
+            "Texture.saber_gilt0",
+            "Texture.saber_gilt1",
+            "Texture.saber_gilt2",
+            "Texture.saber_gilt3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[(v.cast == 4 ? 8 : (v.cast == 3 ? 0 : (v.cast == 2 ? 4 : (v.cast == 1 ? 0 : 0)))) + math.mod(math.floor(q.life_time * 18), 4)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.mahoraga_sweep": {
+      "geometry": "Geometry.sweep",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.sweep_holy0",
+            "Texture.sweep_holy1",
+            "Texture.sweep_holy2",
+            "Texture.sweep_holy3",
+            "Texture.sweep_holy4",
+            "Texture.sweep_holy5",
+            "Texture.sweep_void0",
+            "Texture.sweep_void1",
+            "Texture.sweep_void2",
+            "Texture.sweep_void3",
+            "Texture.sweep_void4",
+            "Texture.sweep_void5",
+            "Texture.sweep_gilt0",
+            "Texture.sweep_gilt1",
+            "Texture.sweep_gilt2",
+            "Texture.sweep_gilt3",
+            "Texture.sweep_gilt4",
+            "Texture.sweep_gilt5",
+            "Texture.sweep_ring0",
+            "Texture.sweep_ring1",
+            "Texture.sweep_ring2",
+            "Texture.sweep_ring3",
+            "Texture.sweep_ring4",
+            "Texture.sweep_ring5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[(v.cast == 4 ? 12 + (v.t < 1.8 ? math.mod(math.floor(v.t * 20), 2) : math.clamp(1 + math.floor((v.t - 1.8) * 16.6667), 1, 5)) : (v.cast == 3 ? 18 + (v.t < 1.36 ? math.mod(math.floor(v.t * 20), 2) : math.clamp(1 + math.floor((v.t - 1.36) * 19.2308), 1, 5)) : (v.cast == 2 ? 6 + (v.t < 0.96 ? math.mod(math.floor(v.t * 20), 2) : math.clamp(1 + math.floor((v.t - 0.96) * 16.6667), 1, 5)) : (v.cast == 1 ? 0 + (v.t < 1.31 ? math.mod(math.floor(v.t * 20), 2) : math.clamp(1 + math.floor((v.t - 1.31) * 16.129), 1, 5)) : 0))))]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.mahoraga_boulder": {
+      "geometry": "Geometry.boulder",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.rock_grass",
+            "Texture.rock_stone",
+            "Texture.rock_sand",
+            "Texture.rock_snow",
+            "Texture.rock_nether",
+            "Texture.rock_end",
+            "Texture.rock_slate"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:soil')]"
+      ]
+    }
+  }
+}

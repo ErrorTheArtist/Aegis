@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jujutsu:gilt",
+      "basic_render_parameters": {
+        "material": "particles_alpha",
+        "texture": "textures/particle/jujutsu/gilt"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "variable.count"
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": "variable.size",
+        "surface_only": false,
+        "direction": "outwards",
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "1.3 + v.particle_random_1 * 1.5"
+      },
+      "minecraft:particle_initial_speed": "variable.speed * (0.2 + v.particle_random_2)",
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -5.5,
+          0
+        ],
+        "linear_drag_coefficient": 0.9,
+        "rotation_drag_coefficient": 0.2
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.10 + v.particle_random_3 * 0.30) * math.clamp((1 - (v.particle_age / v.particle_lifetime)) * 4, 0, 1)",
+          "(0.10 + v.particle_random_3 * 0.30) * math.clamp((1 - (v.particle_age / v.particle_lifetime)) * 4, 0, 1) * (0.15 + 0.85 * math.abs(math.cos(v.particle_age * 560 + v.particle_random_4 * 360)))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 128,
+          "texture_height": 64,
+          "uv": [
+            "math.floor(v.particle_random_3 * 3.999) * 32",
+            "math.floor(v.particle_random_4 * 1.999) * 32"
+          ],
+          "uv_size": [
+            32,
+            32
+          ]
+        }
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "v.particle_random_2 * 360",
+        "rotation_rate": "(v.particle_random_1 - 0.5) * 500"
+      }
+    }
+  }
+}

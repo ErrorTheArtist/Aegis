@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:pillar",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "holy0": "textures/entity/jujutsu/fx/pillar_holy_0",
+        "holy1": "textures/entity/jujutsu/fx/pillar_holy_1",
+        "holy2": "textures/entity/jujutsu/fx/pillar_holy_2",
+        "holy3": "textures/entity/jujutsu/fx/pillar_holy_3",
+        "gilt0": "textures/entity/jujutsu/fx/pillar_gilt_0",
+        "gilt1": "textures/entity/jujutsu/fx/pillar_gilt_1",
+        "gilt2": "textures/entity/jujutsu/fx/pillar_gilt_2",
+        "gilt3": "textures/entity/jujutsu/fx/pillar_gilt_3"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.pillar"
+      },
+      "animations": {
+        "strike": "animation.jujutsu.pillar.strike",
+        "turn": "animation.jujutsu.pillar.turn"
+      },
+      "scripts": {
+        "animate": [
+          "strike",
+          "turn"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.pillar"
+      ]
+    }
+  }
+}

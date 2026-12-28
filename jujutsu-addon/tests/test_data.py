@@ -7,10 +7,13 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import mahoraga_anims as MA
+import mahoraga_skills as MS
+import molang as M
 import view as V
 
 BP, RP = ROOT / "behavior_pack", ROOT / "resource_pack"
-UUIDS = {"bp": ["9d529644-98b4-4d3e-bd2f-3f14c797db74", "3340f41b-b430-4294-9593-7d9d8f524b9e"],
+UUIDS = {"bp": ["9d529644-98b4-4d3e-bd2f-3f14c797db74", "3340f41b-b430-4294-9593-7d9d8f524b9e", "9b6ac7d1-401b-4e26-93be-4a7500d924b3"],
          "rp": ["aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f", "d550a645-d327-4955-a7c7-c50320830e83"]}
 failed = []
 count = 0
@@ -53,12 +56,15 @@ man = {"bp": docs[BP / "manifest.json"], "rp": docs[RP / "manifest.json"]}
 for k, m in man.items():
     ok([m["header"]["uuid"], *(x["uuid"] for x in m["modules"])] == UUIDS[k], f"{k}: the UUIDs never change")
     ok(m["header"]["version"] == man["bp"]["header"]["version"], f"{k}: one version everywhere")
-    ok(all(x["version"] == m["header"]["version"] for x in [*m["modules"], *m["dependencies"]]), f"{k}: modules and dependencies follow the version")
+    ok(all(x["version"] == m["header"]["version"] for x in [*m["modules"], *m["dependencies"]] if "module_name" not in x), f"{k}: modules and dependencies follow the version")
     ok("errorlegend_" in m["header"]["description"], f"{k}: the credit stays")
     ok(m["header"]["min_engine_version"] == [1, 26, 70], f"{k}: targets 1.26.70")
-ok(man["bp"]["dependencies"][0]["uuid"] == UUIDS["rp"][0] and man["rp"]["dependencies"][0]["uuid"] == UUIDS["bp"][0], "the packs depend on each other")
+needs = lambda k: [d.get("uuid") for d in man[k]["dependencies"]]
+ok(UUIDS["rp"][0] in needs("bp") and UUIDS["bp"][0] in needs("rp"), "the packs depend on each other")
+ok({"module_name": "@minecraft/server", "version": "2.12.0"} in man["bp"]["dependencies"], "the scripts ask for @minecraft/server 2.12.0")
+script = next(m for m in man["bp"]["modules"] if m["type"] == "script")
+ok((BP / script["entry"]).exists(), "the script entry exists")
 
-PROPS = {}
 servers = {}
 for p, d in docs.items():
     if "entities" not in p.parts:
@@ -66,32 +72,39 @@ for p, d in docs.items():
     e = d["minecraft:entity"]
     who = e["description"]["identifier"]
     servers[who] = e
-    PROPS.update(e["description"].get("properties", {}))
     ok(d["format_version"] == "1.26.70", f"{who}: format 1.26.70")
     groups, events = e.get("component_groups", {}), e.get("events", {})
     text = json.dumps(e)
     for word in ("minecraft:pushable\"", "simulate_waves"):
         ok(word not in text, f"{who}: {word} is gone from the format")
     named = re.findall(r'"event": "([^"]+)"', text)
-    ok(named and all(n in events for n in named), f"{who}: every event it calls exists")
+    ok(all(n in events for n in named), f"{who}: every event it calls exists")
     for n, ev in events.items():
         for part in ("add", "remove"):
             ok(all(g in groups for g in ev.get(part, {}).get("component_groups", [])), f"{who} {n}: its groups exist")
         for prop in ev.get("set_property", {}):
             ok(prop in e["description"]["properties"], f"{who} {n}: {prop} exists")
     ok(all(x in e["description"]["properties"] for x in re.findall(r'"domain": "([^"]+)"', text)), f"{who}: its filters test real properties")
+    if "jujutsu_fx" in e["components"]["minecraft:type_family"]["family"]:
+        ok(not e["description"]["is_spawnable"] and named, f"{who}: an effect has no egg and ends by itself")
+        continue
     ok(f"entity.{who}.name" in lang and f"item.spawn_egg.entity.{who}.name" in lang, f"{who}: named, and so is its egg")
 
-KNOWN = {"sin", "cos", "abs", "min", "max", "clamp", "lerp", "mod", "pow", "min_angle", "floor"}
 QUERIES = {"life_time", "delta_time", "modified_move_speed", "modified_distance_moved", "target_x_rotation", "target_y_rotation", "has_target",
-           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player"}
+           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time"}
 
 
-def molang(text, where):
-    ok(text.count("(") == text.count(")"), f"{where}: brackets match in {text}")
-    ok(set(re.findall(r"\bmath\.(\w+)", text)) <= KNOWN, f"{where}: known functions in {text}")
-    ok(set(re.findall(r"\bq(?:uery)?\.(\w+)", text)) <= QUERIES, f"{where}: known queries in {text}")
-    ok(all(n in PROPS and PROPS[n].get("client_sync") for n in re.findall(r"property\('([^']+)'\)", text)), f"{where}: synced properties in {text}")
+def molang(text, where, props=()):
+    if not isinstance(text, str):
+        return set()
+    try:
+        _, names, asks, _ = M.build(text)
+    except Exception as e:
+        ok(False, f"{where}: {text}: {e}")
+        return set()
+    ok({n for n, *_ in asks} <= QUERIES, f"{where}: known queries in {text}")
+    ok(all(n in props and props[n].get("client_sync") for n in re.findall(r"property\('([^']+)'\)", text)), f"{where}: synced properties in {text}")
+    return set(names)
 
 
 def strings(v):
@@ -107,35 +120,66 @@ def strings(v):
 
 for name, a in animations.items():
     ok(a.get("bones"), f"{name}: an animation needs bones")
-    owner = f"geometry.jujutsu.{name.split('.')[2]}"
-    bones = {b["name"] for b in geometry[owner]["bones"]}
-    ok(set(a["bones"]) <= bones, f"{name}: bones {set(a['bones']) - bones} exist")
-    for b, ch in a["bones"].items():
-        for text in strings(ch):
-            molang(text, f"{name} {b}")
     last = a.get("animation_length", 1e9)
     for t in [t for ch in a["bones"].values() for c in ch.values() if isinstance(c, dict) for t in c] + list(a.get("sound_effects", {})):
         ok(0 <= float(t) <= last + 1e-6, f"{name}: key {t} is inside the clip")
 
+played = set()
+pictures = {}
 for p, d in docs.items():
     if "entity" not in p.parts or "models" in p.parts:
         continue
     c = d["minecraft:client_entity"]["description"]
     who = c["identifier"]
     ok(who in servers, f"{who}: has a behaviour")
+    props = servers[who]["description"].get("properties", {})
+    scripts = c.get("scripts", {})
     ok(all(v in geometry for v in c["geometry"].values()), f"{who}: its geometry exists")
     ok(all((RP / f"{v}.png").exists() for v in c["textures"].values()), f"{who}: its textures exist")
-    ok(all(v in renders for v in c["render_controllers"]), f"{who}: its render controllers exist")
+    bones = {b["name"] for v in c["geometry"].values() for b in geometry[v]["bones"]}
+    names = set()
+    ready = [*scripts.get("initialize", []), *scripts.get("pre_animation", []), scripts.get("scale")]
+    for text in ready:
+        names |= molang(text, who, props)
+    for rc in c["render_controllers"]:
+        (rc, when), = rc.items() if isinstance(rc, dict) else ((rc, 1),)
+        names |= molang(when, f"{who} {rc}", props)
+        ok(rc in renders, f"{who}: {rc} exists")
+        r = renders[rc]
+        gid = c["geometry"].get(r["geometry"].split(".", 1)[1])
+        ok(gid, f"{rc}: its geometry is named")
+        ok(all(v.split(".", 1)[1] in c["materials"] for m in r["materials"] for v in m.values()), f"{rc}: its materials are named")
+        arrays = r.get("arrays", {}).get("textures", {})
+        for t in r["textures"]:
+            if t.startswith("Array."):
+                key, index = t[:-1].split("[", 1)
+                names |= molang(index, rc, props)
+                shorts = arrays[key]
+            else:
+                shorts = [t]
+            for short in shorts:
+                short = short.split(".", 1)[1]
+                ok(short in c["textures"], f"{rc}: {short} is named")
+                pictures.setdefault(gid, set()).add(c["textures"][short])
+        for part in r.get("part_visibility", []):
+            for b, when in part.items():
+                ok(b == "*" or b in {x["name"] for x in geometry[gid]["bones"]}, f"{rc}: {b} exists")
+                names |= molang(when, rc, props) if isinstance(when, str) else set()
     for short, full in c["animations"].items():
         ok(full in animations or full in controllers, f"{who}: {full} exists")
-    ok(all(n in c["animations"] for n in c["scripts"]["animate"]), f"{who}: it plays animations it has")
-    ok(all(v in sounds for v in c["sound_effects"].values()), f"{who}: its sound effects exist")
-    ok(c["spawn_egg"]["texture"] in atlas, f"{who}: its egg has an icon")
-    for text in [*c["scripts"]["initialize"], *c["scripts"]["pre_animation"]]:
-        molang(text, who)
-    given = {m for t in c["scripts"]["initialize"] for m in re.findall(r"^v\.(\w+) =", t)}
-    everything = json.dumps([animations[f] for f in c["animations"].values() if f in animations] + [controllers[f] for f in c["animations"].values() if f in controllers] + c["scripts"]["pre_animation"])
-    ok(set(re.findall(r"\bv\.(\w+)", everything)) <= given, f"{who}: every variable starts with a value {set(re.findall(r'v[.](\w+)', everything)) - given}")
+        played.add(full)
+        if full in animations:
+            ok(set(animations[full]["bones"]) <= bones, f"{full}: bones {set(animations[full]['bones']) - bones} exist")
+            for b, ch in animations[full]["bones"].items():
+                for text in strings(ch):
+                    names |= molang(text, f"{full} {b}", props)
+    for n in scripts.get("animate", []):
+        (n, w), = n.items() if isinstance(n, dict) else ((n, 1),)
+        ok(n in c["animations"], f"{who}: it plays animations it has")
+        names |= molang(w, f"{who} {n}", props)
+    ok(all(v in sounds for v in c.get("sound_effects", {}).values()), f"{who}: its sound effects exist")
+    if "spawn_egg" in c:
+        ok(c["spawn_egg"]["texture"] in atlas, f"{who}: its egg has an icon")
     for full in c["animations"].values():
         states = controllers.get(full, {}).get("states", {})
         ok(full not in controllers or controllers[full]["initial_state"] in states, f"{full}: starts in a real state")
@@ -143,12 +187,41 @@ for p, d in docs.items():
             for tr in st.get("transitions", []):
                 for to, when in tr.items():
                     ok(to in states, f"{full} {s}: {to} exists")
-                    molang(when, f"{full} {s}")
+                    names |= molang(when, f"{full} {s}", props)
             ok(all(n in c["animations"] for n in st.get("animations", [])), f"{full} {s}: its clips exist")
             ok(all(x["effect"] in c["sound_effects"] for x in st.get("sound_effects", [])), f"{full} {s}: its sounds exist")
-    for f in c["animations"].values():
-        for cue in animations.get(f, {}).get("sound_effects", {}).values():
-            ok(cue["effect"] in c["sound_effects"], f"{f}: {cue['effect']} is one of its sounds")
+        for cue in animations.get(full, {}).get("sound_effects", {}).values():
+            ok(cue["effect"] in c["sound_effects"], f"{full}: {cue['effect']} is one of its sounds")
+    given = {m for t in scripts.get("initialize", []) for m in re.findall(r"^v\.(\w+) =", t)}
+    ok(names <= given, f"{who}: every variable starts with a value {names - given}")
+ok(set(animations) <= played, f"every animation is used {set(animations) - played}")
+ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} == {t for s in pictures.values() for t in s}, "every texture is drawn")
+
+for p in sorted((RP / "particles").glob("*.json")):
+    e = docs[p]["particle_effect"]
+    who = e["description"]["identifier"]
+    ok(who == f"jujutsu:{p.name.split('.')[0]}", f"{p.name}: named after its file")
+    ok((RP / f"{e['description']['basic_render_parameters']['texture']}.png").exists(), f"{who}: its texture exists")
+    for text in strings(e["components"]):
+        if text not in ("inwards", "outwards", "custom", "x", "y", "z") and "_" not in text.split("(")[0].split(" ")[0].split(".")[0]:
+            try:
+                M.build(text)
+            except Exception as x:
+                ok(False, f"{who}: {text}: {x}")
+for p in sorted((RP / "fogs").glob("*.json")):
+    air = docs[p]["minecraft:fog_settings"]["distance"]["air"]
+    ok(docs[p]["minecraft:fog_settings"]["description"]["identifier"] == f"jujutsu:fog_{p.stem}" and air["fog_end"] > 30, f"{p.name}: named after its file, and he stays visible")
+code = {p.name: p.read_text() for p in (BP / "scripts").glob("*.js")}
+heard = {m for t in code.values() for m in re.findall(r"(?:c\.sound\(|sound\(dim, )\"(\w+)\"", t)}
+ok(heard and all(f"jujutsu.fx.{n}" in sounds for n in heard), f"the scripts' sounds exist {[n for n in heard if f'jujutsu.fx.{n}' not in sounds]}")
+ok(all(n.split(".")[-1] in heard for n in sounds if ".fx." in n), f"every effect sound is heard {[n for n in sounds if '.fx.' in n and n.split('.')[-1] not in heard]}")
+guide = (ROOT / "README.md").read_text()
+for title, near, far, cd, weight in re.findall(r'title: "([^"]+)", tint: "[^"]+", near: (\d+), far: (\d+), cd: (\d+), weight: (\d+)', code["mahoraga_skills.js"]):
+    row = next((r for r in guide.splitlines() if r.startswith(f"| **{title}**")), "")
+    ok(weight == "0" or (f"| {near}–{far} blocks |" in row and f"| {int(cd) // 20} s |" in row), f"{title}: the README has its reach and recharge")
+ok(f"TrueJujutsu_v{'_'.join(map(str, man['bp']['header']['version']))}.mcaddon" in guide, "the README names this version's file")
+for n, t in code.items():
+    ok(not re.search(r"(^|\s)//|/\*", t), f"{n}: no comments")
 
 for who, e in docs[RP / "sounds.json"]["entity_sounds"]["entities"].items():
     ok(who in servers and all(v in sounds for v in e["events"].values()), f"{who}: its sound events exist")
@@ -157,18 +230,24 @@ for n, icon in atlas.items():
 
 for gid, g in geometry.items():
     w, h = g["description"]["texture_width"], g["description"]["texture_height"]
-    img = Image.open(RP / "textures" / "entity" / "jujutsu" / f"{gid.split('.')[-1]}.png")
-    ok(img.size == (w, h), f"{gid}: the texture is {w}×{h}")
+    ok(gid in pictures, f"{gid}: something draws it")
+    for t in pictures.get(gid, ()):
+        ok(Image.open(RP / f"{t}.png").size == (w, h), f"{gid}: {t} is {w}×{h}")
     names = [b["name"] for b in g["bones"]]
     ok(len(names) == len(set(names)), f"{gid}: bone names are unique")
     for i, b in enumerate(g["bones"]):
         ok("parent" not in b or b["parent"] in names[:i], f"{gid} {b['name']}: its parent comes first")
         for c in b.get("cubes", []):
             ok(c["uv"] and all(0 <= f["uv"][k] and f["uv"][k] + f["uv_size"][k] <= (w, h)[k] for f in c["uv"].values() for k in (0, 1)), f"{gid} {b['name']}: its faces are on the texture")
-    ok({"root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"} <= set(names), f"{gid}: has the player's bone names")
+rig = {b["name"]: b for b in geometry["geometry.jujutsu.mahoraga"]["bones"]}
+ok({"root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"} <= set(rig), "he has the player's bone names")
+for layer in ("saber", "boulder"):
+    for b in geometry[f"geometry.jujutsu.mahoraga_{layer}"]["bones"]:
+        ok(b["name"] not in rig or all(b.get(k) == rig[b["name"]].get(k) for k in ("pivot", "rotation", "parent")), f"{layer}: {b['name']} follows his")
 
 lib = {n.split(".")[-1]: a for n, a in animations.items() if ".mahoraga." in n}
 bones, _ = V.load(RP / "models/entity/mahoraga.geo.json", RP / "textures/entity/jujutsu/mahoraga.png")
+BY = {b["name"]: b for b in bones}
 ALWAYS = [(lib[n], 0.0, 1.0) for n in ("stance", "breathe", "walk", "look", "wheel", "tail", "wings", "sash")]
 
 
@@ -185,6 +264,36 @@ for clip in ("slash_a", "slash_b", "smash", "roar"):
         ok(-1.2 < low < 1.2, f"{clip} {i / 10}: his feet stay on the ground ({low:.2f})")
         ok(reach(xf, "wheelSpin")[0] > reach(xf, "head")[1] - 6, f"{clip} {i / 10}: the wheel stays above his head")
         ok(reach(xf, "blade")[0] > -3.0, f"{clip} {i / 10}: the blade stays out of the ground ({reach(xf, 'blade')[0]:.2f})")
+
+still = [(lib[n], 0.0, 1.0) for n in ("stance", "breathe", "wheel", "tail", "wings", "sash")]
+sweep = {b["name"]: b for b in geometry["geometry.jujutsu.mahoraga_sweep"]["bones"]}["sweep"]
+data = dict(re.findall(r"export const (\w+) = (.*);", code["mahoraga_data.js"]))
+tips = json.loads(data["TIPS"])
+ok(json.loads(data["CASTS"]) == list(MS.CASTS) and json.loads(data["LONG"]) == {n: round(lib[n]["animation_length"] * 20) for n in MS.CASTS}, "the script's timings are the clips'")
+for clip in MS.CASTS:
+    last = lib[clip]["animation_length"]
+    for i in range(int(last * 10) + 1):
+        t = i / 10
+        xf = V.bones_at(bones, V.pose([*still, (lib[clip], t, 1.0)], V.Env({"_q_life_time": 1.3})))
+        low = min(reach(xf, "rFoot")[0], reach(xf, "lFoot")[0])
+        flying = clip == "descent" and 0.4 < t < 1.86
+        ok(flying or -1.2 < low < 1.2, f"{clip} {t}: his feet stay on the ground ({low:.2f})")
+        ok(reach(xf, "wheelSpin")[0] > reach(xf, "head")[1] - 6, f"{clip} {t}: the wheel stays above his head")
+        buried = clip == "descent" and 1.86 <= t < 2.6
+        ok(flying or reach(xf, "blade")[0] > (-16.0 if buried else -5.0), f"{clip} {t}: the blade stays out of the ground ({reach(xf, 'blade')[0]:.2f})")
+for clip, (start, stop, _, _) in MS.SWEEPS.items():
+    for i in range(1, int((stop - start) * 20)):
+        t = start + i / 20
+        xf = V.bones_at([*bones, sweep], V.pose([*still, (lib[clip], t, 1.0)], V.Env({"_q_life_time": 1.3})))
+        long = lib[clip]["bones"]["saber"]["scale"]
+        keys = sorted((float(k), v[1]) for k, v in long.items())
+        size = next((a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:]) if a[0] <= t <= b[0]), 0)
+        px, py, pz = BY["blade"]["pivot"]
+        tip = xf["blade"][:3, :3] @ (px, py - 4 - MS.BLADE * size, pz) + xf["blade"][:3, 3]
+        sx, sy, sz = MS.SWEEP_AT
+        edge = xf["sweep"][:3, :3] @ (sx, sy, sz + MS.SWEEP_R * MS.SWEEP_RIM) + xf["sweep"][:3, 3]
+        gap = float(((tip - edge) ** 2).sum() ** 0.5) / 16
+        ok(gap < 1.6, f"{clip} {t:.2f}: the arc's edge follows the blade ({gap:.2f} blocks off)")
 
 for p in [*ROOT.rglob("*.py"), *ROOT.rglob("*.sh")]:
     for i, line in enumerate(p.read_text().splitlines()):

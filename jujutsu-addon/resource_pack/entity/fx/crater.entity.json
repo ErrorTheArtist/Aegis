@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:crater",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "grass": "textures/entity/jujutsu/fx/crater_grass",
+        "stone": "textures/entity/jujutsu/fx/crater_stone",
+        "sand": "textures/entity/jujutsu/fx/crater_sand",
+        "snow": "textures/entity/jujutsu/fx/crater_snow",
+        "nether": "textures/entity/jujutsu/fx/crater_nether",
+        "end": "textures/entity/jujutsu/fx/crater_end",
+        "slate": "textures/entity/jujutsu/fx/crater_slate"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.crater"
+      },
+      "animations": {
+        "rise": "animation.jujutsu.crater.rise"
+      },
+      "scripts": {
+        "animate": [
+          "rise"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.soil"
+      ]
+    }
+  }
+}

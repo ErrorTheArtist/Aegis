@@ -4,13 +4,60 @@
     "description": {
       "identifier": "jujutsu:mahoraga",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
       },
       "textures": {
-        "default": "textures/entity/jujutsu/mahoraga"
+        "default": "textures/entity/jujutsu/mahoraga",
+        "saber_holy0": "textures/entity/jujutsu/fx/saber_holy_0",
+        "saber_holy1": "textures/entity/jujutsu/fx/saber_holy_1",
+        "saber_holy2": "textures/entity/jujutsu/fx/saber_holy_2",
+        "saber_holy3": "textures/entity/jujutsu/fx/saber_holy_3",
+        "saber_void0": "textures/entity/jujutsu/fx/saber_void_0",
+        "saber_void1": "textures/entity/jujutsu/fx/saber_void_1",
+        "saber_void2": "textures/entity/jujutsu/fx/saber_void_2",
+        "saber_void3": "textures/entity/jujutsu/fx/saber_void_3",
+        "saber_gilt0": "textures/entity/jujutsu/fx/saber_gilt_0",
+        "saber_gilt1": "textures/entity/jujutsu/fx/saber_gilt_1",
+        "saber_gilt2": "textures/entity/jujutsu/fx/saber_gilt_2",
+        "saber_gilt3": "textures/entity/jujutsu/fx/saber_gilt_3",
+        "sweep_holy0": "textures/entity/jujutsu/fx/sweep_holy_0",
+        "sweep_holy1": "textures/entity/jujutsu/fx/sweep_holy_1",
+        "sweep_holy2": "textures/entity/jujutsu/fx/sweep_holy_2",
+        "sweep_holy3": "textures/entity/jujutsu/fx/sweep_holy_3",
+        "sweep_holy4": "textures/entity/jujutsu/fx/sweep_holy_4",
+        "sweep_holy5": "textures/entity/jujutsu/fx/sweep_holy_5",
+        "sweep_void0": "textures/entity/jujutsu/fx/sweep_void_0",
+        "sweep_void1": "textures/entity/jujutsu/fx/sweep_void_1",
+        "sweep_void2": "textures/entity/jujutsu/fx/sweep_void_2",
+        "sweep_void3": "textures/entity/jujutsu/fx/sweep_void_3",
+        "sweep_void4": "textures/entity/jujutsu/fx/sweep_void_4",
+        "sweep_void5": "textures/entity/jujutsu/fx/sweep_void_5",
+        "sweep_gilt0": "textures/entity/jujutsu/fx/sweep_gilt_0",
+        "sweep_gilt1": "textures/entity/jujutsu/fx/sweep_gilt_1",
+        "sweep_gilt2": "textures/entity/jujutsu/fx/sweep_gilt_2",
+        "sweep_gilt3": "textures/entity/jujutsu/fx/sweep_gilt_3",
+        "sweep_gilt4": "textures/entity/jujutsu/fx/sweep_gilt_4",
+        "sweep_gilt5": "textures/entity/jujutsu/fx/sweep_gilt_5",
+        "sweep_ring0": "textures/entity/jujutsu/fx/sweep_ring_0",
+        "sweep_ring1": "textures/entity/jujutsu/fx/sweep_ring_1",
+        "sweep_ring2": "textures/entity/jujutsu/fx/sweep_ring_2",
+        "sweep_ring3": "textures/entity/jujutsu/fx/sweep_ring_3",
+        "sweep_ring4": "textures/entity/jujutsu/fx/sweep_ring_4",
+        "sweep_ring5": "textures/entity/jujutsu/fx/sweep_ring_5",
+        "rock_grass": "textures/entity/jujutsu/fx/boulder_grass",
+        "rock_stone": "textures/entity/jujutsu/fx/boulder_stone",
+        "rock_sand": "textures/entity/jujutsu/fx/boulder_sand",
+        "rock_snow": "textures/entity/jujutsu/fx/boulder_snow",
+        "rock_nether": "textures/entity/jujutsu/fx/boulder_nether",
+        "rock_end": "textures/entity/jujutsu/fx/boulder_end",
+        "rock_slate": "textures/entity/jujutsu/fx/boulder_slate"
       },
       "geometry": {
-        "default": "geometry.jujutsu.mahoraga"
+        "default": "geometry.jujutsu.mahoraga",
+        "saber": "geometry.jujutsu.mahoraga_saber",
+        "sweep": "geometry.jujutsu.mahoraga_sweep",
+        "boulder": "geometry.jujutsu.mahoraga_boulder"
       },
       "animations": {
         "stance": "animation.jujutsu.mahoraga.stance",
@@ -25,9 +72,17 @@
         "slash_b": "animation.jujutsu.mahoraga.slash_b",
         "smash": "animation.jujutsu.mahoraga.smash",
         "roar": "animation.jujutsu.mahoraga.roar",
+        "extermination": "animation.jujutsu.mahoraga.extermination",
+        "severance": "animation.jujutsu.mahoraga.severance",
+        "whirl": "animation.jujutsu.mahoraga.whirl",
+        "descent": "animation.jujutsu.mahoraga.descent",
+        "uproot": "animation.jujutsu.mahoraga.uproot",
+        "judgement": "animation.jujutsu.mahoraga.judgement",
+        "adapt": "animation.jujutsu.mahoraga.adapt",
         "attack_state": "controller.animation.jujutsu.mahoraga.attack",
         "mood_state": "controller.animation.jujutsu.mahoraga.mood",
-        "wheel_state": "controller.animation.jujutsu.mahoraga.wheel"
+        "wheel_state": "controller.animation.jujutsu.mahoraga.wheel",
+        "cast_state": "controller.animation.jujutsu.mahoraga.cast"
       },
       "scripts": {
         "initialize": [
@@ -40,7 +95,11 @@
           "v.flare = 0;",
           "v.anger = 0;",
           "v.quiet = 0;",
-          "v.combo = 0;"
+          "v.combo = 0;",
+          "v.now = 0;",
+          "v.t = 0;",
+          "v.cast = 0;",
+          "v.calm = 1;"
         ],
         "pre_animation": [
           "v.move = math.lerp(v.move, math.clamp(q.modified_move_speed * 1.8, 0, 1), math.min(1, q.delta_time * 7));",
@@ -49,20 +108,29 @@
           "v.left = math.min_angle(v.goal - v.wheel);",
           "v.pulse = math.lerp(v.pulse, math.abs(v.left) > 3 ? 1 : 0, math.min(1, q.delta_time * 9));",
           "v.wheel = v.wheel + v.left * math.min(1, q.delta_time * 5);",
-          "v.flare = math.lerp(v.flare, v.anger, math.min(1, q.delta_time * 6));"
+          "v.now = q.property('jujutsu:cast');",
+          "v.t = v.now != v.cast ? 0 : v.t + q.delta_time;",
+          "v.cast = v.now;",
+          "v.calm = math.lerp(v.calm, v.cast > 0 ? 0 : 1, math.min(1, q.delta_time * 8));",
+          "v.flare = math.lerp(v.flare, v.cast > 0 ? 1 : v.anger, math.min(1, q.delta_time * 6));"
         ],
         "animate": [
           "stance",
           "breathe",
-          "walk",
-          "look",
+          {
+            "walk": "v.calm"
+          },
+          {
+            "look": "v.calm"
+          },
           "wheel",
           "tail",
           "wings",
           "sash",
           "attack_state",
           "mood_state",
-          "wheel_state"
+          "wheel_state",
+          "cast_state"
         ],
         "scale": "0.93"
       },
@@ -74,7 +142,16 @@
         "wheel": "jujutsu.mahoraga.wheel"
       },
       "render_controllers": [
-        "controller.render.jujutsu.solid"
+        "controller.render.jujutsu.solid",
+        {
+          "controller.render.jujutsu.mahoraga_boulder": "(v.cast == 5 && v.t > 0.52 && v.t < 1.6)"
+        },
+        {
+          "controller.render.jujutsu.mahoraga_saber": "(v.cast == 1 && v.t > 0.5 && v.t < 2.2) || (v.cast == 2 && v.t > 0.36 && v.t < 1.4) || (v.cast == 3 && v.t > 0.16 && v.t < 1.62) || (v.cast == 4 && v.t > 1.02 && v.t < 2.44)"
+        },
+        {
+          "controller.render.jujutsu.mahoraga_sweep": "(v.cast == 1 && v.t > 1.19 && v.t < 1.62) || (v.cast == 2 && v.t > 0.82 && v.t < 1.26) || (v.cast == 3 && v.t > 0.52 && v.t < 1.62) || (v.cast == 4 && v.t > 1.57 && v.t < 2.1)"
+        }
       ],
       "spawn_egg": {
         "texture": "jujutsu_mahoraga_egg",

@@ -228,6 +228,436 @@
           "volume": 0.9
         }
       ]
+    },
+    "jujutsu.fx.charge": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/sonic_charge1",
+          "pitch": 0.8,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/sonic_charge2",
+          "pitch": 0.8,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/sonic_charge3",
+          "pitch": 0.8,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/mob/warden/sonic_charge4",
+          "pitch": 0.8,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.ignite": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/block/beacon/power1",
+          "pitch": 0.8,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/block/beacon/power2",
+          "pitch": 0.8,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/block/beacon/power3",
+          "pitch": 0.8,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/item/trident/thunder1",
+          "pitch": 1.3,
+          "volume": 0.5
+        },
+        {
+          "name": "sounds/item/trident/thunder2",
+          "pitch": 1.3,
+          "volume": 0.5
+        }
+      ]
+    },
+    "jujutsu.fx.swing": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/item/trident/riptide_mono1",
+          "pitch": 0.8,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/item/trident/riptide_mono2",
+          "pitch": 0.8,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/item/trident/riptide_mono3",
+          "pitch": 0.8,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.cleave": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 80.0,
+      "sounds": [
+        {
+          "name": "sounds/item/trident/thunder1",
+          "pitch": 0.75,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/item/trident/thunder2",
+          "pitch": 0.75,
+          "volume": 1.3
+        }
+      ]
+    },
+    "jujutsu.fx.crash": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 80.0,
+      "sounds": [
+        {
+          "name": "sounds/item/mace/smash_ground_heavy",
+          "pitch": 0.8,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/random/explode1",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/random/explode2",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/random/explode3",
+          "pitch": 0.75,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/random/explode4",
+          "pitch": 0.75,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.hush": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/block/respawn_anchor/deplete1",
+          "pitch": 0.6,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/block/respawn_anchor/deplete2",
+          "pitch": 0.6,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.sever": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 80.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/sonic_boom1",
+          "pitch": 0.9,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/mob/warden/sonic_boom2",
+          "pitch": 0.9,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/mob/warden/sonic_boom3",
+          "pitch": 0.9,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/mob/warden/sonic_boom4",
+          "pitch": 0.9,
+          "volume": 1.3
+        }
+      ]
+    },
+    "jujutsu.fx.tear": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/block/end_portal/eyeplace1",
+          "pitch": 0.5,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/block/end_portal/eyeplace2",
+          "pitch": 0.5,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/block/end_portal/eyeplace3",
+          "pitch": 0.5,
+          "volume": 1.3
+        }
+      ]
+    },
+    "jujutsu.fx.shatter": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/block/amethyst_cluster/break1",
+          "pitch": 0.7,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/block/amethyst_cluster/break2",
+          "pitch": 0.7,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/block/amethyst_cluster/break3",
+          "pitch": 0.7,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/block/amethyst_cluster/break4",
+          "pitch": 0.7,
+          "volume": 1.4
+        }
+      ]
+    },
+    "jujutsu.fx.launch": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/item/wind_charge/wind_burst1",
+          "pitch": 0.7,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/item/wind_charge/wind_burst2",
+          "pitch": 0.7,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/item/wind_charge/wind_burst3",
+          "pitch": 0.7,
+          "volume": 1.4
+        }
+      ]
+    },
+    "jujutsu.fx.dive": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 80.0,
+      "sounds": [
+        {
+          "name": "sounds/item/trident/riptide_mono1",
+          "pitch": 0.6,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/item/trident/riptide_mono2",
+          "pitch": 0.6,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/item/trident/riptide_mono3",
+          "pitch": 0.6,
+          "volume": 1.4
+        }
+      ]
+    },
+    "jujutsu.fx.grunt": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/angry_1",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/angry_2",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/angry_3",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/angry_4",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/angry_5",
+          "pitch": 0.7,
+          "volume": 1.2
+        },
+        {
+          "name": "sounds/mob/warden/angry_6",
+          "pitch": 0.7,
+          "volume": 1.2
+        }
+      ]
+    },
+    "jujutsu.fx.rip": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 48.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/warden/dig",
+          "pitch": 1.4,
+          "volume": 1.2
+        }
+      ]
+    },
+    "jujutsu.fx.toss": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/item/mace/smash_air1",
+          "pitch": 0.6,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/item/mace/smash_air2",
+          "pitch": 0.6,
+          "volume": 1.3
+        },
+        {
+          "name": "sounds/item/mace/smash_air3",
+          "pitch": 0.6,
+          "volume": 1.3
+        }
+      ]
+    },
+    "jujutsu.fx.omen": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/block/end_portal/endportal",
+          "pitch": 0.8,
+          "volume": 0.9
+        }
+      ]
+    },
+    "jujutsu.fx.wheel": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/block/respawn_anchor/charge1",
+          "pitch": 0.6,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/block/respawn_anchor/charge2",
+          "pitch": 0.6,
+          "volume": 1.4
+        },
+        {
+          "name": "sounds/block/respawn_anchor/charge3",
+          "pitch": 0.6,
+          "volume": 1.4
+        }
+      ]
+    },
+    "jujutsu.fx.gong": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/block/bell/bell_use01",
+          "pitch": 0.7,
+          "volume": 1.6
+        },
+        {
+          "name": "sounds/block/bell/bell_use02",
+          "pitch": 0.7,
+          "volume": 1.6
+        }
+      ]
+    },
+    "jujutsu.fx.beam": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/item/trident/thunder1",
+          "pitch": 1.15,
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/item/trident/thunder2",
+          "pitch": 1.15,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.judge": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 128.0,
+      "sounds": [
+        {
+          "name": "sounds/mob/wither/spawn",
+          "pitch": 1.1,
+          "volume": 1.0
+        }
+      ]
+    },
+    "jujutsu.fx.adapt": {
+      "category": "hostile",
+      "min_distance": 4.0,
+      "max_distance": 64.0,
+      "sounds": [
+        {
+          "name": "sounds/random/use_totem",
+          "pitch": 0.7,
+          "volume": 0.9
+        }
+      ]
     }
   }
 }

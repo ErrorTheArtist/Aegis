@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jujutsu:shard",
+      "basic_render_parameters": {
+        "material": "particles_alpha",
+        "texture": "textures/particle/jujutsu/space"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "variable.count"
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": "variable.size * 0.5",
+        "surface_only": false,
+        "direction": "outwards",
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.6 + v.particle_random_1 * 0.9"
+      },
+      "minecraft:particle_initial_speed": "variable.speed * (0.25 + v.particle_random_2)",
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -3.5,
+          0
+        ],
+        "linear_drag_coefficient": 1.6,
+        "rotation_drag_coefficient": 0.3
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.12 + v.particle_random_3 * 0.42) * math.clamp((1 - (v.particle_age / v.particle_lifetime)) * 3, 0, 1)",
+          "(0.12 + v.particle_random_3 * 0.42) * math.clamp((1 - (v.particle_age / v.particle_lifetime)) * 3, 0, 1) * (0.25 + 0.75 * math.abs(math.cos(v.particle_age * 420 + v.particle_random_4 * 360)))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 256,
+          "texture_height": 128,
+          "uv": [
+            "math.floor(v.particle_random_3 * 3.999) * 64",
+            "math.floor(v.particle_random_4 * 1.999) * 64"
+          ],
+          "uv_size": [
+            64,
+            64
+          ]
+        }
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "v.particle_random_2 * 360",
+        "rotation_rate": "(v.particle_random_1 - 0.5) * 420"
+      }
+    }
+  }
+}

@@ -7,13 +7,13 @@
         "ready": {
           "transitions": [
             {
-              "slash_a": "q.is_delayed_attacking && v.combo == 0"
+              "slash_a": "q.is_delayed_attacking && v.combo == 0 && v.cast == 0"
             },
             {
-              "slash_b": "q.is_delayed_attacking && v.combo == 1"
+              "slash_b": "q.is_delayed_attacking && v.combo == 1 && v.cast == 0"
             },
             {
-              "smash": "q.is_delayed_attacking && v.combo == 2"
+              "smash": "q.is_delayed_attacking && v.combo == 2 && v.cast == 0"
             }
           ],
           "blend_transition": 0.15
@@ -28,7 +28,7 @@
           "blend_transition": 0.12,
           "transitions": [
             {
-              "ready": "q.all_animations_finished"
+              "ready": "q.all_animations_finished || v.cast > 0"
             }
           ]
         },
@@ -42,7 +42,7 @@
           "blend_transition": 0.12,
           "transitions": [
             {
-              "ready": "q.all_animations_finished"
+              "ready": "q.all_animations_finished || v.cast > 0"
             }
           ]
         },
@@ -56,7 +56,7 @@
           "blend_transition": 0.12,
           "transitions": [
             {
-              "ready": "q.all_animations_finished"
+              "ready": "q.all_animations_finished || v.cast > 0"
             }
           ]
         }
@@ -71,7 +71,7 @@
           ],
           "transitions": [
             {
-              "roar": "q.has_target && q.life_time >= v.quiet"
+              "roar": "q.has_target && q.life_time >= v.quiet && v.cast == 0"
             },
             {
               "fight": "q.has_target"
@@ -90,7 +90,7 @@
           "blend_transition": 0.25,
           "transitions": [
             {
-              "fight": "q.all_animations_finished || q.is_delayed_attacking"
+              "fight": "q.all_animations_finished || q.is_delayed_attacking || v.cast > 0"
             }
           ]
         },
@@ -128,6 +128,114 @@
               "still": "math.abs(v.left) < 4"
             }
           ]
+        }
+      }
+    },
+    "controller.animation.jujutsu.mahoraga.cast": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "extermination": "v.cast == 1"
+            },
+            {
+              "severance": "v.cast == 2"
+            },
+            {
+              "whirl": "v.cast == 3"
+            },
+            {
+              "descent": "v.cast == 4"
+            },
+            {
+              "uproot": "v.cast == 5"
+            },
+            {
+              "judgement": "v.cast == 6"
+            },
+            {
+              "adapt": "v.cast == 7"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "extermination": {
+          "animations": [
+            "extermination"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 1"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "severance": {
+          "animations": [
+            "severance"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 2"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "whirl": {
+          "animations": [
+            "whirl"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 3"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "descent": {
+          "animations": [
+            "descent"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 4"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "uproot": {
+          "animations": [
+            "uproot"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 5"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "judgement": {
+          "animations": [
+            "judgement"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 6"
+            }
+          ],
+          "blend_transition": 0.12
+        },
+        "adapt": {
+          "animations": [
+            "adapt"
+          ],
+          "transitions": [
+            {
+              "none": "v.cast != 7"
+            }
+          ],
+          "blend_transition": 0.12
         }
       }
     }

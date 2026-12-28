@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "jujutsu:fog_judgement"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 4.0,
+        "fog_end": 74.0,
+        "fog_color": "#6B4A12",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 4.0,
+        "fog_end": 74.0,
+        "fog_color": "#4A3410",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

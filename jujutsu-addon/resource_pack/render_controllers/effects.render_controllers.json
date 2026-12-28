@@ -1,0 +1,187 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.pillar": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.holy0",
+            "Texture.holy1",
+            "Texture.holy2",
+            "Texture.holy3",
+            "Texture.gilt0",
+            "Texture.gilt1",
+            "Texture.gilt2",
+            "Texture.gilt3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:tone') * 4 + math.mod(math.floor(q.life_time * 16), 4)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.rift": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 16), 3)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.tear": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 11), 3)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.wave": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.holy0",
+            "Texture.holy1",
+            "Texture.holy2",
+            "Texture.holy3",
+            "Texture.holy4",
+            "Texture.holy5",
+            "Texture.gilt0",
+            "Texture.gilt1",
+            "Texture.gilt2",
+            "Texture.gilt3",
+            "Texture.gilt4",
+            "Texture.gilt5",
+            "Texture.void0",
+            "Texture.void1",
+            "Texture.void2",
+            "Texture.void3",
+            "Texture.void4",
+            "Texture.void5",
+            "Texture.dust0",
+            "Texture.dust1",
+            "Texture.dust2",
+            "Texture.dust3",
+            "Texture.dust4",
+            "Texture.dust5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:tone') * 6 + math.clamp(math.floor((q.life_time - 0.04) / 0.6 * 6), 0, 5)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.soil": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.grass",
+            "Texture.stone",
+            "Texture.sand",
+            "Texture.snow",
+            "Texture.nether",
+            "Texture.end",
+            "Texture.slate"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:tone')]"
+      ]
+    },
+    "controller.render.jujutsu.rend_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.g0",
+            "Texture.g1",
+            "Texture.g2",
+            "Texture.g3",
+            "Texture.g4",
+            "Texture.g5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.clamp(math.floor((q.life_time - 0.1) / 0.66 * 6), 0, 5)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.wheel": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.gold"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.wheel_glow": {
+      "geometry": "Geometry.glow",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.sigil"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:rend",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "grass": "textures/entity/jujutsu/fx/rend_grass",
+        "stone": "textures/entity/jujutsu/fx/rend_stone",
+        "sand": "textures/entity/jujutsu/fx/rend_sand",
+        "snow": "textures/entity/jujutsu/fx/rend_snow",
+        "nether": "textures/entity/jujutsu/fx/rend_nether",
+        "end": "textures/entity/jujutsu/fx/rend_end",
+        "slate": "textures/entity/jujutsu/fx/rend_slate",
+        "g0": "textures/entity/jujutsu/fx/rend_0",
+        "g1": "textures/entity/jujutsu/fx/rend_1",
+        "g2": "textures/entity/jujutsu/fx/rend_2",
+        "g3": "textures/entity/jujutsu/fx/rend_3",
+        "g4": "textures/entity/jujutsu/fx/rend_4",
+        "g5": "textures/entity/jujutsu/fx/rend_5"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.rend",
+        "glow": "geometry.jujutsu.rend_glow"
+      },
+      "animations": {
+        "rise": "animation.jujutsu.rend.rise",
+        "glow": "animation.jujutsu.rend.glow"
+      },
+      "scripts": {
+        "animate": [
+          "rise",
+          "glow"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.soil",
+        "controller.render.jujutsu.rend_glow"
+      ]
+    }
+  }
+}

@@ -498,7 +498,7 @@ def sash_paint(p, face, a, b):
 
 
 def build():
-    g = Model(GEO, dens=4, bounds=(8, 8), offset=(0, 2.8, 0), tall=TALL, neck=NECK[1])
+    g = Model(GEO, dens=4, bounds=(26, 18), offset=(0, 6, 0), tall=TALL, neck=NECK[1])
     g.bone("root")
     g.bone("waist", "root", (0, HIP, 0))
     g.loft("waist", HIPS, 30.0, 35.0, toon(HIPS, CLOTH, line=0.14, soft=1.2), step=1.25, cost=0.7, most=5)

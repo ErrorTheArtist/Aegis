@@ -1,39 +1,40 @@
 import json
 import math
-import re
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+import molang as M
 from sculpt import rot_matrix, turn
 
 LIGHT = np.array((0.35, 0.85, -0.4)) / np.linalg.norm((0.35, 0.85, -0.4))
 SKY = ((118, 150, 188), (206, 220, 232))
 FLOOR = (92, 104, 96)
-MATH = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)), "_cos": lambda d: math.cos(math.radians(d)),
-        "_clamp": lambda x, a, b: max(a, min(b, x)), "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b),
-        "_sqrt": lambda x: math.sqrt(max(0.0, x)), "_lerp": lambda a, b, t: a + (b - a) * t, "_floor": math.floor}
 
 
 class Env(dict):
     def __missing__(self, key):
-        return MATH.get(key, 0.0)
+        return 0.0
+
+    def ask(self, name, *args):
+        if name == "property":
+            return self.get(f"_p_{args[0].split(':')[-1]}", 0.0)
+        return self.get(f"_q_{name}", 0.0)
+
+
+class Vars(dict):
+    def __missing__(self, key):
+        return 0.0
 
 
 def molang(expr, env):
     if isinstance(expr, (int, float)):
         return float(expr)
-    py = re.sub(r"\bmath\.(sin|cos|clamp|pow|mod|sqrt|lerp|floor)\(", r"_\1(", str(expr)).replace("math.", "")
-    py = re.sub(r"\bthis\b", "_this", py)
-    py = re.sub(r"\bv\.(\w+)", r"_v_\1", py)
-    py = re.sub(r"\bq\.(\w+)", r"_q_\1", py)
-    if "?" in py:
-        cond, rest = py.split("?", 1)
-        a, b = rest.split(":", 1)
-        py = f"(({a}) if ({cond}) else ({b}))"
-    py = re.sub(r"!(?!=)", " not ", py.replace("||", " or ").replace("&&", " and "))
-    return float(eval(py, {"__builtins__": {}, **MATH}, env))
+    names = env.get("vars")
+    if names is None:
+        names = env["vars"] = Vars({k[3:]: v for k, v in env.items() if k.startswith("_v_")})
+    return float(M.run(expr, names, env.ask))
 
 
 def channel(ch, t, env):
@@ -43,14 +44,15 @@ def channel(ch, t, env):
         return ev(ch)
     keys = sorted((float(k), v) for k, v in ch.items())
     val = lambda v: v["post"] if isinstance(v, dict) and "post" in v else v
+    pre = lambda v: v["pre"] if isinstance(v, dict) and "pre" in v else val(v)
     smooth = lambda v: isinstance(v, dict) and v.get("lerp_mode") == "catmullrom"
     if t <= keys[0][0]:
         return ev(val(keys[0][1]))
     for i in range(len(keys) - 1):
         (t0, a), (t1, b) = keys[i], keys[i + 1]
-        if t0 <= t <= t1:
+        if t0 <= t < t1:
             u = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
-            p1, p2 = ev(val(a)), ev(val(b))
+            p1, p2 = ev(val(a)), ev(pre(b))
             if smooth(a) or smooth(b):
                 p0 = ev(val(keys[i - 1][1])) if i > 0 else p1
                 p3 = ev(val(keys[i + 2][1])) if i + 2 < len(keys) else p2
@@ -64,7 +66,7 @@ def pose(anims, env):
     out = {}
     for anim, t, weight in anims:
         e = Env(env)
-        e["_q_anim_time"] = t
+        e.ask = lambda name, *args, at=t: at if name == "anim_time" else env.ask(name, *args)
         for bone, chs in anim.get("bones", {}).items():
             acc = out.setdefault(bone, {"rotation": [0.0] * 3, "position": [0.0] * 3, "scale": [1.0] * 3})
             for name in ("rotation", "position", "scale"):
@@ -139,56 +141,82 @@ class Camera:
         return np.stack([self.w / 2 + self.focal * (d @ self.right) / z, self.h / 2 - self.focal * (d @ self.up) / z, z], 1)
 
 
-def render(cam, quads, ss=2, floor=True, sky=SKY):
+def draw(big, img, zb, quad):
+    pts, n, (u, v, uw, vh), tex = quad[:4]
+    mode = quad[4] if len(quad) > 4 else "cut"
+    if n is not None and n @ (pts.mean(0) - big.pos) >= 0:
+        return
+    h, w = zb.shape
+    near = (pts - big.pos) @ big.fwd
+    if (near < 0.05).all():
+        return
+    if (near < 0.08).any():
+        x0, x1, y0, y1 = 0, w - 1, 0, h - 1
+    else:
+        p = big.project(pts)
+        x0, x1 = max(0, int(p[:, 0].min())), min(w - 1, int(math.ceil(p[:, 0].max())))
+        y0, y1 = max(0, int(p[:, 1].min())), min(h - 1, int(math.ceil(p[:, 1].max())))
+    if x0 > x1 or y0 > y1:
+        return
+    e1, e2 = pts[1] - pts[0], pts[3] - pts[0]
+    gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+    ray = big.fwd + ((gx - w / 2) / big.focal)[..., None] * big.right - ((gy - h / 2) / big.focal)[..., None] * big.up
+    nn = np.cross(e1, e2)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = ((pts[0] - big.pos) @ nn) / (ray @ nn)
+    q = big.pos + t[..., None] * ray - pts[0]
+    l1, l2 = e1 @ e1, e2 @ e2
+    if l1 < 1e-12 or l2 < 1e-12:
+        return
+    a, b = (q @ e1) / l1, (q @ e2) / l2
+    m = (a >= -1e-6) & (a <= 1 + 1e-6) & (b >= -1e-6) & (b <= 1 + 1e-6) & (t > 0)
+    iz = np.where(m, 1 / np.where(m, t, 1), 0)
+    sub = zb[y0:y1 + 1, x0:x1 + 1]
+    m &= iz > sub
+    if not m.any():
+        return
+    tx = np.clip((u + np.clip(a, 0, 0.9999) * uw).astype(int), 0, tex.shape[1] - 1)
+    ty = np.clip((v + np.clip(b, 0, 0.9999) * vh).astype(int), 0, tex.shape[0] - 1)
+    col = tex[ty, tx]
+    out = img[y0:y1 + 1, x0:x1 + 1]
+    if mode == "cut":
+        lit = quad[6] if len(quad) > 6 else True
+        m &= col[..., 3] >= 128
+        sub[m] = iz[m]
+        out[m] = col[..., :3][m] * ((0.66 + 0.34 * abs(n @ LIGHT)) if lit else 1.0)
+        return
+    k = col[..., 3:4][m] / 255.0
+    rgb = col[..., :3][m].astype(float)
+    tint = quad[7] if len(quad) > 7 else None
+    if tint is not None:
+        rgb, k = rgb * tint[:3], k * tint[3]
+    out[m] = out[m] + rgb * k if mode == "add" else out[m] * (1 - k) + rgb * k
+
+
+def render(cam, quads, ss=2, floor=True, sky=SKY, after=(), base=0.0, ground=FLOOR):
     w, h = cam.w * ss, cam.h * ss
     big = Camera(cam.pos, cam.pos + cam.fwd, w, h, 2 * math.degrees(math.atan(cam.h / 2 / cam.focal)))
     k = (np.arange(h) / h)[:, None, None]
     img = np.repeat(np.array(sky[0], float) + (np.array(sky[1], float) - np.array(sky[0], float)) * k, w, axis=1)
     zb = np.zeros((h, w))
-    if floor and cam.pos[1] > 0:
+    if floor and cam.pos[1] > base:
         gx, gy = np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
         ray = big.fwd + ((gx - w / 2) / big.focal)[..., None] * big.right - ((gy - h / 2) / big.focal)[..., None] * big.up
         with np.errstate(divide="ignore", invalid="ignore"):
-            t = np.where(ray[..., 1] < -1e-9, -cam.pos[1] / ray[..., 1], np.inf)
-        hit = t < 60
+            t = np.where(ray[..., 1] < -1e-9, (base - cam.pos[1]) / ray[..., 1], np.inf)
+        hit = t < 90
         px, pz = cam.pos[0] + np.where(hit, t, 0) * ray[..., 0], cam.pos[2] + np.where(hit, t, 0) * ray[..., 2]
         tone = np.where((np.floor(px) + np.floor(pz)) % 2 == 0, 0.93, 1.0)
-        img[hit] = (np.array(FLOOR, float) * tone[..., None])[hit]
+        img[hit] = (np.array(ground, float) * tone[..., None])[hit]
         zb[hit] = 1 / t[hit]
-    for pts, n, (u, v, uw, vh), tex in quads:
-        if n @ (pts.mean(0) - cam.pos) >= 0:
-            continue
-        p = big.project(pts)
-        if (p[:, 2] < 0.08).any():
-            continue
-        x0, x1 = max(0, int(p[:, 0].min())), min(w - 1, int(math.ceil(p[:, 0].max())))
-        y0, y1 = max(0, int(p[:, 1].min())), min(h - 1, int(math.ceil(p[:, 1].max())))
-        if x0 > x1 or y0 > y1:
-            continue
-        e1, e2 = pts[1] - pts[0], pts[3] - pts[0]
-        gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
-        ray = big.fwd + ((gx - w / 2) / big.focal)[..., None] * big.right - ((gy - h / 2) / big.focal)[..., None] * big.up
-        nn = np.cross(e1, e2)
-        den = ray @ nn
-        with np.errstate(divide="ignore", invalid="ignore"):
-            t = ((pts[0] - cam.pos) @ nn) / den
-        q = cam.pos + t[..., None] * ray - pts[0]
-        l1, l2 = e1 @ e1, e2 @ e2
-        if l1 < 1e-12 or l2 < 1e-12:
-            continue
-        a, b = (q @ e1) / l1, (q @ e2) / l2
-        m = (a >= -1e-6) & (a <= 1 + 1e-6) & (b >= -1e-6) & (b <= 1 + 1e-6) & (t > 0)
-        iz = np.where(m, 1 / np.where(m, t, 1), 0)
-        sub = zb[y0:y1 + 1, x0:x1 + 1]
-        m &= iz > sub
-        if not m.any():
-            continue
-        tx = np.clip((u + np.clip(a, 0, 0.9999) * uw).astype(int), 0, tex.shape[1] - 1)
-        ty = np.clip((v + np.clip(b, 0, 0.9999) * vh).astype(int), 0, tex.shape[0] - 1)
-        col = tex[ty, tx]
-        m &= col[..., 3] >= 128
-        sub[m] = iz[m]
-        img[y0:y1 + 1, x0:x1 + 1][m] = col[..., :3][m] * (0.66 + 0.34 * abs(n @ LIGHT))
+    solid = [q for q in quads if len(q) < 5 or q[4] == "cut"]
+    clear = [q for q in quads if len(q) > 4 and q[4] != "cut"]
+    layers = sorted({q[5] for q in clear}, key=lambda k: -math.dist(k[:3], cam.pos))
+    order = [q for k in layers for q in clear if q[5] == k]
+    for quad in (*solid, *order):
+        draw(big, img, zb, quad)
+    for f in after:
+        f(big, img, zb)
     out = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     return out.resize((cam.w, cam.h), Image.BOX) if ss > 1 else out
 

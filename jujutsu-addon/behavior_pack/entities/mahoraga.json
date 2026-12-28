@@ -15,22 +15,63 @@
           "default": 0,
           "client_sync": true
         },
-        "jujutsu:ready": {
-          "type": "bool",
-          "default": true
+        "jujutsu:cast": {
+          "type": "int",
+          "range": [
+            0,
+            7
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "jujutsu:soil": {
+          "type": "int",
+          "range": [
+            0,
+            6
+          ],
+          "default": 1,
+          "client_sync": true
         }
       }
     },
     "component_groups": {
-      "jujutsu:turned": {
-        "minecraft:timer": {
-          "time": 4,
-          "looping": false,
-          "time_down_event": {
-            "event": "jujutsu:wheel_ready",
-            "target": "self"
+      "jujutsu:free": {
+        "minecraft:movement": {
+          "value": 0.3
+        },
+        "minecraft:behavior.delayed_attack": {
+          "priority": 3,
+          "attack_once": false,
+          "track_target": true,
+          "require_complete_path": false,
+          "random_stop_interval": 0,
+          "reach_multiplier": 2.2,
+          "speed_multiplier": 1.15,
+          "attack_duration": 0.9,
+          "hit_delay_pct": 0.56
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.6
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 7,
+          "look_distance": 16,
+          "look_time": {
+            "min": 2,
+            "max": 4
           }
+        },
+        "minecraft:behavior.random_look_around": {
+          "priority": 8
         }
+      },
+      "jujutsu:casting": {
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:body_rotation_always_follows_head": {}
       }
     },
     "components": {
@@ -103,32 +144,6 @@
           }
         ]
       },
-      "minecraft:behavior.delayed_attack": {
-        "priority": 3,
-        "attack_once": false,
-        "track_target": true,
-        "require_complete_path": false,
-        "random_stop_interval": 0,
-        "reach_multiplier": 2.2,
-        "speed_multiplier": 1.15,
-        "attack_duration": 0.9,
-        "hit_delay_pct": 0.56
-      },
-      "minecraft:behavior.random_stroll": {
-        "priority": 6,
-        "speed_multiplier": 0.6
-      },
-      "minecraft:behavior.look_at_player": {
-        "priority": 7,
-        "look_distance": 16,
-        "look_time": {
-          "min": 2,
-          "max": 4
-        }
-      },
-      "minecraft:behavior.random_look_around": {
-        "priority": 8
-      },
       "minecraft:damage_sensor": {
         "triggers": [
           {
@@ -136,17 +151,8 @@
             "deals_damage": "no"
           },
           {
-            "on_damage": {
-              "filters": {
-                "test": "bool_property",
-                "subject": "self",
-                "domain": "jujutsu:ready",
-                "value": true
-              },
-              "event": "jujutsu:turn_wheel",
-              "target": "self"
-            },
-            "deals_damage": "yes"
+            "cause": "suffocation",
+            "deals_damage": "no"
           }
         ]
       },
@@ -181,25 +187,35 @@
       "minecraft:pushable_by_block": {}
     },
     "events": {
-      "jujutsu:turn_wheel": {
+      "minecraft:entity_spawned": {
         "add": {
           "component_groups": [
-            "jujutsu:turned"
+            "jujutsu:free"
           ]
-        },
-        "set_property": {
-          "jujutsu:turn": "math.mod(q.property('jujutsu:turn') + 1, 8)",
-          "jujutsu:ready": false
         }
       },
-      "jujutsu:wheel_ready": {
+      "jujutsu:cast_start": {
         "remove": {
           "component_groups": [
-            "jujutsu:turned"
+            "jujutsu:free"
           ]
         },
-        "set_property": {
-          "jujutsu:ready": true
+        "add": {
+          "component_groups": [
+            "jujutsu:casting"
+          ]
+        }
+      },
+      "jujutsu:cast_end": {
+        "remove": {
+          "component_groups": [
+            "jujutsu:casting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "jujutsu:free"
+          ]
         }
       }
     }

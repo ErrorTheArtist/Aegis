@@ -151,6 +151,65 @@ def solve(rot, pos):
     return rot, pos
 
 
+def slerp(m, n, u):
+    if u <= 0:
+        return m
+    if u >= 1:
+        return n
+    a, b = quat(m), quat(n)
+    d = sum(x * y for x, y in zip(a, b))
+    if d < 0:
+        b, d = tuple(-v for v in b), -d
+    w = math.acos(min(1.0, d))
+    p, q = (1 - u, u) if w < 1e-4 else (math.sin((1 - u) * w) / math.sin(w), math.sin(u * w) / math.sin(w))
+    x, y, z, k = (p * i + q * j for i, j in zip(a, b))
+    return ((1 - 2 * (y * y + z * z), 2 * (x * y - z * k), 2 * (x * z + y * k)), (2 * (x * y + z * k), 1 - 2 * (x * x + z * z), 2 * (y * z - x * k)),
+            (2 * (x * z - y * k), 2 * (y * z + x * k), 1 - 2 * (x * x + y * y)))
+
+
+def quat(m):
+    t = m[0][0] + m[1][1] + m[2][2]
+    i = max(range(4), key=lambda k: t if k == 3 else m[k][k])
+    if i == 3:
+        s = 2 * math.sqrt(max(1e-12, 1 + t))
+        return ((m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s, s / 4)
+    j, k = (i + 1) % 3, (i + 2) % 3
+    s = 2 * math.sqrt(max(1e-12, 1 + m[i][i] - m[j][j] - m[k][k]))
+    q = [0.0] * 4
+    q[i], q[j], q[k], q[3] = s / 4, (m[j][i] + m[i][j]) / s, (m[k][i] + m[i][k]) / s, (m[k][j] - m[j][k]) / s
+    return tuple(q)
+
+
+def aimed(yaw, pitch, out, side):
+    return compose(rot_matrix(0, 0, -out * side), compose(rot_matrix(0, yaw * side, 0), rot_matrix(-90 - pitch, 0, 0)))
+
+
+def aim(rot, pos, side, spec):
+    yaw, pitch, out, bend, weight = spec
+    if weight <= 0:
+        return
+    upper, lower = ("rightArm", "rFore") if side > 0 else ("leftArm", "lFore")
+    m, _ = chain("body", rot, pos)
+    ub, lb = RIG[upper][2], RIG[lower][2]
+    fore = rot_matrix(lb[0] - bend, lb[1], lb[2])
+    arm = compose(tuple(zip(*m)), compose(aimed(yaw, pitch, out, side), tuple(zip(*fore))))
+    was = [rot.get(b, (0, 0, 0)) for b in (upper, lower)]
+    for b, bind, goal, old in ((upper, ub, arm, was[0]), (lower, lb, fore, was[1])):
+        here = rot_matrix(*(old[i] + bind[i] for i in range(3)))
+        e = euler(slerp(here, goal, weight))
+        rot[b] = tuple(e[i] - bind[i] for i in range(3))
+
+
+def near(e, was):
+    best = None
+    for x, y, z in (e, (e[0] + 180, 180 - e[1], e[2] + 180)):
+        c = tuple(v - 360 * round((v - w) / 360) for v, w in zip((x, y, z), was))
+        d = sum(abs(v - w) for v, w in zip(c, was))
+        if best is None or d < best[0]:
+            best = (d, c)
+    return best[1]
+
+
 def rigged(v):
     pairs = {b: split(p) for b, p in v.items()}
     return {b: p[0] for b, p in pairs.items()}, {b: p[1] for b, p in pairs.items()}
@@ -165,8 +224,26 @@ def stance():
     return {b: (rot.get(b, (0, 0, 0)), pos.get(b, (0, 0, 0))) for b in sorted({*rot, *pos})}
 
 
-def clip(length, keys):
-    bones = sorted({b for _, _, p in keys for b in p})
+REST_AIM = (0.0, -80.0, 0.0, 15.0, 0.0)
+
+
+def aims(keys, i, t, tag):
+    spec = lambda j: keys[j][2].get(tag)
+    here = spec(i)
+    if i + 1 >= len(keys):
+        return here or REST_AIM
+    there = spec(i + 1)
+    if not here and not there:
+        return REST_AIM
+    a = (*here, 1.0) if here else (*there, 0.0)
+    b = (*there, 1.0) if there else (*here, 0.0)
+    u = ease(keys[i + 1][1], (t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]))
+    return tuple(x + (y - x) * u for x, y in zip(a, b))
+
+
+def clip(length, keys, spin=None, extra=None):
+    bones = sorted({b for _, _, p in keys for b in p if b[0] != "@"})
+    last = {}
     base = stance()
     brot, bpos = {b: v[0] for b, v in base.items()}, {b: v[1] for b, v in base.items()}
     frames = []
@@ -185,7 +262,16 @@ def clip(length, keys):
         nod = rot.get("head", (0, 0, 0))[0]
         twist = rot.get("body", (0, 0, 0))[1] + rot.get("head", (0, 0, 0))[1] + rot.get("waist", (0, 0, 0))[1]
         rot["tail0"] = (-nod - lean * (0.1 if lean > 0 else 0.95), -twist * 0.8, 0)
-        full = solve(plus(brot, rot), plus(bpos, pos))
+        rot, pos = plus(brot, rot), plus(bpos, pos)
+        for tag, side in (("@r", 1), ("@l", -1)):
+            aim(rot, pos, side, aims(keys, i, t, tag))
+        air = aims([(a, e, {"@": (p.get("@air", 0),)} if "@air" in p else {}) for a, e, p in keys], i, t, "@")
+        full = solve(rot, pos)
+        if air[-1] > 0 and len(air) == 2:
+            for f in ("rFoot", "lFoot"):
+                full[0][f] = tuple(v + ((38, 0, 0)[k] - v) * air[0] * air[1] for k, v in enumerate(full[0][f]))
+        for b, e in list(full[0].items()):
+            full[0][b] = last[b] = near(e, last.get(b, brot.get(b, (0, 0, 0))))
         frames.append((f"{t:.2f}", plus(full[0], brot, -1), plus(full[1], bpos, -1)))
     out = {}
     for b in sorted({n for f in frames for n in (*f[1], *f[2])}):
@@ -198,6 +284,17 @@ def clip(length, keys):
                             or track[names[j - 1]] != track[n] or track[names[j + 1]] != track[n]}
         if ch:
             out[b] = ch
+    if spin:
+        turned = out.setdefault("root", {})
+        start, stop, angle = spin
+        track = {}
+        for k in range(int(round(start * FPS)), int(round(stop * FPS)) + 1):
+            u = (k / FPS - start) / (stop - start)
+            track[f"{k / FPS:.2f}"] = [0, num(angle * (u + 0.12 * math.sin(2 * math.pi * u) * -1)), 0]
+        track[f"{stop:.2f}"] = {"pre": [0, angle, 0], "post": [0, 0, 0]}
+        turned["rotation"] = {"0.00": [0, 0, 0], **track, f"{length:.2f}": [0, 0, 0]}
+    for b, ch in (extra or {}).items():
+        out[b] = {n: {f"{t:.2f}": v for t, v in track} for n, track in ch.items()}
     return {"animation_length": length, "loop": False, "bones": out}
 
 
@@ -295,12 +392,15 @@ def loop(rig):
 
 
 def animations():
+    skills = MS.clips()
     lib = {"stance": loop(stance()), "breathe": loop(BREATHE), "walk": loop(WALK), "look": loop(LOOK), "wheel": loop(WHEEL),
-           "wings": loop(wings()), "tail": loop(tail()), "sash": loop(SASH), **clips()}
+           "wings": loop(wings()), "tail": loop(tail()), "sash": loop(SASH), **clips(), **skills}
     for name, cues in CUES.items():
         lib[name]["sound_effects"] = {f"{t:.2f}": {"effect": e} for t, e in cues}
     return {f"{A}.{k}": v for k, v in lib.items()}
 
+
+import mahoraga_skills as MS
 
 PRE = [
     "v.move = math.lerp(v.move, math.clamp(q.modified_move_speed * 1.8, 0, 1), math.min(1, q.delta_time * 7));",
@@ -309,23 +409,24 @@ PRE = [
     "v.left = math.min_angle(v.goal - v.wheel);",
     "v.pulse = math.lerp(v.pulse, math.abs(v.left) > 3 ? 1 : 0, math.min(1, q.delta_time * 9));",
     "v.wheel = v.wheel + v.left * math.min(1, q.delta_time * 5);",
-    "v.flare = math.lerp(v.flare, v.anger, math.min(1, q.delta_time * 6));",
+    *MS.SKILL_PRE,
+    "v.flare = math.lerp(v.flare, v.cast > 0 ? 1 : v.anger, math.min(1, q.delta_time * 6));",
 ]
-INIT = ["v.move = 0;", "v.g = 0;", "v.goal = 0;", f"v.wheel = q.property('{NS}:turn') * 45;", "v.left = 0;", "v.pulse = 0;", "v.flare = 0;", "v.anger = 0;", "v.quiet = 0;", "v.combo = 0;"]
+INIT = ["v.move = 0;", "v.g = 0;", "v.goal = 0;", f"v.wheel = q.property('{NS}:turn') * 45;", "v.left = 0;", "v.pulse = 0;", "v.flare = 0;", "v.anger = 0;", "v.quiet = 0;", "v.combo = 0;", *MS.SKILL_INIT]
 CUES = {"slash_a": [(0.42, "slash")], "slash_b": [(0.44, "slash")], "smash": [(0.40, "heave"), (0.50, "smash")], "roar": [(0.55, "roar")]}
 SWINGS = ("slash_a", "slash_b", "smash")
 
 
 def controllers():
     n = len(SWINGS)
-    states = {"ready": {"transitions": [{name: f"q.is_delayed_attacking && v.combo == {i}"} for i, name in enumerate(SWINGS)], "blend_transition": 0.15}}
+    states = {"ready": {"transitions": [{name: f"q.is_delayed_attacking && v.combo == {i} && v.cast == 0"} for i, name in enumerate(SWINGS)], "blend_transition": 0.15}}
     for i, name in enumerate(SWINGS):
         states[name] = {"animations": [name], "on_exit": [f"v.combo = {(i + 1) % n};"], "blend_transition": 0.12,
-                        "transitions": [{"ready": "q.all_animations_finished"}]}
+                        "transitions": [{"ready": "q.all_animations_finished || v.cast > 0"}]}
     mood = {
-        "calm": {"on_entry": ["v.anger = 0;"], "transitions": [{"roar": "q.has_target && q.life_time >= v.quiet"}, {"fight": "q.has_target"}], "blend_transition": 0.2},
+        "calm": {"on_entry": ["v.anger = 0;"], "transitions": [{"roar": "q.has_target && q.life_time >= v.quiet && v.cast == 0"}, {"fight": "q.has_target"}], "blend_transition": 0.2},
         "roar": {"animations": ["roar"], "on_entry": ["v.anger = 1;", "v.quiet = q.life_time + 25;"], "blend_transition": 0.25,
-                 "transitions": [{"fight": "q.all_animations_finished || q.is_delayed_attacking"}]},
+                 "transitions": [{"fight": "q.all_animations_finished || q.is_delayed_attacking || v.cast > 0"}]},
         "fight": {"on_entry": ["v.anger = 0.35;"], "transitions": [{"calm": "!q.has_target"}], "blend_transition": 0.3},
     }
     wheel = {
@@ -333,12 +434,14 @@ def controllers():
         "turning": {"sound_effects": [{"effect": "wheel"}], "transitions": [{"still": "math.abs(v.left) < 4"}]},
     }
     return {f"{C}.attack": {"initial_state": "ready", "states": states}, f"{C}.mood": {"initial_state": "calm", "states": mood},
-            f"{C}.wheel": {"initial_state": "still", "states": wheel}}
+            f"{C}.wheel": {"initial_state": "still", "states": wheel}, **MS.controller(C)}
 
 
 def write(rig):
     RIG.update(rig)
     lib = animations()
+    MS.arcs(short := {k.rsplit(".", 1)[1]: v for k, v in lib.items()})
+    MS.write_data(short)
     wjson(RP / "animations" / "mahoraga.animation.json", {"format_version": "1.8.0", "animations": lib})
     wjson(RP / "animation_controllers" / "mahoraga.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": controllers()})
     return lib

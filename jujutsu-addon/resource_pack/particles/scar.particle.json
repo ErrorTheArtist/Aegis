@@ -1,0 +1,61 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "jujutsu:scar",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/jujutsu/scar"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "variable.life"
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "variable.spin",
+        "rotation_rate": 0
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "variable.size * math.min(1, 0.45 + v.particle_age * 7)",
+          "variable.size * math.min(1, 0.45 + v.particle_age * 7)"
+        ],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": {
+          "texture_width": 256,
+          "texture_height": 256,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            256,
+            256
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "math.clamp((1 - (v.particle_age / v.particle_lifetime)) * 3, 0, 1) * 1.0"
+        ]
+      }
+    }
+  }
+}

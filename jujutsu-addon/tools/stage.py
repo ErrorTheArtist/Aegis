@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import math
+import os
+import subprocess
+import tempfile
+import zlib
+from multiprocessing import cpu_count, get_context
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+import molang as M
+import view as V
+from sculpt import NS, ROOT, RP
+
+DT = 1 / 20
+GROUNDS = {"minecraft:grass_block": (104, 146, 74), "minecraft:stone": (126, 126, 130), "minecraft:sand": (214, 200, 152)}
+SKY = ((96, 142, 206), (190, 214, 236))
+FOG = {}
+TRACE = {}
+TEX, GEO, DOCS, PARTICLE = {}, {}, {}, {}
+
+
+def picture(path):
+    if path not in TEX:
+        TEX[path] = np.asarray(Image.open(RP / f"{path}.png").convert("RGBA"))
+    return TEX[path]
+
+
+def docs():
+    if DOCS:
+        return DOCS
+    DOCS.update(client={}, geo={}, anim={}, render={}, controller={})
+    for p in (RP / "entity").rglob("*.json"):
+        d = json.loads(p.read_text())["minecraft:client_entity"]["description"]
+        DOCS["client"][d["identifier"]] = d
+    for p in (RP / "models").rglob("*.json"):
+        for g in json.loads(p.read_text())["minecraft:geometry"]:
+            DOCS["geo"][g["description"]["identifier"]] = g
+    for folder, kind, key in (("animations", "anim", "animations"), ("render_controllers", "render", "render_controllers"), ("animation_controllers", "controller", "animation_controllers")):
+        for p in (RP / folder).rglob("*.json"):
+            DOCS[kind].update(json.loads(p.read_text())[key])
+    for p in (RP / "fogs").rglob("*.json"):
+        f = json.loads(p.read_text())["minecraft:fog_settings"]
+        FOG[f["description"]["identifier"]] = f["distance"]["air"]
+    return DOCS
+
+
+class Actor:
+    def __init__(self, doc):
+        self.doc, self.vars, self.flags = doc, V.Vars(), {}
+        self.states = {}
+        self.queries = {}
+        self.run(doc["scripts"].get("initialize", []))
+
+    def ask(self, name, *args):
+        if name == "property":
+            v = self.props[args[0]]
+            return float(v) if not isinstance(v, bool) else (1.0 if v else 0.0)
+        return self.queries.get(name, 0.0)
+
+    props = {}
+
+    def run(self, lines):
+        for line in lines:
+            if "property" in line and not self.props:
+                continue
+            M.run(line, self.vars, self.ask)
+
+    def value(self, text):
+        return M.run(text, self.vars, self.ask)
+
+    def tick(self, ent):
+        self.props = ent["props"]
+        self.queries = {"life_time": ent["age"] * DT, "delta_time": DT, "has_target": 1.0, "anim_time": 0.0}
+        self.run(self.doc["scripts"].get("pre_animation", []))
+
+
+def matrix(ent):
+    a = math.radians(ent["yaw"])
+    c, s = math.cos(a), math.sin(a)
+    m = np.array(((c, 0, s), (0, 1, 0), (-s, 0, c)))
+    return m, np.array((ent["at"][0], ent["at"][1], -ent["at"][2]))
+
+
+def quads(ent, actor):
+    d = docs()
+    doc = actor.doc
+    env = V.Env({"vars": actor.vars})
+    env.ask = actor.ask
+    clips = []
+    for a in doc["scripts"]["animate"]:
+        (name, w), = a.items() if isinstance(a, dict) else ((a, 1),)
+        full = doc["animations"][name]
+        w = actor.value(w)
+        if full in d["anim"]:
+            anim = d["anim"][full]
+            t = ent["age"] * DT
+            clips.append((anim, min(t, anim.get("animation_length", 1e9)) if anim.get("loop") == "hold_on_last_frame" else t, w))
+        elif full.endswith(".cast") and actor.vars["cast"] > 0:
+            for n, st in d["controller"][full]["states"].items():
+                if any(actor.value(k) for tr in d["controller"][full]["states"]["none"]["transitions"] for to, k in tr.items() if to == n):
+                    anim = d["anim"][doc["animations"][st["animations"][0]]]
+                    if actor.vars["t"] <= anim["animation_length"]:
+                        clips.append((anim, actor.vars["t"], 1.0))
+    scale = actor.value(doc["scripts"].get("scale", 1))
+    turn, at = matrix(ent)
+    out = []
+    pose = None
+    for rc in doc["render_controllers"]:
+        (name, when), = rc.items() if isinstance(rc, dict) else ((rc, 1),)
+        if not actor.value(when):
+            continue
+        r = d["render"][name]
+        geo = d["geo"][doc["geometry"][r["geometry"].split(".", 1)[1]]]
+        tex = r["textures"][0]
+        if tex.startswith("Array."):
+            array, index = tex.split("[", 1)
+            names = r["arrays"]["textures"][array]
+            tex = names[int(actor.value(index[:-1])) % len(names)]
+        img = picture(doc["textures"][tex.split(".", 1)[1]])
+        glow = doc["materials"][r["materials"][0]["*"].split(".", 1)[1]] == "entity_alphablend"
+        pose = pose or V.pose(clips, env)
+        shown = {}
+        for part in r.get("part_visibility", []):
+            for b, k in part.items():
+                shown[b] = bool(actor.value(k)) if isinstance(k, str) else k
+        bones = [b for b in geo["bones"] if shown.get(b["name"], shown.get("*", True))]
+        xf = V.bones_at(geo["bones"], pose)
+        for q, n, uv, t in V.faces(bones, xf, img, scale):
+            w = q @ turn.T + at
+            out.append((w, turn @ n, uv, t, "blend" if glow else "cut", (*at, id(r)), not r.get("ignore_lighting", False)))
+    return out
+
+
+def unit(v):
+    n = np.linalg.norm(v, axis=-1, keepdims=True)
+    return v / np.maximum(n, 1e-9)
+
+
+class Effect:
+    def __init__(self, pid):
+        p = json.loads((RP / "particles" / f"{pid}.particle.json").read_text())["particle_effect"]
+        self.c = p["components"]
+        self.material = p["description"]["basic_render_parameters"]["material"]
+        self.tex = picture(p["description"]["basic_render_parameters"]["texture"])
+
+    def get(self, name, default=None):
+        return self.c.get(f"minecraft:{name}", default)
+
+
+def simulate(e, spec, age, seed):
+    rng = np.random.default_rng(seed)
+    base = V.Vars(spec["v"])
+    ask = lambda *a: 0.0
+    one = lambda x: M.run(x, base, ask)
+    active = one(e.get("emitter_lifetime_once")["active_time"])
+    if e.get("emitter_rate_instant"):
+        births = np.zeros(int(one(e.get("emitter_rate_instant")["num_particles"])))
+    else:
+        rate = one(e.get("emitter_rate_steady")["spawn_rate"])
+        births = np.arange(1, int(active * rate) + 1) / rate
+    n = len(births)
+    if not n:
+        return None
+    v = V.Vars({**base, **{f"particle_random_{i}": rng.random(n) for i in range(1, 5)}, "particle_age": np.zeros(n)})
+    v["emitter_age"] = 0.0
+    vec = lambda x: np.broadcast_to(np.asarray(M.run(x, v, ask, M.Vector), float), (n,)).copy()
+    row = lambda xs: np.stack([vec(x) for x in xs], 1)
+    life = vec(e.get("particle_lifetime_expression")["max_lifetime"])
+    v["particle_lifetime"] = life
+    kind = next(k for k in e.c if "emitter_shape" in k)
+    s = e.c[kind]
+    off = row(s.get("offset", [0, 0, 0]))
+    r = vec(s.get("radius", 0))
+    if kind.endswith("sphere"):
+        d = unit(rng.normal(size=(n, 3)))
+        p = d * (r if s.get("surface_only") else r * rng.random(n) ** (1 / 3))[:, None]
+    elif kind.endswith("disc"):
+        a = rng.random(n) * 2 * math.pi
+        rr = r if s.get("surface_only") else r * np.sqrt(rng.random(n))
+        p = np.stack([np.cos(a) * rr, np.zeros(n), np.sin(a) * rr], 1)
+        d = unit(p)
+    else:
+        p, d = np.zeros((n, 3)), np.zeros((n, 3))
+    way = s.get("direction", "outwards")
+    d = -d if way == "inwards" else unit(row(way)) if isinstance(way, list) else d
+    speed = e.get("particle_initial_speed", 0)
+    vel = d * vec(speed)[:, None]
+    p = p + off
+    m, par = e.get("particle_motion_dynamic"), e.get("particle_motion_parametric")
+    spin = e.get("particle_initial_spin", {})
+    rot, rate = vec(spin.get("rotation", 0)), vec(spin.get("rotation_rate", 0))
+    hit = e.get("particle_motion_collision")
+    low = spec["floor"] - spec["at"][1]
+    ages = age - births
+    steps = int(round(max(0.0, ages.max()) / DT))
+    for k in range(steps):
+        on = (ages - (steps - k) * DT >= -DT - 1e-9)[:, None]
+        v["particle_age"] = np.maximum(0, ages - (steps - k - 1) * DT)
+        if m:
+            acc = row(m["linear_acceleration"]) - vec(m.get("linear_drag_coefficient", 0))[:, None] * vel
+            vel = vel + acc * DT * on
+            p = p + vel * DT * on
+            if hit:
+                under = p[:, 1] < low + hit["collision_radius"]
+                p[:, 1] = np.where(under, low + hit["collision_radius"], p[:, 1])
+                vel[:, 1] = np.where(under & (vel[:, 1] < 0), -vel[:, 1] * hit["coefficient_of_restitution"], vel[:, 1])
+                slow = np.where(under, max(0.0, 1 - hit["collision_drag"] * DT), 1.0)
+                vel[:, 0] *= slow
+                vel[:, 2] *= slow
+        rate = rate * (1 - vec(m.get("rotation_drag_coefficient", 0)) * DT) if m else rate
+        rot = rot + rate * DT * on[:, 0]
+    v["particle_age"] = ages
+    if par:
+        p = row(par["relative_position"])
+    live = (ages >= 0) & (ages < life)
+    if not live.any():
+        return None
+    b = e.get("particle_appearance_billboard")
+    size = row(b["size"])
+    u = b["uv"]
+    uv = np.concatenate([row(u["uv"]), row(u["uv_size"])], 1) * np.array([e.tex.shape[1] / u["texture_width"], e.tex.shape[0] / u["texture_height"]] * 2)
+    t = e.get("particle_appearance_tinting")
+    col = np.clip(row(t["color"]), 0, 1) if t else np.ones((n, 4))
+    look = b.get("direction", {})
+    d = unit(row(look["custom_direction"])) if look.get("mode") == "custom" else unit(vel)
+    world = p + np.array(spec["at"])
+    flip = np.array((1, 1, -1))
+    return b["facing_camera_mode"], (world * flip)[live], (d * flip)[live], size[live], rot[live], uv[live], col[live]
+
+
+def sprites(cam, seen):
+    out = []
+    for e, (mode, at, d, size, rot, uv, col) in seen:
+        k = {"particles_add": "add", "particles_blend": "mix", "particles_alpha": "mix"}[e.material]
+        for i in range(len(at)):
+            if col[i, 3] < 0.004 or min(size[i]) < 1e-4:
+                continue
+            if mode == "lookat_direction":
+                r = d[i]
+                n = cam.pos - at[i]
+                n = unit(n - (n @ r) * r)
+                u = np.cross(r, n)
+                u = u if u @ cam.up >= 0 else -u
+            elif mode == "emitter_transform_xz":
+                r, u = np.array((1.0, 0, 0)), np.array((0, 0, 1.0))
+            elif mode == "rotate_y":
+                r, u = unit(np.array((cam.right[0], 0, cam.right[2]))), np.array((0, 1.0, 0))
+            else:
+                r, u = cam.right, cam.up
+            if mode != "lookat_direction":
+                a = math.radians(rot[i])
+                r, u = r * math.cos(a) + u * math.sin(a), u * math.cos(a) - r * math.sin(a)
+            r, u = r * size[i, 0], u * size[i, 1]
+            c = at[i]
+            out.append((np.array((c - r + u, c + r + u, c + r - u, c - r - u)), None, uv[i], e.tex, k, None, False, col[i]))
+    order = lambda q: -float((q[0].mean(0) - cam.pos) @ cam.fwd)
+    return sorted((q for q in out if q[4] == "mix"), key=order) + [q for q in out if q[4] == "add"]
+
+
+def people(ent):
+    turn, at = matrix(ent)
+    tones = {"leg": (58, 66, 120), "body": (60, 150, 156), "head": (196, 148, 118)}
+    out = []
+    for name, o, s in (("leg", (-4, 0, -2), (8, 12, 4)), ("body", (-8, 12, -2), (16, 12, 4)), ("head", (-4, 24, -4), (8, 8, 8))):
+        img = np.full((1, 1, 4), 255, np.uint8)
+        img[0, 0, :3] = tones[name]
+        c = {"origin": o, "size": s, "uv": {f: {"uv": [0, 0], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}}
+        for _, q, n, uv in V.corners(c):
+            out.append(((q / 16) @ turn.T + at, turn @ n, uv, img))
+    return out
+
+
+def scene(name, tick, cam_spec, size, ss=1):
+    tr = TRACE[name]
+    d = docs()
+    ticks = tr["ticks"]
+    actors = {}
+    for k in range(tick + 1):
+        for ent in ticks[k]["ents"]:
+            if ent["type"] in d["client"]:
+                if ent["id"] not in actors:
+                    actors[ent["id"]] = Actor(d["client"][ent["type"]])
+                actors[ent["id"]].tick(ent)
+    boss = next(e for e in ticks[tick]["ents"] if e["type"] == f"{NS}:mahoraga")
+    first = next(e for e in ticks[0]["ents"] if e["type"] == f"{NS}:mahoraga")
+    pos, look, fov = cam_spec[:3]
+    home = boss if len(cam_spec) > 3 and cam_spec[3] == "follow" else first
+    a = math.radians(first["yaw"])
+    f, r = np.array((-math.sin(a), 0, math.cos(a))), np.array((-math.cos(a), 0, -math.sin(a)))
+    spot = lambda k: (np.array(home["at"]) + f * k[0] + r * k[1] + np.array((0, k[2], 0))) * np.array((1, 1, -1))
+    cam = V.Camera(spot(pos), spot(look), size[0], size[1], fov)
+    body = []
+    for ent in ticks[tick]["ents"]:
+        if ent["type"] in d["client"]:
+            body += quads(ent, actors[ent["id"]])
+        else:
+            body += people(ent)
+    seen = []
+    for k in range(max(0, tick - 110), tick + 1):
+        for j, p in enumerate(ticks[k]["particles"]):
+            e = PARTICLE.setdefault(p["id"], None) or PARTICLE.__setitem__(p["id"], Effect(p["id"])) or PARTICLE[p["id"]]
+            s = simulate(e, {**p, "floor": tr["floor"]}, (tick - k) * DT + DT * 0.6, zlib.crc32(f"{name} {k} {j}".encode()))
+            if s:
+                seen.append((e, s))
+    haze = FOG.get(ticks[tick].get("fog"))
+
+    def mist(big, img, zb):
+        if haze:
+            far = np.where(zb > 0, 1 / np.maximum(zb, 1e-6), 1e3)
+            k = np.clip((far - haze["fog_start"]) / (haze["fog_end"] - haze["fog_start"]), 0, 1)[..., None]
+            c = np.array([int(haze["fog_color"][i:i + 2], 16) for i in (1, 3, 5)], float)
+            img[:] = img * (1 - k) + c * k
+
+    lit = sprites(cam, seen)
+
+    def particles(big, img, zb):
+        for q in lit:
+            V.draw(big, img, zb, q)
+        over = np.maximum(img - 255, 0)
+        img[:] = np.minimum(img, 255) + over.sum(-1, keepdims=True) * 0.16
+
+    cut = [q for q in body if len(q) < 5 or q[4] == "cut"]
+    glow = [q for q in body if len(q) > 4 and q[4] != "cut"]
+    keys = sorted({q[5] for q in glow}, key=lambda k: -math.dist(k[:3], cam.pos))
+    glow = [q for k in keys for q in glow if q[5] == k]
+
+    def clear(big, img, zb):
+        for q in glow:
+            V.draw(big, img, zb, q)
+
+    return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(mist, clear, particles))
+
+
+SIDE = ((6.5, 15.5, 5.0), (5.5, 0, 3.0), 60)
+VIEWS = {
+    "extermination": {"cam": ((5.5, 19.0, 6.5), (4.5, 0, 5.2), 62), "ticks": (6, 11, 16, 22, 24, 26, 27, 29, 32, 36, 42, 50), "pov": ((15.0, -2.6, 1.7), (0, 0, 4.4), 74)},
+    "severance": {"cam": ((9.0, 20.0, 9.0), (9.5, 0, 1.6), 62), "ticks": (4, 9, 14, 16, 17, 18, 20, 22, 25, 30, 38, 42), "pov": ((22.0, 1.5, 1.8), (0, 0, 2.8), 64)},
+    "whirl": {"cam": ((7.0, 12.0, 8.5), (0, 0, 2.0), 60), "ticks": (3, 6, 9, 11, 12, 14, 17, 20, 21, 23, 26, 31), "pov": ((8.5, -1.0, 1.7), (0, 0, 2.6), 78)},
+    "descent": {"cam": ((9.0, 23.0, 6.0), (8.0, 0, 5.4), 62), "ticks": (6, 8, 10, 16, 23, 28, 31, 34, 36, 38, 42, 52), "pov": ((20.0, 8.5, 2.6), (13.0, 0, 3.6), 74)},
+    "uproot": {"cam": ((8.5, 17.0, 5.5), (7.5, 0, 3.2), 66), "ticks": (8, 11, 18, 21, 25, 30, 32, 35, 40, 45, 47, 52), "pov": ((24.0, 6.0, 2.4), (10.0, 0, 3.4), 74)},
+    "judgement": {"cam": ((-6.0, 22.0, 6.0), (6.0, 0, 9.0), 78), "ticks": (8, 12, 20, 30, 33, 52, 80, 101, 114, 118, 121, 128), "pov": ((15.0, 7.0, 1.7), (3.0, 0, 8.5), 84)},
+    "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},
+}
+
+
+def shot(job):
+    name, tick, view, size = job
+    v = VIEWS[name]
+    cam = v[view]
+    n = len(TRACE[name]["ticks"])
+    return scene(name, min(tick, n - 1), cam, size), f"{name} {tick}  {tick * DT:.2f} s"
+
+
+def record(folder):
+    path = Path(folder) / "trace.json"
+    subprocess.run([str(ROOT / "tests" / "stage.sh"), str(folder)], check=True)
+    env = {**os.environ, "JJ_ROOT": str(ROOT), "JJ_TRACE": str(path)}
+    print(subprocess.run(["node", "trace.mjs"], cwd=folder, env=env, check=True, capture_output=True, text=True).stdout, end="")
+    return json.loads(path.read_text())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-o", required=True)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--ticks", default="")
+    ap.add_argument("--view", default="cam")
+    ap.add_argument("--size", default="480x320")
+    ap.add_argument("--cols", type=int, default=4)
+    ap.add_argument("--gif", action="store_true")
+    ap.add_argument("--rate", type=int, default=2)
+    a = ap.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        TRACE.update(record(tmp))
+    docs()
+    names = [n for n in a.only.split(",") if n] or list(VIEWS)
+    size = tuple(int(v) for v in a.size.split("x"))
+    span = lambda n: range(0, len(TRACE[n]["ticks"]), a.rate) if a.gif else [int(t) for t in a.ticks.split(",") if t] or VIEWS[n]["ticks"]
+    jobs = [(n, t, a.view, size) for n in names for t in span(n)]
+    with get_context("fork").Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(shot, jobs, chunksize=1)
+    Path(a.o).parent.mkdir(parents=True, exist_ok=True)
+    if a.gif:
+        shots = [f.quantize(160, dither=0) for f, _ in frames]
+        shots[0].save(a.o, save_all=True, append_images=shots[1:], duration=int(1000 * DT * a.rate), loop=0)
+    else:
+        V.sheet(frames, a.cols).save(a.o)
+
+
+if __name__ == "__main__":
+    main()

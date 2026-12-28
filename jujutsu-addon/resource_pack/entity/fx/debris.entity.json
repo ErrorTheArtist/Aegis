@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:debris",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "grass": "textures/entity/jujutsu/fx/debris_grass",
+        "stone": "textures/entity/jujutsu/fx/debris_stone",
+        "sand": "textures/entity/jujutsu/fx/debris_sand",
+        "snow": "textures/entity/jujutsu/fx/debris_snow",
+        "nether": "textures/entity/jujutsu/fx/debris_nether",
+        "end": "textures/entity/jujutsu/fx/debris_end",
+        "slate": "textures/entity/jujutsu/fx/debris_slate"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.debris"
+      },
+      "animations": {
+        "fly": "animation.jujutsu.debris.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.soil"
+      ]
+    }
+  }
+}

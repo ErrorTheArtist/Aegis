@@ -1,0 +1,55 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:orb",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "blue0": "textures/entity/jujutsu/fx/orb_blue_0",
+        "blue1": "textures/entity/jujutsu/fx/orb_blue_1",
+        "blue2": "textures/entity/jujutsu/fx/orb_blue_2",
+        "blue3": "textures/entity/jujutsu/fx/orb_blue_3",
+        "red0": "textures/entity/jujutsu/fx/orb_red_0",
+        "red1": "textures/entity/jujutsu/fx/orb_red_1",
+        "red2": "textures/entity/jujutsu/fx/orb_red_2",
+        "red3": "textures/entity/jujutsu/fx/orb_red_3",
+        "purple0": "textures/entity/jujutsu/fx/orb_purple_0",
+        "purple1": "textures/entity/jujutsu/fx/orb_purple_1",
+        "purple2": "textures/entity/jujutsu/fx/orb_purple_2",
+        "purple3": "textures/entity/jujutsu/fx/orb_purple_3",
+        "hole0": "textures/entity/jujutsu/fx/orb_hole_0",
+        "hole1": "textures/entity/jujutsu/fx/orb_hole_1",
+        "hole2": "textures/entity/jujutsu/fx/orb_hole_2",
+        "hole3": "textures/entity/jujutsu/fx/orb_hole_3"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.orb"
+      },
+      "animations": {
+        "face": "animation.jujutsu.orb.face",
+        "turn": "animation.jujutsu.orb.turn"
+      },
+      "scripts": {
+        "initialize": [
+          "v.open = 0;",
+          "v.goal = 0;"
+        ],
+        "pre_animation": [
+          "v.goal = q.life_time < 0.03 || q.property('jujutsu:shut') ? 0 : 1;",
+          "v.open = math.lerp(v.open, v.goal, math.min(1, q.delta_time * (v.goal > 0.5 ? 11 : 18)));"
+        ],
+        "animate": [
+          "face",
+          "turn"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.orb"
+      ]
+    }
+  }
+}

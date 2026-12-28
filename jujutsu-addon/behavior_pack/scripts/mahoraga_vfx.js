@@ -2,7 +2,7 @@ import { dirt, ground, liquid, rand, soil, up } from "./core.js";
 import { AMBER, DEEP, GOLD, HOLY, VOID, WHITE, fx, model, ring, shake, sound } from "./vfx.js";
 
 const SPRAY = [0.8, 0.93, 1.0];
-const COL = { holy: [HOLY, DEEP], gilt: [GOLD, AMBER], void: [VOID, VOID], azure: [[0.36, 0.7, 1.0], [0.12, 0.36, 1.0]], blood: [[1.0, 0.2, 0.12], [0.62, 0.02, 0.05]] };
+const COL = { holy: [HOLY, DEEP], gilt: [GOLD, AMBER], void: [VOID, VOID], azure: [[0.36, 0.7, 1.0], [0.12, 0.36, 1.0]], blood: [[1.0, 0.2, 0.12], [0.62, 0.02, 0.05]], lapse: [[0.3, 0.62, 1.0], [0.08, 0.26, 1.0]], reversal: [[1.0, 0.26, 0.18], [0.85, 0.03, 0.1]], hollow: [[0.8, 0.42, 1.0], [0.46, 0.08, 0.96]], space: [[0.72, 0.82, 1.0], [0.3, 0.34, 0.95]] };
 export const colour = (tone) => COL[tone][0];
 
 export function ignite(dim, at, tone, size = 1) {

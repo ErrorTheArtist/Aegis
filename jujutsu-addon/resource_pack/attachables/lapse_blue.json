@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "jujutsu:lapse_blue",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/jujutsu/empty"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.empty"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.record"
+      ]
+    }
+  }
+}

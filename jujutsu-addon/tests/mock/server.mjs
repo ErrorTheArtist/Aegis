@@ -15,6 +15,7 @@ export const __subs = subs;
 export const world = {
   afterEvents: proxy("a.", ["entitySpawn", "entityLoad", "entityDie", "entityHurt", "entityHitEntity", "playerSpawn", "playerLeave", "playerDimensionChange", "worldLoad", "entityRemove", "itemUse", "playerHotbarSelectedSlotChange"]),
   beforeEvents: proxy("b.", ["entityHurt", "entityRemove", "playerLeave"]),
+  gameRules: { pvp: true },
   _dyn: {},
   getDynamicProperty(k) {
     return this._dyn[k];

@@ -409,4 +409,86 @@ ok(seen.get("operator by him") > seen.get("guest by him"), "operators have pages
   await settle();
 }
 
+{
+  reset();
+  clear();
+  const { birth, clanOf, eyesOf } = await import("./clans.mjs");
+  const { ARTS, carried, known } = await import("./arts.mjs");
+  while (!rule("path")) turnRule("path");
+  const born = (x, extra = {}) => {
+    const p = Object.assign(player(at(x, 40)), extra);
+    swear(p, "sorcerer", 1);
+    birth(p, "gojo");
+    step(200);
+    return p;
+  };
+  const words = () => plain([last().words, ...last().items.map((i) => i.text)].join("|"));
+  const press = async (page, label, p) => {
+    const i = last().buttons.findIndex((b) => plain(b.text).includes(label));
+    ok(i >= 0, `${page}: there is a button ${label}`);
+    return last().buttons[i];
+  };
+  const p = born(0);
+  p.setDynamicProperty("eyes", undefined);
+  await PAGES.record(p);
+  await press("My Record", "Your clan", p);
+  await PAGES.clan(p);
+  ok(last().heading.includes(D.HEAD.gojo) && known(p).length === 6, "the clan has a page");
+  for (const id of known(p)) await press("The clan", ARTS[id].title, p);
+  ok(!words().includes("Change the clan"), "a guest can't change clans");
+  for (const id of known(p)) {
+    await PAGES.art(p, id);
+    ok(last().heading.includes(D.HEAD[id]) && last().heading.includes(D.PICTURE[`print.${id}`]), `${id}: its own heading and print`);
+    ok(words().includes("Energy") && words().includes("Recharge") && words().includes("Hint") && !/undefined|NaN|null/.test(words()), `${id}: its price, recharge and a hint`);
+    ok(art(`textures/items/jujutsu/${id}`), `${id}: its icon exists`);
+  }
+  ok(carried(p, "reversal_red"), "skills are carried at first");
+  clear();
+  answers.push(/Put this skill away/);
+  const again = await PAGES.art(p, "reversal_red");
+  if (typeof again === "function") await again();
+  await settle();
+  ok(!carried(p, "reversal_red") && words().includes("Carry this skill"), "a skill can be put away");
+  clear();
+  answers.push(/Carry this skill/);
+  const back = await PAGES.art(p, "reversal_red");
+  if (typeof back === "function") await back();
+  await settle();
+  ok(carried(p, "reversal_red"), "and carried again");
+  clear();
+  await PAGES.eyes(p);
+  ok(last().heading.includes(D.HEAD.six_eyes) && /50%/.test(words()) && /25%/.test(words()) && /Closed/.test(words()), "the Six Eyes are explained");
+  await PAGES.blood(p, p.id);
+  ok(last().heading.includes(D.HEAD.contents), "a guest who reaches for the clan tools gets the contents");
+  for (const k of ["clans", "domain"]) {
+    await PAGES.topic(p, k);
+    ok(!/undefined|NaN/.test(words()) && !words().includes("He sees you from"), `the guide's page on ${k}`);
+  }
+  const boss_ = Object.assign(player(at(4, 40)), { playerPermissionLevel: 2 });
+  const curse = player(at(8, 40));
+  swear(curse, "curse", 1);
+  const doing = async (label, q) => {
+    clear();
+    answers.push(label);
+    const next = await PAGES.blood(boss_, q.id);
+    if (typeof next === "function") await next();
+    await settle();
+    step(8);
+  };
+  await PAGES.blood(boss_, curse.id);
+  ok(words().includes("Only a Jujutsu Sorcerer") && !words().includes("Give the"), "a curse has no clan to be given");
+  await PAGES.person(boss_, p.id);
+  await press("A person", "Their clan", boss_);
+  await doing(/Open the Six Eyes/, p);
+  ok(eyesOf(p), "an operator opens the Six Eyes");
+  await doing(/Close the Six Eyes/, p);
+  ok(!eyesOf(p), "and closes them");
+  await doing(/Take the clan away/, p);
+  ok(!clanOf(p) && !known(p).length, "takes a clan away");
+  await doing(/Give the Gojo Clan/, p);
+  step(200);
+  ok(clanOf(p) === "gojo" && known(p).length === 6, "and gives it back");
+  while (rule("path")) turnRule("path");
+}
+
 done();

@@ -394,7 +394,8 @@ function slash(c, from, aim, pitch) {
     if (t % 3 === 0) fx(dim, "cut", at, WHITE, { count: 3, time: 0.1, size: 5 });
     for (const e of c.foes(at, 9.5)) {
       if (seen.has(e.id)) continue;
-      const d = sub(chest(e), was);
+      const mid = chest(e);
+      const d = sub(mid, was);
       const along = d.x * way.x + d.y * way.y + d.z * way.z;
       const across = d.x * side.x + d.z * side.z;
       const off = sub(d, add(mul(way, along), mul(side, across)));
@@ -402,8 +403,8 @@ function slash(c, from, aim, pitch) {
       if (along < -1.6 || along > SPEED + 1.6 || Math.abs(across) > 7.6 || Math.min(Math.abs(off.y), Math.abs(tilt)) > 1.9) continue;
       seen.add(e.id);
       c.hurt(e, 22, { from: was, push: 1.3, lift: 0.4 });
-      fx(dim, "ink", chest(e), WHITE, { size: 2.6 }, true);
-      if (torn < 2) split(chest(e), 0.62);
+      fx(dim, "ink", mid, WHITE, { size: 2.6 }, true);
+      if (torn < 2) split(mid, 0.62);
     }
     if (wall || went >= REACH) {
       gone(rift);

@@ -124,6 +124,21 @@ export function ground(dim, at, above = 3, below = 9) {
   }
 }
 
+export const shields = [];
+export const stopped = new Map();
+const marks = new Map();
+export const marked = (e) => (marks.get(e.id)?.tick === system.currentTick ? marks.get(e.id).name : undefined);
+
+export function hit(e, name, amount, options) {
+  if (marks.size > 300) marks.clear();
+  marks.set(e.id, { name, tick: system.currentTick });
+  try {
+    return e.applyDamage(amount, options);
+  } catch {
+    return false;
+  }
+}
+
 const SOIL = [
   [/deepslate|obsidian|bedrock|tuff|coal_block|sculk/, 6],
   [/snow|ice|calcite|quartz|diorite/, 3],

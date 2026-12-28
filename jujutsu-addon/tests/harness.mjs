@@ -22,8 +22,8 @@ const FOGS = new Set(fs.readdirSync(path.join(ROOT, "resource_pack/fogs")).map((
 
 const ITEMS = new Set(walk(path.join(ROOT, "behavior_pack")).filter((f) => f.includes(`${path.sep}items${path.sep}`)).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].description.identifier));
 const CATEGORIES = new Set(walk(path.join(ROOT, "behavior_pack/items")).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))["minecraft:item"].components["minecraft:cooldown"]?.category));
-export const POSES = { ...read("resource_pack/animations/player.animation.json").animations, ...read("resource_pack/animations/player_path.animation.json").animations };
-const EFFECTS = new Set(["night_vision", "speed", "poison", "wither", "absorption", "hunger"]);
+export const POSES = { ...read("resource_pack/animations/player.animation.json").animations, ...read("resource_pack/animations/player_path.animation.json").animations, ...read("resource_pack/animations/player_limitless.animation.json").animations };
+const EFFECTS = new Set(["night_vision", "speed", "poison", "wither", "absorption", "hunger", "slowness", "weakness", "mining_fatigue"]);
 const VANILLA_SOUNDS = new Set(["item.book.page_turn", "ui.cartography_table.take_result"]);
 
 export const T = [];
@@ -44,7 +44,7 @@ export function done() {
 }
 console.warn = (m) => errors.push(String(m));
 
-const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], items: ITEMS, time: 6000 });
+const H = (globalThis.H = { entities: [], dims: {}, difficulty: "Normal", floor: 64, block: "minecraft:grass_block", solids: [], trace: undefined, sounds: [], particles: [], bars: [], items: ITEMS, time: 6000, clans: false });
 let ids = 1;
 const fire = (n, ev) => {
   for (const { f } of __subs[n] ?? []) f(ev);
@@ -120,9 +120,9 @@ class Dim {
 for (const d of ["overworld", "nether", "the_end"]) H.dims[d] = new Dim(d);
 
 const BOX = {
-  "minecraft:iron_golem": [1.4, 2.9], "minecraft:player": [0.6, 1.8], "minecraft:zombie": [0.6, 1.9], "minecraft:wolf": [0.6, 0.8], "minecraft:cow": [0.9, 1.3], "minecraft:item": [0.25, 0.25] };
+  "minecraft:iron_golem": [1.4, 2.9], "minecraft:player": [0.6, 1.8], "minecraft:zombie": [0.6, 1.9], "minecraft:wolf": [0.6, 0.8], "minecraft:cow": [0.9, 1.3], "minecraft:item": [0.25, 0.25], "minecraft:arrow": [0.25, 0.25], "minecraft:small_fireball": [0.3, 0.3] };
 const FAMILY = {
-  "minecraft:iron_golem": ["irongolem", "mob"], "minecraft:player": ["player"], "minecraft:zombie": ["zombie", "undead", "monster", "mob"], "minecraft:wolf": ["wolf", "mob"], "minecraft:cow": ["cow", "mob"], "minecraft:item": ["item"] };
+  "minecraft:iron_golem": ["irongolem", "mob"], "minecraft:player": ["player"], "minecraft:zombie": ["zombie", "undead", "monster", "mob"], "minecraft:wolf": ["wolf", "mob"], "minecraft:cow": ["cow", "mob"], "minecraft:item": ["item"], "minecraft:arrow": ["arrow"], "minecraft:small_fireball": ["fireball"] };
 
 export class Entity {
   constructor(id, at, dim) {
@@ -245,6 +245,7 @@ export class Entity {
   }
   matches(o) {
     if (o.type && o.type !== this.typeId) return false;
+    if (o.excludeTypes?.includes(this.typeId)) return false;
     if (o.families && !o.families.every((f) => this.families.includes(f))) return false;
     if (o.excludeFamilies && o.excludeFamilies.some((f) => this.families.includes(f))) return false;
     if (o.location && Math.hypot(o.location.x - this.location.x, o.location.y - this.location.y, o.location.z - this.location.z) > (o.maxDistance ?? 1e9)) return false;
@@ -253,6 +254,12 @@ export class Entity {
   getHeadLocation() {
     this.check();
     return { x: this.location.x, y: this.location.y + this.box[1] * 0.9, z: this.location.z };
+  }
+  getViewDirection() {
+    this.check();
+    const a = (this.rot.x * Math.PI) / 180;
+    const b = (this.rot.y * Math.PI) / 180;
+    return { x: -Math.sin(b) * Math.cos(a), y: -Math.sin(a), z: Math.cos(b) * Math.cos(a) };
   }
   getRotation() {
     return { ...this.rot };
@@ -340,7 +347,9 @@ export class Entity {
     if (n === "minecraft:player.hunger" && this.poses) return { currentValue: this.food, effectiveMax: 20 };
     if (n === "minecraft:player.saturation" && this.poses) return { currentValue: this.juice, effectiveMax: 20 };
     if (n === "minecraft:riding") return this.riding ? { entityRidingOn: this.riding } : undefined;
-    if (n === "minecraft:tameable") return this.tamed ? { isTamed: true } : undefined;
+    if (n === "minecraft:tameable") return this.tamed ? { isTamed: true, tamedToPlayerId: this.tamed === true ? undefined : this.tamed } : undefined;
+    if (n === "minecraft:projectile" && ["minecraft:arrow", "minecraft:small_fireball"].includes(this.typeId)) return { owner: this.owner };
+    if (n === "minecraft:cursor_inventory" && this.poses) return { item: this.cursor };
     return undefined;
   }
   get isOnGround() {
@@ -453,7 +462,7 @@ export function step(n = 1, each = undefined) {
     if (H.trace) {
       H.trace.ticks.push({
         particles: H.trace.now.particles,
-        ents: H.entities.map((e) => ({ id: e.id, type: e.typeId, at: [e.location.x, e.location.y, e.location.z], yaw: e.rot.y, props: { ...e.props }, age: system.currentTick - e.born, hp: e.hp, ...posing(e) })),
+        ents: H.entities.map((e) => ({ id: e.id, type: e.typeId, at: [e.location.x, e.location.y, e.location.z], yaw: e.rot.y, pitch: e.rot.x, props: { ...e.props }, age: system.currentTick - e.born, hp: e.hp, ...posing(e) })),
         fog: H.entities.find((e) => e.typeId === "minecraft:player")?.fogs.at(-1)?.[0],
         lens: lens(),
       });
@@ -467,6 +476,7 @@ export function record() {
 
 export function player(at) {
   const p = spawn("minecraft:player", at, H.dims.overworld, { quiet: true });
+  if (!H.clans) p.dyn.clan = "none";
   fire("a.playerSpawn", { player: p, initialSpawn: true });
   return p;
 }

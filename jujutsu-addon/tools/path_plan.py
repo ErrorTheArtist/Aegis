@@ -31,6 +31,7 @@ LAYOUTS = {"fork": "1", "sorcerer": "2", "curse": "3"}
 ZONES = {"sorcerer": "1", "curse": "2", "trait": "3", "vow": "4", "back": "5"}
 NAMED = 30
 PATHS = {"sorcerer": ("\u546a\u8853\u5e2b", "Jujutsu Sorcerer"), "curse": ("\u546a\u970a", "Cursed Spirit")}
+SCROLLS = {**PATHS, "gojo": ("\u4e94\u6761\u5bb6", "Gojo Clan")}
 TRAITS = {
     "sorcerer": ("ward", "flash", "exorcist"),
     "curse": ("regrowth", "night", "light"),

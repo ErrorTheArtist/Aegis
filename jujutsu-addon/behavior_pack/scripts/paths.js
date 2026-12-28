@@ -6,6 +6,7 @@ import { awaken, colour } from "./awaken.js";
 import { alive, later } from "./core.js";
 import { pad, pic } from "./leaf.js";
 import { rule } from "./rules.js";
+import { disown } from "./clans.js";
 
 const SIDES = Object.keys(TRAITS);
 const SAFE = 2400;
@@ -109,6 +110,7 @@ export function choose(p) {
 
 export function again(p) {
   unswear(p);
+  disown(p);
   due.set(p.id, { at: system.currentTick + 20, n: 0 });
 }
 

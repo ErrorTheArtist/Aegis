@@ -12,6 +12,9 @@ import { ICON, NAMES as PATHS, TRAITS } from "./path_data.js";
 import { GIFTS, PRICE, REFUND, daySworn, pathOf } from "./traits.js";
 import { energyOf, mostOf } from "./energy.js";
 import { again, choose } from "./paths.js";
+import { CLANS, birth, bornOn, clanOf, craftOf, disown, eyesOf, seeWith } from "./clans.js";
+import { ARTS, burn, carried, carry, known, price, waits } from "./arts.js";
+import { DRAIN, EYES } from "./limitless_data.js";
 
 const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
 const NOTES = {
@@ -37,6 +40,7 @@ export function clock(ticks) {
 
 const chapters = (p) => (operator(p) ? CHAPTERS : [...CHAPTERS.slice(0, -1), "credits"]);
 const icon = (name) => pic(`icon_${name}`);
+const art = (id) => `textures/items/jujutsu/${id}`;
 const go = (p, name, ...rest) => () => PAGES[name](p, ...rest);
 
 function leaf(p, chapter, head, title, picture, body) {
@@ -126,7 +130,7 @@ PAGES.skill = (p, name) => {
 
 PAGES.adapt = (p) => {
   const page = leaf(p, "mahoraga", "adapt", "Adaptation", "print.adapt",
-    `He sorts everything that hurts him into five kinds: blows, projectiles, fire, explosions and sorcery.\n\nAfter ${NEEDED} damage of one kind he stops, and the wheel turns. Each turn also heals him and makes him forget part of the other kinds.\n\n\u00a74\u00a7lTo win\u00a7r\nChange weapons.`);
+    `He sorts everything that hurts him into kinds: blows, projectiles, fire, explosions and sorcery. Infinity, which stops his own blows, is one more.\n\nAfter ${NEEDED} damage of one kind he stops, and the wheel turns. Each turn also heals him and makes him forget part of the other kinds.\n\n\u00a74\u00a7lTo win\u00a7r\nChange weapons.`);
   page.fact("First turn", `${pct(1)} less damage`).fact("Second turn", `${pct(2)} less damage`).fact("Third turn", `${pct(3)} less damage`).fact("Each turn", "heals him 5%");
   page.fact("Learned from you", times(deeds(p).turns));
   if (closest(p)) page.act("The wheel now", go(p, "wheel"));
@@ -134,7 +138,7 @@ PAGES.adapt = (p) => {
 };
 
 const pct = (lv) => `${Math.round(RESIST[lv] * 100)}%`;
-const KIND_NAMES = { blows: "Blows", projectiles: "Projectiles", fire: "Fire", explosions: "Explosions", sorcery: "Sorcery" };
+const KIND_NAMES = { blows: "Blows", projectiles: "Projectiles", fire: "Fire", explosions: "Explosions", sorcery: "Sorcery", infinity: "Infinity" };
 
 PAGES.wheel = (p) => {
   const near = closest(p);
@@ -163,7 +167,8 @@ PAGES.record = (p) => {
   if (rule("path")) {
     const side = pathOf(p);
     if (side) page.card("Your path", PATHS[side], pic(ICON[side]), go(p, "path"));
-    else page.card("Choose your path", "Jujutsu Sorcerer or Cursed Spirit", pic(ICON.sorcerer), () => void later(5, () => choose(p)));
+    if (craftOf(p)) page.card("Your clan", `${CLANS[clanOf(p)].name}, ${CLANS[clanOf(p)].craft}`, art("infinity_open"), go(p, "clan"));
+    if (!side) page.card("Choose your path", "Jujutsu Sorcerer or Cursed Spirit", pic(ICON.sorcerer), () => void later(5, () => choose(p)));
   }
   numbers(page, d);
   page.fact("Name", p.name).fact("Seals", `${earned(p).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => d.seen[n]).length} of 6`);
@@ -176,6 +181,7 @@ PAGES.path = (p) => {
   const text = TRAITS[side].map((k) => `\u00a74\u00a7l${GIFTS[k][0]}\u00a7r\n${GIFTS[k][1]}.`).join("\n\n");
   const page = leaf(p, "record", "path", PATHS[side], `still.${side}`, text);
   page.fact("Cursed energy", `${num(Math.floor(energyOf(p)))} of ${num(mostOf(p))}`).fact("You are a", PATHS[side]).fact("Since", `Day ${num(daySworn(p) ?? 1)}`);
+  if (craftOf(p)) page.act("Your clan", go(p, "clan"));
   if (operator(p)) {
     page.act("Choose again", () => {
       again(p);
@@ -183,6 +189,99 @@ PAGES.path = (p) => {
     });
   }
   return turn(p, page, go(p, "record"));
+};
+
+const ART_PAGES = {
+  infinity: {
+    facts: [["While open", `${DRAIN} energy a second`]],
+    text: "The space between you and everything else never ends. Blows, arrows, explosions and lightning stop before they touch you, and monsters that come close slow down.\n\nEach thing it stops costs more energy, and none comes back while it is open. Use it again to close it. If your energy runs out, it breaks.",
+    tip: "Falls, fire, water and poison still hurt. So do a domain, the World-Severing Slash and a wheel that has turned for Infinity.",
+  },
+  blue_step: {
+    facts: [["Reach", "Up to 24 blocks"]],
+    text: "The space ahead folds, and you stand where you were looking. You land softly.",
+    tip: "Look at the ground or a wall to stop there.",
+  },
+  lapse_blue: {
+    facts: [["Damage", "3 at a time, then 12"], ["Pulls from", "8 blocks"], ["Lasts", "3 s"]],
+    text: "A star of pure attraction. It drags in everyone around it, and what lies on the ground, then collapses.",
+    tip: "It follows your eyes. Sweep it through a crowd.",
+  },
+  reversal_red: {
+    facts: [["Damage", "22, 11 at the edge"], ["Reach", "Up to 34 blocks"]],
+    text: "The opposite of Blue: a bolt at your fingertip that throws away whatever it meets.",
+    tip: "The closer they are to the middle, the farther they fly.",
+  },
+  hollow_purple: {
+    facts: [["Damage", "44"], ["Reach", "42 blocks"]],
+    text: "Blue in one hand, Red in the other. Joined, they erase what stands in their way. It passes through walls and never breaks a block.",
+    tip: "It takes two seconds and slows you down. Keep your aim.",
+  },
+  unlimited_void: {
+    facts: [["Damage", "4 a second"], ["Lasts", "8 s, 13 blocks around"]],
+    text: "Your domain. Everyone inside is given all there is to know, and can't move, strike or use a skill. Nothing shields them, not even Infinity.\n\nWhen it closes, your technique is burnt out for 15 s.",
+    tip: "Stay inside, or it falls. Mahoraga breaks free as soon as the wheel turns.",
+  },
+};
+
+PAGES.clan = (p) => {
+  const clan = CLANS[clanOf(p)];
+  if (!clan) return PAGES.record(p);
+  const seer = eyesOf(p);
+  const page = leaf(p, "record", clanOf(p), clan.name, `still.${clanOf(p)}`);
+  for (const id of known(p)) page.card(ARTS[id].title, `${price(p, id)} energy${carried(p, id) ? "" : ", put away"}`, art(id), go(p, "art", id));
+  if (clan.eyes) page.card("The Six Eyes", seer ? "Open" : "Closed", art("infinity_open"), go(p, "eyes"));
+  page.fact("Technique", clan.craft).fact("Six Eyes", seer ? "Open" : "Closed").fact("Born", `Day ${num(bornOn(p) ?? 1)}`);
+  page.fact("Burnt out", burn(p) ? `for ${clock(burn(p))}` : "No");
+  if (operator(p)) page.act("Change the clan", go(p, "blood", p.id));
+  return turn(p, page, go(p, "record"));
+};
+
+PAGES.art = (p, id, how) => {
+  if (!known(p).includes(id)) return PAGES.clan(p);
+  const k = ART_PAGES[id];
+  const a = ARTS[id];
+  const page = leaf(p, "record", id, a.title, `print.${id}`, `${k.text}\n\n\u00a74\u00a7lHint\u00a7r\n${k.tip}`);
+  page.fact("Energy", `${price(p, id)}`).fact("Recharge", waits(p, id) ? `${clock(a.cool)}, ${clock(waits(p, id))} left` : clock(a.cool));
+  for (const [what, says] of k.facts) page.fact(what, what === "Damage" ? says.replace(/\d+/g, (n) => num(n * rule("damage"))) : says);
+  page.act(carried(p, id) ? "Put this skill away" : "Carry this skill", () => {
+    carry(p, id, !carried(p, id));
+    return PAGES.art(p, id, STILL);
+  });
+  const all = known(p);
+  page.act("Next skill", go(p, "art", all[(all.indexOf(id) + 1) % all.length]));
+  return turn(p, page, go(p, "clan"), how);
+};
+
+PAGES.eyes = (p) => {
+  const clan = CLANS[clanOf(p)];
+  if (!clan?.eyes) return PAGES.record(p);
+  const page = leaf(p, "record", "six_eyes", "The Six Eyes", `still.${clanOf(p)}`,
+    `Eyes that see cursed energy down to its smallest grain. With them nothing is wasted.\n\nYour skills cost ${EYES.cost * 100}% of their energy, and it comes back ${Math.round((EYES.pace - 1) * 100)}% faster.\n\n\u00a74\u00a7lTo open them\u00a7r\nOne in ${EYES.odds} is born with them. The others open them by defeating Mahoraga.`);
+  page.fact("Your eyes", eyesOf(p) ? "Open" : "Closed").fact("Skills cost", eyesOf(p) ? "Half" : "In full").fact("Your victories", num(deeds(p).wins));
+  return turn(p, page, go(p, "clan"));
+};
+
+PAGES.blood = (p, id, how) => {
+  const q = world.getAllPlayers().find((x) => x.id === id);
+  if (!operator(p) || !q) return PAGES.contents(p);
+  const back = id === p.id ? go(p, "record") : go(p, "person", id);
+  const c = clanOf(q);
+  const page = leaf(p, "operator", "operator", "Clan", "still.operator", pathOf(q) === "sorcerer" ? "" : "Only a Jujutsu Sorcerer can belong to a clan.");
+  page.fact("Name", q.name).fact("Path", pathOf(q) ? PATHS[pathOf(q)] : "None yet").fact("Clan", c ? CLANS[c].name : "None").fact("Six Eyes", eyesOf(q) ? "Open" : "Closed");
+  const change = (f) => () => {
+    if (operator(p) && q.isValid) f();
+    return PAGES.blood(p, id, STILL);
+  };
+  if (pathOf(q) === "sorcerer") {
+    for (const [k, clan] of Object.entries(CLANS)) if (k !== c) page.card(`Give the ${clan.name}`, clan.craft, art("infinity_open"), () => {
+      if (operator(p) && q.isValid) later(5, () => q.isValid && birth(q, k));
+      return undefined;
+    });
+    if (CLANS[c]?.eyes) page.card(eyesOf(q) ? "Close the Six Eyes" : "Open the Six Eyes", eyesOf(q) ? "Skills cost in full" : "Skills cost half", pic(eyesOf(q) ? "switch_on" : "switch_off"), change(() => seeWith(q, !eyesOf(q))));
+    if (c) page.card("Take the clan away", "Its technique goes with it", icon("operator"), change(() => disown(q, true)));
+  }
+  return turn(p, page, back, how);
 };
 
 PAGES.seals = (p) => {
@@ -216,7 +315,7 @@ PAGES.seal = (p, key) => {
   return turn(p, page, go(p, "seals"));
 };
 
-const kin = (q) => ({ sorcerer: "Sorcerer, ", curse: "Curse, " })[pathOf(q)] ?? "";
+const kin = (q) => (clanOf(q) ? `${CLANS[clanOf(q)].name}, ` : (({ sorcerer: "Sorcerer, ", curse: "Curse, " })[pathOf(q)] ?? ""));
 const summary = (q) => `${kin(q)}${many(earned(q).length, "seal")}, ${many(deeds(q).wins, "victory", "victories")}`;
 
 const crowd = (all) => {
@@ -248,6 +347,7 @@ PAGES.person = (p, id) => {
         if (operator(p) && q.isValid) again(q);
         return PAGES.person(p, id);
       });
+      if (pathOf(q) === "sorcerer") page.act("Their clan", go(p, "blood", id));
     }
   }
   page.fact("Seals", `${earned(q).length} of ${ALL.length}`).fact("Skills seen", `${SIX.filter((n) => deeds(q).seen[n]).length} of 6`);
@@ -266,7 +366,11 @@ const TOPICS = {
   paths: ["The two paths", "Jujutsu Sorcerer or Cursed Spirit",
     `Everyone chooses a path when they first arrive.\n\n\u00a74\u00a7lJujutsu Sorcerer\u00a7r\n${TRAITS.sorcerer.map((k) => GIFTS[k][0]).join(", ")}.\n\n\u00a74\u00a7lCursed Spirit\u00a7r\n${TRAITS.curse.map((k) => GIFTS[k][0]).join(", ")}.\n\nThe choice is made once. Yours is under My Record.`],
   energy: ["Cursed energy", "What your gifts run on",
-    `The blue or violet bar. Gifts take from it:\n${GIFTS.ward[0]}: ${PRICE.ward} a blow\n${GIFTS.exorcist[0]}: ${PRICE.exorcist} a blow\n${GIFTS.regrowth[0]}: ${PRICE.regrowth} a heart\n${GIFTS.night[0]}: ${PRICE.night} a blow\n\nWhen it is empty they rest. It comes back by itself, twice as fast out of a fight. A ${GIFTS.flash[0]} returns ${REFUND}.\n\nEach seal you earn adds ${BLESSING} to your limit.`],
+    `The blue or violet bar. Gifts take from it:\n${GIFTS.ward[0]}: ${PRICE.ward} a blow\n${GIFTS.exorcist[0]}: ${PRICE.exorcist} a blow\n${GIFTS.regrowth[0]}: ${PRICE.regrowth} a heart\n${GIFTS.night[0]}: ${PRICE.night} a blow\n\nSkills show their price in the Record. When it is empty they all rest. It comes back by itself, twice as fast out of a fight. A ${GIFTS.flash[0]} returns ${REFUND}.\n\nEach seal you earn adds ${BLESSING} to your limit.`],
+  clans: ["The clans", "Born into a technique",
+    `A Jujutsu Sorcerer is born into a clan, and its technique is in their blood.\n\n\u00a74\u00a7l${CLANS.gojo.name}\u00a7r\n${CLANS.gojo.craft}: Infinity, Blue Step, Blue, Red, Hollow Purple and Unlimited Void. Some are born with the Six Eyes.\n\nThe skills come to your inventory. Hold one and use it. Your clan is under My Record, where you can also put skills away.`],
+  domain: ["Domains", "The peak of a technique",
+    "A domain closes a space around its master. What happens inside can't be missed or stopped.\n\nIt falls when its master dies or walks out, and it burns out their technique: for a while no skill of theirs works.\n\nTwo domains can't stand in the same place."],
   bars: ["Your bars", "What the corner shows",
     "Red is health: green while poisoned, grey while withering, with a golden rim while absorption shields you. Below it are cursed energy, hunger and armour.\n\nThe ring around your emblem fills toward your next level.\n\nA sealed bar means you have no path yet."],
   seals: ["Seals", "Twelve deeds, twelve stamps",
@@ -278,10 +382,11 @@ const TOPICS = {
 const basics = (page) => page.fact("Health", "800").fact("He sees you from", "32 blocks").fact("A blow lands after", "half a second");
 
 const MARKS = { energy: "flash", bars: "ward" };
+const CRAFTS = { clans: "infinity_open", domain: "unlimited_void" };
 
 PAGES.guide = (p) => {
   const page = leaf(p, "guide", "guide", "Guide", "still.guide");
-  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, MARKS[k] ? pic(ICON[MARKS[k]]) : icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", paths: "person", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
+  for (const [k, [name, note]] of Object.entries(TOPICS)) page.card(name, note, CRAFTS[k] ? art(CRAFTS[k]) : MARKS[k] ? pic(ICON[MARKS[k]]) : icon({ meet: "mahoraga", fight: "record", skills: "mahoraga", wheel: "turn", paths: "person", seals: "seals", book: "guide" }[k]), go(p, "topic", k));
   if (operator(p)) page.card("Credits", NOTES.credits, icon("credits"), go(p, "credits"));
   basics(page);
   return turn(p, page, go(p, "contents"));
@@ -289,8 +394,10 @@ PAGES.guide = (p) => {
 
 PAGES.topic = (p, key) => {
   const [name, , text] = TOPICS[key];
-  const page = leaf(p, "guide", "guide", name, "still.guide", `\u00a7l${name}\u00a7r\n\n${text}`);
-  basics(page);
+  const page = leaf(p, "guide", "guide", name, key === "clans" ? "still.gojo" : key === "domain" ? "print.unlimited_void" : "still.guide", `\u00a7l${name}\u00a7r\n\n${text}`);
+  if (key === "clans") page.fact("Clans", num(Object.keys(CLANS).length)).fact("Techniques", CLANS.gojo.craft).fact("Born with the Six Eyes", `1 in ${EYES.odds}`);
+  else if (key === "domain") page.fact("Unlimited Void", "8 s").fact("Burnt out for", "15 s").fact("Broken by", "Mahoraga's wheel");
+  else basics(page);
   const list = Object.keys(TOPICS);
   const next = list[(list.indexOf(key) + 1) % list.length];
   page.act(`Next: ${TOPICS[next][0]}`, go(p, "topic", next));

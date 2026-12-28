@@ -1,7 +1,7 @@
 import { world, system, EntityDamageCause } from "@minecraft/server";
 import { CASTS, LONG } from "./mahoraga_data.js";
 import { SKILLS } from "./mahoraga_skills.js";
-import { NS, RAD, alive, chest, clamp, dist, facing, fighting, flat, ground, onLoad, place, players, rand, sees, sub, task, up, wallAhead, wrap, yawTo } from "./core.js";
+import { NS, RAD, alive, chest, clamp, dist, facing, fighting, flat, ground, hit, onLoad, place, players, rand, sees, stopped, sub, task, up, wallAhead, wrap, yawTo } from "./core.js";
 import { blow, fall } from "./mahoraga_vfx.js";
 import { clearFog, prop, sound, tidyFog } from "./vfx.js";
 import { pref, rule } from "./rules.js";
@@ -21,6 +21,7 @@ const KINDS = {
   fire: ["fire", "fireTick", "lava", "magma", "campfire", "soulCampfire", "temperature"],
   explosions: ["blockExplosion", "entityExplosion"],
   sorcery: ["magic", "wither", "sonicBoom", "lightning", "freezing"],
+  infinity: [],
 };
 const KIND = Object.fromEntries(Object.entries(KINDS).flatMap(([k, l]) => l.map((c) => [c, k])));
 const TURNS = 8;
@@ -92,15 +93,13 @@ function target(s) {
   return best?.e;
 }
 
-function wound(s, e, amount, { from, push = 0, lift = 0, seen } = {}) {
+function wound(s, e, name, amount, { from, push = 0, lift = 0, seen } = {}) {
   if (seen?.has(e.id)) return;
   seen?.add(e.id);
   const k = DIFF[world.getDifficulty()] ?? 1;
   if (!k || !e.isValid) return;
-  try {
-    e.applyDamage(amount * k, { cause: EntityDamageCause.entityAttack, damagingEntity: s.e });
-  } catch {}
-  if (!push && !lift) return;
+  hit(e, name, amount * k, { cause: EntityDamageCause.entityAttack, damagingEntity: s.e });
+  if ((!push && !lift) || !e.isValid || stopped.get(e.id) === system.currentTick) return;
   const d = sub(e.location, from ?? s.e.location);
   const n = Math.hypot(d.x, d.z) || 1;
   try {
@@ -158,7 +157,7 @@ class Cast {
   hurt(e, dmg, o) {
     if (o?.seen?.has(e.id)) return;
     const before = health(e);
-    wound(this.s, e, dmg * rule("damage"), o);
+    wound(this.s, e, this.name, dmg * rule("damage"), o);
     if (health(e) >= before) return;
     if (!this.struck.has(e.id)) tell("struck", this, e);
     this.struck.add(e.id);
@@ -326,6 +325,41 @@ function learn(s, kind) {
   tell("learn", { e: s.e, kind, lv: a.lv, by: world.getAllPlayers().find((p) => p.id === s.by?.[kind]), lost });
 }
 
+function strained(s, kind, amount) {
+  const a = (s.adapt[kind] ??= { lv: 0, sum: 0 });
+  a.sum += amount;
+  if (a.sum >= NEEDED && a.lv < RESIST.length - 1 && !s.wait.includes(kind) && s.cast?.name !== "adapt") {
+    a.sum = 0;
+    s.wait.push(kind);
+    s.free = Math.min(s.free, system.currentTick + 5);
+  }
+  return RESIST[a.lv];
+}
+
+export function strain(e, kind, amount, by) {
+  const s = states.get(e.id);
+  if (!s || !rule("adapt")) return 0;
+  (s.by ??= {})[kind] = by.id;
+  return strained(s, kind, amount);
+}
+
+export function hold(e, ticks) {
+  const s = know(e);
+  if (!s) return;
+  finish(s);
+  s.free = system.currentTick + ticks;
+}
+
+export function turnTo(e, kind, by) {
+  const s = know(e);
+  if (!s) return;
+  (s.by ??= {})[kind] = by.id;
+  s.wait = [kind];
+  s.free = system.currentTick;
+}
+
+export const knows = (e, kind) => (rule("adapt") ? RESIST[states.get(e.id)?.adapt[kind]?.lv ?? 0] : 0);
+
 world.beforeEvents.entityHurt.subscribe((ev) => {
   const e = ev.hurtEntity;
   if (e.typeId !== ID) return;
@@ -336,14 +370,7 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const kind = KIND[ev.damageSource.cause];
   if (!kind || !rule("adapt")) return;
   if (from?.typeId === "minecraft:player") (s.by ??= {})[kind] = from.id;
-  const a = (s.adapt[kind] ??= { lv: 0, sum: 0 });
-  a.sum += ev.damage;
-  ev.damage *= 1 - RESIST[a.lv];
-  if (a.sum >= NEEDED && a.lv < RESIST.length - 1 && !s.wait.includes(kind) && s.cast?.name !== "adapt") {
-    a.sum = 0;
-    s.wait.push(kind);
-    s.free = Math.min(s.free, system.currentTick + 5);
-  }
+  ev.damage *= 1 - strained(s, kind, ev.damage);
 });
 
 const lost = new Map();

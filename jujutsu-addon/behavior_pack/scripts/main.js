@@ -4,4 +4,6 @@ import "./record.js";
 import "./drops.js";
 import "./wheel.js";
 import "./paths.js";
+import "./clans.js";
+import "./limitless.js";
 import "./hud.js";

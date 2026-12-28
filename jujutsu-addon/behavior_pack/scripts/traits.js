@@ -1,6 +1,6 @@
 import { EntityDamageCause, system, world } from "@minecraft/server";
 import { TRAITS } from "./path_data.js";
-import { alive, chest, later, undead } from "./core.js";
+import { alive, chest, later, shields, undead } from "./core.js";
 import { WHITE, fx, shake, sound } from "./vfx.js";
 import { rule } from "./rules.js";
 import { gain, pace, spark, spend } from "./energy.js";
@@ -68,6 +68,7 @@ export function unswear(p) {
 
 export const spare = (p, ticks) => spared.set(p.id, system.currentTick + ticks);
 export const unspare = (id) => spared.delete(id);
+export const sheltered = (e) => (spared.get(e.id) ?? 0) > system.currentTick;
 
 export const night = (dim) => {
   const t = world.getTimeOfDay();
@@ -114,10 +115,11 @@ world.beforeEvents.entityHurt.subscribe((ev) => {
   const e = ev.hurtEntity;
   const { cause, damagingEntity: from, damagingProjectile } = ev.damageSource;
   if (LAWS.includes(cause)) return;
-  if ((spared.get(e.id) ?? 0) > system.currentTick) {
+  if (sheltered(e)) {
     ev.cancel = true;
     return;
   }
+  if (shields.some((f) => f(ev))) return;
   if (!from || from.id === e.id || damagingProjectile || !CLOSE.includes(cause)) return;
   if (from.typeId === "minecraft:player") ev.damage *= strikes(from, e);
   if (ev.damage > 0 && pathOf(e) === "sorcerer" && spend(e, PRICE.ward)) ev.damage *= WARD;

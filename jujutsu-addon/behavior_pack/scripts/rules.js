@@ -5,7 +5,7 @@ export const RULES = {
   pace: { title: "Skill pace", steps: [[1.6, "Slow"], [1, "Normal"], [0.6, "Fast"]], first: 1 },
   adapt: { title: "Adaptation", steps: [[1, "On"], [0, "Off"]], first: 0 },
   path: { title: "Sorcerers and curses", steps: [[1, "On"], [0, "Off"]], first: 0 },
-  energy: { title: "Gifts use cursed energy", steps: [[1, "On"], [0, "Off"]], first: 0 },
+  energy: { title: "Gifts and skills use energy", steps: [[1, "On"], [0, "Off"]], first: 0 },
   book: { title: "Everyone has the Record", steps: [[1, "On"], [0, "Off"]], first: 0 },
 };
 export const PREFS = {

@@ -1,0 +1,89 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "jujutsu:veil",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "jujutsu:size": {
+          "type": "float",
+          "range": [
+            0.05,
+            24.0
+          ],
+          "default": 1.0,
+          "client_sync": true
+        },
+        "jujutsu:pitch": {
+          "type": "float",
+          "range": [
+            -90.0,
+            90.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "jujutsu:gone": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "jujutsu_fx",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "suffocate_time": 0
+      },
+      "minecraft:transient": {},
+      "minecraft:timer": {
+        "time": 2,
+        "looping": false,
+        "time_down_event": {
+          "event": "jujutsu:vanish",
+          "target": "self"
+        }
+      }
+    },
+    "events": {
+      "jujutsu:vanish": {
+        "add": {
+          "component_groups": [
+            "jujutsu:gone"
+          ]
+        }
+      }
+    }
+  }
+}

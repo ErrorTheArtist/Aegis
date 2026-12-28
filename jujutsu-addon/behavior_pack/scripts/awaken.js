@@ -1,7 +1,7 @@
 import { EasingType, HudVisibility, InputPermissionCategory, world } from "@minecraft/server";
 import { KANJI, NAMES } from "./path_data.js";
-import { dirt, facing, ground, later, onLoad, place, soil, sub, task, unit, up, dist, mix, wallAhead } from "./core.js";
-import { WHITE, clearFog, fog, fx, shake, sound } from "./vfx.js";
+import { RAD, dirt, facing, ground, later, onLoad, place, soil, sub, task, unit, up, dist, mix, wallAhead } from "./core.js";
+import { WHITE, clearFog, fog, fx, gone, model, prop, shake, sound } from "./vfx.js";
 import { aura, burst } from "./mahoraga_vfx.js";
 import { spare } from "./traits.js";
 
@@ -16,6 +16,31 @@ const SHOTS = [
   { t: 0, at: [2.2, 1.1, 1.95], look: [0, 0, 1.4], to: { at: [2.9, 0.3, 1.6], look: [0, 0, 1.3] }, secs: 1.45, ease: EasingType.InOutSine },
   { t: BEAT, at: [2.3, 0.9, 0.5], look: [0, -0.2, 1.45], to: { at: [3.7, 0.35, 0.8], look: [0, -0.82, 1.5] }, secs: 2.4, ease: EasingType.OutCubic },
 ];
+
+function orbit(c, t) {
+  const { dim, at } = c;
+  if (t === 2) c.stars = [0, 1].map((tone) => model(dim, "orb", up(at, 1), { size: 0.1, tone, life: BEAT + 2 }));
+  if (t > 2 && t < BEAT) {
+    const k = (t - 2) / (BEAT - 2);
+    const r = 1.7 * (1 - k * k) + 0.1;
+    const turn = t * (9 + 16 * k);
+    c.stars.forEach((e, i) => {
+      const a = (turn + i * 180) * RAD;
+      const spot = { x: at.x + Math.cos(a) * r, y: at.y + 1 + k * 1.5, z: at.z + Math.sin(a) * r };
+      try {
+        e?.teleport(spot);
+      } catch {}
+      prop(e, "size", 0.14 + 0.26 * Math.min(1, k * 2));
+      if (t % 3 === 0) fx(dim, "flare", spot, i ? [1.0, 0.24, 0.18] : [0.3, 0.62, 1.0], { size: 0.9, life: 0.25 });
+    });
+  }
+  if (t === BEAT) {
+    c.stars?.forEach(gone);
+    model(dim, "shell", up(at, 1), { size: 2.2, life: 24 });
+    fx(dim, "flare", up(at, 2.4), [0.8, 0.42, 1.0], { size: 3.2, life: 0.5 }, true);
+  }
+}
+
 const LOOKS = {
   sorcerer: {
     pose: "animation.jujutsu.player.vow_sorcerer", tone: "azure", hue: [0.36, 0.7, 1.0], bolt: "bolt", spark: [0.75, 0.92, 1.0], size: 1.7, code: "\u00a7b",
@@ -24,6 +49,10 @@ const LOOKS = {
   curse: {
     pose: "animation.jujutsu.player.vow_curse", tone: "blood", hue: [1.0, 0.16, 0.1], bolt: "gloom", spark: [0.03, 0.0, 0.03], size: 1.5, code: "\u00a7c", smoke: [0.12, 0.02, 0.05],
     first: [["omen", 1.2, 0.8], ["grunt", 0.9, 0.7]], main: [["tear", 1.2, 0.7], ["crash", 1, 0.8], ["grunt", 1.4, 0.5]], brush: [3, 9], stroke: ["cleave", 0.7, 1.3],
+  },
+  gojo: {
+    pose: "animation.jujutsu.player.vow_gojo", tone: "hollow", hue: [0.62, 0.42, 1.0], bolt: "bolt", spark: [0.8, 0.86, 1.0], size: 2.0, code: "\u00a7d", show: orbit,
+    first: [["hush", 1, 0.8], ["merge", 1, 1.2]], main: [["open", 1.4, 0.8], ["erase", 0.9, 1.3], ["gong", 1, 0.8]], brush: [3, 9, 15], stroke: ["swing", 0.8, 1.3],
   },
 };
 const films = new Set();
@@ -116,6 +145,7 @@ function split({ dim, at, yaw, look: k }) {
 
 function light(c, t) {
   const { dim, at, look: k } = c;
+  k.show?.(c, t);
   const mid = up(at, 1.25);
   if (t === 1) {
     aura(dim, at, k.tone, 2.4, 1.7);

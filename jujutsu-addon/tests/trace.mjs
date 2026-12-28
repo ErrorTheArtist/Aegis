@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { ItemStack } from "@minecraft/server";
-import { H, boot, errors, player, record, reset, spawn, step } from "./harness.mjs";
+import { H, boot, damage, errors, player, record, reset, spawn, step } from "./harness.mjs";
 
 const SETS = {
   extermination: { at: [[1.5, 9], [-2, 14]], wait: 40 },
@@ -26,6 +26,32 @@ const { call } = await import("./wheel.mjs");
 const { lay } = await import("./drops.mjs");
 const { awaken } = await import("./awaken.mjs");
 const { KINDS } = await import("./drop_data.mjs");
+const { swear } = await import("./traits.mjs");
+const { cast: art } = await import("./arts.mjs");
+const { rule, turnRule } = await import("./rules.mjs");
+if (!rule("path")) turnRule("path");
+const learn = (p) => {
+  swear(p, "sorcerer");
+  p.dyn.clan = "gojo";
+  step(20);
+  H.trace.ticks.length = 0;
+};
+const use = (p, id, ticks, each = undefined) => {
+  const why = art(p, id);
+  if (why !== undefined) throw new Error(`${id}: ${why}`);
+  for (let t = 0; t < ticks; t++) {
+    each?.(t);
+    step(1);
+  }
+};
+const herd = (spots) => spots.map(([x, z]) => Object.assign(spawn("minecraft:zombie", { x, y: 64, z }), { hp: 1e4, max: 1e4 }));
+const shoot = (p, from) => {
+  const e = spawn("minecraft:arrow", from);
+  const to = p.getHeadLocation();
+  const d = [to.x - from.x, to.y - 0.2 - from.y, to.z - from.z];
+  const n = Math.hypot(...d);
+  e.vel = { x: (d[0] / n) * 1.4, y: (d[1] / n) * 1.4 + 0.1, z: (d[2] / n) * 1.4 };
+};
 const out = {};
 for (const [name, set] of Object.entries(SETS)) {
   reset();
@@ -55,6 +81,47 @@ const SCENES = {
   curse(p) {
     awaken(p, "curse");
     step(100);
+  },
+  gojo(p) {
+    awaken(p, "gojo");
+    step(100);
+  },
+  infinity(p) {
+    learn(p);
+    use(p, "infinity", 24);
+    const foe = spawn("minecraft:zombie", { x: 0.4, y: 64, z: 1.6 });
+    for (let i = 0; i < 3; i++) {
+      if (i === 0) shoot(p, { x: -1.4, y: 65.2, z: 7 });
+      damage(p, 6, "entityAttack", foe);
+      step(12);
+    }
+    use(p, "infinity", 20);
+  },
+  blue_step(p) {
+    learn(p);
+    p.setRotation({ x: 2, y: 0 });
+    use(p, "blue_step", 26);
+  },
+  lapse_blue(p) {
+    learn(p);
+    herd([[-2, 10], [3, 12], [1, 6], [-4, 7]]);
+    step(1);
+    use(p, "lapse_blue", 90, (t) => p.setRotation({ x: 4, y: 14 * Math.sin(t / 14) }));
+  },
+  reversal_red(p) {
+    learn(p);
+    herd([[0, 13], [1.6, 14], [-1.8, 12.4]]);
+    use(p, "reversal_red", 50);
+  },
+  hollow_purple(p) {
+    learn(p);
+    herd([[0, 9], [1.8, 16], [-1.4, 22]]);
+    use(p, "hollow_purple", 100);
+  },
+  unlimited_void(p) {
+    learn(p);
+    herd([[0, 6], [-4, 8], [5, 3]]);
+    use(p, "unlimited_void", 230);
   },
   treasure(p) {
     KINDS.forEach((k, i) => lay(H.dims.overworld, { x: i * 2.2, y: 65.2, z: 4 }, new ItemStack(k.id, 1), { x: 0, y: 0.25, z: 0 }));

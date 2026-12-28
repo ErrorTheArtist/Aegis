@@ -1,4 +1,5 @@
 import math
+from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -16,6 +17,7 @@ def step(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+@lru_cache(maxsize=24)
 def lattice(seed, nx, ny):
     return np.random.default_rng(seed).random((ny, nx))
 

@@ -348,6 +348,19 @@ def plain(v):
 HEAD = [("head", (-4, 24, -4), (8, 8, 8), (206, 160, 130)), ("hair", (-4.2, 27.5, -4.2), (8.4, 4.8, 8.4), (28, 24, 34))]
 
 
+def arms(pose):
+    both = figure(False, pose)[1]
+    out = []
+    for n in ("rightArm", "leftArm"):
+        o, s, c = GB.SKIN["rightArm"]
+        if n == "leftArm":
+            o = (-o[0] - s[0], o[1], o[2])
+        tex = np.array([[(*c, 255)]], np.uint8)
+        b = {"name": n, "cubes": [{"origin": o, "size": s, "uv": {f: {"uv": [0, 0], "uv_size": [1, 1]} for f in GB.FACES}}]}
+        out += V.faces([b], both, tex)
+    return out
+
+
 def figure(first, pose):
     out = []
     pivots = {"head": (0, 24, 0), "hair": (0, 24, 0), "body": (0, 24, 0), "rightArm": (-5, 22, 0), "leftArm": (5, 22, 0), "rightLeg": (-1.9, 12, 0), "leftLeg": (1.9, 12, 0)}

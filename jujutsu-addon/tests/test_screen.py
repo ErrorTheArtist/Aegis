@@ -103,7 +103,7 @@ V.EM[0] = 8.4
 art = ROOT / "resource_pack" / "textures" / "ui" / "jujutsu"
 drawn = sorted(p for p in art.rglob("*.png") if p.relative_to(art).parts[0] not in ("hud", "inventory"))
 sizes = [p.stat().st_size for p in drawn]
-ok(sum(sizes) < 14e6, f"the art stays under 14 MB ({sum(sizes) / 1e6:.1f})")
+ok(sum(sizes) < 16e6, f"the art stays under 16 MB ({sum(sizes) / 1e6:.1f})")
 for p in drawn:
     w, h = Image.open(p).size
     ok(max(w, h) <= 4096 and w * h <= 5e6, f"{p.name}: {w}\u00d7{h} loads on a phone")

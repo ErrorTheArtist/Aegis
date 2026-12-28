@@ -44,7 +44,7 @@ def data():
         return f"export const {name} = {json.dumps(obj, ensure_ascii=True)};\n"
 
     out = table("MAGIC", V.MAGIC) + table("LAYOUT", {k: U.mark(v) for k, v in Q.LAYOUTS.items()}) + table("ZONE", {k: V.zone(k) + "\u00a7r" for k in Q.ZONES})
-    out += table("NAMED", Q.NAMED) + table("NAMES", {k: v[1] for k, v in Q.PATHS.items()}) + table("KANJI", {k: v[0] for k, v in Q.PATHS.items()}) + table("TRAITS", Q.TRAITS)
+    out += table("NAMED", Q.NAMED) + table("NAMES", {k: v[1] for k, v in Q.SCROLLS.items()}) + table("KANJI", {k: v[0] for k, v in Q.SCROLLS.items()}) + table("TRAITS", Q.TRAITS)
     out += table("TRAIT", {k: V.zone("trait") + U.mark(c) + "\u00a7r" for k, c in codes().items()})
     out += table("ICON", {**{k: f"path/trait_{c}" for k, c in codes().items()}, **{w: f"path/mark_{w}" for w in Q.PATHS}})
     (BP / "scripts" / "path_data.js").write_text(out)

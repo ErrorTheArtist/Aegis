@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:void_dome",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "sky": "textures/entity/jujutsu/fx/void_dome",
+        "floor": "textures/entity/jujutsu/fx/void_floor"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.void_dome",
+        "floor": "geometry.jujutsu.void_floor"
+      },
+      "animations": {
+        "open": "animation.jujutsu.void_dome.open",
+        "spread": "animation.jujutsu.void_floor.open"
+      },
+      "scripts": {
+        "initialize": [
+          "v.open = 0;",
+          "v.goal = 0;"
+        ],
+        "pre_animation": [
+          "v.goal = q.life_time < 0.03 || q.property('jujutsu:shut') ? 0 : 1;",
+          "v.open = math.lerp(v.open, v.goal, math.min(1, q.delta_time * (v.goal > 0.5 ? 5 : 20)));"
+        ],
+        "animate": [
+          "open",
+          "spread"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.void_dome",
+        "controller.render.jujutsu.void_floor"
+      ]
+    }
+  }
+}

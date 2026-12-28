@@ -9,10 +9,12 @@ from PIL import Image, ImageDraw, ImageFilter
 import mahoraga_anims as MA
 import view as V
 from gen_drops import KINDS
+from limitless_items import names
 from sculpt import BP, NS, RP, wjson
 
 GOLD = ((255, 240, 160), (232, 196, 84), (176, 134, 40), (104, 74, 22))
 INK = (14, 18, 24)
+SKILLS = names()
 
 
 def portrait(size):
@@ -63,7 +65,7 @@ def pack_icon(size=256):
 
 def main():
     wjson(RP / "textures" / "item_texture.json", {"resource_pack_name": NS, "texture_name": "atlas.items", "texture_data": {
-        f"{NS}_{n}": {"textures": [f"textures/items/{NS}/{n}"]} for n in ('record', *KINDS)}})
+        f"{NS}_{n}": {"textures": [f"textures/items/{NS}/{n}"]} for n in ("record", *KINDS, *SKILLS)}})
     icon = pack_icon()
     for pack in (BP, RP):
         pack.mkdir(parents=True, exist_ok=True)

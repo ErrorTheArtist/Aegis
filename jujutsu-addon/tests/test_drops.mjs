@@ -20,7 +20,9 @@ const hold = (p, slot = 0) => {
 const use = (p) => fire("a.itemUse", { source: p, itemStack: p.slots[p.selectedSlotIndex] });
 const bars = () => H.bars.splice(0);
 
-ok([...H.items].every((id) => id === "jujutsu:record" || KINDS.some((k) => k.id === id)) && KINDS.length === H.items.size - 1, "every item that can be dropped has a 3D drop");
+const { SKILLS } = await import("./limitless_data.mjs");
+const kept = new Set(["jujutsu:record", "jujutsu:infinity_open", ...Object.keys(SKILLS).map((n) => `jujutsu:${n}`)]);
+ok([...H.items].every((id) => kept.has(id) !== KINDS.some((k) => k.id === id)) && KINDS.length === H.items.size - kept.size, "every item that can be dropped has a 3D drop");
 
 for (const [i, k] of KINDS.entries()) {
   reset();

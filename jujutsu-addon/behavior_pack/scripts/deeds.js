@@ -7,6 +7,7 @@ import { pref } from "./rules.js";
 import { most } from "./energy.js";
 
 export const SIX = Object.keys(SKILLS).filter((n) => n !== "adapt");
+export const wins = [];
 const REST = 1200;
 const SWIFT = 3600;
 const POWER = 10000;
@@ -118,6 +119,7 @@ function beaten(id) {
     if (alone) award(p, "alone");
     if (long <= SWIFT) award(p, "swift");
     save(p);
+    for (const f of wins) f(p);
   }
 }
 

@@ -18,12 +18,14 @@ JJ_ROOT="$root" timeout 240 node test_drops.mjs > "$work/drops.log" 2>&1 &
 drops=$!
 JJ_ROOT="$root" timeout 240 node test_paths.mjs > "$work/paths.log" 2>&1 &
 paths=$!
+JJ_ROOT="$root" timeout 240 node test_limitless.mjs > "$work/limitless.log" 2>&1 &
+limitless=$!
 (JJ_ROOT="$root" node shelf.mjs "$work/forms.json" && python3 "$root/tests/test_screen.py" "$work/forms.json") > "$work/screen.log" 2>&1 &
 screen=$!
 (JJ_ROOT="$root" timeout 240 node test_hud.mjs "$work/lines.json" > "$work/feed.log" 2>&1; python3 "$root/tests/test_hud.py" "$work/lines.json" > "$work/hud.log" 2>&1) &
 hud=$!
 bad=0
-for job in $planes $data $skills $record $drops $paths $screen $hud; do wait $job || bad=1; done
-cat "$work/planes.log" "$work/data.log" "$work/skills.log" "$work/record.log" "$work/drops.log" "$work/paths.log" "$work/screen.log" "$work/feed.log" "$work/hud.log"
-for log in skills record drops paths feed; do grep -q "^ALL OK$" "$work/$log.log" || bad=1; done
+for job in $planes $data $skills $record $drops $paths $limitless $screen $hud; do wait $job || bad=1; done
+cat "$work/planes.log" "$work/data.log" "$work/skills.log" "$work/record.log" "$work/drops.log" "$work/paths.log" "$work/limitless.log" "$work/screen.log" "$work/feed.log" "$work/hud.log"
+for log in skills record drops paths limitless feed; do grep -q "^ALL OK$" "$work/$log.log" || bad=1; done
 [ $bad -eq 0 ] && echo "EVERYTHING OK" || { echo "FAILED"; exit 1; }

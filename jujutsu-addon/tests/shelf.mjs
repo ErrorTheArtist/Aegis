@@ -37,9 +37,12 @@ keep("unsworn");
 swear(p, "sorcerer");
 swear(q, "curse");
 if (world.getDay() + 1 !== p.dyn.path_day) throw new Error("the day is wrong");
-const jobs = { contents: ["contents"], mahoraga: ["mahoraga"], adapt: ["adapt"], wheel: ["wheel"], record: ["record"], path: ["path"], paths: ["topic", "paths"], energy: ["topic", "energy"], bars: ["topic", "bars"], seals: ["seals"], seal: ["seal", "victory"], unseal: ["seal", "power"], sorcerers: ["sorcerers"],
+p.dyn.clan = "gojo";
+p.dyn.clan_day = 1;
+const jobs = { contents: ["contents"], mahoraga: ["mahoraga"], adapt: ["adapt"], wheel: ["wheel"], record: ["record"], path: ["path"], clan: ["clan"], eyes: ["eyes"], blood: ["blood", p.id], clans: ["topic", "clans"], domain: ["topic", "domain"], paths: ["topic", "paths"], energy: ["topic", "energy"], bars: ["topic", "bars"], seals: ["seals"], seal: ["seal", "victory"], unseal: ["seal", "power"], sorcerers: ["sorcerers"],
   person: ["person", q.id], guide: ["guide"], topic: ["topic", "wheel"], settings: ["settings"], operator: ["operator"], command: ["command"], credits: ["credits"] };
 for (const n of ["extermination", "severance", "whirl", "descent", "uproot", "judgement"]) jobs[n] = ["skill", n];
+for (const n of ["infinity", "blue_step", "lapse_blue", "reversal_red", "hollow_purple", "unlimited_void"]) jobs[n] = ["art", n];
 for (const [n, [page, ...rest]] of Object.entries(jobs)) {
   answers.length = 0;
   await PAGES[page](p, ...(["contents", "settings", "operator"].includes(page) ? [undefined, ...rest] : rest));

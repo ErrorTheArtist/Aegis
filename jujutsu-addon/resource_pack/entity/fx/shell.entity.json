@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:shell",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/jujutsu/fx/shell_0",
+        "f1": "textures/entity/jujutsu/fx/shell_1",
+        "f2": "textures/entity/jujutsu/fx/shell_2",
+        "f3": "textures/entity/jujutsu/fx/shell_3",
+        "f4": "textures/entity/jujutsu/fx/shell_4",
+        "f5": "textures/entity/jujutsu/fx/shell_5"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.shell"
+      },
+      "animations": {
+        "burst": "animation.jujutsu.shell.burst"
+      },
+      "scripts": {
+        "animate": [
+          "burst"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.shell"
+      ]
+    }
+  }
+}

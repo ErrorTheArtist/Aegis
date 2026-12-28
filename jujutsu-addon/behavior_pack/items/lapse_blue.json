@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "jujutsu:lapse_blue",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "jujutsu_lapse_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§bLapse: Blue§r\n§7A star that pulls everything in. Steer it with your eyes\n§930 cursed energy"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:cooldown": {
+        "category": "jujutsu_lapse_blue",
+        "duration": 0.1
+      },
+      "minecraft:tags": {
+        "tags": [
+          "jujutsu:skill"
+        ]
+      },
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

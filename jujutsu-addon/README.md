@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_6_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_0.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)
@@ -31,6 +31,41 @@ your path is painted in the air behind you.
 - **Players of an older version** are asked the next time they join.
 - In a narrow place, in water or while riding, you awaken without the camera.
 - "Blows" are hits by hand or with a weapon, not arrows, fire or falls. "Night" is night in the Overworld.
+
+## The Gojo clan (五条家)
+
+A Jujutsu Sorcerer is born into a clan, and a clan's technique is in its blood. The first one is the **Gojo clan**, and its
+technique is **Limitless** (無下限). A few seconds after you awaken, you are born into it: a blue star and a red one circle
+above you, meet, and burst into violet light, and the clan's name is painted in the air.
+
+- **For now every sorcerer is born a Gojo,** because it is the only clan. Sorcerers of an older version are born the next time
+  they join. Cursed Spirits have no clan.
+- **The Six Eyes** (六眼): 1 sorcerer in 10 is born with them. The others open them by defeating Mahoraga. With them every skill
+  costs half, and cursed energy comes back 25% faster.
+
+### Limitless
+
+The six skills come to your inventory. **Hold one and use it**, and aim with your eyes: there is nothing else to press. Your hand
+stays empty while you hold a skill, and your arms and body play each one. Damage is before armour, and players take 40% of it.
+
+| Skill | What happens | Damage | Reach | Energy | Recharge |
+|---|---|---|---|---|---|
+| **Infinity** (無限) | A shell of space opens around you. Blows, arrows, explosions and lightning stop before they touch you, arrows hang in the air, and monsters close to you slow down. Use it again to close it | – | Yourself | 10, then 4 a second | 2 s |
+| **Blue Step** (瞬移) | Space folds, and you stand where you were looking. You land softly | – | 24 blocks | 12 | 3 s |
+| **Lapse: Blue** (蒼) | A star that drags in everyone within 8 blocks, and what lies on the ground. It follows your eyes for 3 seconds, then collapses | 3 every half second, then 12 | 10 blocks | 30 | 10 s |
+| **Reversal: Red** (赫) | A bolt from your fingertip that bursts and throws everyone away | 22 in the middle, 11 at the edge | 34 blocks | 25 | 6 s |
+| **Hollow Purple** (茈) | Blue in one hand, Red in the other. Joined, they erase whatever stands in their way. It takes 2 seconds, and passes through walls | 44 | 42 blocks | 60 | 30 s |
+| **Unlimited Void** (無量空処) | Your domain: a black sphere closes, and inside is the void between the stars. Nobody in it can move, strike or use a skill for 8 seconds | 4 a second | 13 blocks around you | 80 | 90 s |
+
+- **Infinity** pays 2 energy and a third of the damage for each blow it stops (25 at most), and none comes back while it is open.
+  When you run out, it breaks and needs 5 seconds. Falls, fire, water, hunger and poison still hurt. So do a domain, the
+  World-Severing Slash, and Mahoraga once his wheel has turned for Infinity.
+- **Unlimited Void** closes when you leave it or die. Afterwards your technique is burnt out: no skill of yours works for 15
+  seconds. Two domains can't stand in the same place. Mahoraga turns his wheel inside it and breaks free.
+- Your skills hit monsters, animals, villagers and players who can be hurt. They leave your own tamed animals, and players when the world's
+  PvP is off, alone. Purple and Red break the ground only in looks: no real block is ever changed.
+- **The skills can't be lost:** they stay with you when you die and can't be dropped. The Record explains each one, and there you can
+  put away the ones you don't want to carry.
 
 ## Your bars, hotbar and inventory
 
@@ -62,6 +97,8 @@ Everyone with a path has 100, and 10 more for each seal they earn (up to 220). T
 | Exorcist | 3 a blow |
 | Regrowth | 10 a heart |
 | Night Born | 3 for each stronger blow |
+
+The skills of Limitless cost what their table says.
 
 - **Black Flash** costs nothing and gives 25 back.
 - **It comes back** by itself: 3 a second in a fight, 6 a second after 5 seconds without a blow given or taken. A curse's
@@ -122,7 +159,8 @@ seconds, and faster below half health. Damage is before armour on Normal; Easy i
 
 ### Adaptation
 
-The wheel is real. He learns from what hurts him, in five kinds: blows, projectiles, fire, explosions and sorcery.
+The wheel is real. He learns from what hurts him, in kinds: blows, projectiles, fire, explosions and sorcery (Blue, Red, Purple and
+the Void). An Infinity that stops his blows is one more: each turn for it lets more of them through.
 
 - After 90 damage of one kind he stops, the wheel turns one notch, and he takes **30%** less from that kind. The second
   time it is **55%**, the third **80%**. Each turn heals him 5%.
@@ -142,10 +180,10 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 | Chapter | What it holds |
 |---|---|
 | **Mahoraga** | What he is, his six skills (a moving print, the numbers, how to get away, how often you saw it and were hit) and how he adapts. Near one, *The wheel now* shows what he has learned |
-| **My Record** | Damage dealt and taken, your hardest blow, victories, your fastest victory, defeats, and how often you made his wheel turn. Your path has a page of its own |
+| **My Record** | Damage dealt and taken, your hardest blow, victories, your fastest victory, defeats, and how often you made his wheel turn. Your path has a page of its own, and so has your clan: its skills (a moving print, the numbers, a hint, carry it or put it away) and the Six Eyes |
 | **Seals** | Twelve deeds, stamped in red with the day you earned them |
 | **Sorcerers** | Everyone in the world, their path, their seals and their numbers |
-| **Guide** | The two paths, cursed energy, your bars, meeting him, the fight, his skills, beating the wheel, seals and the Record |
+| **Guide** | The two paths, cursed energy, the clans, domains, your bars, meeting him, the fight, his skills, beating the wheel, seals and the Record |
 | **Settings** | Carry the Record, show skill names, announce new seals |
 | **Operator** | For operators only (see below). Everyone else sees Credits there |
 
@@ -169,15 +207,15 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 ### For operators
 
 The Operator chapter summons Mahoraga, makes the nearest one use a skill, sends him away and changes this world's rules. A player's page there lets
-them choose their path again. The rules:
+them choose their path again, gives or takes a clan, and opens or closes the Six Eyes. The rules:
 
 | Rule | Choices |
 |---|---|
-| **Skill damage** | Half, **Normal**, Heavy (×1.5), Double |
-| **Skill pace** | Slow, **Normal**, Fast: how long he waits between skills |
+| **Skill damage** | Half, **Normal**, Heavy (×1.5), Double: his skills and the sorcerers' |
+| **Skill pace** | Slow, **Normal**, Fast: how long Mahoraga waits between skills |
 | **Adaptation** | **On**, Off |
 | **Sorcerers and curses** | **On**, Off: nobody is asked, and the gifts rest |
-| **Gifts use cursed energy** | **On**, Off: the gifts are free, and the bar stays full |
+| **Gifts and skills use energy** | **On**, Off: they are free, and the bar stays full |
 | **Everyone has the Record** | **On**, Off (the command still opens it) |
 
 ### With other add-ons
@@ -199,6 +237,7 @@ cd tools
 python3 gen_mahoraga.py
 python3 gen_effects.py
 python3 gen_particles.py
+python3 gen_limitless.py
 python3 gen_path.py
 python3 gen_record.py
 python3 gen_inventory.py
@@ -210,6 +249,7 @@ python3 gen_pack.py
 python3 preview.py -o mahoraga.png
 python3 stage.py -o skills.png
 python3 path_poses.py --preview poses.png
+python3 limitless_poses.py --preview limitless.png
 python3 gen_book.py --preview book.png
 python3 gen_wheel.py --preview wheel.png
 python3 gen_drops.py --preview drops.png

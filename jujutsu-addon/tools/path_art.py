@@ -648,9 +648,9 @@ def name(which):
 
 
 def column(which):
-    kanji = Q.PATHS[which][0]
+    kanji = Q.SCROLLS[which][0]
     w, h = Q.SCROLL[0], Q.SCROLL[1] * len(kanji)
-    a = A.brushed(A.glyphs(kanji, A.BOKU, w * 0.80, w, h, w * 0.5, h * 0.5, Q.SCROLL[1] / (w * 0.80) - 1, True), 14 if which == "sorcerer" else 23, 0.30)
+    a = A.brushed(A.glyphs(kanji, A.BOKU, w * 0.80, w, h, w * 0.5, h * 0.5, Q.SCROLL[1] / (w * 0.80) - 1, True), {"sorcerer": 14, "curse": 23, "gojo": 37}[which], 0.30)
     gx, gy = A.grid(w, h)
     img = blank(w, h)
     edge = np.clip(np.minimum(np.minimum(gx, w - gx), np.minimum(gy, h - gy)) / 14, 0, 1)
@@ -658,6 +658,10 @@ def column(which):
         put(img, (4, 14, 58), np.clip(P.blur(a, 9) * 1.8, 0, 0.92) * edge)
         put(img, (46, 128, 255), np.clip(P.blur(a, 5) * 1.5, 0, 1) * edge)
         put(img, P.ramp(np.clip(P.fbm(gx / 70, gy / 70, 31, 4, 8, 12) * 1.25 - 0.1, 0, 1), [(0, (126, 196, 255)), (0.5, (220, 242, 255)), (1, (255, 255, 255))]), a)
+    elif which == "gojo":
+        put(img, (16, 4, 70), np.clip(P.blur(a, 10) * 1.9, 0, 0.94) * edge)
+        put(img, P.ramp(np.clip(gy / h, 0, 1), [(0, (40, 150, 255)), (0.5, (104, 84, 255)), (1, (190, 60, 255))]), np.clip(P.blur(a, 5) * 1.7, 0, 1) * edge)
+        put(img, P.ramp(np.clip(P.fbm(gx / 60, gy / 60, 41, 4, 8, 14) * 1.3 - 0.12, 0, 1), [(0, (158, 206, 255)), (0.5, (236, 244, 255)), (1, (255, 255, 255))]), a)
     else:
         drip = np.zeros((h, w))
         rng = np.random.default_rng(12)

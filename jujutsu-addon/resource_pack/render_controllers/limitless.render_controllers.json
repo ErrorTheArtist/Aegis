@@ -1,0 +1,141 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.orb": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.blue0",
+            "Texture.blue1",
+            "Texture.blue2",
+            "Texture.blue3",
+            "Texture.red0",
+            "Texture.red1",
+            "Texture.red2",
+            "Texture.red3",
+            "Texture.purple0",
+            "Texture.purple1",
+            "Texture.purple2",
+            "Texture.purple3",
+            "Texture.hole0",
+            "Texture.hole1",
+            "Texture.hole2",
+            "Texture.hole3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:tone') * 4 + math.mod(math.floor(q.life_time * 14), 4)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.wake": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.blue0",
+            "Texture.blue1",
+            "Texture.blue2",
+            "Texture.blue3",
+            "Texture.red0",
+            "Texture.red1",
+            "Texture.red2",
+            "Texture.red3",
+            "Texture.purple0",
+            "Texture.purple1",
+            "Texture.purple2",
+            "Texture.purple3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('jujutsu:tone') * 4 + math.mod(math.floor(q.life_time * 14), 4)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.veil": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.clamp(math.floor(q.life_time / 0.5 * 6), 0, 5)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.shell": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.clamp(math.floor(q.life_time / 0.8 * 6), 0, 5)]"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_dome": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.sky"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_floor": {
+      "geometry": "Geometry.floor",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.floor"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

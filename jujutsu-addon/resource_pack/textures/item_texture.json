@@ -11,6 +11,41 @@
       "textures": [
         "textures/items/jujutsu/divine_wheel"
       ]
+    },
+    "jujutsu_infinity": {
+      "textures": [
+        "textures/items/jujutsu/infinity"
+      ]
+    },
+    "jujutsu_infinity_open": {
+      "textures": [
+        "textures/items/jujutsu/infinity_open"
+      ]
+    },
+    "jujutsu_blue_step": {
+      "textures": [
+        "textures/items/jujutsu/blue_step"
+      ]
+    },
+    "jujutsu_lapse_blue": {
+      "textures": [
+        "textures/items/jujutsu/lapse_blue"
+      ]
+    },
+    "jujutsu_reversal_red": {
+      "textures": [
+        "textures/items/jujutsu/reversal_red"
+      ]
+    },
+    "jujutsu_hollow_purple": {
+      "textures": [
+        "textures/items/jujutsu/hollow_purple"
+      ]
+    },
+    "jujutsu_unlimited_void": {
+      "textures": [
+        "textures/items/jujutsu/unlimited_void"
+      ]
     }
   }
 }

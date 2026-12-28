@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:wake",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "blue0": "textures/entity/jujutsu/fx/wake_blue_0",
+        "blue1": "textures/entity/jujutsu/fx/wake_blue_1",
+        "blue2": "textures/entity/jujutsu/fx/wake_blue_2",
+        "blue3": "textures/entity/jujutsu/fx/wake_blue_3",
+        "red0": "textures/entity/jujutsu/fx/wake_red_0",
+        "red1": "textures/entity/jujutsu/fx/wake_red_1",
+        "red2": "textures/entity/jujutsu/fx/wake_red_2",
+        "red3": "textures/entity/jujutsu/fx/wake_red_3",
+        "purple0": "textures/entity/jujutsu/fx/wake_purple_0",
+        "purple1": "textures/entity/jujutsu/fx/wake_purple_1",
+        "purple2": "textures/entity/jujutsu/fx/wake_purple_2",
+        "purple3": "textures/entity/jujutsu/fx/wake_purple_3"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.wake"
+      },
+      "animations": {
+        "fly": "animation.jujutsu.wake.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ],
+        "scale": "q.property('jujutsu:size')"
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.wake"
+      ]
+    }
+  }
+}

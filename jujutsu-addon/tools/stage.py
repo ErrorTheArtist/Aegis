@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image
 
 import gen_wheel as GW
+import limitless_poses as LQ
 import molang as M
 import path_poses as PP
 import view as V
@@ -22,6 +23,7 @@ DT = 1 / 20
 GROUNDS = {"minecraft:grass_block": (104, 146, 74), "minecraft:stone": (126, 126, 130), "minecraft:sand": (214, 200, 152)}
 SKY = ((96, 142, 206), (190, 214, 236))
 FOG = {}
+LENS = [0.0, 0.0]
 TRACE = {}
 TEX, GEO, DOCS, PARTICLE = {}, {}, {}, {}
 
@@ -62,6 +64,8 @@ class Actor:
         if name == "property":
             v = self.props[args[0]]
             return float(v) if not isinstance(v, bool) else (1.0 if v else 0.0)
+        if name == "camera_rotation":
+            return LENS[int(args[0])]
         return self.queries.get(name, 0.0)
 
     props = {}
@@ -271,21 +275,40 @@ def sprites(cam, seen):
 PEOPLE = {"leg": (58, 66, 120), "body": (60, 150, 156), "head": (196, 148, 118)}
 
 
-def people(ent):
+def block(o, s, tint, turn, at):
+    img = np.full((1, 1, 4), 255, np.uint8)
+    img[0, 0, :3] = tint
+    c = {"origin": o, "size": s, "uv": {f: {"uv": [0, 0], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}}
+    return [((q / 16) @ turn.T + at, turn @ n, uv, img) for _, q, n, uv in V.corners(c)]
+
+
+def skill(ent):
+    name = ent.get("pose", "").rsplit(".", 1)[-1]
+    return name if name in LQ.KEYS else None
+
+
+ARROW = (("shaft", (-0.5, -0.5, -7), (1, 1, 14), (132, 98, 60)), ("tip", (-1.2, -0.6, -9), (2.4, 1.2, 2.5), (190, 194, 200)), ("fletching", (-1.6, -1.6, 5), (3.2, 3.2, 3), (232, 232, 236)))
+
+
+def people(ent, heir=False):
     turn, at = matrix(ent)
     out = []
+    if ent["type"].endswith("arrow"):
+        for _, o, s, tint in ARROW:
+            out += block(o, s, tint, turn, at)
+        return out
     if ent.get("pose"):
         t = ent["posed"] * DT
         if ".vow_" in ent["pose"]:
             return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in PP.body(ent["pose"], t)]
+        if skill(ent):
+            return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in LQ.body(skill(ent), t, (ent["pitch"], 0.0))]
         body = GW.held(t, "call", wheel=t < GW.LEAVES * DT) if ent["pose"].endswith("wheel_call") else GW.held(t)
         return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in body]
+    if heir and ent["type"].endswith(":player"):
+        return [(q @ turn.T + at, turn @ n, uv, img) for q, n, uv, img in GW.figure(False, {})[0]]
     for name, o, s in (("leg", (-4, 0, -2), (8, 12, 4)), ("body", (-8, 12, -2), (16, 12, 4)), ("head", (-4, 24, -4), (8, 8, 8))):
-        img = np.full((1, 1, 4), 255, np.uint8)
-        img[0, 0, :3] = PEOPLE[name]
-        c = {"origin": o, "size": s, "uv": {f: {"uv": [0, 0], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}}
-        for _, q, n, uv in V.corners(c):
-            out.append(((q / 16) @ turn.T + at, turn @ n, uv, img))
+        out += block(o, s, PEOPLE[name], turn, at)
     return out
 
 
@@ -308,18 +331,30 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
     a = math.radians(first["yaw"])
     f, r = np.array((-math.sin(a), 0, math.cos(a))), np.array((-math.cos(a), 0, -math.sin(a)))
     spot = lambda k: (np.array(home["at"]) + f * k[0] + r * k[1] + np.array((0, k[2], 0))) * np.array((1, 1, -1))
+    mode = cam_spec[3] if len(cam_spec) > 3 else ""
     lens = ticks[tick].get("lens") if len(cam_spec) > 3 and cam_spec[3] == "film" else None
     if lens:
         pos, look = (np.array(v) * (1, 1, -1) for v in lens["eye"])
+    elif mode == "eyes":
+        a, b = math.radians(boss["yaw"]), math.radians(boss["pitch"])
+        pos = np.array(boss["at"]) * (1, 1, -1) + (0, 1.62, 0)
+        look = pos + np.array((-math.sin(a) * math.cos(b), -math.sin(b), -math.cos(a) * math.cos(b)))
     else:
         pos, look = spot(pos), spot(look)
     cam = V.Camera(pos, look, size[0], size[1], fov)
+    LENS[:] = math.degrees(math.asin(-cam.fwd[1])), math.degrees(math.atan2(-cam.fwd[0], -cam.fwd[2]))
     body = []
     for ent in ticks[tick]["ents"]:
         if ent["type"] in d["client"]:
             body += quads(ent, actors[ent["id"]])
         elif math.dist(cam.pos, np.array(ent["at"]) * (1, 1, -1) + (0, 1.62, 0)) > 0.3:
-            body += people(ent)
+            body += people(ent, name in LQ.KEYS)
+        elif skill(ent) or (mode == "eyes" and not ent.get("pose")):
+            turn, at = matrix(ent)
+            a = math.radians(ent["pitch"])
+            nod = np.array(((1, 0, 0), (0, math.cos(a), math.sin(a)), (0, -math.sin(a), math.cos(a))))
+            eye = np.array((0, 1.62, 0))
+            body += [(((q - eye) @ nod.T + eye) @ turn.T + at, turn @ nod @ n, uv, img) for q, n, uv, img in LQ.hands(skill(ent), ent.get("posed", 0) * DT)]
         elif ent.get("pose", "").endswith("wheel_call"):
             turn, at = matrix(ent)
             body += [((q @ turn.T) + at, turn @ n, uv, img) for q, n, uv, img in GW.held(ent["posed"] * DT, "call", first=True, wheel=ent["posed"] < GW.LEAVES)]
@@ -374,6 +409,13 @@ VIEWS = {
     "treasure": {"cam": ((0.6, -1.4, 1.7), (4.0, 0, 0.5), 56), "ticks": (4, 10, 20, 30, 44, 52, 54, 56), "pov": ((0, 0, 1.62), (4.0, 0, 0.4), 70)},
     "sorcerer": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 66, "film"), "ticks": (2, 6, 14, 24, 30, 31, 33, 36, 40, 48, 60, 80), "pov": ((8.0, 6.0, 1.7), (0, 0, 1.6), 60)},
     "curse": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 66, "film"), "ticks": (2, 6, 14, 24, 30, 31, 33, 36, 40, 48, 60, 80), "pov": ((8.0, 6.0, 1.7), (0, 0, 1.6), 60)},
+    "gojo": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 66, "film"), "ticks": (2, 6, 14, 24, 30, 31, 33, 36, 40, 48, 60, 80), "pov": ((8.0, 6.0, 1.7), (0, 0, 1.6), 60)},
+    "infinity": {"cam": ((3.4, 4.6, 2.3), (0.4, 0, 1.1), 50), "ticks": (3, 5, 6, 8, 12, 24, 26, 28, 33, 37, 49, 62), "pov": ((0, 0, 1.62), (1, 0, 1.62), 70, "eyes")},
+    "blue_step": {"cam": ((10.0, 17.0, 4.0), (11.0, 0, 1.2), 74), "ticks": (1, 2, 3, 4, 5, 6, 8, 12), "pov": ((0, 0, 1.62), (1, 0, 1.62), 70, "eyes")},
+    "lapse_blue": {"cam": ((7.0, 14.0, 5.0), (6.0, 0, 1.6), 60), "ticks": (4, 7, 12, 20, 30, 42, 54, 62, 66, 67, 69, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
+    "reversal_red": {"cam": ((6.5, 14.0, 4.5), (6.5, 0, 1.6), 64), "ticks": (4, 8, 11, 12, 13, 14, 16, 17, 18, 20, 24, 30), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
+    "hollow_purple": {"cam": ((9.0, 19.0, 6.0), (9.5, 0, 2.0), 66), "ticks": (8, 18, 28, 33, 36, 44, 46, 49, 53, 58, 66, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
+    "unlimited_void": {"cam": ((-2.0, 11.0, 2.4), (3.0, 0, 3.4), 80), "ticks": (6, 14, 19, 21, 24, 30, 45, 70, 120, 178, 181, 188), "pov": ((0, 0, 1.62), (1, 0, 1.62), 80, "eyes")},
     "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},
 }
 

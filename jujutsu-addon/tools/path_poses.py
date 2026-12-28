@@ -28,12 +28,22 @@ KEYS = {
         (3.80, {"rightArm": (-66, 0, 32), "leftArm": (-34, 0, -36), "head": (-36, 8, 0), "waist": (46, 0, 0), "body": (0, 10, 0), "rightLeg": (31, 0, 10), "leftLeg": (-35, 0, -10), "drop": -2.1}),
         (LONG, {"drop": 0}),
     ],
+    "gojo": [
+        (0.00, {"drop": 0}),
+        (0.45, {"rightArm": (-132, -34, 0), "leftArm": (4, 0, -6), "head": (20, 0, 0), "waist": (3, 0, 0), "rightLeg": (0, 0, 2), "leftLeg": (0, 0, -2), "drop": -0.1}),
+        (1.40, {"rightArm": (-138, -36, 0), "leftArm": (6, 0, -8), "head": (26, 0, 0), "waist": (5, 0, 0), "rightLeg": (0, 0, 3), "leftLeg": (0, 0, -3), "drop": -0.1}),
+        (BEAT, {"rightArm": (-38, 20, 78), "leftArm": (14, 0, -30), "head": (-16, 0, 0), "waist": (-7, 0, 0), "rightLeg": (-5, 0, 8), "leftLeg": (6, 0, -8), "drop": -0.2}),
+        (2.35, {"rightArm": (-30, 16, 70), "leftArm": (12, 0, -26), "head": (-12, 0, 0), "waist": (-5, 0, 0), "rightLeg": (-4, 0, 8), "leftLeg": (5, 0, -8), "drop": -0.2}),
+        (STANCE, {"rightArm": (-104, -8, 0), "leftArm": (10, 0, -12), "head": (-4, 14, 0), "waist": (2, 0, 0), "body": (0, -14, 0), "rightLeg": (12, 0, 4), "leftLeg": (-14, 0, -4), "drop": -0.35}),
+        (3.80, {"rightArm": (-108, -8, 0), "leftArm": (12, 0, -13), "head": (-5, 14, 0), "waist": (2, 0, 0), "body": (0, -15, 0), "rightLeg": (12, 0, 4), "leftLeg": (-14, 0, -4), "drop": -0.35}),
+        (LONG, {"drop": 0}),
+    ],
 }
 
 
 def quiver(which):
     def f(t):
-        k = (1.1 if which == "sorcerer" else 2.6) * min(1.0, t / 1.2) if 0.35 < t < 1.45 else (1.0 if which == "sorcerer" else 2.2) if BEAT < t < 2.35 else 0.0
+        k = (2.6 if which == "curse" else 1.1) * min(1.0, t / 1.2) if 0.35 < t < 1.45 else (2.2 if which == "curse" else 1.0) if BEAT < t < 2.35 else 0.0
         a, b = k * math.sin(t * 63), k * math.sin(t * 57 + 1)
         return {"rightArm": (a, 0, b), "leftArm": (b, 0, -a), "head": (0, 0, a * 0.6 if which == "curse" else 0)}
     return f

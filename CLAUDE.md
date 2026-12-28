@@ -1436,6 +1436,8 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
 | `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
+| `gen_limitless.py` | Everything of the Limitless technique (see Clans and techniques below): the orbs, the Infinity shell, the Void's sphere and floor, their textures and entities, the skill items, their icons, the player's poses and `scripts/limitless_data.js`. `--entities` skips the models and textures |
+| `limitless_plan.py`, `limitless_entity.py`, `limitless_poses.py`, `limitless_art.py`, `limitless_items.py` | Not generators: the skills' names, prices and timings, the effect entities, the poses (`--preview out.png`), the painted icons, the items and the empty-hand attachables |
 | `gen_wheel.py` | Mahoraga's Wheel (`jujutsu:divine_wheel`): the 3D model, its hold, icon, item, the player's poses (`animation.jujutsu.player.*`) and `scripts/wheel_data.js`. `--preview out.png` |
 | `gen_drops.py` | The 3D drops: `jujutsu:drop` (both packs), a ground model per kind made from its held model, the glowing seal and `scripts/drop_data.js`. Run it after the items' own generators. `--preview out.png` |
 | `gen_pack.py` | Pack icons, `item_texture.json`, the lang file (needs numpy: it renders him with `view.py`). Items in `gen_drops.KINDS` get their icon and name by themselves |
@@ -1584,6 +1586,41 @@ grey buttons and never a page of the Record.
 - **See it:** `python3 stage.py -o out.png --only sorcerer,curse` (through the awakening's own camera; `--view pov` is a
   bystander), and the pages `fork`, `become_sorcerer`, `become_curse` from `shelf.mjs` with `record_view.py`.
 
+## Clans and techniques (`clans.js`, `arts.js`, `limitless.js`, `gen_limitless.py`)
+
+The user's words: "Now make Gojo clan and Limitless Technique". A sorcerer is born into a clan (`CLANS` in `clans.js`), and a clan has one
+technique. The first is the Gojo clan with Limitless. Until there are others, every sorcerer is a Gojo.
+
+- **`clans.js`**: `birth(p, clan)`, `disown(p, forGood)`, `clanOf`, `craftOf` (the technique), `eyesOf` / `seeWith` (the Six Eyes), `thrift(p)`
+  (what a skill's price is multiplied by). Player properties: `clan` (`"none"` = taken away, don't roll again), `clan_day`, `eyes`. A sorcerer
+  without a clan is born 60 ticks after they're free (not choosing, awakening or dead). The numbers of the Six Eyes are `EYES` in
+  `limitless_plan.py`. Mahoraga's defeat opens them (`wins` in `deeds.js`).
+- **`arts.js` is the core every technique uses.** `teach(technique, { id: { title, note, cost, cool, run, … } })` registers skills. It gives
+  the items (`kit(p)`: one each, locked to the inventory, kept on death, swept every 20 ticks), casts on `itemUse` (`cast(p, id)` returns why
+  not), takes the price (`price`, `free`), starts the cooldown and holds the burn-out (`burnOut`).
+  - The user's rule stands: a skill needs one plain use, nothing else. Aim by the look.
+  - For skills: `prey(p, e)` says who may be hit, `around` / `along` find them, `wound` hurts (players take `AGAINST`, 40%), `drag` and
+    `shove` move them, `holdStill` / `letGo` freeze them, `root` slows the caster, `pose(p, name)` plays the body and the `.fp` hands.
+    Check `e.isValid` after every `wound`: the blow may have killed them.
+  - `quits` holds what to end when a caster dies, leaves, loses the technique or freezes.
+- **Shields:** `shields` in `core.js` are asked before any damage to a player (`(ev) => true` when they stopped it). `marked(e)` names the skill
+  that is hitting right now, so Infinity knows what cuts through it (`CUTS`). A blow that breaks Infinity is still stopped.
+- **Mahoraga** treats them as the kinds `sorcery` and `infinity`: `strain(boss, kind, amount, p)` counts what he learns and returns how much gets
+  through, `hold(boss, ticks)` freezes him, `knows(boss, kind)` is his step.
+- **Effects** are in `limitless_vfx.js`. Nothing bright may appear right at the caster's eyes: put flashes at least 3 blocks ahead along the look.
+  A tail's size follows the distance already flown (`TAIL`), or it reaches behind the caster.
+- **The domain** (`unlimitedVoid`): `domainAt(dim, at)` finds one. Its fog (`dusk`) starts with the sphere and must lift for everyone who leaves,
+  dies, changes dimension or when it closes. A second domain can't overlap it.
+- **Skill items** are icons in the hotbar and an empty hand: their attachable has no cubes, and the overridden first-person controller shows the arm
+  for items tagged `jujutsu:skill` (`HAND` in `limitless_items.py`). They aren't in the creative menu and have no ground model.
+- **A new clan and technique:**
+  1. a plan, entities, poses, icons and items in tools like Limitless's, its data file, and a birth in `LOOKS` (`awaken.js`) with its calligraphy;
+  2. `<technique>.js` with `teach(...)`, imported in `main.js`, and the clan in `CLANS` with a weight;
+  3. in the Record: `HEADS`, `PLATES` and `STILLS` at the ends of their lists, a print per skill (`PLATES` in `record_plates.py`), `ART_PAGES`, the
+     guide's topic `clans`, and `shelf.mjs`;
+  4. scenes in `tests/trace.mjs`, cameras in `stage.py` (`--view pov` is through the caster's eyes, with their hands), the README's table (checked by
+     `test_data.py`) and a test like `test_limitless.mjs`.
+
 ## The HUD, cursed energy and the inventory (`hud.js`, `energy.js`, `gen_hud.py`, `gen_inventory.py`)
 
 The user's rules, in their words: "Make customized asthetic hud and ui like ui on inventory and all hp bars , cursed energy bars and all",
@@ -1622,7 +1659,7 @@ How it works:
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
   adaptation, death and unloading, water, the command), `test_drops.mjs` (the drops, the wheel's poses and the calling), `test_record.mjs` (the book, every page and every button for guests
   and operators, the seals and numbers from real fights, the rules, the choices), `test_paths.mjs` (the first join, closing, busy players, both awakenings, the camera in caves, leaving halfway, every gift, the
-  operator's reset, the rule), `test_hud.mjs` (the line, the trails, creative, the awakening, every energy cost and the regeneration), `test_hud.py`
+  operator's reset, the rule), `test_limitless.mjs` (the birth, the Six Eyes, the items, every skill's damage, price, walls and clean-up, Infinity against everything, the domain, PvP, Mahoraga learning, casters who leave), `test_hud.mjs` (the line, the trails, creative, the awakening, every energy cost and the regeneration), `test_hud.py`
   (its lines drawn through the shipped JSON UI, no hearts, the boss bar untouched, the credit) and `test_screen.py` (the JSON UI's references
   and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.

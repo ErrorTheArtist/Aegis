@@ -150,6 +150,16 @@ ALIKE = {
     "beam": (files("sounds/item/trident/thunder{}", 2, 1.15, 1.0), 72),
     "judge": ([{"name": "sounds/mob/wither/spawn", "pitch": 1.1, "volume": 1.0}], 128),
     "adapt": ([{"name": "sounds/random/use_totem", "pitch": 0.7, "volume": 0.9}], 64),
+    "open": ([{"name": "sounds/block/beacon/activate", "pitch": 1.5, "volume": 0.8}, {"name": "sounds/block/conduit/activate", "pitch": 1.3, "volume": 0.9}], 32),
+    "close": ([{"name": "sounds/block/beacon/deactivate", "pitch": 1.5, "volume": 0.7}], 32),
+    "stop": (files("sounds/block/amethyst/resonate{}", 4, 1.35, 1.2), 24),
+    "pull": (files("sounds/mob/breeze/inhale{}", 2, 0.55, 1.4), 48),
+    "drone": (files("sounds/block/respawn_anchor/ambient{}", 3, 0.7, 1.1), 32),
+    "repel": (files("sounds/mob/breeze/wind_burst{}", 3, 0.6, 1.4) + files("sounds/random/explode{}", 4, 1.35, 0.9), 72),
+    "merge": (files("sounds/block/respawn_anchor/set_spawn{}", 3, 0.55, 1.4), 64),
+    "erase": (files("sounds/mob/warden/sonic_boom{}", 4, 0.6, 1.5), 96),
+    "blink": ([{"name": "sounds/mob/endermen/portal", "pitch": 1.7, "volume": 0.8}, {"name": "sounds/mob/endermen/portal2", "pitch": 1.7, "volume": 0.8}], 32),
+    "expanse": ([{"name": "sounds/block/end_portal/endportal", "pitch": 0.55, "volume": 1.2}], 96),
     "take": ([{"name": "sounds/random/pop", "pitch": 1.0, "volume": 0.5}, {"name": "sounds/random/orb", "pitch": 0.7, "volume": 0.35}], 16),
 }
 

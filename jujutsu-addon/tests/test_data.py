@@ -95,7 +95,7 @@ for p, d in docs.items():
     ok(not table or (BP / table) in docs, f"{who}: its loot table exists")
 
 QUERIES = {"life_time", "delta_time", "modified_move_speed", "modified_distance_moved", "target_x_rotation", "target_y_rotation", "has_target",
-           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time", "cooldown_time_remaining", "is_sneaking", "is_swimming", "is_riding", "is_sleeping", "is_gliding"}
+           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time", "cooldown_time_remaining", "is_sneaking", "is_swimming", "is_riding", "is_sleeping", "is_gliding", "camera_rotation"}
 
 
 def molang(text, where, props=()):
@@ -207,7 +207,9 @@ for p, d in docs.items():
     ok(names <= given, f"{who}: every variable starts with a value {names - given}")
 items = {d["minecraft:item"]["description"]["identifier"]: d for p, d in docs.items() if "items" in p.parts}
 code = {p.name: p.read_text() for p in (BP / "scripts").glob("*.js")}
-ok(set(items) - {"jujutsu:record"} == {k["item"] for k in GD.KINDS.values()}, "every item that can be dropped has a 3D drop")
+skills = {n for n, d in items.items() if "jujutsu:skill" in d["minecraft:item"]["components"].get("minecraft:tags", {}).get("tags", [])}
+ok(len(skills) == 7 and all(items[n]["minecraft:item"]["description"]["menu_category"]["category"] == "none" for n in skills), "skills aren't in the creative menu")
+ok(set(items) - {"jujutsu:record"} - skills == {k["item"] for k in GD.KINDS.values()}, "every item that can be dropped has a 3D drop")
 ok(items["jujutsu:record"]["minecraft:item"]["description"]["menu_category"]["category"] == "none", "no loose copies of the Record in the creative menu")
 ok(re.findall(r'id: "([^"]+)"', code["drop_data.js"]) == [k["item"] for k in GD.KINDS.values()], "the script knows the drops in the same order")
 held = {d["minecraft:attachable"]["description"]["identifier"] for p, d in docs.items() if "attachables" in p.parts}
@@ -220,7 +222,7 @@ for who, d in items.items():
     ok(d["format_version"] == "1.26.70" and parts["minecraft:icon"]["textures"]["default"] in atlas, f"{who}: it has an icon")
     cd = parts.get("minecraft:cooldown")
     ok(not cd or cd["category"].startswith("jujutsu_") and cd["duration"] <= 1, f"{who}: a slip doesn't lock it for long")
-    ok(parts["minecraft:display_name"]["value"] in lang and parts["minecraft:max_stack_size"] == 1, f"{who}: it has a name")
+    ok((parts["minecraft:display_name"]["value"] in lang or who in skills and parts["minecraft:display_name"]["value"].startswith("\u00a7b")) and parts["minecraft:max_stack_size"] == 1, f"{who}: it has a name")
 for p, d in docs.items():
     if "attachables" not in p.parts:
         continue
@@ -232,8 +234,8 @@ for p, d in docs.items():
     pictures.setdefault(gid, set()).update(c["textures"].values())
     ok(all(r in renders for r in c["render_controllers"]), f"{who}: its render controller exists")
     bones = {b["name"] for b in geometry[gid]["bones"]}
-    ok({n if isinstance(n, str) else next(iter(n)) for n in c["scripts"]["animate"]} == set(c["animations"]), f"{who}: it plays every animation it has")
-    for full in c["animations"].values():
+    ok({n if isinstance(n, str) else next(iter(n)) for n in c.get("scripts", {}).get("animate", [])} == set(c.get("animations", {})), f"{who}: it plays every animation it has")
+    for full in c.get("animations", {}).values():
         ok(full in animations and set(animations[full]["bones"]) <= bones, f"{who}: {full} moves bones it has")
         played.add(full)
         for text in strings(animations.get(full, {}).get("bones", {})):
@@ -243,14 +245,14 @@ said = {w for text in code.values() for w in re.findall(r'"([\w.]+)"', text)}
 for name in said:
     ok(not name.startswith("animation.") or name.endswith(".") or name in animations, f"{name}: the pose a script plays exists")
 for full, a in posed.items():
-    ok(full in said or full.replace("animation.jujutsu.player.", "") in said, f"{full}: the script plays it")
+    ok(full in said or full.replace("animation.jujutsu.player.", "").removesuffix(".fp") in said, f"{full}: the script plays it")
     ok(set(a["bones"]) <= {"root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg"}, f"{full}: it moves the player's bones")
     for text in strings(a):
         if text != "hold_on_last_frame":
             ok(not molang(text.replace("-this", "0").replace("v.is_first_person", "0"), full), f"{full}: it needs no variables")
 played |= set(posed)
 ok(set(animations) <= played, f"every animation is used {set(animations) - played}")
-ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} | {f"textures/entity/jujutsu/{n}" for n in ("record", *GD.KINDS)} == {t for s in pictures.values() for t in s}, "every texture is drawn")
+ok({v for d in docs.values() if isinstance(d, dict) for v in d.get("minecraft:client_entity", {}).get("description", {}).get("textures", {}).values()} | {f"textures/entity/jujutsu/{n}" for n in ("record", "empty", *GD.KINDS)} == {t for s in pictures.values() for t in s}, "every texture is drawn")
 
 for p in sorted((RP / "particles").glob("*.json")):
     e = docs[p]["particle_effect"]
@@ -273,6 +275,11 @@ guide = (ROOT / "README.md").read_text()
 for title, near, far, cd, weight in re.findall(r'title: "([^"]+)", tint: "[^"]+", near: (\d+), far: (\d+), cd: (\d+), weight: (\d+)', code["mahoraga_skills.js"]):
     row = next((r for r in guide.splitlines() if r.startswith(f"| **{title}**")), "")
     ok(weight == "0" or (f"| {near}–{far} blocks |" in row and f"| {int(cd) // 20} s |" in row), f"{title}: the README has its reach and recharge")
+arts = json.loads(re.search(r"SKILLS = (\{.*?\});\n", (BP / "scripts" / "limitless_data.js").read_text()).group(1))
+for n, a in arts.items():
+    row = next((r for r in guide.splitlines() if r.startswith(f"| **{a['title']}**")), "")
+    cells = [c.strip() for c in row.split("|")]
+    ok(len(cells) == 8 and cells[5].split(",")[0] == str(a["cost"]) and cells[6] == f"{a['cool'] // 20} s" and a["cool"] % 20 == 0, f"{n}: the README has its price and recharge")
 ok(f"TrueJujutsu_v{'_'.join(map(str, man['bp']['header']['version']))}.mcaddon" in guide, "the README names this version's file")
 for n, t in code.items():
     ok(not re.search(r"(^|\s)//|/\*", t), f"{n}: no comments")

@@ -759,7 +759,7 @@ def brute_bones(k):
     f = lambda x: x if k == "1" else f"({x}) * {k}"
     size = lambda v: [f"1 + {x - 1:.2f} * {k}" if k != "1" else x for x in v]
     b = BRUTE
-    out = {"root": {"scale": size(b["root"]), "position": [0, f(f"(q.is_riding ? -4.0 : {b['lift']})"), 0]},
+    out = {"root": {"scale": size(b["root"]), "position": [0, f(f"{b['lift']} - {b['lift'] + 4:.2f} * q.is_riding"), 0]},
            "head": {"scale": size((b["head"],) * 3), "position": [0, f(str(b["neck"][0])), f(str(b["neck"][1]))]}}
     for side, arm, leg in ((-1, "rightArm", "rightLeg"), (1, "leftArm", "leftLeg")):
         sign = "-" if side > 0 else ""

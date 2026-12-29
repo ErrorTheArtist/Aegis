@@ -15,11 +15,15 @@
         "default": "geometry.truepiece.hybrid_horns"
       },
       "animations": {
-        "sway": "animation.truepiece.hybrid.head"
+        "sway": "animation.truepiece.hybrid.head",
+        "fp": "animation.truepiece.hybrid.head_fp"
       },
       "scripts": {
         "animate": [
-          "sway"
+          "sway",
+          {
+            "fp": "c.is_first_person"
+          }
         ]
       },
       "render_controllers": [

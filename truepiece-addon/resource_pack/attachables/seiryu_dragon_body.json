@@ -4,7 +4,7 @@
     "description": {
       "identifier": "truepiece:seiryu_dragon_body",
       "materials": {
-        "default": "entity"
+        "default": "entity_alphatest"
       },
       "textures": {
         "default": "textures/models/armor/truepiece/seiryu_dragon"
@@ -21,15 +21,17 @@
       "scripts": {
         "pre_animation": [
           "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
-          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 180 * v.spd, 7200);",
-          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
-          "v.hov = 1 - v.fast;",
+          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 130 * v.spd, 7200);",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 1.6));",
+          "v.rage = math.lerp(v.rage ?? 0, q.is_item_name_any('slot.armor.head', 0, 'truepiece:seiryu_dragon_roar'), math.min(1, q.delta_time * 4));",
+          "v.ay = 90 - v.fast * 30 + v.rage * 8;",
+          "v.ax = 17 - v.fast * 6 + v.rage * 5;",
           "v.yaw = q.body_y_rotation;",
           "v.dy = v.yaw - (v.lyaw ?? v.yaw);",
           "v.dy = v.dy > 180 ? v.dy - 360 : (v.dy < -180 ? v.dy + 360 : v.dy);",
           "v.lyaw = v.yaw;",
           "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
-          "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.06, -9, 9), math.min(1, q.delta_time * 4));",
+          "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.05, -8, 8), math.min(1, q.delta_time * 3));",
           "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
           "v.f0 = math.lerp(v.f0 ?? 0, v.pitch, math.min(1, q.delta_time * 7));",
           "v.f1 = math.lerp(v.f1 ?? 0, v.f0, math.min(1, q.delta_time * 7));",
@@ -44,7 +46,9 @@
           "v.f10 = math.lerp(v.f10 ?? 0, v.f9, math.min(1, q.delta_time * 7));",
           "v.f11 = math.lerp(v.f11 ?? 0, v.f10, math.min(1, q.delta_time * 7));",
           "v.f12 = math.lerp(v.f12 ?? 0, v.f11, math.min(1, q.delta_time * 7));",
-          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));"
+          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));",
+          "v.f14 = math.lerp(v.f14 ?? 0, v.f13, math.min(1, q.delta_time * 7));",
+          "v.f15 = math.lerp(v.f15 ?? 0, v.f14, math.min(1, q.delta_time * 7));"
         ],
         "animate": [
           "fly",

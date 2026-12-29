@@ -366,7 +366,7 @@ check("the Guide explains levels", /1100 at level 100/.test(guide?._body ?? "") 
 
 choose(/^Settings/, "Usopp");
 fill((form) => {
-  check("Settings has a HUD switch", form.fields.length === 4 && /TruePiece HUD/.test(form.fields[3].label) && form.fields[3].value === true, form.fields);
+  check("Settings has a HUD switch", form.fields.length === 5 && /TruePiece HUD/.test(form.fields[3].label) && form.fields[3].value === true, form.fields);
   return [true, true, true, false];
 }, "Usopp");
 await M.openHub(usopp);

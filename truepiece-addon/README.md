@@ -125,9 +125,12 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 ### Hybrid Form
 
 - You change with a roar, in a swirl of storm and thunder.
-- You gain golden horns with purple tips, a black mane and beard, grey dragon scales on your arms, clawed dragon feet
-  and a long spiked tail, plus Strength I, Speed I, Jump Boost II and Fire Resistance.
-- The tail sways as you walk, lifts when you run and tucks in when you sneak.
+- You swell into a scaled brawler half again as tall as a player: great horns sweeping out from the sides of your head
+  and four more on the crown, yellow slit eyes, fangs, long whiskers, a black mane and goatee, a bare muscled chest,
+  spiked bands on your wrists, a teal sash over indigo trousers, clawed hands and feet, and a long scaled tail with a
+  black tuft. You also gain Strength I, Speed I, Jump Boost II and Fire Resistance.
+- You walk with a slow, heavy stride. The tail sways as you walk, lifts when you run and tucks in when you sneak.
+- Only your look grows. Your hitbox stays the size of a player, and in first person only your scaled arms show.
 - The horns and scales take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
   goes to your inventory too.
@@ -142,22 +145,29 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Dragon Form
 
-- You become the Azure Dragon. Nothing is summoned and there is nothing to ride: a long eastern dragon, nearly 28
-  blocks from snout to tail, bursts out of you in a storm with a roar and lifts you into the sky, where you swim
+- You become the Azure Dragon. Nothing is summoned and there is nothing to ride: a long eastern dragon, more than
+  35 blocks from snout to tail, bursts out of you in a storm with a roar and lifts you into the sky, where you swim
   through the air in waves.
 - You fly as the dragon:
   - your movement keys fly you forward, back and sideways, the way you look;
   - flying forward while looking up or down climbs or dives;
   - hold jump to climb, and hold sneak to sink lower;
-  - let go and you hover where you are, about 4.5 blocks above the ground or the water.
+  - let go and you hover where you are, about 6 blocks above the ground or the water.
 - Your scales give you Resistance II and Fire Resistance, you take no fall damage, and your skills hit 35% harder.
 - The form lasts 120 seconds by default, with a countdown on screen. Use Dragon Form again to change back.
 - When it ends you float down safely. Getting on a mount or a boat ends it too.
 - The head and body take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits in
   your inventory and goes back on when you change back. You need free inventory slots for your armour first.
 - Only your look changes. Your hitbox stays the size of a player, and so does your first-person view, where only your
-  clawed arm shows. In third person the camera sits just behind the dragon's head, so the horns and mane frame the
-  view.
+  clawed arms show.
+- The camera pulls far back while you're the dragon, so you see all of it, from horns to tail. Your skills fly at what
+  you look at from there. Choose the camera in the Logbook's **Settings**, even in mid-flight:
+  - **Far behind the dragon** is the normal one;
+  - **Far behind the dragon (backup camera)** shows the same view another way, for a game that doesn't move the
+    camera with the first one;
+  - **The game's own camera** leaves your view as it is.
+- Your whole body moves with your skills: it rears up to roar and breathe fire, snaps to rake with its claws and rolls
+  like a corkscrew for the twister.
 - In this form, three skills replace your first three:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
@@ -601,7 +611,7 @@ Its pages:
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
 | Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
 | Guide | How fruits, levels and energy, mastery, forms, swords and their grades, ships, the sea and fighting players work, with this world's own settings, and the commands you can use |
-| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes, show the TruePiece HUD |
+| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes, show the TruePiece HUD, choose the camera of the Dragon Form |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
 A player's card shows their level, HP and energy, fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery
@@ -696,8 +706,8 @@ Settings (Admin Panel → World settings, saved with the world):
 
 ## For developers
 
-- Every model, texture, icon, particle and sound is generated by the Python tools in `tools/` (Pillow; the score also
-  needs numpy and ffmpeg). Change the generator and re-run it, never the generated files.
+- Every model, texture, icon, particle and sound is generated by the Python tools in `tools/` (Pillow and numpy; the
+  score also needs ffmpeg). Change the generator and re-run it, never the generated files.
 - `tests/run.sh` runs the script tests against a mock of the game's API.
 - `build.sh` builds `dist/TruePiece_v<version>.mcaddon`.
 - The repository's `CLAUDE.md` describes the generators and the systems in detail.

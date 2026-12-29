@@ -513,7 +513,7 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 
 ## Generators (`truepiece-addon/tools/`, run from `tools/`)
 
-Pillow only, except `gen_sounds.py`, which needs numpy and ffmpeg with libvorbis.
+Pillow and numpy; `gen_sounds.py` also needs ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
 `gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`, `gen_items.py`,
@@ -522,7 +522,9 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | File | Makes |
 |---|---|
 | `tp_kit.py` | Shared kit: atlas of painted tiles (`Atlas`), geometry builder (`Geo.box`, `dens` for finer texture windows), painters, JSON writers, a small renderer (`geo_quads`, `render_quads`) for icons, and the modelling helpers both fruits use (`bx`, `smooth`, `mirror`, `turned`, `fixed_flip`…) |
-| `gen_seiryu.py` | The Azure Dragon (head, roaring head and body attachables, `animations/seiryu_dragon.animation.json`), the hybrid horns and scales (worn attachables), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
+| `gen_seiryu.py` | The files of the Azure Dragon and the hybrid (it calls the two sculpts below), the dragon's camera (`cameras/presets/dragon_view.json` and `scripts/dragon_view.js`), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
+| `seiryu_dragon.py`, `seiryu_hybrid.py` | Not generators: the sculpts of the Azure Dragon and of the hybrid, with their paint and animations, imported by `gen_seiryu.py` |
+| `tp_sculpt.py` | Not a generator: the sculpting kit (numpy). `Blob` (a rotated ellipsoid), `Model` (`box`, `loft`, `stamp`, `shrunk`), `Sheet` (packs and paints every face from a function of its 3D point), hair cards, and `portrait()`, a fast renderer for icons |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, animation, ridden entity), the Monster Point suit (a head, a snarling head and a body attachable), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
@@ -583,13 +585,24 @@ applies bone scale |
     32. Ships start at `SHIP_BASE` (96), in the order of `SHIP_KINDS`, so keep swords below 96 (the property's range is
     0–127).
 
-## The Seiryu forms (`gen_seiryu.py`, `gen_anims.py`, `seiryu.js`)
+## The Seiryu forms (`seiryu_hybrid.py`, `seiryu_dragon.py`, `gen_anims.py`, `seiryu.js`, `wide.js`)
 
-- **The hybrid form is gear worn over the player's own skin**, like armour.
+- **Both are sculpted** with `tp_sculpt.py`: a part is a list of blobs, `Model.loft()` slices them into slabs of boxes, and
+  the paint is a function of the 3D point, so scales and shading run across the boxes without seams.
+  - Lofts on one bone that overlap need different phases (`PHASE` in the hybrid), and never a phase that lands on the
+    grid of another (`FINE`): faces 0.02 px apart flicker.
+  - The hybrid is designed in units of a quarter pixel (`U`) and shrunk onto the player by `Model.shrunk()`.
+- **The hybrid form is gear worn over the player's own skin**, like armour. The look follows the user's reference: periwinkle
+  scales, a tan muscled chest, two great horns from the sides of the head and four on the crown, yellow slit eyes, whiskers, a black
+  mane and goatee, spiked bands, a teal sash, indigo trousers, clawed feet and a tail with a black tuft.
   - The horns (Head slot) and the scales (Chest slot) are attachables. Their bones have the player's bone names, so
     the vanilla walk, attack, sneak and look animations move them. There is no `player.json`.
   - The scales also draw the legs and feet (bones `rightLeg`/`leftLeg`). So the form empties the Legs and Feet slots
     too (`wear()` with `null`), and `shed()` moves any armour put there mid-form to the inventory every 2 s.
+  - **Its build is a player animation**, like the giants: `hybrid_rise` (1.1 s) and `hybrid` (loops) in `gen_anims.py` (`BRUTE`)
+    stretch the root and the legs, shrink the head and spread the arms, with a slow stride. `seiryu.js` plays them on
+    `truepiece_giant` with `keepGiant()` until the scales come off (`HYBRID_STOP`). The gear still encloses the skin at its normal
+    size.
 - **Every gear part must enclose the skin's outer layer on its own bone.** Since gear and skin move together, this
   means no skin shows in any pose. The layers are:
   - head ±4.5, y 23.5–32.5;
@@ -603,41 +616,43 @@ applies bone scale |
   - The feet sink to y −0.45, below the leg layer's bottom (−0.25).
   - The two legs' gear overlaps in the middle, so the left leg is inset by `LEFT_INSET` (0.1) to keep their faces apart.
   - Two faces in the same plane facing the same way z-fight. Offset or inset one of them.
-- **Hybrid animation** (`hybrid_animations()`):
-  - The tail is a chain `tail0`…`tail9` on the body, resting on the ground (`TAIL_PITCH`, `TAIL_YAW`).
-  - It lifts with `q.modified_move_speed` (`TAIL_LIFT`), wags with the walk and tucks up while sneaking.
-  - Whiskers, hair strands and the beard turn against `q.target_x_rotation`, so they keep hanging down when the
-    player looks up or down.
+- **Hybrid animation** (`animations()` in `seiryu_hybrid.py`):
+  - The tail is a chain `tail0`…`tail11` on the body with its tuft (`ttuft*`). It lifts with `q.modified_move_speed`, wags with the
+    walk, tucks up while sneaking and rises while riding.
+  - Whiskers (`wh_*`), hair (`hs*`) and the goatee turn against `q.target_x_rotation`, so they keep hanging down when the player
+    looks up or down.
+  - In first person `hybrid.head_fp` hides the head and `hybrid.body_fp` the body and legs, so only the arms show.
 - **The roar** (`gen_anims.py`, `ROAR`) keeps the waist upright. Attachables can't see a pose played by script, so an
   arched waist pushed the body's tail into the legs and the ground.
 - **The Dragon Form is a transformation, like the giants** (the user's rule: "we don't ride transformations"). Nothing
   is summoned or ridden: the player wears the dragon and flies.
-  - **The gear** is worn like the hybrid, on the dragon's own atlas (`dragon_atlas()`): `truepiece:seiryu_dragon_head`
-    (`geometry.truepiece.dragon_head`, `dragon_head()`), `truepiece:seiryu_dragon_roar` (the same geometry, the jaw
-    open) and `truepiece:seiryu_dragon_body` (`geometry.truepiece.dragon_body`, `dragon_body()`). The body piece
-    encloses the player's body, arms and legs (`dragon_limbs()`) and carries the body segments `b0`…`b13` from the
-    `neck` bone.
-  - It is modelled in the coordinates of the old ridden dragon and moved onto the player by `to_model()`: scaled by
-    `K_DRAGON` (`DRAGON_SCALE` 1.6 over the old entity's 0.9375), with the crown (`CROWN`) at the player's eye height
-    (`EYE_Y`). The `head`, `skull`, `body` and `neck` bones pivot at `HEAD_PIVOT`, the player's neck. Enlarge the
-    bounds (`dragon_body()` uses 80×40) if the dragon grows.
-  - The skull follows the look at 55% (`LOOK_X`, clamped to ±70°). The neck turns with `q.target_y_rotation` and the
-    first segments unwind that turn (`NECK_FOLLOW`), so the body trails behind the head.
-  - Its flight is Molang (`FLY_PRE`, `BODY_PRE`, `body_rotations()`):
-    - a wave travels down the body (`wave_x`, `wave_y`, faster with `q.ground_speed`). Each segment turns by the
-      difference between its wave and the previous segment's, so the body snakes along a curve. Adding each
-      segment's full wave to its parent's whipped the tail many blocks up and down;
-    - it bends into turns from the yaw rate (`v.bend`), pitches as it climbs or dives with the pitch following down the
-      body (`v.f<i>`), coils when hovering (`v.hov`, `COIL_X`) and stretches out when fast (`v.fast`). `BASE_X` is
-      the resting curve. Hovering, the lowest coil hangs about 2.2 blocks and the claws 4 blocks below the player's
-      feet, which is why the flight hovers 4.5 blocks up.
-  - `NEAR` (`q.distance_from_camera < 6`) hides the mane and cheeks (`NEAR_HEAD`) and the first `SKIN_SEGS` segments,
-    so the owner's third-person camera sees past the back of the skull. First person hides the head, body and legs
-    (`head_fp`, `body_fp`), leaving the clawed arms. The paperdoll hides it all (`head_ui`, `body_ui`).
+  - **The gear** is worn like the hybrid: `truepiece:seiryu_dragon_head` (`geometry.truepiece.dragon_head`),
+    `truepiece:seiryu_dragon_roar` (the same geometry, the jaw open) and `truepiece:seiryu_dragon_body`
+    (`geometry.truepiece.dragon_body`). The body piece encloses the player's body, arms and legs (`covers()`) and carries the
+    body segments `b0`…`b31` (`COUNT`) from the `neck` bone, with a crest, belly plates, four clawed legs and the tail's plumes.
+  - The head is at the player's eyes. The skull follows the look at 55% (`LOOK_X`, clamped to ±70°). The neck turns with
+    `q.target_y_rotation` and the first segments unwind that turn (`NECK_FOLLOW`), so the body trails behind the head.
+  - Its flight is Molang (`FLY_PRE`, `BODY_PRE`):
+    - a wave travels down the body, faster with `q.ground_speed`. Each segment turns by the difference between its wave
+      and the previous segment's, so the body snakes along a curve. Adding each segment's full wave to its parent's
+      whipped the tail many blocks up and down;
+    - it bends into turns from the yaw rate, pitches as it climbs or dives with the pitch following down the body, coils
+      when hovering and stretches out when fast. It arches more while the roaring head is worn (`RAGE`).
+  - `NEAR` hides the mane and the first segments for a camera close behind the head (the game's own third person). First person
+    hides the head, body and legs (`head_fp`, `body_fp`), leaving the clawed arms. The paperdoll hides it all.
   - **The player animations** (`gen_anims.py`, `dragon_bones()`): `dragon_rise` (1.5 s, holds its last frame) grows
-    the root from `DRAGON_FROM` (0.15) about the eyes (`DRAGON_EYE`), and `dragon` (loops) holds the full size. Both
-    cancel the walk's root, body and head motion, so the gear's own Molang drives the body, and both use
-    `GIANT_BLEND`.
+    the root from `DRAGON_FROM` (0.15) about the eyes, and `dragon` (loops) holds the full size. Both cancel the walk's root,
+    body and head motion, so the gear's own Molang drives the body, and both use `GIANT_BLEND`.
+    - The skills move the whole dragon: `wyrm()` poses `dragon_roar`, `dragon_breath`, `dragon_rake` and `dragon_whirl` on the
+      player's `waist` and `head`, which carry everything.
+  - **The camera that shows all of it** (`wide.js`) is the user's rule: "i can see the whole dragon in third person".
+    - `openWide(p)` sets our own camera preset, `truepiece:dragon_view` (it inherits `minecraft:follow_orbit`; `CAMERA` in
+      `gen_seiryu.py` holds its radius 42 and its height 9). If the game refuses it, the backup moves `minecraft:free` every tick
+      (`followFree`), in front of walls.
+    - The player chooses between the preset, the backup and the game's own camera in the Logbook's Settings (`VIEWS`,
+      `chooseView`; player property `dragon_view`).
+    - `closeWide(p)` gives the camera back when the form ends, on death, and after leaving the game (player property `wide`).
+    - Shots leave the mouth but must hit what the far camera looks at: aim them with `aimFrom(p, from)`, not the view direction.
   - **The script** (`seiryu.js`, `dragonForm`) plays them on `truepiece_giant` (`giant()`, `seenBy()`, `keepGiant()`
     with `DRAGON_STOP`), the rise as soon as the suit goes on (it starts with the roaring head). `roar(p, ticks)`
     swaps the head to the roaring piece and back with `wear()`, like Monster Point's `snarl()`.
@@ -1383,7 +1398,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test20_camera` the dragon's camera, `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

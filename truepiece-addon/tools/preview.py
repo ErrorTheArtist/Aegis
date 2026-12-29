@@ -48,7 +48,7 @@ def sheet(frames, cols, label_h=16):
 
 SKY = ((120, 170, 220), (200, 225, 245))
 GROUND = (70, 110, 70)
-HOVER = 4.5
+HOVER = 6.0
 
 
 def anim_list(anim, t):
@@ -178,9 +178,10 @@ def dragon_env(st):
     env = {"_v_ph": st.get("ph", 30), "_v_fast": st.get("fast", 0), "_v_bend": st.get("bend", 0),
            "_v_pitch": st.get("pitch", 0), "_v_open": 1 if st.get("roar") else 0, "_tx": st.get("tx", 0),
            "_ty": st.get("ty", 0), "_lt": 1.3}
-    env["_v_hov"] = 1 - env["_v_fast"]
+    for k, w in (("ax", GS.SD.PITCH), ("ay", GS.SD.YAW)):
+        env[f"_v_{k}"] = w["hover"] - env["_v_fast"] * (w["hover"] - w["fast"])
     lag = st.get("lag")
-    for i in range(len(GS.SEGMENTS)):
+    for i in range(GS.SD.LAGS):
         env[f"_v_f{i}"] = env["_v_pitch"] if lag is None else lag[i]
     return env
 
@@ -194,6 +195,8 @@ def dragon_faces(st, skin, at, near=False):
     if not st.get("bare"):
         pose.append((player["animation.truepiece.player.dragon_rise"], st["rise"]) if "rise" in st else
                     (player["animation.truepiece.player.dragon"], 0))
+    if "skill" in st:
+        pose.append((player[f"animation.truepiece.player.{st['skill']}"], st["at"]))
     xf = bound_xforms(body, pose, 0, None, env)
     pl = place(at)
     fs = zfaces(body, xf, pl)
@@ -219,39 +222,43 @@ def dragon_job(job):
     near = False
     if "wearer" in st:
         cam, near = wearer_camera(st, at)
+    if "pulled" in st:
+        cam = pulled_camera(st, at)
     fs = dragon_faces(st, skin, at, near)
     if name.startswith("next to"):
-        fs += zfaces(rider_model(skin), bound_xforms(rider_model(skin), None, 0), place((3.0, 0, -3.0)))
+        fs += zfaces(rider_model(skin), bound_xforms(rider_model(skin), None, 0), place((4.0, 0, -4.0)))
     c = CP.Camera(cam[0], cam[1], size[0], size[1], cam[2] if len(cam) > 2 else 55)
     return zrender(c, fs, clip=True), name
 
 
 def lagged(pitch, k):
-    return [pitch * max(0.0, 1 - i * k) for i in range(len(GS.SEGMENTS))]
+    return [pitch * max(0.0, 1 - i * k) for i in range(GS.SD.LAGS)]
+
+
+def pulled_camera(st, at):
+    p = math.radians(st["tx"])
+    c = GS.CAMERA
+    eye = (0, at[1] + c["up"], 0)
+    return (0, eye[1] + c["radius"] * math.sin(p), c["radius"] * math.cos(p)), eye, 70
 
 
 def dragon_sheet(path, skin):
-    side = ((-30, 6, 10), (0, 2.5, 10), 60)
-    top = ((0.5, 62, 15), (0, 0, 15), 60)
-    near_side = ((-16, 4.5, -2), (0, 3.4, 1), 55)
-    head = ((-9, 6.5, -9.5), (0, 4.3, -1.5), 55)
-    jobs = [("side, hovering (coiled)", side, {}), ("side, flying fast", side, {"fast": 1}),
-            ("top, hovering (coiled)", top, {}), ("top, flying fast", top, {"fast": 1}),
-            ("front 3/4", ((-17, 9, -22), (0, 3, 4), 55), {"fast": 0.5}), ("head", head, {}),
-            ("head: roar", head, {"roar": 1}), ("climbing: the body follows", side,
-                                                {"fast": 1, "pitch": -28, "lag": lagged(-28, 0.16), "tx": -28}),
-            ("fast right turn", ((-12, 34, 26), (0, 2, 10), 60), {"fast": 1, "bend": 9}),
-            ("looking down 60", near_side, {"tx": 60}), ("looking up 45", near_side, {"tx": -45}),
-            ("head turned 50", ((0.5, 24, 2), (0, 2, 2), 55), {"ty": 50}),
-            ("your view: level", None, {"wearer": 1, "tx": 0, "fast": 1}),
-            ("your view: looking down 30", None, {"wearer": 1, "tx": 30, "fast": 1}),
-            ("your view: looking up 25", None, {"wearer": 1, "tx": -25, "fast": 1}),
-            ("your view: looking up 50", None, {"wearer": 1, "tx": -50}),
-            ("next to a player", ((-7, 4.5, -17), (1.5, 3, 0), 55), {}),
-            ("rise 0.2 s", ((-9, 6, -12), (0, 4, 0), 55), {"rise": 0.2}),
-            ("rise 0.7 s", ((-12, 7, -16), (0, 4, 2), 55), {"rise": 0.7}),
-            ("lowest hover, side", ((-30, 4, 12), (0, 2.2, 12), 55), {"up": 3.4})]
-    jobs = [j + (skin, (420, 300)) for j in jobs]
+    side = ((-34, 14, 15), (0, 6, 15), 60)
+    top = ((0.5, 50, 15), (0, 0, 15), 65)
+    head = ((-10, 11, -11), (0, 7.6, -1.5), 60)
+    full = {"fast": 1}
+    jobs = [("your camera: hovering", None, {"pulled": 1, "tx": 0}), ("your camera: hovering, later", None, {"pulled": 1, "tx": 8, "ph": 200}),
+            ("your camera: flying", None, {"pulled": 1, "tx": 0, **full}), ("your camera: looking down 30", None, {"pulled": 1, "tx": 30, **full}),
+            ("your camera: looking up 20", None, {"pulled": 1, "tx": -20, **full}),
+            ("your camera: diving", None, {"pulled": 1, "tx": 25, "pitch": 28, "lag": lagged(28, 0.05), **full}),
+            ("side, hovering", side, {}), ("side, hovering, later", side, {"ph": 200}), ("side, flying fast", side, full),
+            ("top, hovering", top, {}), ("top, flying fast", top, full), ("front 3/4", ((-17, 14, -20), (0, 6, 2), 60), {"fast": 0.5}),
+            ("head", head, {}), ("head: roar", head, {"roar": 1}),
+            ("climbing: the body follows", side, {"pitch": -28, "lag": lagged(-28, 0.09), "tx": -28, **full}),
+            ("fast right turn", ((-14, 36, 26), (0, 4, 12), 60), {"bend": 8, **full}),
+            ("next to a player", ((-9, 7.5, -19), (1.5, 5.5, 0), 55), {}), ("rise 0.2 s", ((-12, 8, -16), (0, 6, 2), 60), {"rise": 0.2}),
+            ("rise 0.7 s", ((-17, 11, -20), (0, 6, 4), 60), {"rise": 0.7}), ("lowest hover, side", side, {"up": 4.6, "ph": 120})]
+    jobs = [j + (skin, (480, 320)) for j in jobs]
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(dragon_job, jobs)
     sheet(frames, 4).save(path)
@@ -812,7 +819,7 @@ def beast_sheet(path):
 FP_EYE = 1.62
 FP_VANILLA = {"bones": {"rightArm": {"position": [13.5, -10.0, 12.0], "rotation": [95.0, -45.0, 115.0]}}}
 FP_GEAR = {"light": ("light_body", "pika_light", "pika", "animation.truepiece.light.body_fp"),
-           "hybrid": ("hybrid_scales", "seiryu_hybrid", None, None),
+           "hybrid": ("hybrid_scales", "seiryu_hybrid", "hybrid", "animation.truepiece.hybrid.body_fp"),
            "dragon": ("dragon_body", "seiryu_dragon", "seiryu_dragon", "animation.truepiece.dragon.body_fp"),
            "heavy": ("heavy_body", "hito_heavy", None, None),
            "monster": ("monster_body", "hito_monster", "hito", "animation.truepiece.monster.body_fp"),
@@ -891,13 +898,7 @@ def anim_job(job):
     anim = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"][name]
     xf = bound_xforms(body, anim, t)
     fs = zfaces(body, xf, place())
-    if fruit == "dragon":
-        g = CP.load_geo(RP / "models/entity/dragon_body.geo.json", RP / "textures/models/armor/truepiece/seiryu_dragon.png")
-        g.scale = body.scale
-        limbs = ("rightArm", "leftArm", "rightLeg", "leftLeg")
-        g.bones = [b if b["name"] in limbs else dict(b, cubes=[]) for b in g.bones]
-        fs += zfaces(g, bound_xforms(g, anim, t, xf, own=[]), place())
-    elif fruit:
+    if fruit:
         for g in gear_models(fruit):
             g.scale = body.scale
             shown = ("laugh",) if label.startswith("gear5") else ()
@@ -912,7 +913,8 @@ ANIM_SETS = {
                ("tatsumaki", (0.12, 0.24, 0.5))],
     "hybrid": [("roar", (0.35, 0.7)), ("ragna_rise", (0.08, 0.3)), ("ragna_slam", (0.1,)), ("kamaitachi", (0.07, 0.2)),
                ("tail_spin", (0.15, 0.25, 0.35, 0.5))],
-    "dragon": [("dragon_roar", (0.35, 0.7)), ("dragon_breath", (0.5,)), ("dragon_rake", (0.08, 0.2)), ("dragon_whirl", (0.15, 0.35))],
+    "dragon": [("dragon_roar", (0.0, 0.35, 0.7, 1.0)), ("dragon_breath", (0.5, 0.6)), ("dragon_rake", (0.08, 0.2)),
+               ("dragon_whirl", (0.12, 0.35, 0.45, 0.55))],
     "hito": [("cross", (0.12, 0.22)), ("leap", (0.12, 0.22)), ("guard", (0.4,)), ("horn", (0.3,)), ("scope", (0.3, 0.6)),
              ("rumble", (0.2, 0.42, 0.7))],
     "heavy": [("heavy", (0.3, 0.6)), ("gong", (0.08, 0.15)), ("roseo", (0.15, 0.6, 0.7, 1.0)), ("palm", (0.1, 0.2))],
@@ -928,10 +930,25 @@ ANIM_SETS = {
 }
 
 
-ANIM_GEAR = {"seiryu": None, "hybrid": "seiryu", "dragon": "dragon", "hito": None, "heavy": "hito"}
+ANIM_GEAR = {"seiryu": None, "hito": None, "heavy": "hito"}
+
+
+def dragon_acts(path):
+    side = ((-34, 14, 6), (0, 6, 9), 60)
+    jobs = [(f"{k} {t} s", side, {"skill": k, "at": t, "fast": 0.3, "roar": k != "dragon_whirl"}, SKIN_REF, (480, 320))
+            for k, ts in ANIM_SETS["dragon"] for t in ts]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(dragon_job, jobs)
+    sheet(frames, 4).save(path)
 
 
 def anim_sheet(path, fruit):
+    if fruit == "hybrid":
+        brute_sheet(path)
+        return
+    if fruit == "dragon":
+        dragon_acts(path)
+        return
     cam = ((-2.6, 1.6, -2.6), (0, 1.0, 0))
     side = ((-3.4, 1.4, 0.2), (0, 1.0, 0))
     gear = ANIM_GEAR[fruit] if fruit in ANIM_GEAR else fruit if fruit in GEAR else None
@@ -1173,7 +1190,8 @@ WALK = {"bones": {"rightArm": {"rotation": ["-v.tcos0", 0, 0]}, "leftArm": {"rot
 GIANTS = {"great": ("great_rise", "great", {"palm": "great_palm", "clap": "great_clap", "press": "great_seal",
                                             "rise": "great_pray"}),
           "monster": ("monster_rise", "monster", {"smash": "monster_smash", "roar": "monster_roar",
-                                                  "rampage": "monster_rampage", "rise": "monster_burst"})}
+                                                  "rampage": "monster_rampage", "rise": "monster_burst"}),
+          "seiryu": ("hybrid_rise", "hybrid", {"rise": "roar", **{k: k for k in ("roar", "ragna_rise", "ragna_slam", "kamaitachi", "tail_spin")}})}
 SNARL = {"bones": {"jaw": {"rotation": [36, 0, 0]}}}
 
 
@@ -1204,7 +1222,7 @@ def giant_job(job):
         g.scale = body.scale
         fs += zfaces(g, bound_xforms(g, anims + snarl, 0, xf, env, own=snarl), pl)
     if label.startswith("next to"):
-        fs += zfaces(body, bound_xforms(body, None, 0), place((3.2, 0, -1.0)))
+        fs += zfaces(body, bound_xforms(body, None, 0), place((3.2 if which != "seiryu" else 2.2, 0, -1.0)))
     c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
     return zrender(c, fs), label
 
@@ -1226,6 +1244,21 @@ def buddha_sheet(path):
     with Pool(min(4, cpu_count())) as pool:
         frames = pool.map(giant_job, [j + ((320, 300), "great") for j in jobs])
     sheet(frames, 4).save(path)
+
+
+def brute_sheet(path):
+    front, three = ((0.0, 1.9, -7.0), (0, 1.8, 0)), ((-4.0, 2.3, -5.6), (0, 1.7, 0))
+    side, back = ((-7.0, 2.0, 0.6), (0, 1.7, 0.5)), ((2.2, 2.6, 7.0), (0, 1.6, 0.4))
+    jobs = [("front", "idle", 0, front), ("front 3/4", "idle", 0, three), ("side", "idle", 0, side), ("back", "idle", 0, back),
+            ("face", "idle", 0, ((-0.9, 2.95, -2.4), (0, 2.75, 0))), ("chest", "idle", 0, ((-1.4, 2.2, -3.4), (0, 2.0, 0))),
+            ("feet", "idle", 0, ((-1.8, 1.0, -2.8), (0, 0.5, 0))), ("tail", "idle", 0, ((4.2, 2.0, 4.6), (0, 0.9, 1.4))),
+            ("rise 0.15 s", "rise", 0.15, three), ("rise 0.35 s", "rise", 0.35, three), ("rise 0.7 s", "rise", 0.7, front),
+            ("next to a player", "idle", 0, ((-1.5, 1.9, -7.2), (1.0, 1.7, 0))), ("walk 0", "walk", 0, side), ("walk 90", "walk", 90, side),
+            ("walk 180", "walk", 180, three), ("walk 270", "walk", 270, front)]
+    jobs += [(f"{k} {t} s", k, t, three) for k, ts in ANIM_SETS["hybrid"] for t in ts]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(giant_job, [j + ((400, 400), "seiryu") for j in jobs])
+    sheet(frames, 6).save(path)
 
 
 def monster_sheet(path):
@@ -1631,6 +1664,8 @@ def main():
     a = ap.parse_args()
     if a.what == "dragon":
         dragon_sheet(a.out, a.skin)
+    elif a.what == "hybrid" and a.fruit == "seiryu":
+        brute_sheet(a.out)
     elif a.what == "hybrid":
         hybrid_sheet(a.out, a.skin, a.step or 1, a.fruit)
     elif a.what == "leaks" and a.fruit == "dragon":

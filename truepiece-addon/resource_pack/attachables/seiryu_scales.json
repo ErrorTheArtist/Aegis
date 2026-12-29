@@ -15,11 +15,15 @@
         "default": "geometry.truepiece.hybrid_scales"
       },
       "animations": {
-        "sway": "animation.truepiece.hybrid.tail"
+        "sway": "animation.truepiece.hybrid.tail",
+        "fp": "animation.truepiece.hybrid.body_fp"
       },
       "scripts": {
         "animate": [
-          "sway"
+          "sway",
+          {
+            "fp": "c.is_first_person"
+          }
         ]
       },
       "render_controllers": [

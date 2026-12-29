@@ -4,7 +4,7 @@
     "description": {
       "identifier": "truepiece:seiryu_dragon_head",
       "materials": {
-        "default": "entity"
+        "default": "entity_alphatest"
       },
       "textures": {
         "default": "textures/models/armor/truepiece/seiryu_dragon"
@@ -21,9 +21,8 @@
       "scripts": {
         "pre_animation": [
           "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
-          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 180 * v.spd, 7200);",
-          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 2));",
-          "v.hov = 1 - v.fast;"
+          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 130 * v.spd, 7200);",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 1.6));"
         ],
         "animate": [
           "fly",

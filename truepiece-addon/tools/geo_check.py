@@ -4,6 +4,8 @@ import math
 import sys
 from multiprocessing import Pool, cpu_count
 
+import numpy as np
+
 import gen_daibutsu as GD
 import gen_hito as GH
 import gen_nika as GN
@@ -120,29 +122,41 @@ def shared(fa, fb):
     return area, poly, u, v
 
 
+def pairs(all_faces, tol):
+    n = np.array([f[2] for f in all_faces])
+    d = np.array([f[3] for f in all_faces])
+    q = np.array([f[4] for f in all_faces])
+    lo, hi = q.min(1), q.max(1)
+    for i in range(len(all_faces) - 1):
+        k = slice(i + 1, None)
+        near = (np.abs(d[k] - d[i]) <= tol) & (n[k] @ n[i] >= 0.9995) & np.all((lo[k] <= hi[i] + 0.05) & (hi[k] >= lo[i] - 0.05), axis=1)
+        for j in np.nonzero(near)[0]:
+            yield all_faces[i], all_faces[i + 1 + j]
+
+
 def zfight(all_faces, solids, tol=0.02, min_area=0.02):
     hits = []
-    for i, a in enumerate(all_faces):
-        for b in all_faces[i + 1:]:
-            if sum(a[2][k] * b[2][k] for k in range(3)) < 0.9995 or abs(a[3] - b[3]) > tol:
-                continue
-            area, poly, u, v = shared(a, b)
-            if area <= min_area:
-                continue
-            pts = poly + [(sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))]
-            buried = 0
-            for pu, pv in pts:
-                p = [a[3] * a[2][k] + pu * u[k] + pv * v[k] + 0.03 * a[2][k] for k in range(3)]
-                if any(inside(p, s) for s in solids if s[0] not in (a[1], b[1])):
-                    buried += 1
-            if buried < len(pts):
-                hits.append((round(area, 3), a[0], b[0]))
+    keys = [s[0] for s in solids]
+    base = np.array([s[1] for s in solids])
+    axes = np.array([s[2] for s in solids])
+    size = (axes ** 2).sum(2)
+    for a, b in pairs(all_faces, tol):
+        area, poly, u, v = shared(a, b)
+        if area <= min_area:
+            continue
+        pts = np.array(poly + [(sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))])
+        at = (a[3] + 0.03) * np.array(a[2]) + pts[:, :1] * np.array(u) + pts[:, 1:] * np.array(v)
+        t = np.einsum("psk,sak->psa", at[:, None] - base[None], axes) / size
+        within = np.all((t > 1e-4) & (t < 1 - 1e-4), axis=2)
+        for s in (a[1], b[1]):
+            within[:, keys.index(s)] = False
+        if not within.any(1).all():
+            hits.append((round(area, 3), a[0], b[0]))
     return hits
 
 
 def seiryu_gear():
-    a = GS.hybrid_atlas()
-    return GS.hybrid_horns(a), GS.hybrid_scales(a)
+    return GS.hybrid_parts()[1:]
 
 
 def hito_gear():
@@ -171,8 +185,7 @@ def great_gear():
 
 
 def dragon_gear():
-    a = GS.dragon_atlas()
-    return GS.dragon_head(a), GS.dragon_body(a)
+    return GS.dragon_parts()[1:]
 
 
 def monster_gear():
@@ -200,7 +213,7 @@ def check(name):
     fh, sh = faces(head, "head")
     fs, ss = faces(body, "body")
     hits = zfight(fh + fs, sh + ss)
-    for h in hits:
+    for h in hits[:20]:
         print(name, "coplanar", h)
     print(f"{name} visible coplanar faces: {len(hits)}")
     return ok and not hits
@@ -228,7 +241,6 @@ def kizaru_states(P):
 
 
 def kizaru_pokes(job):
-    import numpy as np
     import preview as P
     label, st = job
     st = dict(st)

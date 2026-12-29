@@ -23,6 +23,7 @@ import {
 } from "./core.js";
 import { drained, endForm, formOf, levelOf, registerFruit } from "./fruits.js";
 import { groundAt, vfx } from "./vfx.js";
+import { aimFrom, closeWide, openWide, setView, viewOf, wideNow } from "./wide.js";
 import {
   UP,
   cone,
@@ -50,18 +51,23 @@ const DRAGON_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${DRAGON_BODY}'
 const DRAGON = [[EquipmentSlot.Head, DRAGON_ROAR], [EquipmentSlot.Chest, DRAGON_BODY], [EquipmentSlot.Legs, null], [EquipmentSlot.Feet, null]];
 const DRAGON_BUFFS = [["resistance", 1], ["fire_resistance", 0], ["slow_falling", 0]];
 const DRAGON_RISE = 30;
-const FLIGHT = { cruise: 0.75, hover: 4.5, low: 3.4, climb: 0.6, sink: 0.55, ease: 0.2, lift: 0.3, level: 0.25, look: 16 };
+const HYBRID_BODY = "truepiece:seiryu_scales";
+const HYBRID_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${HYBRID_BODY}')`;
+const HYBRID_RISE = 22;
+const FLIGHT = { cruise: 0.75, hover: 6, low: 4.6, climb: 0.6, sink: 0.55, ease: 0.2, lift: 0.3, level: 0.25, look: 16 };
 const NECK = 1.406;
-const SNOUT = 5.2;
-const JAW_DROP = 2.0;
+const SNOUT = 5.1;
+const JAW_DROP = 0.75;
 const dragons = new Map();
+const hybrids = new Map();
 const jaws = new Map();
 
 function blades(p, c, o) {
-  const origin = o.from ?? add(c.eye, mul(c.dir, 1.2));
-  vfx(p.dimension, "punch", origin, { theme: o.bolt ? "storm" : "azure", dir: c.dir, size: o.size * 0.8 });
+  const aim = o.dir ?? c.dir;
+  const origin = o.from ?? add(c.eye, mul(aim, 1.2));
+  vfx(p.dimension, "punch", origin, { theme: o.bolt ? "storm" : "azure", dir: aim, size: o.size * 0.8 });
   for (let i = 0; i < o.count; i++) {
-    const dir = norm(rotY(c.dir, (i - (o.count - 1) / 2) * o.spread));
+    const dir = norm(rotY(aim, (i - (o.count - 1) / 2) * o.spread));
     launch(p, c, origin, dir, o);
   }
 }
@@ -347,6 +353,15 @@ function hybridRise(p) {
   sound(dim, "mob.evocation_illager.cast_spell", at, 0.8, 1.2);
   task((t) => {
     if (!valid(p) || formOf(p) !== "hybrid") return false;
+    if (t === 2) {
+      giant(p, "hybrid_rise", HYBRID_STOP);
+      seenBy(p);
+    }
+    if (t === HYBRID_RISE + 2) {
+      giant(p, "hybrid", HYBRID_STOP);
+      seenBy(p);
+      return false;
+    }
     const here = feet(p);
     if (t === 7) {
       vfx(p.dimension, "transform", add(here, UP), { theme: "azure", size: 1 });
@@ -357,13 +372,12 @@ function hybridRise(p) {
       sound(p.dimension, "mob.ravager.roar", here, 0.9, 1.3);
       shake(p.dimension, here, 0.3, 0.5, 10);
     }
-    if (t >= 14) {
-      fx(p.dimension, "truepiece:ring", here, { size: 2 }, true);
+    if (t === 14) {
+      fx(p.dimension, "truepiece:ring", here, { size: 2.4 }, true);
       fx(p.dimension, "truepiece:ember", add(here, UP), { size: 1.4 }, true);
       sound(p.dimension, "breeze_wind_charge.burst", here, 0.6, 0.8);
-      return false;
     }
-  }, 16);
+  }, HYBRID_RISE + 4);
 }
 
 const dragonNow = (p) => valid(p) && formOf(p) === "dragon";
@@ -532,8 +546,8 @@ function fullBreath(p, c) {
   task((t) => {
     if (!dragonNow(p)) return false;
     const dim = p.dimension;
-    const dir = p.getViewDirection();
     const mouth = mouthOf(p);
+    const dir = aimFrom(p, mouth);
     const hit = rayBlock(dim, mouth, dir, 48);
     const reach = hit ? hit.dist : 48;
     if (t % 2 === 0) fx(dim, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
@@ -564,7 +578,7 @@ function rajin(p, c) {
   sound(c.dim, "item.trident.thunder", mouth, 1.2, 1.1);
   sound(c.dim, "breeze_wind_charge.burst", mouth, 1.5, 0.7);
   fx(c.dim, "truepiece:bolt", add(mouth, { x: 0, y: 2.6, z: 0 }), { size: 1 });
-  blades(p, c, { from: mouth, count: 5, spread: 14, speed: 1.8, range: 40, dmg: 14, size: 2.2, bolt: true, kb: 1.2 });
+  blades(p, c, { from: mouth, dir: aimFrom(p, mouth), count: 5, spread: 14, speed: 1.8, range: 40, dmg: 14, size: 2.2, bolt: true, kb: 1.2 });
 }
 
 function twister(p, c) {
@@ -599,8 +613,9 @@ const hybridForm = {
   power: 1.2,
   exitCooldown: 3,
   enter(p) {
-    if (!wear(p, [[EquipmentSlot.Head, "truepiece:seiryu_horns"], [EquipmentSlot.Chest, "truepiece:seiryu_scales"],
+    if (!wear(p, [[EquipmentSlot.Head, "truepiece:seiryu_horns"], [EquipmentSlot.Chest, HYBRID_BODY],
       [EquipmentSlot.Legs, null], [EquipmentSlot.Feet, null]])) return false;
+    hybrids.set(p.id, system.currentTick);
     hybridBuffs(p);
     hybridRise(p);
     say(p, "§3Hybrid Form");
@@ -611,9 +626,14 @@ const hybridForm = {
       hybridBuffs(p);
       shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit over dragon scales.");
     }
+    if (now - (hybrids.get(p.id) ?? now) > HYBRID_RISE + 2) keepGiant(p, "hybrid", HYBRID_STOP);
   },
   exit(p, why) {
+    hybrids.delete(p.id);
+    forgetGiant(p);
+    if (!valid(p)) return;
     unwear(p, why !== "death");
+    giant(p, "clear", HYBRID_STOP);
     for (const e of ["strength", "speed", "jump_boost", "fire_resistance"]) {
       try {
         p.removeEffect(e);
@@ -637,6 +657,7 @@ const dragonForm = {
     dragons.set(p.id, system.currentTick);
     dragonBuffs(p);
     dragonRise(p);
+    openWide(p);
     startFlight(p);
     say(p, "§9Dragon Form! §7Move to fly where you look · jump to climb · sneak to sink");
     return true;
@@ -664,6 +685,7 @@ const dragonForm = {
     dragons.delete(p.id);
     jaws.delete(p.id);
     forgetGiant(p);
+    closeWide(p);
     if (!valid(p)) return;
     unwear(p, why !== "death");
     giant(p, "clear", DRAGON_STOP);
@@ -681,6 +703,14 @@ const dragonForm = {
     if (why === "time") say(p, "§9Your dragon form fades.");
   },
 };
+
+export function chooseView(p, kind) {
+  if (viewOf(p) === kind) return;
+  setView(p, kind);
+  if (!dragonNow(p)) return;
+  if (wideNow(p)) closeWide(p);
+  openWide(p);
+}
 
 world.beforeEvents.entityHurt.subscribe(
   (ev) => {

@@ -29,6 +29,8 @@ import { adminHub, playerPage } from "./admin.js";
 import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
 import { hudOn, refreshHud } from "./hud.js";
 import { BOSS_LEVEL } from "./kizaru.js";
+import { chooseView } from "./seiryu.js";
+import { VIEWS, viewOf } from "./wide.js";
 import { SHIPS, fleet, giveShip, packUp } from "./ships.js";
 
 export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
@@ -852,14 +854,16 @@ async function settingsPage(p) {
     .toggle("Sneak + use a skill opens the Logbook", { defaultValue: pget(p, "menu_sneak", true) !== false })
     .toggle(`Play awakening cutscenes${note("cutscenes")}`, { defaultValue: pget(p, "cine_off", false) !== true })
     .toggle(`Show the TruePiece HUD (HP, energy and hunger bars)${note("hud")}`, { defaultValue: pget(p, "hud", true) !== false })
+    .dropdown("Camera in the Azure Dragon form", VIEWS, { defaultValueIndex: viewOf(p) })
     .submitButton("Save");
   const r = await show(p, form);
   if (r.canceled || !r.formValues || !valid(p)) return () => hub(p);
-  const [book, sneak, cine, hud] = r.formValues;
+  const [book, sneak, cine, hud, view] = r.formValues;
   pset(p, "logbook", !!book);
   pset(p, "menu_sneak", !!sneak);
   pset(p, "cine_off", !cine);
   pset(p, "hud", !!hud);
+  chooseView(p, Number(view) || 0);
   refreshHud(p);
   tidyLogbook(p);
   tell(p, "§aYour settings are saved.");

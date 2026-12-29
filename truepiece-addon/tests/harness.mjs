@@ -73,6 +73,10 @@ for (const f of readdirSync(pjoin(RP, "particles"))) {
   H.particleVars[id] = new Set([...txt.matchAll(/\b(?:variable|v)\.([a-z_0-9]+)/g)].map((m) => m[1]));
 }
 
+const CAMERAS = new Set();
+for (const f of readdirSync(pjoin(BP, "cameras", "presets"))) {
+  CAMERAS.add(readJson(pjoin(BP, "cameras", "presets", f))["minecraft:camera_preset"].identifier);
+}
 for (const f of readdirSync(pjoin(RP, "animations"))) {
   for (const k of Object.keys(readJson(pjoin(RP, "animations", f)).animations ?? {})) H.animNames.add(k);
 }
@@ -636,6 +640,12 @@ export class PlayerEnt extends Ent {
       isValid: true,
       setCamera(preset, o = {}) {
         __guard("setCamera");
+        if (preset === "truepiece:dragon_view") {
+          if (H.noPresets) throw new Error("Invalid camera preset");
+          if (!CAMERAS.has(preset)) fail(`unknown camera preset ${preset}`);
+          self._cam.push({ t: now(), preset });
+          return;
+        }
         if (preset !== "minecraft:free") fail(`unexpected camera preset ${preset}`);
         vec(o.location, "location");
         vec(o.facingLocation, "facingLocation");

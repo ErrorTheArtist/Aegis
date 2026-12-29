@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import math
 import random
+from multiprocessing import Pool, cpu_count
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -13,6 +14,7 @@ import gen_nika as GN
 import gen_pika as GP
 import gen_seiryu as GS
 import gen_ship as GSH
+from tp_sculpt import portrait
 from tp_kit import BP, ITEM_FORMAT, RP, bone_transforms, clamp, cube_face_points, mix, save, wjson
 
 S = 128
@@ -225,39 +227,6 @@ def icon_thunder():
     return img
 
 
-def horn_pts(side, cx, cy, k):
-    pts = []
-    for i in range(11):
-        t = i / 10
-        x = side * (0.25 + 0.55 * t - 0.25 * t * t)
-        y = 0.35 - 1.25 * t + 0.2 * t * t * t
-        w = 0.22 * (1 - t) + 0.03
-        pts.append((x - side * w, y))
-    for i in range(10, -1, -1):
-        t = i / 10
-        x = side * (0.25 + 0.55 * t - 0.25 * t * t)
-        y = 0.35 - 1.25 * t + 0.2 * t * t * t
-        w = 0.22 * (1 - t) + 0.03
-        pts.append((x + side * w, y + 0.06))
-    return [(cx + x * k, cy + y * k) for x, y in pts]
-
-
-def draw_horns(d, cx, cy, k):
-    for side in (-1, 1):
-        d.polygon(horn_pts(side, cx, cy, k), fill=(206, 160, 82, 255))
-        d.polygon(horn_pts(side, cx + side * 3, cy + 2, k * 0.86), fill=(246, 226, 168, 255))
-
-
-def icon_hybrid():
-    img, d = badge(rim=(70, 160, 220))
-    draw_horns(d, 64, 76, 46)
-    for i in range(4):
-        y = 84 + (i % 2) * 6
-        x = 40 + i * 16
-        d.pieslice((x - 9, y - 9, x + 9, y + 9), 0, 180, fill=AZL + (255,))
-    return img
-
-
 def icon_tatsumaki():
     img, d = badge(rim=(180, 224, 244))
     for i in range(7):
@@ -280,12 +249,6 @@ def draw_dragon_head(d, cx, cy, k, face=1):
     P([(0.85, 0.0), (1.05, 0.3), (0.95, 0.32), (0.78, 0.06)], (244, 240, 226))
     d.ellipse((cx + face * 0.12 * k - 5, cy - 0.3 * k - 4, cx + face * 0.12 * k + 5, cy - 0.3 * k + 4), fill=(255, 200, 60, 255))
     d.ellipse((cx + face * 0.14 * k - 1.5, cy - 0.3 * k - 4, cx + face * 0.14 * k + 1.5, cy - 0.3 * k + 4), fill=(10, 8, 10, 255))
-
-
-def icon_dragon():
-    img, d = badge(rim=(46, 110, 200))
-    draw_dragon_head(d, 60, 70, 44)
-    return img
 
 
 def icon_ragnaraku():
@@ -356,29 +319,6 @@ def icon_twister():
         a = i / 16 * math.pi * 2.2
         x, y = 64 + math.cos(a) * (44 - i), 40 + i * 4.4
         d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(AZ if i % 2 else AZL) + (255,))
-    return img
-
-
-def icon_horns():
-    img = canvas()
-    d = ImageDraw.Draw(img)
-    draw_horns(d, 64, 96, 74)
-    return img
-
-
-def icon_scales():
-    img = canvas()
-    d = ImageDraw.Draw(img)
-    d.polygon([(26, 20), (50, 14), (78, 14), (102, 20), (110, 60), (96, 112), (32, 112), (18, 60)], fill=AZD + (255,))
-    for row in range(7):
-        for col in range(6):
-            x = 30 + col * 14 + (7 if row % 2 else 0)
-            y = 26 + row * 12
-            if 22 <= x <= 106:
-                d.pieslice((x - 8, y - 8, x + 8, y + 8), 0, 180, fill=(AZL if (row + col) % 3 == 0 else AZ) + (255,))
-    d.polygon([(52, 14), (76, 14), (72, 112), (56, 112)], fill=(236, 214, 150, 255))
-    for y in range(22, 110, 10):
-        d.line((54, y, 74, y), fill=(196, 166, 102, 255), width=2)
     return img
 
 
@@ -1282,27 +1222,49 @@ def icon_hito_monster_body():
     return crisp([(m["body"], m["tex"], None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
 
 
-DRG = {}
+KAIDO = {}
 
 
-def drg_parts():
-    if not DRG:
-        a = GS.dragon_atlas()
-        DRG.update(tex=a.img, head=GS.dragon_head(a), body=GS.dragon_body(a))
-    return DRG
+def kaido(kind):
+    if kind not in KAIDO:
+        KAIDO[kind] = GS.hybrid_parts() if kind == "hybrid" else GS.dragon_parts()
+    return KAIDO[kind]
+
+
+def kaido_art(kind, size, view, head=True, body=False, cut=(), pose=None, **o):
+    img, hg, bg = kaido(kind)
+    return portrait([(bones_of(g, (), cut), img, pose) for g, on in ((hg, head), (bg, body)) if on], size, view, **o)
+
+
+BARE = ("wh_l0", "wh_r0", "beard")
+
+
+def icon_hybrid():
+    img, d = badge(rim=(96, 112, 206), core=(20, 18, 44))
+    return composed(img, inked(kaido_art("hybrid", 27, (-0.45, 0.1, -1.0), cut=BARE)), (16, 16))
+
+
+def icon_horns():
+    return inked(kaido_art("hybrid", 31, (-0.45, 0.12, -1.0), cut=BARE))
+
+
+def icon_scales():
+    return inked(kaido_art("hybrid", 31, (-0.45, 0.12, -1.0), head=False, body=True, cut=("tail0", "rightLeg", "leftLeg")))
+
+
+def icon_dragon():
+    img, d = badge(rim=(46, 110, 200), core=(12, 24, 52))
+    return composed(img, inked(kaido_art("dragon", 27, (-1.0, 0.18, -0.75))), (16, 16))
 
 
 def icon_dragon_head(roar=False):
-    m = drg_parts()
-    pose = {"jaw": {"rotation": [GS.ROAR_JAW, 0, 0]}} if roar else None
-    return crisp([(m["head"], m["tex"], pose, (), ())], 32, view=(-0.6, 0.25, -1.0), ink=False)
+    pose = {"jaw": {"rotation": [GS.SD.ROAR_JAW, 0, 0]}} if roar else None
+    return inked(kaido_art("dragon", 31, (-1.0, 0.18, -0.75), pose=pose))
 
 
 def icon_dragon_body():
-    m = drg_parts()
-    coil = {f"b{i}": {"rotation": [0, 32 if i else 0, 0]} for i in range(len(GS.SEGMENTS))}
-    return crisp([(m["body"], m["tex"], coil, ("body", "rightArm", "leftArm"), ("rightLeg", "leftLeg")),
-                  (m["head"], m["tex"], None, (), ())], 32, view=(0.2, 1.0, -0.6), ink=False)
+    coil = {f"b{i}": {"rotation": [0, 17 if i else 0, 0]} for i in range(GS.SD.COUNT)}
+    return inked(kaido_art("dragon", 31, (0.2, 1.0, -0.6), body=True, cut=("rightLeg", "leftLeg", "rightArm", "leftArm"), pose=coil))
 
 
 def icon_daibutsu_head():
@@ -1553,22 +1515,14 @@ def pack_icon():
             px[x, y] = tuple(min(255, int(ch * (1 + wave))) for ch in c) + (255,)
     d = ImageDraw.Draw(img)
     rnd = random.Random(9)
-    for i in range(120):
-        ang = i / 120 * math.pi * 2
-        r = 92 + math.sin(ang * 3) * 6
-        x, y = 128 + math.cos(ang) * r, 112 + math.sin(ang) * r * 0.82
-        s = 15 - abs(math.sin(ang * 0.5)) * 6
-        col = AZL if i % 3 == 0 else AZ
-        d.ellipse((x - s, y - s, x + s, y + s), fill=col + (255,), outline=AZD + (255,), width=2)
-    fruit = FM.icon("fruit_seiryu", 150)
-    img.alpha_composite(fruit, (53, 30))
-    head = canvas()
-    draw_dragon_head(ImageDraw.Draw(head), 64, 64, 50, face=-1)
-    img.alpha_composite(head.resize((96, 96), Image.LANCZOS), (150, 8))
-    text(d, "TRUEPIECE", 20, 214, 4, (255, 236, 150), (40, 20, 10))
-    for _ in range(40):
+    for _ in range(60):
         x, y = rnd.randrange(n), rnd.randrange(200)
         d.point((x, y), fill=(255, 255, 255, 180))
+    ring = {f"b{i}": {"rotation": [-21 if i else -10, 5, 0]} for i in range(GS.SD.COUNT)}
+    limbs = ("rightLeg", "leftLeg", "rightArm", "leftArm")
+    img.alpha_composite(kaido_art("dragon", 212, (-0.9, 0.7, -0.5), body=True, cut=limbs, pose=ring, ss=4), (24, 2))
+    img.alpha_composite(FM.icon("fruit_seiryu", 88), (40, 114))
+    text(d, "TRUEPIECE", 20, 214, 4, (255, 236, 150), (40, 20, 10))
     return img
 
 
@@ -1774,11 +1728,24 @@ def held_files():
             "part_visibility": [{"*": False}, {"rightArm": shown}, {"rightSleeve": shown}, {"leftArm": off}, {"leftSleeve": off}]}}})
 
 
+FAMILIES = (("nika_", "bound_", "sun_"), ("dai_", "golden_", "great_", "daibutsu_"), ("hito_", "heavy_", "walk_", "monster_"), ("seiryu_", "hybrid_", "dragon_"))
+
+
+def family(iid):
+    return next((i for i, names in enumerate(FAMILIES) if iid.startswith(names)), len(FAMILIES))
+
+
+def draw_icons(kind):
+    return {iid: finish(fn()) for iid, fn in DRAW.items() if family(iid) == kind}
+
+
 def main():
     held_files()
     textures = {}
-    for iid, fn in DRAW.items():
-        save(finish(fn()), ICONS / f"{iid}.png")
+    with Pool(min(4, cpu_count())) as pool:
+        drawn = {k: v for d in pool.imap_unordered(draw_icons, range(len(FAMILIES) + 1)) for k, v in d.items()}
+    for iid in DRAW:
+        save(drawn[iid], ICONS / f"{iid}.png")
         textures[f"truepiece_{iid}"] = {"textures": f"textures/items/truepiece/{iid}"}
     wjson(RP / "textures" / "item_texture.json", {"resource_pack_name": "truepiece", "texture_name": "atlas.items",
                                                    "texture_data": textures})

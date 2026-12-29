@@ -750,6 +750,35 @@ def monster_stance(k):
             "leftLeg": {"rotation": [f(f"1.4 * v.tcos0 - 1.4 * {SLOW}"), 0, f(str(-MON_LEG))]}}
 
 
+BRUTE = {"root": (1.2, 1.34, 1.2), "lift": 8.95, "head": 0.62, "neck": (1.6, -1.4), "arm": (0.92, 1.08, 0.92), "leg": (0.86, 1.5, 0.86),
+         "out": (2.6, 1.7), "tilt": (13, 7), "rise": 1.1}
+HEAVY = "math.cos(q.modified_distance_moved * 21) * q.modified_move_speed / v.gliding_speed_value * 57.3"
+
+
+def brute_bones(k):
+    f = lambda x: x if k == "1" else f"({x}) * {k}"
+    size = lambda v: [f"1 + {x - 1:.2f} * {k}" if k != "1" else x for x in v]
+    b = BRUTE
+    out = {"root": {"scale": size(b["root"]), "position": [0, f(f"(q.is_riding ? -4.0 : {b['lift']})"), 0]},
+           "head": {"scale": size((b["head"],) * 3), "position": [0, f(str(b["neck"][0])), f(str(b["neck"][1]))]}}
+    for side, arm, leg in ((-1, "rightArm", "rightLeg"), (1, "leftArm", "leftLeg")):
+        sign = "-" if side > 0 else ""
+        turn = "+" if side < 0 else "-"
+        out[arm] = {"scale": size(b["arm"]), "position": [f(f"{sign}{b['out'][0]}"), 0, 0],
+                    "rotation": [f(f"0 {turn} (v.tcos0 - 0.8 * {HEAVY})"), 0, f(f"{sign}{b['tilt'][0]}")]}
+        out[leg] = {"scale": size(b["leg"]), "position": [f(f"{sign}{b['out'][1]}"), 0, 0],
+                    "rotation": [f(f"0 {turn} (1.1 * {HEAVY} - 1.4 * v.tcos0)"), 0, f(f"{sign}{b['tilt'][1]}")]}
+    return out
+
+
+def brute_animations():
+    k = f"(1 - math.pow(1 - math.min(q.anim_time / {BRUTE['rise']}, 1), 3))"
+    return {"animation.truepiece.player.hybrid_rise": {"loop": "hold_on_last_frame", "animation_length": BRUTE["rise"],
+                                                       "blend_weight": GIANT_BLEND, "bones": brute_bones(k)},
+            "animation.truepiece.player.hybrid": {"loop": True, "animation_length": 2.0, "blend_weight": GIANT_BLEND,
+                                                  "bones": brute_bones("1")}}
+
+
 def monster_animations():
     k = f"(1 - math.pow(1 - math.min(q.anim_time / {MON_RISE}, 1), 3))"
     poses = {"monster_burst": (MON_BURST_KEYS, 1.6, MON_BURST_TREMBLE), "monster_smash": (MON_SMASH_KEYS, 1.0, None),
@@ -966,7 +995,9 @@ def dragon_bones(s):
     if s != "1":
         root["scale"] = [s, s, s]
         root["position"] = ["-this", f"-this + {DRAGON_EYE:.3f} * (1 - {s})", "-this"]
-    return {"root": root, "body": {"rotation": [0, "-this", 0], "position": still}, "head": {"position": still}}
+    gone = {"scale": 0}
+    return {"root": root, "body": {"rotation": still, "position": still}, "head": {"position": still},
+            **{limb: gone for limb in ("rightArm", "leftArm", "rightLeg", "leftLeg")}}
 
 
 def dragon_animations():
@@ -1025,18 +1056,47 @@ DT_LEAN = {"waist": (12, 0, 0), "head": (-10, 0, 0), "rightArm": (-24, 0, 72), "
 SPIN_END = 0.45
 TAIL_KEYS = [(0.0, "lin", {}), (0.06, "io", DT_LEAN), (SPIN_END, "io", {**DT_LEAN, "root": (0, 360, 0)}),
              (0.5, "lin", {**DT_LEAN, "root": (0, 360, 0)}), (0.75, "io", {"root": (0, 360, 0)})]
-DR_CURL = {"rightArm": (-60, -30, 0), "leftArm": (-60, 30, 0)}
-DR_SPREAD = {"rightArm": (-70, 0, 70), "leftArm": (-70, 0, -70), "rightLeg": (0, 0, 10), "leftLeg": (0, 0, -10)}
-DRAGON_ROAR_KEYS = [(0.0, "lin", {}), (0.35, "io", DR_CURL), (0.6, "out", DR_SPREAD), (1.3, "lin", DR_SPREAD), (1.6, "io", {})]
-DB_BRACE = {"rightArm": (36, 0, 40), "leftArm": (36, 0, -40), "rightLeg": (28, 0, 8), "leftLeg": (28, 0, -8)}
-DRAGON_BREATH_KEYS = [(0.0, "lin", {}), (0.15, "out", DB_BRACE), (2.0, "lin", DB_BRACE), (2.3, "io", {})]
-DK_UP = {"rightArm": (-160, 0, 24), "leftArm": (-160, 0, -24)}
-DK_RAKE = {"rightArm": (-30, 0, -10), "leftArm": (-30, 0, 10)}
-DRAGON_RAKE_KEYS = [(0.0, "lin", {}), (0.08, "io", DK_UP), (0.18, "in", DK_RAKE), (0.45, "lin", DK_RAKE), (0.7, "io", {})]
-DW_A = {"rightArm": (-90, 0, 80), "leftArm": (-30, 0, -60)}
-DW_B = {"rightArm": (-30, 0, 60), "leftArm": (-90, 0, -80)}
-DRAGON_WHIRL_KEYS = [(0.0, "lin", {}), (0.15, "io", DW_A), (0.35, "io", DW_B), (0.55, "io", DW_A), (0.75, "io", DW_B),
-                     (1.0, "io", {})]
+DRAGON_AXIS = 28
+DRAGON_ROAR_KEYS = [(0.0, "lin", {}), (0.35, "io", {"turn": (7, 0, 0), "at": (0, -5, 12), "head": (12, 0, 0)}),
+                    (0.6, "out", {"turn": (-9, 0, 0), "at": (0, 4, -12), "head": (-26, 0, 0)}),
+                    (1.3, "lin", {"turn": (-9, 0, 0), "at": (0, 4, -10), "head": (-24, 0, 0)}), (1.6, "io", {})]
+DRAGON_BREATH_KEYS = [(0.0, "lin", {}), (0.12, "out", {"turn": (4, 0, 0), "at": (0, 0, -10), "head": (3, 0, 0)}),
+                      (2.0, "lin", {"turn": (4, 0, 0), "at": (0, 0, -7), "head": (3, 0, 0)}), (2.3, "io", {})]
+DRAGON_RAKE_KEYS = [(0.0, "lin", {}), (0.08, "io", {"turn": (0, -26, 20), "at": (4, 2, 6), "head": (-6, -16, 14)}),
+                    (0.2, "in", {"turn": (0, 34, -26), "at": (-4, -3, -12), "head": (8, 18, -16)}),
+                    (0.45, "lin", {"turn": (0, 26, -18), "at": (-3, -2, -8), "head": (6, 12, -10)}), (0.7, "io", {})]
+DRAGON_WHIRL_KEYS = [(0.0, "lin", {}), (0.12, "io", {"turn": (0, 0, -24), "at": (0, 0, 6)}), (0.85, "io", {"turn": (0, 0, 720), "at": (0, 0, -6)}),
+                     (1.0, "io", {"turn": (0, 0, 720)})]
+
+
+def wyrm(keys, length, tremble=None):
+    turns, spots, heads = {}, {}, {}
+    zero, spun = (0, 0, 0), False
+    for i in range(int(round(length * FPS)) + 1):
+        t = round(i / FPS, 3)
+        k = next((n for n in range(1, len(keys)) if t <= keys[n][0] + 1e-6), len(keys) - 1)
+        (t0, _, a), (t1, e, b) = keys[k - 1], keys[k]
+        w = EASE[e](min(1.0, max(0.0, (t - t0) / (t1 - t0))))
+        turn, at, head = ([u + (v - u) * w for u, v in zip(a.get(c, zero), b.get(c, zero))] for c in ("turn", "at", "head"))
+        if tremble and tremble[0] <= t <= tremble[1]:
+            shake = math.sin((t - tremble[0]) * tremble[2] * 2 * math.pi) * tremble[3]
+            head[2] += shake
+            at[0] += shake * 0.4
+        m = rot_matrix(*turn)
+        arm = DRAGON_AXIS - 12
+        off = (-m[0][1] * arm, arm - m[1][1] * arm, -m[2][1] * arm)
+        turns[str(t)] = [round(turn[0], 2), round(turn[1], 2), round(turn[2] % 360 if spun else turn[2], 2)]
+        if not spun and abs(turn[2]) >= 360 and turn[2] == b.get("turn", zero)[2]:
+            spun = True
+            turns[str(t)] = {"pre": turns[str(t)], "post": [round(turn[0], 2), round(turn[1], 2), round(turn[2] % 360, 2)]}
+        spots[str(t)] = [round(at[0] - off[0], 3), round(at[1] + off[1], 3), round(at[2] + off[2], 3)]
+        heads[str(t)] = [round(v, 2) for v in head]
+    bones = {"waist": {"rotation": turns, "position": spots}}
+    if not flat(heads, 0):
+        bones["head"] = {"rotation": heads}
+    return {"animation_length": length, "blend_weight": GIANT_BLEND, "bones": bones}
+
+
 GD_CURL = {"waist": (30, 0, 0), "head": (20, 0, 0), "rightArm": (-64, -42, 0), "leftArm": (-64, 42, 0),
            "rightLeg": (-34, 0, 4), "leftLeg": (-34, 0, -4), "drop": -2.4}
 GUARD_KEYS = [(0.0, "lin", {}), (0.2, "out", GD_CURL), (0.4, "lin", GD_CURL)]
@@ -1087,9 +1147,9 @@ def skill_animations():
              "roseo": (ROSEO_KEYS, 1.4, None, False)}
     out = {f"animation.truepiece.player.{k}": build(keys, ln, tr, loop=lp, solid=True) for k, (keys, ln, tr, lp) in solid.items()}
     unspin(out["animation.truepiece.player.tail_spin"], SPIN_END)
-    dragon = {"dragon_roar": (DRAGON_ROAR_KEYS, 1.6), "dragon_breath": (DRAGON_BREATH_KEYS, 2.3),
+    dragon = {"dragon_roar": (DRAGON_ROAR_KEYS, 1.6, (0.6, 1.3, 11, 3.0)), "dragon_breath": (DRAGON_BREATH_KEYS, 2.3, (0.12, 2.0, 9, 1.2)),
               "dragon_rake": (DRAGON_RAKE_KEYS, 0.7), "dragon_whirl": (DRAGON_WHIRL_KEYS, 1.0)}
-    out.update({f"animation.truepiece.player.{k}": build(keys, ln, blend=GIANT_BLEND) for k, (keys, ln) in dragon.items()})
+    out.update({f"animation.truepiece.player.{k}": wyrm(*v) for k, v in dragon.items()})
     return out
 
 
@@ -1555,6 +1615,7 @@ def main():
         **daibutsu_animations(),
         **giant_animations(),
         **monster_animations(),
+        **brute_animations(),
         **dragon_animations(),
         **pika_animations(),
         **skill_animations(),

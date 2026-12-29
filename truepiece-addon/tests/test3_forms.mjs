@@ -27,6 +27,12 @@ check("the change roars", H.played.some(([id, n]) => id === p.id && n === "anima
 check("a storm swirls up around you", H.particles.some((x) => x.id === "truepiece:storm" && x.v["variable.radius"] === 1.3));
 check("form pieces are locked in their slots", p._equip.Head.lockMode === ItemLockMode.slot && p._equip.Head.keepOnDeath);
 check("your own armour is kept in the inventory", [helmet, plate, legs, boots].every((a) => p._inv._s.includes(a)));
+await tick(4);
+const HYBRID_STOP = "!q.is_item_name_any('slot.armor.chest', 0, 'truepiece:seiryu_scales')";
+const brute = (name) => H.played.filter(([id, n, , k]) => id === p.id && k === "truepiece_giant" && n === `animation.truepiece.player.${name}`);
+check("you swell into the brawler's build", brute("hybrid_rise").length === 1 && brute("hybrid_rise")[0][5] === HYBRID_STOP, brute("hybrid_rise"));
+await tick(24);
+check("and keep it while the scales are on", brute("hybrid").length === 1 && brute("hybrid")[0][5] === HYBRID_STOP, brute("hybrid"));
 check("hybrid buffs", ["strength", "speed", "jump_boost", "fire_resistance"].every((e) => p.getEffect(e)));
 check("hybrid skills take the base skills' slots",
   slotOf(p, "hybrid_ragnaraku") === base.bolo && slotOf(p, "hybrid_kamaitachi") === base.kaifu && slotOf(p, "hybrid_tail") === base.clouds, items(p));
@@ -66,6 +72,7 @@ await tick(30);
 
 await tick(20);
 check("Hybrid Form ends on the toggle", F.cast(p, "seiryu_hybrid") && F.formOf(p) === "");
+check("the build goes with it", H.played.some(([id, n, , k]) => id === p.id && k === "truepiece_giant" && n === "animation.truepiece.player.clear"));
 check("your armour goes back on", p._equip.Head === helmet && p._equip.Chest === plate && p._equip.Legs === legs && p._equip.Feet === boots);
 check("armour that didn't fit stays in the inventory", p._inv._s.includes(chain));
 for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === chain) p._inv.setItem(i, undefined);
@@ -128,7 +135,9 @@ const head = (e) => e._equip.Head?.typeId;
 const roaring = (e) => head(e) === "truepiece:seiryu_dragon_roar";
 const calm = (e) => head(e) === "truepiece:seiryu_dragon_head";
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
-const HOVER = 64 + 4.5;
+const HOVER = 64 + 6;
+
+const camsOf = (e) => e._cam.filter((c) => c.preset || c.at || c.clear);
 
 const d = mkPlayer("Yamato", { x: 100.5, y: 64, z: 0.5 });
 look(d, { x: 0, y: 0, z: 1 });
@@ -156,6 +165,7 @@ check("dragon skills replace the base ones",
   slotOf(d, "dragon_bolo") >= 0 && slotOf(d, "dragon_rajin") >= 0 && slotOf(d, "dragon_twister") >= 0 && slotOf(d, "seiryu_bolo") < 0, items(d));
 check("the hybrid toggle is hidden in dragon form", slotOf(d, "seiryu_hybrid") < 0 && F.cast(d, "seiryu_hybrid") === false);
 await tick(31);
+check("the camera pulls far back to show the whole dragon", camsOf(d).at(-1)?.preset === "truepiece:dragon_view", camsOf(d));
 check("the dragon lifts you to its flying height", near(d._loc.y, HOVER, 1.2), d._loc.y);
 const stance = giantPlays(d, "dragon", a0);
 check("then holds its stance until the body comes off", stance.length === 1 && stance[0][5] === STOP, stance);
@@ -196,16 +206,16 @@ steer(d, 0, 0);
 look(d, { x: 0, y: 0, z: 1 });
 d.isSneaking = true;
 await tick(40);
-check("sneaking dips lower", near(d._loc.y, 64 + 3.4, 0.5), d._loc.y);
+check("sneaking dips lower", near(d._loc.y, 64 + 4.6, 0.5), d._loc.y);
 d.isSneaking = false;
 await tick(80);
 check("and the dragon rises back up", near(d._loc.y, HOVER, 0.4), d._loc.y);
 const cx = Math.floor(d._loc.x);
 const cz = Math.floor(d._loc.z);
-for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) setBlock(x, 72, z, "minecraft:stone");
+for (let x = cx - 1; x <= cx + 1; x++) for (let z = cz - 1; z <= cz + 1; z++) setBlock(x, 74, z, "minecraft:stone");
 await press(d, "Jump");
 await tick(30);
-check("a ceiling stops the climb", d._loc.y + 1.8 < 72, d._loc.y);
+check("a ceiling stops the climb", d._loc.y + 1.8 < 74, d._loc.y);
 await press(d, "Jump", "Released");
 H.blocks.clear();
 await tick(60);
@@ -214,7 +224,7 @@ for (let x = cx - 2; x <= cx + 2; x++) for (let z = cz - 2; z <= cz + 2; z++) {
   setBlock(x, 65, z, "minecraft:water");
 }
 await tick(60);
-check("it flies over water without touching it", F.formOf(d) === "dragon" && near(d._loc.y, 66 + 4.5, 0.6), d._loc.y);
+check("it flies over water without touching it", F.formOf(d) === "dragon" && near(d._loc.y, 66 + 6, 0.6), d._loc.y);
 H.blocks.clear();
 await tick(60);
 
@@ -236,8 +246,10 @@ look(d, { x: 0, y: -0.3, z: 1 });
 const v = d.getViewDirection();
 const vl = Math.hypot(v.x, v.y, v.z);
 const sp0 = Math.atan2(0.3, 1) * 0.55;
-const mouth = { x: d._loc.x, y: d._loc.y + 1.406 - Math.sin(sp0) * 5.2 - Math.cos(sp0) * 2, z: d._loc.z + Math.cos(sp0) * 5.2 - Math.sin(sp0) * 2 };
-const tgt = { x: mouth.x + (v.x / vl) * 12, y: mouth.y + (v.y / vl) * 12 - 1, z: mouth.z + (v.z / vl) * 12 };
+const mouth = { x: d._loc.x, y: d._loc.y + 1.406 - Math.sin(sp0) * 5.1 - Math.cos(sp0) * 0.75, z: d._loc.z + Math.cos(sp0) * 5.1 - Math.sin(sp0) * 0.75 };
+const seen = { x: d._loc.x + (v.x / vl) * 48, y: d._loc.y + 9 + (v.y / vl) * 48, z: d._loc.z + (v.z / vl) * 48 };
+const gap = Math.hypot(seen.x - mouth.x, seen.y - mouth.y, seen.z - mouth.z);
+const tgt = { x: mouth.x + ((seen.x - mouth.x) / gap) * 12, y: mouth.y + ((seen.y - mouth.y) / gap) * 12 - 1, z: mouth.z + ((seen.z - mouth.z) / gap) * 12 };
 const target = spawn("minecraft:iron_golem", tgt);
 target._physics = false;
 const f1 = H.particles.length;
@@ -276,6 +288,7 @@ await tick(60);
 check("using the toggle again changes you back", F.cast(d, "seiryu_dragon") && F.formOf(d) === "");
 await tick(2);
 check("you are yourself again", d._equip.Head === cap && d._equip.Chest === shirt, [head(d), d._equip.Chest?.typeId]);
+check("the camera comes back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
 check("the stance is cleared", H.played.slice(-4).some(([id, n, , k]) => id === d.id && k === GIANT && n === "animation.truepiece.player.clear"));
 check("you float down safely", !!d.getEffect("slow_falling"));
 check("dragon skills are put away", slotOf(d, "dragon_bolo") < 0 && slotOf(d, "seiryu_bolo") >= 0, items(d));
@@ -324,6 +337,7 @@ F.cast(d, "seiryu_dragon");
 await join(d);
 await tick(12);
 check("rejoining ends the dragon form", F.formOf(d) === "" && !head(d) && !d._equip.Chest);
+check("and gives the camera back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
 
 await tick(400);
 F.cast(d, "seiryu_dragon");
@@ -347,6 +361,7 @@ await tick(4);
 await kill(d);
 await tick(2);
 check("dying ends the dragon form", F.formOf(d) === "" && !head(d));
+check("death gives the camera back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
 await respawn(d);
 await tick(12);
 check("respawned with base skills", slotOf(d, "seiryu_bolo") >= 0 && slotOf(d, "dragon_bolo") < 0, items(d));

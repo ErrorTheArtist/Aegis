@@ -1267,7 +1267,7 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
 - **Sending** (`hud.js`, every 2 ticks): urgent fields (`URGENT`: HP, energy, the level…) go at once, the others at
   most every `GAP` ticks, and a heartbeat goes every `BEAT` ticks. The HP and energy trails (`trail()`) hold `HOLD`
   ticks after a drop, then catch up `DECAY` steps a pass. When the HUD is off (`hudOn`: the world setting `hud`, the
-  player pref `hud`, not creative or spectator), it sends one hidden line, then nothing.
+  player pref `hud`, not spectator; creative keeps it, since skills cost energy there too), it sends one hidden line, then nothing.
   - `filmHooks` in `cinematic.js` hide it when a film starts and bring it back 6 ticks after it ends. Anything new
     that shows a title must pause the HUD the same way, or the HUD's next line replaces the title.
 - **The Logbook:** My Stats (`statsPage`, icon `stats`), the level and HP on the hub, cards and Players Online, the
@@ -1305,7 +1305,8 @@ across pc , mobile and console". So it is a panel on the HUD, never a full-scree
 - **Codes are positions** in `ORDER`, the lists joined. `gen_skills.py`, `gen_hud.py` and the script share them through
   `skill_plan.py`, so run both generators after changing a list.
 - **`truepiece:power_<fid>`** is one item per fruit (`syncPower`: exactly one, locked to the inventory, kept on death, back
-  within seconds). Upgraded worlds lose their old skill items on the first sync. The old ids still exist as stubs in
+  within seconds). Eating a fruit puts it in the player's hand two ticks later (`takeInHand` in `fruits.js`: selected if it's
+  on the hotbar, moved to the empty selected slot if not), so the menu opens at once. An admin's grant doesn't move it. Upgraded worlds lose their old skill items on the first sync. The old ids still exist as stubs in
   `behavior_pack/items/retired/`, or the game would log every one left in a chest: never delete them.
 - **A new skill** needs its place in `MENU`, a shot in `SHOTS` (`skill_shots.py`; it renders the skill's own pose, gear and
   effects) and its name in `MOVES` (`gen_items.py`) or the sword's `skills`. `test6_data` checks that the lists match the

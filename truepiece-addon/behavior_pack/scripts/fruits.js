@@ -389,6 +389,23 @@ world.beforeEvents.itemUse.subscribe((ev) => {
   system.run(() => tell(p, `§cYou already carry the ${FRUITS[own]?.title ?? "power of a fruit"}§c. A second fruit would tear your body apart.`));
 });
 
+function takeInHand(p, fid) {
+  const inv = container(p);
+  if (!valid(p) || !inv || fruitOf(p) !== fid) return;
+  const id = powerItem(fid);
+  let at = -1;
+  for (let i = 0; i < inv.size && at < 0; i++) if (inv.getItem(i)?.typeId === id) at = i;
+  if (at < 0) return;
+  if (at > 8) {
+    const to = p.selectedSlotIndex;
+    if (inv.getItem(to)) return;
+    inv.setItem(to, inv.getItem(at));
+    inv.setItem(at, undefined);
+    at = to;
+  }
+  p.selectedSlotIndex = at;
+}
+
 world.afterEvents.itemCompleteUse.subscribe(({ source: p, itemStack }) => {
   const fid = BY_ITEM[itemStack?.typeId];
   if (!fid || !isPlayer(p)) return;
@@ -396,7 +413,7 @@ world.afterEvents.itemCompleteUse.subscribe(({ source: p, itemStack }) => {
     container(p)?.addItem(new ItemStack(itemStack.typeId, 1));
     return;
   }
-  grantFruit(p, fid);
+  if (grantFruit(p, fid)) system.runTimeout(() => takeInHand(p, fid), 2);
 });
 
 export const menuHooks = { extra: [] };

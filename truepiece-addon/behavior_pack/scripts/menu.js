@@ -544,7 +544,7 @@ function statsPage(p) {
     `§7Mobs deal §b${mob}%§7 of their damage to you.`,
     "§7Between players, the higher level hits harder and takes less.",
     "",
-    `§7HUD: ${hudOn(p) ? "§2on" : setting("hud") ? "§4off" : "§4switched off in this world"}`,
+    `§7HUD: ${hudOn(p) ? "§2on" : !setting("hud") ? "§4switched off in this world" : pget(p, "hud", true) === false ? "§4off" : "§8hidden in spectator"}`,
   );
   const page = new Page("My Stats", lines.join("\n"));
   if (setting("hud")) {

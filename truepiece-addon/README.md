@@ -31,9 +31,9 @@ More fruits will follow on the same system.
   Mi. A fruit is a 3D model in your hand and on the ground.
 - **Eat** it by holding use, like food. You can only carry one fruit's power. A second fruit is refused before you
   take a bite.
-- Eating it puts **one item** in your inventory: the fruit's power, a gold medallion. Hold it and your
-  [skill menu](#the-skill-menu) opens. You hold it **empty-handed**, in first and third person. It can't be dropped,
-  and it stays with you when you die.
+- Eating it puts **one item** in your inventory: the fruit's power, a gold medallion. It goes straight into your hand,
+  so your [skill menu](#the-skill-menu) opens at once; hold it again whenever you want the menu. You hold it
+  **empty-handed**, in first and third person. It can't be dropped, and it stays with you when you die.
 - **Every skill moves your whole body.** Each skill and each transformation has its own pose that others see in third
   person, and its own hand animation that you see in first person: you breathe fire with your arms braced, wind up a
   cross cut, curl up behind Guard Point, clap your golden palms. Walk Point is the one exception: there you are the
@@ -120,8 +120,9 @@ TruePiece draws its own pirate HUD in the **top left corner**, in place of the v
 The Jolly Roger waves and the sea rolls behind the anchor. Coordinates, chat and the small picture of your character
 start below the HUD, and on touch screens boss bars move down to stay clear of it.
 
-It fits the desktop, touch and pocket layouts. It hides in creative and spectator, and while the Gear Fifth awakening
-plays. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
+It fits the desktop, touch and pocket layouts. It shows in survival, adventure and creative (skills cost energy in
+creative too), and hides in spectator and while the Gear Fifth awakening plays. **My Stats** says whether it's on and,
+if not, why. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
 for the whole world. The [skill menu](#the-skill-menu) still shows then. While the menu is open, the potion effect icons
 move to its left.
 

@@ -227,7 +227,10 @@ check("leaving a form is free", F.formOf(nami) === "" && near(S.energyOf(nami), 
 nami.selectedSlotIndex = 5;
 nami.setGameMode(GameMode.Creative);
 await tick(4);
-check("creative hides the HUD", hudOf(nami).show === "0");
+check("creative keeps the HUD, since skills still cost energy there", hudOf(nami).show === "1");
+nami.setGameMode(GameMode.Spectator);
+await tick(4);
+check("spectator hides the HUD", hudOf(nami).show === "0");
 n0 = nami._hudTitles.length;
 nami._hp = 10;
 await tick(30);

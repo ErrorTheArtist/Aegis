@@ -40,6 +40,7 @@ await eat(p, "truepiece:fruit_seiryu");
 await tick(4);
 check("eating a fruit gives one power item", items(p).filter((s) => /power_/.test(s)).length === 1 && powerSlot(p) >= 0, items(p));
 check("and tells how to use it on this device", /open your skill menu/.test(msgs(p)) && /hold the screen/.test(msgs(p)), msgs(p));
+check("eating puts it in your hand, so the list opens at once", p.selectedSlotIndex === powerSlot(p) && ui(p).mn === "1", [p.selectedSlotIndex, powerSlot(p), ui(p).mn]);
 p.selectedSlotIndex = powerSlot(p);
 await tick(4);
 let v = ui(p);
@@ -142,7 +143,10 @@ check("the list is the human one again, with its own pick", ui(p).mh === MENUS["
 
 p._mode = GameMode.Creative;
 await tick(6);
-check("in creative the bars hide but the menu stays", ui(p).show === "0" && ui(p).mn === "1");
+check("in creative both the bars and the menu show", ui(p).show === "1" && ui(p).mn === "1");
+p._mode = GameMode.Spectator;
+await tick(6);
+check("in spectator the bars hide but the menu stays", ui(p).show === "0" && ui(p).mn === "1");
 p._mode = GameMode.Survival;
 C.pset(p, "hud", false);
 U.refreshHud(p);

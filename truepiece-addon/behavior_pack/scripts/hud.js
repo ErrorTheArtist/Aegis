@@ -90,8 +90,7 @@ function state(p) {
 
 export function hudOn(p) {
   if (!setting("hud") || pget(p, "hud", true) === false) return false;
-  const gm = gameMode(p);
-  return gm !== GameMode.Creative && gm !== GameMode.Spectator;
+  return gameMode(p) !== GameMode.Spectator;
 }
 
 function values(p, s, now) {

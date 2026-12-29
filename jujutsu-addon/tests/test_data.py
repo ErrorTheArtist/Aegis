@@ -58,7 +58,7 @@ for k, m in man.items():
     ok([m["header"]["uuid"], *(x["uuid"] for x in m["modules"])] == UUIDS[k], f"{k}: the UUIDs never change")
     ok(m["header"]["version"] == man["bp"]["header"]["version"], f"{k}: one version everywhere")
     ok(all(x["version"] == m["header"]["version"] for x in [*m["modules"], *m["dependencies"]] if "module_name" not in x), f"{k}: modules and dependencies follow the version")
-    ok("errorlegend_" in m["header"]["description"], f"{k}: the credit stays")
+    ok("made by Meric" in m["header"]["description"] and "alwaysmeric" in m["header"]["description"], f"{k}: the credit stays")
     ok(m["header"]["min_engine_version"] == [1, 26, 70], f"{k}: targets 1.26.70")
 needs = lambda k: [d.get("uuid") for d in man[k]["dependencies"]]
 ok(UUIDS["rp"][0] in needs("bp") and UUIDS["bp"][0] in needs("rp"), "the packs depend on each other")

@@ -473,7 +473,7 @@ PAGES.operator = (p, how, word = "") => {
 
 PAGES.credits = (p) => {
   const page = leaf(p, "credits", "credits", "Credits", "cover",
-    "\u00a7lTrue Jujutsu\u00a7r\nMade by \u00a74\u00a7lerrorlegend\u00a7r\nDiscord: \u00a74errorlegend_\u00a7r\n\nAn original add-on: its models, prints, brushwork, effects and scripts were made for it.\n\nThe lettering uses Yuji Boku and Zen Antique, under the SIL Open Font License.\n\nJujutsu Kaisen belongs to its creator, Gege Akutami, and its publishers. This is a fan work.");
+    "\u00a7lTrue Jujutsu\u00a7r\nMade by \u00a74\u00a7lMeric\u00a7r\nDiscord: \u00a74alwaysmeric\u00a7r\n\nAn original add-on: its models, prints, brushwork, effects and scripts were made for it.\n\nThe lettering uses Yuji Boku and Zen Antique, under the SIL Open Font License.\n\nJujutsu Kaisen belongs to its creator, Gege Akutami, and its publishers. This is a fan work.");
   return turn(p, page, go(p, "contents"));
 };
 

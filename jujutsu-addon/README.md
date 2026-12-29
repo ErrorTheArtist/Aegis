@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_1.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_2.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)

@@ -1412,7 +1412,7 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
   `d550a645-d327-4955-a7c7-c50320830e83`.
 - It targets Minecraft 1.26.70 and `@minecraft/server` 2.12.0. The TruePiece notes about that version's schemas and API
   apply.
-- The manifests credit errorlegend. The same general rules apply: no comments, everything visual is generated.
+- The manifests and the Record's Credits page credit Meric (Discord alwaysmeric), like the corner credit. The same general rules apply: no comments, everything visual is generated.
 
 | File (`tools/`) | Makes |
 |---|---|

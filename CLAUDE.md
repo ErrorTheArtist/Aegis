@@ -1418,8 +1418,8 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
   `jsonschema` and never copy them into the repo. Two rules from that log, both now checked by `test_data.py`:
   - from format 1.26.60 a `minecraft:timer`'s `time` is `{"min": …, "max": …}`, never a number or a pair;
   - an animation channel is one value or three. A list with a single expression is refused.
-- `entity_alphatest` draws both sides of every face, so a flat plate must show the same picture on both. The domain's
-  sphere is two shells a little apart (`DOME_GAP`), the painted sky inside and the dark shroud outside.
+- `entity_alphatest` draws both sides of every face, so a flat plate must show the same picture on both, or two
+  plates must stand a little apart.
 - The manifests and the Record's Credits page credit Meric (Discord alwaysmeric), like the corner credit. The same general rules apply: no comments, everything visual is generated.
 
 | File (`tools/`) | Makes |
@@ -1444,7 +1444,8 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `gen_book.py` | The Record as an item: the 3D book held in hand (model, texture, attachable, animations), its icon and `items/record.json`. `--preview out.png` renders it in both hands' views |
 | `record_plan.py`, `record_ui.py`, `record_art.py`, `record_plates.py`, `record_fonts.py` | Not generators: the Record's measures and codes, its JSON UI, its painting, its prints and its lettering (`fonts/`, both under the SIL Open Font License) |
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
-| `gen_limitless.py` | Everything of the Limitless technique (see Clans and techniques below): the orbs, the Infinity shell, the Void's sphere and floor, their textures and entities, the skill items, their icons, the player's poses and `scripts/limitless_data.js`. `--entities` skips the models and textures |
+| `gen_limitless.py` | Everything of the Limitless technique (see Clans and techniques below): the orbs, the Infinity shell, the dark sphere others see around a domain, their textures and entities, the skill items, their icons, the player's poses and `scripts/limitless_data.js`. `--entities` skips the models and textures |
+| `gen_void.py` | The inside of Unlimited Void: the sky and its reflection, the black hole, the entity `jujutsu:void_sky`. `--only sky,floor,hole,entity` runs parts (the sky takes 20 s). `void_art.py` paints them |
 | `limitless_plan.py`, `limitless_entity.py`, `limitless_poses.py`, `limitless_art.py`, `limitless_items.py` | Not generators: the skills' names, prices and timings, the effect entities, the poses (`--preview out.png`), the painted icons, the items and the empty-hand attachables |
 | `gen_wheel.py` | Mahoraga's Wheel (`jujutsu:divine_wheel`): the 3D model, its hold, icon, item, the player's poses (`animation.jujutsu.player.*`) and `scripts/wheel_data.js`. `--preview out.png` |
 | `gen_drops.py` | The 3D drops: `jujutsu:drop` (both packs), a ground model per kind made from its held model, the glowing seal and `scripts/drop_data.js`. Run it after the items' own generators. `--preview out.png` |
@@ -1497,7 +1498,7 @@ which `test_data.py` checks.
   their tone.
 - **Effect entities** (family `jujutsu_fx`, no AI, no collision, they remove themselves): `wheel`, `rift` (the flying cut),
   `tear`, `pillar`, `wave` (rings and domes), `crater`, `rend`, `debris` and `boulder`. `model()` in `vfx.js` spawns one, sets its
-  properties and removes it after `life` ticks. Broken ground is only a model: skills never change blocks.
+  properties and removes it after `life` ticks. Broken ground is only a model: skills never change anyone's blocks.
 - **Soil:** `soil(block)` in `core.js` maps the ground to one of the seven soils in `SOILS` (`mahoraga_entity.py`). Keep
   their order the same in both.
 - **Particles:** `fx(dim, id, at, colour, variables, core)` in `vfx.js` spawns at most 64 emitters a tick, none where nobody is
@@ -1621,7 +1622,21 @@ technique. The first is the Gojo clan with Limitless. Until there are others, ev
 - **Effects** are in `limitless_vfx.js`. Nothing bright may appear right at the caster's eyes: put flashes at least 3 blocks ahead along the look.
   A tail's size follows the distance already flown (`TAIL`), or it reaches behind the caster.
 - **The domain** (`unlimitedVoid`): `domainAt(dim, at)` finds one. Its fog (`dusk`) starts with the sphere and must lift for everyone who leaves,
-  dies, changes dimension or when it closes. A second domain can't overlap it.
+  dies, changes dimension or when it closes. A second domain can't open within `APART` (120) blocks.
+  - The user's rule: "the domain will be unlimited and none of the person can escape until the domain closes or they die". So it has no wall to
+    find and nothing breaks it, Mahoraga included. Never add a way out.
+  - **Where it really is** (`beyond.js`): everyone caught is lifted straight up, same x and z, into empty sky (`heaven()`: the highest free
+    layer; in the Nether the bedrock roof, since nothing can be built above y 127), so no loading screen shows. They stand on `minecraft:barrier`
+    tiles laid while the hand sign is made, under a barrier ceiling that keeps the rain out, lit by light blocks. More tiles are laid
+    wherever the master walks (`widen()`), and past `LIMIT` blocks the master is folded back toward the middle.
+  - Each one's way home is the entity property `home`, and the laid tiles are the world property `beyond`. Both outlive a crash: `leave()` runs on
+    rejoining, on loading and on a world load, and the tiles are cleared as soon as their chunks load. Only air is ever replaced, and only our
+    own blocks are taken away.
+  - What they see is `jujutsu:void_sky` (`gen_void.py`): one opaque sphere of radius 48 around the master's eyes, so the horizon is level with them.
+    It follows the master, but never further than `FOLLOW` from the middle, or the captives would end up outside it. Its property `jujutsu:yaw` turns
+    the black hole to where the master looked. Set it after `model()`, which takes `yaw` as the entity's rotation. `jujutsu:tone` 1 adds
+    the star floor that covers the bedrock.
+  - `jujutsu:void_dome` is only what bystanders see on the ground.
 - **Skill items** are icons in the hotbar and an empty hand: their attachable has no cubes, and the overridden first-person controller shows the arm
   for items tagged `jujutsu:skill` (`HAND` in `limitless_items.py`). They aren't in the creative menu and have no ground model.
 - **A new clan and technique:**

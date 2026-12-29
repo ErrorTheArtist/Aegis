@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.void_sky": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.sky"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_floor": {
+      "geometry": "Geometry.floor",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.floor"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_core": {
+      "geometry": "Geometry.core",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.core"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_hole_deep": {
+      "geometry": "Geometry.low",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.low"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.void_hole": {
+      "geometry": "Geometry.hole",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.hole"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

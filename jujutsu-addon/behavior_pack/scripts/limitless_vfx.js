@@ -170,6 +170,13 @@ export function unfolded(dim, at, r) {
   shake(dim, at, 1.4, 0.8, r + 10);
 }
 
+export function boundless(dim, at) {
+  fx(dim, "ripple", up(at, 0.1), SPACE, { size: 9, life: 1.2 }, true);
+  fx(dim, "mote", at, SPACE, { count: 36, time: 0.6, size: 11, speed: 2 }, true);
+  sound(dim, "expanse", at, 2, 1);
+  shake(dim, at, 1.2, 0.8, 40);
+}
+
 export function knowing(dim, at, r) {
   fx(dim, "mote", at, SPACE, { count: 24, time: 0.9, size: r * 0.8, speed: 1.2 });
 }

@@ -84,3 +84,10 @@ export class MolangVariableMap {
     this.v[k] = x;
   }
 }
+export class BlockVolume {
+  constructor(from, to) {
+    if (![from.x, from.y, from.z, to.x, to.y, to.z].every(Number.isInteger)) throw new Error("BlockVolume wants whole numbers");
+    this.from = from;
+    this.to = to;
+  }
+}

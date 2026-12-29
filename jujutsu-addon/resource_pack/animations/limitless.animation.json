@@ -124,23 +124,6 @@
           ]
         }
       }
-    },
-    "animation.jujutsu.void_floor.open": {
-      "loop": true,
-      "bones": {
-        "disc": {
-          "scale": [
-            "v.open",
-            1,
-            "v.open"
-          ],
-          "rotation": [
-            0,
-            "q.life_time * -5",
-            0
-          ]
-        }
-      }
     }
   }
 }

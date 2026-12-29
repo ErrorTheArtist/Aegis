@@ -8,16 +8,13 @@
         "glow": "entity_alphablend"
       },
       "textures": {
-        "sky": "textures/entity/jujutsu/fx/void_dome",
-        "floor": "textures/entity/jujutsu/fx/void_floor"
+        "sky": "textures/entity/jujutsu/fx/void_dome"
       },
       "geometry": {
-        "default": "geometry.jujutsu.void_dome",
-        "floor": "geometry.jujutsu.void_floor"
+        "default": "geometry.jujutsu.void_dome"
       },
       "animations": {
-        "open": "animation.jujutsu.void_dome.open",
-        "spread": "animation.jujutsu.void_floor.open"
+        "open": "animation.jujutsu.void_dome.open"
       },
       "scripts": {
         "initialize": [
@@ -29,14 +26,12 @@
           "v.open = math.lerp(v.open, v.goal, math.min(1, q.delta_time * (v.goal > 0.5 ? 5 : 20)));"
         ],
         "animate": [
-          "open",
-          "spread"
+          "open"
         ],
         "scale": "q.property('jujutsu:size')"
       },
       "render_controllers": [
-        "controller.render.jujutsu.void_dome",
-        "controller.render.jujutsu.void_floor"
+        "controller.render.jujutsu.void_dome"
       ]
     }
   }

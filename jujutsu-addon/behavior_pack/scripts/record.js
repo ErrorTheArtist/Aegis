@@ -219,8 +219,8 @@ const ART_PAGES = {
   },
   unlimited_void: {
     facts: [["Damage", "4 a second"], ["Lasts", "8 s, 13 blocks around"]],
-    text: "Your domain. Everyone inside is given all there is to know, and can't move, strike or use a skill. Nothing shields them, not even Infinity.\n\nWhen it closes, your technique is burnt out for 15 s.",
-    tip: "Stay inside, or it falls. Mahoraga breaks free as soon as the wheel turns.",
+    text: "Your domain. It has no end and no way out. Everyone inside is given all there is to know, and can't move, strike or use a skill. Not even Infinity shields them.\n\nWhen it closes, your technique is burnt out for 15 s.",
+    tip: "Only you can move in it. Not even Mahoraga breaks out, but his wheel turns for it afterwards.",
   },
 };
 
@@ -370,7 +370,7 @@ const TOPICS = {
   clans: ["The clans", "Born into a technique",
     `A Jujutsu Sorcerer is born into a clan, and its technique is in their blood.\n\n\u00a74\u00a7l${CLANS.gojo.name}\u00a7r\n${CLANS.gojo.craft}: Infinity, Blue Step, Blue, Red, Hollow Purple and Unlimited Void. Some are born with the Six Eyes.\n\nThe skills come to your inventory. Hold one and use it. Your clan is under My Record, where you can also put skills away.`],
   domain: ["Domains", "The peak of a technique",
-    "A domain closes a space around its master. What happens inside can't be missed or stopped.\n\nIt falls when its master dies or walks out, and it burns out their technique: for a while no skill of theirs works.\n\nTwo domains can't stand in the same place."],
+    "A domain closes a space around its master. What happens inside can't be missed or stopped, and nobody leaves until it closes or they die.\n\nIt falls when its master dies, and it burns out their technique: for a while no skill of theirs works.\n\nIt needs open sky far above, and no other domain nearby."],
   bars: ["Your bars", "What the corner shows",
     "Red is health: green while poisoned, grey while withering, with a golden rim while absorption shields you. Below it are cursed energy, hunger and armour.\n\nThe ring around your emblem fills toward your next level.\n\nA sealed bar means you have no path yet."],
   seals: ["Seals", "Twelve deeds, twelve stamps",
@@ -396,7 +396,7 @@ PAGES.topic = (p, key) => {
   const [name, , text] = TOPICS[key];
   const page = leaf(p, "guide", "guide", name, key === "clans" ? "still.gojo" : key === "domain" ? "print.unlimited_void" : "still.guide", `\u00a7l${name}\u00a7r\n\n${text}`);
   if (key === "clans") page.fact("Clans", num(Object.keys(CLANS).length)).fact("Techniques", CLANS.gojo.craft).fact("Born with the Six Eyes", `1 in ${EYES.odds}`);
-  else if (key === "domain") page.fact("Unlimited Void", "8 s").fact("Burnt out for", "15 s").fact("Broken by", "Mahoraga's wheel");
+  else if (key === "domain") page.fact("Unlimited Void", "8 s").fact("Burnt out for", "15 s").fact("Way out", "None");
   else basics(page);
   const list = Object.keys(TOPICS);
   const next = list[(list.indexOf(key) + 1) % list.length];

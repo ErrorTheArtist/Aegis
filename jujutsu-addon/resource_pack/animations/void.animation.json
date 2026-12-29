@@ -1,0 +1,67 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jujutsu.void_sky.turn": {
+      "loop": true,
+      "bones": {
+        "turn": {
+          "rotation": [
+            0,
+            "q.property('jujutsu:yaw')",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.void_hole.face": {
+      "loop": true,
+      "bones": {
+        "eye": {
+          "rotation": [
+            "q.camera_rotation(0)",
+            "q.camera_rotation(1) - q.property('jujutsu:yaw')",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.void_core.face": {
+      "loop": true,
+      "bones": {
+        "eye2": {
+          "rotation": [
+            "q.camera_rotation(0)",
+            "q.camera_rotation(1) - q.property('jujutsu:yaw')",
+            0
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.void_hole.spin": {
+      "loop": true,
+      "bones": {
+        "spin0": {
+          "rotation": [
+            0,
+            "q.life_time * -9",
+            0
+          ]
+        },
+        "spin1": {
+          "rotation": [
+            0,
+            "q.life_time * -16",
+            0
+          ]
+        },
+        "spin2": {
+          "rotation": [
+            0,
+            "q.life_time * -27",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -24,6 +24,7 @@ GROUNDS = {"minecraft:grass_block": (104, 146, 74), "minecraft:stone": (126, 126
 SKY = ((96, 142, 206), (190, 214, 236))
 FOG = {}
 LENS = [0.0, 0.0]
+EYE = [0.0, 0.0, 0.0]
 TRACE = {}
 TEX, GEO, DOCS, PARTICLE = {}, {}, {}, {}
 
@@ -66,9 +67,12 @@ class Actor:
             return float(v) if not isinstance(v, bool) else (1.0 if v else 0.0)
         if name == "camera_rotation":
             return LENS[int(args[0])]
+        if name == "distance_from_camera":
+            return math.dist(self.at, EYE)
         return self.queries.get(name, 0.0)
 
     props = {}
+    at = (0, 0, 0)
 
     def run(self, lines):
         for line in lines:
@@ -80,7 +84,7 @@ class Actor:
         return M.run(text, self.vars, self.ask)
 
     def tick(self, ent):
-        self.props = ent["props"]
+        self.props, self.at = ent["props"], ent["at"]
         self.queries = {"life_time": ent["age"] * DT, "delta_time": DT, "has_target": 1.0, "anim_time": 0.0}
         self.run(self.doc["scripts"].get("pre_animation", []))
 
@@ -342,6 +346,7 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
     else:
         pos, look = spot(pos), spot(look)
     cam = V.Camera(pos, look, size[0], size[1], fov)
+    EYE[:] = cam.pos[0], cam.pos[1], -cam.pos[2]
     LENS[:] = math.degrees(math.asin(-cam.fwd[1])), math.degrees(math.atan2(-cam.fwd[0], -cam.fwd[2]))
     body = []
     for ent in ticks[tick]["ents"]:
@@ -415,7 +420,8 @@ VIEWS = {
     "lapse_blue": {"cam": ((7.0, 14.0, 5.0), (6.0, 0, 1.6), 60), "ticks": (4, 7, 12, 20, 30, 42, 54, 62, 66, 67, 69, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
     "reversal_red": {"cam": ((6.5, 14.0, 4.5), (6.5, 0, 1.6), 64), "ticks": (4, 8, 11, 12, 13, 14, 16, 17, 18, 20, 24, 30), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
     "hollow_purple": {"cam": ((9.0, 19.0, 6.0), (9.5, 0, 2.0), 66), "ticks": (8, 18, 28, 33, 36, 44, 46, 49, 53, 58, 66, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
-    "unlimited_void": {"cam": ((-2.0, 11.0, 2.4), (3.0, 0, 3.4), 80), "ticks": (6, 14, 19, 21, 24, 30, 45, 70, 120, 178, 181, 188), "pov": ((0, 0, 1.62), (1, 0, 1.62), 80, "eyes")},
+    "unlimited_void": {"cam": ((-3.4, 4.2, 2.3), (4.0, 0, 2.2), 78, "follow"), "ticks": (6, 14, 19, 21, 24, 30, 45, 70, 120, 178, 181, 188), "pov": ((0, 0, 1.62), (1, 0, 1.62), 80, "eyes"),
+                       "out": ((-16.0, 17.0, 3.4), (3.0, 0, 4.4), 74)},
     "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},
 }
 

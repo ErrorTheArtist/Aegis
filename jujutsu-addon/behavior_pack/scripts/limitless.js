@@ -1,11 +1,12 @@
 import { EntityDamageCause as Cause, system, world } from "@minecraft/server";
 import { SKILLS } from "./limitless_data.js";
-import { add, alive, beside, chest, clamp, dist, facing, ground, len, marked, mix, mul, players, shields, stopped, sub, task, unit, up, wallAhead } from "./core.js";
+import { add, alive, beside, chest, clamp, dist, facing, flat, ground, len, marked, mix, mul, players, shields, stopped, sub, task, unit, up, wallAhead, wrap } from "./core.js";
+import { crowded, enter, fall, gather, heaven, inside, leave, raise, widen } from "./beyond.js";
 import { around, along, burnOut, drag, free, going, heavy, holdStill, kit, letGo, owns, prey, quits, rest, root, shove, teach, wound, isStill, moors } from "./arts.js";
 import { rule } from "./rules.js";
 import { watching } from "./awaken.js";
 import { clearFog, fog, gone, model, prop, sound } from "./vfx.js";
-import { ID, hold, knows, strain, turnTo } from "./mahoraga.js";
+import { ID, hold, strain, turnTo } from "./mahoraga.js";
 import * as V from "./limitless_vfx.js";
 
 const eye = (p) => p.getHeadLocation();
@@ -438,50 +439,89 @@ const ROUND = 13.4;
 const SIZE = 7;
 const LASTS = 160;
 const EVERY = 20;
-const HOLDS = 60;
 const TIRED = 300;
+const APART = 120;
+const FOLLOW = 28;
+const LIMIT = 56;
+const EYES = 1.62;
+const STILL = [["slowness", 9], ["weakness", 9], ["mining_fatigue", 9]];
 const domains = new Map();
-export const domainAt = (dim, at) => [...domains.values()].find((d) => d.dim.id === dim.id && dist(d.at, at) < ROUND + 1);
+export const domainAt = (dim, at) => [...domains.values()].find((d) => (d.dim.id === dim.id && dist(d.at, at) < ROUND + 1) || inside(d.v, dim, at));
+const within = (d, r = LIMIT + ROUND) => players(d.dim, d.v.at, r + 20).filter((o) => inside(d.v, o.dimension, o.location));
 
 function capture(d, e) {
-  const patience = e.typeId === ID && rule("adapt") ? Math.round(HOLDS * (1 - knows(e, "sorcery"))) : LASTS;
-  const held = { e, at: { ...e.location }, until: system.currentTick + patience, free: false };
-  d.caught.set(e.id, held);
-  if (e.typeId === ID) hold(e, patience);
-  if (e.typeId === "minecraft:player") e.onScreenDisplay.setActionBar("\u00a7bUnlimited Void \u00a77You know everything, and you can do nothing");
+  if (e.typeId === "minecraft:ender_dragon" || d.gone.has(e.id)) return;
+  const { spot, home } = enter(d.v, e, d.at);
+  d.caught.set(e.id, { e, at: spot, home });
+  if (e.typeId === ID) hold(e, d.until - system.currentTick + 5);
+  if (e.typeId !== "minecraft:player") return;
+  fog(e, "void", 1.6);
+  e.onScreenDisplay.setActionBar("\u00a7bUnlimited Void \u00a77You know everything, and you can do nothing");
+}
+
+function seize(d) {
+  const { p, dim, at, v } = d;
+  const strays = around(p, dim, v.at, LIMIT).filter((e) => inside(v, e.dimension, e.location));
+  for (const e of [...around(p, dim, at, ROUND), ...strays]) if (!d.caught.has(e.id)) capture(d, e);
 }
 
 function bind(d, h) {
   const { e } = h;
-  if (h.free || !alive(e) || e.dimension.id !== d.dim.id) return;
-  if (e.typeId === ID && rule("adapt") && system.currentTick >= h.until && system.currentTick < d.until - 5) {
-    h.free = true;
-    letGo(e);
-    turnTo(e, "sorcery", d.p);
-    return;
-  }
+  if (!alive(e)) return;
   holdStill(e, 6);
   if (system.currentTick % 2) return;
   try {
-    e.clearVelocity();
-    if (dist(e.location, h.at) > 0.12) e.teleport(h.at);
+    if (e.dimension.id !== d.dim.id) e.teleport(h.at, { dimension: d.dim, keepVelocity: false });
+    else {
+      e.clearVelocity();
+      if (dist(e.location, h.at) > 0.12) e.teleport(h.at);
+    }
   } catch {}
   if (system.currentTick % 6) return;
-  for (const [n, amplifier] of [["slowness", 9], ["weakness", 9], ["mining_fatigue", 9]]) {
+  for (const [n, amplifier] of STILL) {
     try {
       e.addEffect(n, 12, { amplifier, showParticles: false });
     } catch {}
   }
 }
 
-const dusk = (d) => players(d.dim, d.at, ROUND).forEach((o) => fog(o, "void", 1.6));
+function keep(d) {
+  const { p, v } = d;
+  const at = { ...p.location };
+  const far = flat(v.at, at);
+  if (!inside(v, p.dimension, at)) p.teleport(d.last, { dimension: d.dim, keepVelocity: false });
+  else if (far > LIMIT) {
+    const k = ROUND / far;
+    d.last = { x: v.at.x + (at.x - v.at.x) * k, y: v.y, z: v.at.z + (at.z - v.at.z) * k };
+    p.teleport(d.last, { keepVelocity: false });
+  } else {
+    d.last = { x: at.x, y: Math.max(v.y, at.y), z: at.z };
+    if (at.y < v.y - 0.5) p.teleport(d.last, { keepVelocity: false });
+  }
+  widen(v, d.last, 14);
+  const k = Math.min(1, FOLLOW / Math.max(1e-6, flat(v.at, d.last)));
+  move(d.sky, { x: v.at.x + (d.last.x - v.at.x) * k, y: v.y + EYES, z: v.at.z + (d.last.z - v.at.z) * k });
+}
 
 function collapse(d) {
   if (!domains.delete(d.id)) return;
+  const all = within(d);
+  gone(d.sky);
   prop(d.dome, "shut", true);
+  for (const { e } of d.caught.values()) {
+    letGo(e);
+    if (!alive(e)) continue;
+    leave(e);
+    if (e.typeId === ID && rule("adapt")) turnTo(e, "sorcery", d.p);
+  }
+  if (alive(d.p)) leave(d.p);
+  gather(d.v, (at) => d.graves.map((g) => [flat(g.at, at), g.home]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? d.at);
+  fall(d.v, 6);
+  for (const o of all) {
+    clearFog(o);
+    soft.set(o.id, system.currentTick + 60);
+  }
   V.folded(d.dim, d.at, ROUND);
-  players(d.dim, d.at, ROUND + 4).forEach(clearFog);
-  for (const { e } of d.caught.values()) letGo(e);
   task((t) => t < 14, 15, () => gone(d.dome));
   if (!d.p.isValid) return;
   shut(d.p);
@@ -491,55 +531,83 @@ function collapse(d) {
 }
 
 function reign(d) {
-  const { p, dim, at } = d;
+  const { p, dim } = d;
   const now = system.currentTick;
-  if (now >= d.until || !p.isValid || !alive(p) || p.dimension.id !== dim.id || dist(p.location, at) > ROUND + 3) return false;
-  if (now % 5 === 0) for (const e of around(p, dim, at, ROUND)) if (!d.caught.has(e.id)) capture(d, e);
+  if (now >= d.until || !p.isValid || !alive(p)) return false;
+  keep(d);
+  if (now % 5 === 0) seize(d);
   for (const h of d.caught.values()) bind(d, h);
   const age = now - d.born;
   if (age % EVERY === 10) {
     for (const h of d.caught.values()) {
-      if (h.free || !prey(p, h.e)) continue;
+      if (!prey(p, h.e)) continue;
       V.flooded(dim, up(chest(h.e), 0.5));
       wound(p, h.e, "unlimited_void", 4);
     }
   }
   if (age % EVERY === 0) {
-    V.knowing(dim, at, ROUND);
-    dusk(d);
+    V.knowing(dim, d.last, ROUND);
+    for (const o of within(d)) fog(o, "void", 1.6);
   }
-  if (age % 50 === 20) sound(dim, "drone", at, 1.5, 0.6);
+  if (age % 50 === 20) sound(dim, "drone", d.last, 1.5, 0.6);
+  if (now === d.until - 4) for (const o of within(d)) darken(o);
   return true;
 }
 
 function darken(p) {
   try {
-    p.camera.fade({ fadeColor: { red: 0.02, green: 0.02, blue: 0.07 }, fadeTime: { fadeInTime: 0.2, holdTime: 0.2, fadeOutTime: 0.6 } });
+    p.camera.fade({ fadeColor: { red: 0.0, green: 0.0, blue: 0.02 }, fadeTime: { fadeInTime: 0.2, holdTime: 0.2, fadeOutTime: 0.6 } });
   } catch {}
 }
 
+world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
+  for (const d of domains.values()) {
+    const h = d.caught.get(e.id);
+    if (h) d.graves.push(h);
+    if (!d.caught.delete(e.id)) continue;
+    d.gone.add(e.id);
+    letGo(e);
+  }
+});
+
 const unlimitedVoid = {
-  ready: (p) => (domainAt(p.dimension, p.location) ? "A domain already stands here" : undefined),
+  ready(p) {
+    if (crowded(p.dimension, p.location, APART)) return "Another domain stands too close";
+    return heaven(p.dimension, p.location) === undefined ? "There is no open sky above you for a domain" : undefined;
+  },
   run({ p, dim, art }) {
     root(p, art.open + 6);
+    let v;
+    let d;
+    const end = () => d || !v || fall(v);
     task((t) => {
       if (!going({ p, dim })) return false;
       const mid = chest(p);
-      if (t === 0) sound(dim, "omen", mid, 1.4, 1.3);
+      if (t === 0) {
+        v = raise(dim, p.location, heaven(dim, p.location));
+        sound(dim, "omen", mid, 1.4, 1.3);
+      }
       if (t === art.sign) V.signed(dim, add(eye(p), mul(gaze(p), 0.9)));
       if (t === art.open - 4) for (const o of players(dim, p.location, ROUND)) if (!watching(o)) darken(o);
       if (t < art.open) return true;
       const g = ground(dim, p.location, 1, 8);
       const at = { x: p.location.x, y: g?.y ?? p.location.y, z: p.location.z };
       const now = system.currentTick;
-      const d = { p, id: p.id, dim, at, born: now, until: now + LASTS, caught: new Map() };
-      d.dome = model(dim, "void_dome", up(at, 0.04), { size: SIZE, yaw: p.getRotation().y, life: LASTS + 40 });
+      const yaw = p.getRotation().y;
+      const { spot } = enter(v, p, at);
+      d = { p, id: p.id, dim, at, v, last: spot, born: now, until: now + LASTS, caught: new Map(), graves: [], gone: new Set() };
+      d.graves.push({ at: spot, home: at });
+      d.dome = model(dim, "void_dome", up(at, 0.04), { size: SIZE, yaw, life: LASTS + 40 });
+      d.sky = model(dim, "void_sky", up(spot, EYES), { tone: v.stone ? 1 : 0, life: LASTS + 40 });
+      prop(d.sky, "yaw", wrap(yaw));
       domains.set(d.id, d);
       V.unfolded(dim, at, ROUND);
-      dusk(d);
+      V.boundless(dim, spot);
+      fog(p, "void", 1.6);
+      seize(d);
       task(() => domains.has(d.id) && reign(d), LASTS + 5, () => collapse(d));
       return false;
-    }, art.open + 2);
+    }, art.open + 2, end);
   },
 };
 

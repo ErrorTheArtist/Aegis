@@ -1,3 +1,5 @@
+import math
+
 from PIL import Image
 
 from sculpt import NS, RP, num, wjson
@@ -89,3 +91,15 @@ def picture(name, img):
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path, optimize=True)
     return f"textures/entity/{NS}/fx/{name}"
+
+
+def tiles(round_, low, high, r):
+    out = []
+    for j in range(len(low)):
+        a, b = low[j], high[j]
+        mid = (a + b) / 2
+        tall = 2 * r * math.tan((b - a) / 2)
+        wide = 2 * r * math.tan(math.pi / round_) * max(math.cos(a), math.cos(b), math.cos(mid) if a * b < 0 else 0)
+        for i in range(round_):
+            out.append((-math.degrees(mid), i * 360 / round_, wide, tall))
+    return out

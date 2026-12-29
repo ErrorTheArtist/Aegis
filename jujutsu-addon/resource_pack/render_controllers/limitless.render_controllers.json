@@ -124,18 +124,6 @@
         "Texture.sky"
       ],
       "ignore_lighting": true
-    },
-    "controller.render.jujutsu.void_floor": {
-      "geometry": "Geometry.floor",
-      "materials": [
-        {
-          "*": "Material.solid"
-        }
-      ],
-      "textures": [
-        "Texture.floor"
-      ],
-      "ignore_lighting": true
     }
   }
 }

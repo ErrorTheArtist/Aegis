@@ -282,7 +282,7 @@ function fits(s, name, foe) {
 
 function think(s) {
   const now = system.currentTick;
-  if (s.cast || now < s.free || !DIFF[world.getDifficulty()] || s.e.isInWater) return;
+  if (s.cast || now < s.free || now < (s.held ?? 0) || !DIFF[world.getDifficulty()] || s.e.isInWater) return;
   if (s.wait.length) {
     const kind = s.wait.shift();
     const c = cast(s.e, "adapt");
@@ -347,7 +347,7 @@ export function hold(e, ticks) {
   const s = know(e);
   if (!s) return;
   finish(s);
-  s.free = system.currentTick + ticks;
+  s.held = system.currentTick + ticks;
 }
 
 export function turnTo(e, kind, by) {
@@ -355,6 +355,7 @@ export function turnTo(e, kind, by) {
   if (!s) return;
   (s.by ??= {})[kind] = by.id;
   s.wait = [kind];
+  s.held = 0;
   s.free = system.currentTick;
 }
 

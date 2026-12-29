@@ -1,0 +1,58 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:void_sky",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "sky": "textures/entity/jujutsu/fx/void_sky",
+        "floor": "textures/entity/jujutsu/fx/void_floor",
+        "core": "textures/entity/jujutsu/fx/void_core",
+        "low": "textures/entity/jujutsu/fx/void_hole_deep",
+        "hole": "textures/entity/jujutsu/fx/void_hole"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.void_sky",
+        "floor": "geometry.jujutsu.void_floor",
+        "core": "geometry.jujutsu.void_core",
+        "low": "geometry.jujutsu.void_hole_deep",
+        "hole": "geometry.jujutsu.void_hole"
+      },
+      "animations": {
+        "turn": "animation.jujutsu.void_sky.turn",
+        "face": "animation.jujutsu.void_hole.face",
+        "face2": "animation.jujutsu.void_core.face",
+        "spin": "animation.jujutsu.void_hole.spin"
+      },
+      "scripts": {
+        "animate": [
+          "turn",
+          "face",
+          "face2",
+          "spin"
+        ],
+        "scale": "19.2"
+      },
+      "render_controllers": [
+        {
+          "controller.render.jujutsu.void_sky": "q.distance_from_camera < 46"
+        },
+        {
+          "controller.render.jujutsu.void_floor": "q.distance_from_camera < 46 && q.property('jujutsu:tone') > 0.5"
+        },
+        {
+          "controller.render.jujutsu.void_core": "q.distance_from_camera < 46"
+        },
+        {
+          "controller.render.jujutsu.void_hole_deep": "q.distance_from_camera < 46"
+        },
+        {
+          "controller.render.jujutsu.void_hole": "q.distance_from_camera < 46"
+        }
+      ]
+    }
+  }
+}

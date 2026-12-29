@@ -50,7 +50,14 @@ const fire = (n, ev) => {
   for (const { f } of __subs[n] ?? []) f(ev);
 };
 
-const solidAt = (x, y, z) => {
+const blockAt = (dim, x, y, z) => dim.cells.get(`${x},${y},${z}`) ?? solidAt(x + 0.5, y + 0.5, z + 0.5, dim) ?? "minecraft:air";
+const LOOSE = ["minecraft:air", "minecraft:light_block_15"];
+
+const solidAt = (x, y, z, dim = undefined) => {
+  for (const d of dim ? [dim] : Object.values(H.dims)) {
+    const cell = d.cells.size && d.cells.get(`${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`);
+    if (cell && !LOOSE.includes(cell)) return cell;
+  }
   for (const s of H.solids) if (x >= s.a[0] && x < s.b[0] && y >= s.a[1] && y < s.b[1] && z >= s.a[2] && z < s.b[2]) return s.type ?? "minecraft:stone";
   if (y < H.floor && y >= H.floor - 60) return H.block;
   return undefined;
@@ -81,10 +88,40 @@ function ray(from, dir, far) {
   return undefined;
 }
 
+const picks = (f, id) => (f.includeTypes ? f.includeTypes.includes(id) : true) && !f.excludeTypes?.includes(id);
+
 class Dim {
   constructor(id) {
     this.id = `minecraft:${id}`;
-    this.heightRange = id === "overworld" ? { min: -64, max: 320 } : { min: 0, max: 256 };
+    this.heightRange = { overworld: { min: -64, max: 320 }, nether: { min: 0, max: 128 } }[id] ?? { min: 0, max: 256 };
+    this.cells = new Map();
+  }
+  sweep(v, seen) {
+    const lo = ["x", "y", "z"].map((k) => Math.min(v.from[k], v.to[k]));
+    const hi = ["x", "y", "z"].map((k) => Math.max(v.from[k], v.to[k]));
+    if (lo.reduce((a, n, i) => a * (hi[i] - n + 1), 1) > 32768) throw new Error("the volume is too big");
+    if (lo[1] < this.heightRange.min || hi[1] >= this.heightRange.max) throw new Error("LocationOutOfWorldBoundariesError");
+    if (H.unloaded) throw new Error("UnloadedChunksError");
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) if (seen(x, y, z, blockAt(this, x, y, z))) return true;
+    return false;
+  }
+  containsBlock(v, f, loose = false) {
+    if (loose && H.unloaded) return false;
+    return this.sweep(v, (x, y, z, id) => picks(f, id));
+  }
+  fillBlocks(v, type, o = {}) {
+    if (!["minecraft:air", "minecraft:barrier", "minecraft:light_block_15"].includes(type)) throw new Error(`unknown block ${type}`);
+    this.sweep(v, (x, y, z, id) => {
+      if (!picks(o.blockFilter ?? {}, id)) return;
+      if (type === "minecraft:air") this.cells.delete(`${x},${y},${z}`);
+      else this.cells.set(`${x},${y},${z}`, type);
+    });
+    H.fills = (H.fills ?? 0) + 1;
+  }
+  getBlock({ x, y, z }) {
+    if (y < this.heightRange.min || y >= this.heightRange.max) throw new Error("LocationOutOfWorldBoundariesError");
+    const typeId = blockAt(this, x, y, z);
+    return { typeId, isAir: typeId === "minecraft:air" };
   }
   getBlockFromRay(from, dir, o = {}) {
     if (![from.x, from.y, from.z, dir.x, dir.y, dir.z].every(Number.isFinite)) throw new Error("bad ray");
@@ -299,6 +336,8 @@ export class Entity {
     if (![at.x, at.y, at.z].every(Number.isFinite)) errors.push(`bad teleport ${JSON.stringify(at)}`);
     this.location = { x: at.x, y: at.y, z: at.z };
     if (o.rotation) this.rot = { ...o.rotation };
+    if (o.dimension) this.dimension = o.dimension;
+    if (o.keepVelocity !== true) this.vel = { x: 0, y: 0, z: 0 };
   }
   getProperty(k) {
     if (!(k in this.props)) throw new Error(`no property ${k}`);
@@ -353,6 +392,10 @@ export class Entity {
     if (n === "minecraft:player.hunger" && this.poses) return { currentValue: this.food, effectiveMax: 20 };
     if (n === "minecraft:player.saturation" && this.poses) return { currentValue: this.juice, effectiveMax: 20 };
     if (n === "minecraft:riding") return this.riding ? { entityRidingOn: this.riding } : undefined;
+    if (n === "minecraft:rideable" && this.saddle) {
+      const riders = () => H.entities.filter((e) => e.riding === this);
+      return { ejectRider: (e) => void (e.riding = undefined), ejectRiders: () => riders().forEach((e) => (e.riding = undefined)) };
+    }
     if (n === "minecraft:tameable") return this.tamed ? { isTamed: true, tamedToPlayerId: this.tamed === true ? undefined : this.tamed } : undefined;
     if (n === "minecraft:projectile" && ["minecraft:arrow", "minecraft:small_fireball"].includes(this.typeId)) return { owner: this.owner };
     if (n === "minecraft:cursor_inventory" && this.poses) return { item: this.cursor };
@@ -490,7 +533,9 @@ export function player(at) {
 export function reset() {
   for (const e of H.entities) if (e.isValid) e.isValid = false;
   step(3);
-  Object.assign(H, { entities: [], solids: [], difficulty: "Normal", block: "minecraft:grass_block", trace: undefined, sounds: [], particles: [], bars: [], time: 6000 });
+  if (Object.values(H.dims).some((d) => d.cells.size)) step(30);
+  for (const d of Object.values(H.dims)) if (d.cells.size) errors.push(`${d.cells.size} blocks left behind in ${d.id}`), d.cells.clear();
+  Object.assign(H, { entities: [], solids: [], unloaded: false, difficulty: "Normal", block: "minecraft:grass_block", trace: undefined, sounds: [], particles: [], bars: [], time: 6000 });
 }
 
 export const commands = {};

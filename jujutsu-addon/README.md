@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_3.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_8_0.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)
@@ -55,15 +55,19 @@ stays empty while you hold a skill, and your arms and body play each one. Damage
 | **Lapse: Blue** (蒼) | A star that drags in everyone within 8 blocks, and what lies on the ground. It follows your eyes for 3 seconds, then collapses | 3 every half second, then 12 | 10 blocks | 30 | 10 s |
 | **Reversal: Red** (赫) | A bolt from your fingertip that bursts and throws everyone away | 22 in the middle, 11 at the edge | 34 blocks | 25 | 6 s |
 | **Hollow Purple** (茈) | Blue in one hand, Red in the other. Joined, they erase whatever stands in their way. It takes 2 seconds, and passes through walls | 44 | 42 blocks | 60 | 30 s |
-| **Unlimited Void** (無量空処) | Your domain: a black sphere closes, and inside is the void between the stars. Nobody in it can move, strike or use a skill for 8 seconds | 4 a second | 13 blocks around you | 80 | 90 s |
+| **Unlimited Void** (無量空処) | Your domain: a black sphere closes, and everyone in it stands in an endless void under a black hole. Nobody but you can move, strike or use a skill for 8 seconds | 4 a second | 13 blocks around you | 80 | 90 s |
 
 - **Infinity** is unlimited. It never runs out, what it stops costs nothing, and your energy comes back while it is open. Nobody's
   skills can push or pull you either. Only three powers pass it: **a domain**, Mahoraga's **World-Severing Slash**, and **Mahoraga once
   his wheel has turned for Infinity**. The world itself has the last word: starving, falling out of the world and `/kill` still count.
-- **Unlimited Void** closes when you leave it or die. Afterwards your technique is burnt out: no skill of yours works for 15
-  seconds. Two domains can't stand in the same place. Mahoraga turns his wheel inside it and breaks free.
+- **Unlimited Void has no walls and no way out.** However far you walk, there is no edge, and nothing takes anyone out: no ender
+  pearl, no Blue Step, no portal, no command. It ends for you when the domain closes, or when you die. That holds for Mahoraga too:
+  his wheel only turns for it afterwards. The domain closes after 8 seconds, or at once if its master dies or leaves the game.
+- Everyone then stands where they were caught, and what the dead dropped inside lies where they were taken. Afterwards the master's
+  technique is burnt out: no skill of theirs works for 15 seconds.
+- The domain needs open sky far above you (in the Nether, the bedrock roof), and at least 120 blocks between two domains.
 - Your skills hit monsters, animals, villagers and players who can be hurt. They leave your own tamed animals, and players when the world's
-  PvP is off, alone. Purple and Red break the ground only in looks: no real block is ever changed.
+  PvP is off, alone. Purple and Red break the ground only in looks: none of your blocks is ever changed.
 - **The skills can't be lost:** they stay with you when you die and can't be dropped. The Record explains each one, and there you can
   put away the ones you don't want to carry.
 

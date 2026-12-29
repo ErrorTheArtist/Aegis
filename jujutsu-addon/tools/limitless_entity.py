@@ -24,7 +24,6 @@ def animations():
         "veil.aim": dict(AIM),
         "shell.burst": {"ball": {"rotation": [0, f"{T} * 24", 0], "scale": f"0.15 + 0.85 * (1 - math.pow(1 - math.min(1, {T} / 0.34), 3))"}},
         "void_dome.open": {"dome": {"scale": "v.open", "rotation": [0, f"math.sin({T} * 14) * 4", 0]}},
-        "void_floor.open": {"disc": {"scale": ["v.open", 1, "v.open"], "rotation": [0, f"{T} * -5", 0]}},
     }
     return {k: {"loop": True, "bones": v} for k, v in out.items()}
 
@@ -43,7 +42,6 @@ def write(tones, frames, fade):
         **controller("veil", "default", "glow", list(steps("veil")), fading(0.5), True),
         **controller("shell", "default", "glow", list(steps("shell")), fading(0.8), True),
         **controller("void_dome", "default", "solid", ["sky"], None, True),
-        **controller("void_floor", "floor", "solid", ["floor"], None, True),
     }
     wjson(RP / "render_controllers" / "limitless.render_controllers.json", {"format_version": "1.10.0", "render_controllers": rcs})
     table = {
@@ -52,8 +50,7 @@ def write(tones, frames, fade):
         "wake": ([SIZE, PITCH, TONE], 6, client("wake", {"default": "wake"}, wake, {"fly": "wake.fly"}, ["wake"])),
         "veil": ([SIZE, PITCH], 2, client("veil", {"default": "veil"}, steps("veil"), {"aim": "veil.aim"}, ["veil"])),
         "shell": ([SIZE], 2, client("shell", {"default": "shell"}, steps("shell"), {"burst": "shell.burst"}, ["shell"])),
-        "void_dome": ([SIZE, SHUT], SPAN["void_dome"], client("void_dome", {"default": "void_dome", "floor": "void_floor"}, {"sky": "void_dome", "floor": "void_floor"},
-                      {"open": "void_dome.open", "spread": "void_floor.open"}, ["void_dome", "void_floor"], {"initialize": OPEN_INIT, "pre_animation": opening(5, 20)})),
+        "void_dome": ([SIZE, SHUT], SPAN["void_dome"], client("void_dome", {"default": "void_dome"}, {"sky": "void_dome"}, {"open": "void_dome.open"}, ["void_dome"], {"initialize": OPEN_INIT, "pre_animation": opening(5, 20)})),
     }
     for name, (props, life, ce) in table.items():
         wjson(BP / "entities" / "fx" / f"{name}.json", fx(name, props, life))

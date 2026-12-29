@@ -95,7 +95,7 @@ for p, d in docs.items():
     ok(not table or (BP / table) in docs, f"{who}: its loot table exists")
 
 QUERIES = {"life_time", "delta_time", "modified_move_speed", "modified_distance_moved", "target_x_rotation", "target_y_rotation", "has_target",
-           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time", "cooldown_time_remaining", "is_sneaking", "is_swimming", "is_riding", "is_sleeping", "is_gliding", "camera_rotation"}
+           "is_delayed_attacking", "all_animations_finished", "property", "last_hit_by_player", "anim_time", "cooldown_time_remaining", "is_sneaking", "is_swimming", "is_riding", "is_sleeping", "is_gliding", "camera_rotation", "distance_from_camera"}
 
 
 def molang(text, where, props=()):

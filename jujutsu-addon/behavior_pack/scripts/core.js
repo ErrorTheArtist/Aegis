@@ -117,7 +117,7 @@ export function ground(dim, at, above = 3, below = 9) {
   try {
     const from = up(at, above);
     const hit = dim.getBlockFromRay(from, { x: 0, y: -1, z: 0 }, { maxDistance: above + below, includePassableBlocks: false, includeLiquidBlocks: true });
-    if (!hit) return undefined;
+    if (!hit || hit.block.typeId === "minecraft:barrier") return undefined;
     return { x: at.x, y: hit.block.location.y + hit.faceLocation.y, z: at.z, block: hit.block.typeId };
   } catch {
     return undefined;

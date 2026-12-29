@@ -1,8 +1,9 @@
 from sculpt import BP, FORMAT, NS, RP, num, wjson
 
 T = "q.life_time"
-SIZE, PITCH, ROLL, TONE, SPIN, SHUT = (f"{NS}:{n}" for n in ("size", "pitch", "roll", "tone", "turn", "shut"))
-PROP = {SIZE: ("float", 0.05, 24.0, 1.0), PITCH: ("float", -90.0, 90.0, 0.0), ROLL: ("float", -180.0, 180.0, 0.0), TONE: ("int", 0, 7, 0), SPIN: ("int", 0, 63, 0)}
+SIZE, PITCH, ROLL, TONE, SPIN, SHUT, YAW = (f"{NS}:{n}" for n in ("size", "pitch", "roll", "tone", "turn", "shut", "yaw"))
+PROP = {SIZE: ("float", 0.05, 24.0, 1.0), PITCH: ("float", -90.0, 90.0, 0.0), ROLL: ("float", -180.0, 180.0, 0.0), TONE: ("int", 0, 7, 0), SPIN: ("int", 0, 63, 0),
+        YAW: ("float", -180.0, 180.0, 0.0)}
 AIM = {"aim": {"rotation": [f"q.property('{PITCH}')", 0, 0]}}
 TILT = {**AIM, "roll": {"rotation": [0, 0, f"q.property('{ROLL}')"]}}
 

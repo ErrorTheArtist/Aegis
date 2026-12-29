@@ -114,6 +114,7 @@ export const EasingType = Object.fromEntries(
   ].map((k) => [k, k]),
 );
 export const HudVisibility = { Hide: 0, Reset: 1 };
+export const HudElement = { PaperDoll: 0, Armor: 1, ToolTips: 2, TouchControls: 3, Crosshair: 4, Hotbar: 5, Health: 6, ProgressBar: 7, Hunger: 8, AirBubbles: 9, HorseHealth: 10, StatusEffects: 11, ItemText: 12 };
 export const InputPermissionCategory = {
   Camera: 1, Movement: 2, LateralMovement: 4, Sneak: 5, Jump: 6, Mount: 7, Dismount: 8, MoveForward: 9, MoveBackward: 10,
   MoveLeft: 11, MoveRight: 12,

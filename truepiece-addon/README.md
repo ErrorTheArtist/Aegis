@@ -46,8 +46,8 @@ More fruits will follow on the same system.
 ### The skill menu
 
 Hold your fruit's power or a sword and its skills appear as a list on the right side of the screen: a wooden sign with
-the name, your mastery and XP (a sword shows its damage and power), and a painted row for every skill. The lit row is
-the picked skill.
+the name, your mastery and the XP your next level needs (a sword shows its damage and power), and a painted row for every
+skill. The lit row is the picked skill.
 
 | | Phone or tablet | PC | Controller |
 |---|---|---|---|
@@ -64,6 +64,8 @@ the picked skill.
 - As the Walk Point reindeer, the dismount button picks the next skill.
 - On a ship or a mount, crouching gets you off as usual, so pick a skill from the Logbook's **Skill Book** instead. The
   Skill Book can always pick one for you.
+- On touch the list stands left of the jump button and the potion effect icons. On a small phone its lower rows can lie
+  behind the touch buttons; you can move those in Minecraft's touch settings.
 - Holding the screen casts a skill again each time it has recharged. A transformation needs a new press.
 
 ### Mastery
@@ -123,8 +125,7 @@ start below the HUD. Boss bars stay where the game draws them.
 It fits the desktop, touch and pocket layouts. It shows in survival, adventure and creative (skills cost energy in
 creative too), and hides in spectator and while the Gear Fifth awakening plays. **My Stats** says whether it's on and,
 if not, why. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
-for the whole world. The [skill menu](#the-skill-menu) still shows then. While the menu is open, the potion effect icons
-move to its left.
+for the whole world. The [skill menu](#the-skill-menu) still shows then.
 
 ## Uo Uo no Mi, Model: Seiryu
 
@@ -708,10 +709,10 @@ Settings (Admin Panel → World settings, saved with the world):
 - TruePiece doesn't replace the player entity.
 - To show an empty hand in first person, it adds one condition to Minecraft's first-person render controller
   (`controller.render.player.first_person`). Another pack that replaces that same controller would undo it.
-- The HUD is added to Minecraft's HUD screen. Only while it shows, it hides the vanilla hearts, hunger and armour and
-  moves the coordinates and chat down.
-  A pack that rebuilds the HUD may hide TruePiece's bars or show both: hide the TruePiece HUD in the Logbook's
-  Settings (or for everyone in the world settings) and the vanilla bars come back.
+- The HUD is added to Minecraft's HUD screen. Only while it shows, the script hides the vanilla hearts, hunger and armour
+  and the coordinates and chat start lower.
+  A pack that rebuilds the HUD screen may hide TruePiece's bars: hide the TruePiece HUD in the Logbook's Settings (or
+  for everyone in the world settings) and the vanilla bars come back.
 - The HUD gets its numbers from the script through the screen's title, which it never shows. Titles from other
   add-ons still show, but a change to your bars can end one early.
 - Everything else uses its own `truepiece:` names.

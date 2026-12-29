@@ -1,7 +1,7 @@
-import { GameMode, ItemStack } from "@minecraft/server";
+import { GameMode, HudElement, ItemStack } from "@minecraft/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, pick, recharge, spawn, tick, useSkill } from "./harness.mjs";
+import { ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, paint, pick, recharge, spawn, tick, useSkill } from "./harness.mjs";
 
 const reg = await boot();
 const C = await import("./core.mjs");
@@ -12,7 +12,8 @@ const M = await import("./menu.mjs");
 const A = await import("./admin.mjs");
 const CI = await import("./cinematic.mjs");
 const UI = await import("./ui.mjs");
-const { HUD } = await import("./hud_layout.mjs");
+const L = await import("./hud_line.mjs");
+const { HUD } = L;
 
 const json = (f) => JSON.parse(readFileSync(pjoin(ROOT, f), "utf8"));
 const near = (a, b, eps = 1e-6) => typeof a === "number" && Math.abs(a - b) < eps;
@@ -29,7 +30,13 @@ const still = (typeId, loc) => {
   e._physics = false;
   return e;
 };
-const hudOf = (p) => U.decode(p._hudTitles.at(-1)?.[0]);
+const lineOf = (p) => p._hudTitles.at(-1)?.[0];
+const METERS = Object.keys(HUD.bars);
+const hudOf = (p) => {
+  const v = L.decode(lineOf(p));
+  return v && { ...v, ...Object.fromEntries(METERS.map((k) => [k, L.read(k, v[k])])) };
+};
+const about = (m, share) => Math.abs(m.share - share) <= 0.02;
 const sentSince = (p, n) => p._hudTitles.slice(n);
 const worn = (p, slot) => p._equip[slot]?.typeId;
 const blow = (p, by, amount, cause = "entityAttack") => {
@@ -50,24 +57,33 @@ check("costs follow the recharge and the unlock", S.baseCost(F.MOVES.seiryu_kaif
   S.baseCost(F.MOVES.seiryu_hybrid) === 120 && S.baseCost(F.MOVES.wado_lion) > 0 && Object.values(F.MOVES).every((m) => S.baseCost(m) > 0 && S.baseCost(m) <= 180));
 check("Pika's flights pay as they fly", F.MOVES.pika_mirror.paid === true && F.MOVES.light_flight.paid === true);
 
-const round = { show: "y", hp: 41, hpt: 66, hpc: "p", low: "y", abs: "n", hpx: "HP 1012/1100", en: 7, enb: 3, ent: 9,
-  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "y", arm: "y", ar: "15",
-  mn: "y", mh: "ad", mt: "d", mg: "c", mb: 41, mm: "Mastery 100", mq: "1234/56789", me: "n", mc: "EN 150",
-  ...Object.fromEntries(Array.from({ length: 10 }, (_, k) => [[`s${k}`, `${"abcdefghij"[k]}h`], [`t${k}`, "rlca"[k % 4]], [`c${k}`, k % 2 ? `${k}0s` : ""]]).flat()) };
-const enc = U.encode(round);
-const dec = U.decode(enc);
+const round = Object.fromEntries(HUD.fields.map(([k, w], i) => [k, "abcdefgh"[i % 8].repeat(Math.max(1, w - 2))]));
+Object.assign(round, { show: "y", hp: L.bar("hp", 0.41, "p"), xp: 17, hpx: "HP 1012/1100", fdx: "Food 6", mc: "EN 150", c3: "88" });
+for (const [k, w] of HUD.fields) if (!HUD.texts.includes(k) && !HUD.steps.includes(k)) round[k] = String(round[k]).slice(0, w);
+const enc = L.encode(round);
+const dec = L.decode(enc);
 check("the HUD data is one fixed-width line", enc.length === HUD.length && enc.startsWith(HUD.tag) && /^[\x20-\x7e]+$/.test(enc), enc);
-check("and reads back field by field", HUD.fields.every(([k]) => dec[k] === round[k]), dec);
-const starts = [];
-{
+check("and reads back field by field", HUD.fields.every(([k]) => dec[k] === round[k]), [dec, round]);
+const digits = [];
+const noDigit = (line) => {
   let at = HUD.tag.length;
   for (const [k, w] of HUD.fields) {
-    starts.push([k, enc[at]]);
+    if (/\d/.test(line[at])) digits.push([k, line.substr(at, w)]);
     at += w;
   }
+};
+noDigit(enc);
+const lengths = [];
+for (const k of METERS) {
+  const b = HUD.bars[k];
+  for (let n = 0; n <= L.longest(k); n++) {
+    const got = L.read(k, L.pixels(k, n, "x"));
+    if (got.n !== n || got.tint !== (n ? "x" : "")) lengths.push([k, n, got]);
+  }
+  if (b.bits.reduce((x, y) => x + y, 0) < b.span - 1) lengths.push([k, "too short"]);
 }
-check("no field starts with a digit, which the game would read as a number", starts.every(([, c]) => !/\d/.test(c)), starts.filter(([, c]) => /\d/.test(c)));
-check("numbers travel as letters", U.step(0) === "aa" && U.step(7) === "ah" && U.step(41) === "eb" && U.step(99) === "jj" && U.step(140) === "jj" && dec.hp === 41);
+check("a bar's letters add up to every length, pixel by pixel", !lengths.length, lengths.slice(0, 4));
+check("a bar is only empty at 0 and only full at the top", L.steps("hp", 0.0001) === 1 && L.steps("hp", 0.9999) === L.longest("hp") - 1 && L.steps("hp", 0) === 0 && L.steps("hp", 1) === L.longest("hp"));
 
 const defs = json("resource_pack/ui/_ui_defs.json");
 const ui = json("resource_pack/ui/truepiece_hud.json");
@@ -80,64 +96,58 @@ check("it sits in the top left corner", names("root_panel").includes("truepiece_
   ui.hud.offset.every((v) => v >= 0 && v <= 4) && Object.keys(ui.hud.controls[0])[0] === "tp_data@truepiece_hud.data", [names("root_panel"), ui.hud.offset]);
 check("in every vanilla layout, hidden only with the game's own HUD", !ui.hud.bindings && !ui.skills.bindings);
 check("coordinates and chat start below it", added("root_panel/chat_stack").operation === "insert_front" && names("root_panel/chat_stack").join() ===
-  "tp_data@truepiece_hud.data,tp_gap@truepiece_hud.gap,tp_gap_rest@truepiece_hud.gap_rest" && ui.gap.size[1] + ui.gap_rest.size[1] >= bottom, [ui.gap.size, ui.gap_rest.size, bottom]);
+  "tp_data@truepiece_hud.data,tp_gap@truepiece_hud.gap,tp_gap_rest@truepiece_hud.gap_rest" && ui.gap.size[1] + ui.gap_rest.controls[1].room.size[1] >= bottom, [ui.gap.size, ui.gap_rest.controls, bottom]);
 check("the boss bar is left as the game draws it", !Object.keys(screen).some((k) => k.includes("boss")) && !Object.keys(ui).some((k) => k.includes("boss")));
 const exprs = [...(JSON.stringify(ui) + JSON.stringify(screen)).matchAll(/"source_property_name":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
-check("no binding compares against a number or chains more than one and/or", exprs.every((e) => !/= '\d/.test(e) && (e.match(/ (and|or) /g) ?? []).length <= 1),
-  exprs.filter((e) => /= '\d/.test(e) || (e.match(/ (and|or) /g) ?? []).length > 1).slice(0, 3));
-check("every binding is plain ASCII, and the labels' invisible lead comes from the data control", exprs.every((e) => /^[\x20-\x7e]*$/.test(e)) && ui.data.property_bag["#tp_lead"] === "\u00a7r");
-const images = [ui.hud, ui.skills].flatMap((pn) => pn.controls.slice(1).map((c) => Object.values(c)[0])).filter((c) => c.type === "image");
-check("every changing image takes its texture from its binding", images.every((c) => (c.texture === "#texture") === (c.bindings ?? []).some((b) => b.target_property_name === "#texture")));
+const nodes = [];
+const visit = (c, name, up) => {
+  nodes.push({ name, c, up });
+  for (const entry of c.controls ?? []) for (const [k, kid] of Object.entries(entry)) if (!k.includes("@")) visit(kid, k, c);
+};
+for (const k of ["hud", "skills", "gap", "gap_rest", "doll"]) visit(ui[k], k);
+const asks = nodes.flatMap(({ name, c, up }) => (c.bindings ?? []).filter((b) => b.source_control_name).map((b) => ({ name, b, up })));
+check("every binding asks the data one question: no and, or, not or second comparison", asks.length > 200 && asks.every(({ b }) => !/\b(and|or|not)\b/.test(b.source_property_name) && (b.source_property_name.match(/ = /g) ?? []).length <= 1),
+  asks.filter(({ b }) => /\b(and|or|not)\b/.test(b.source_property_name)).slice(0, 3));
+check("no picture is chosen by a binding, which the game never loads", nodes.every(({ c }) => c.type !== "image" || /^textures\//.test(c.texture)) && !JSON.stringify([ui, screen]).includes('"#texture"'));
+check("every binding has its own data control beside it", asks.every(({ b, up }) => !up || up.controls.some((e) => Object.keys(e)[0] === `${b.source_control_name}@truepiece_hud.data`)), asks.filter(({ b, up }) => up && !up.controls.some((e) => Object.keys(e)[0].startsWith(b.source_control_name))).slice(0, 2));
+check("every binding is plain ASCII", exprs.every((e) => /^[\x20-\x7e]*$/.test(e)));
 check("the paper doll moves below it", ui.doll.offset[1] >= bottom + 10 && ["centered_gui_elements", "not_centered_gui_elements"].every((g) =>
-  names(g).join() === "tp_vanilla@truepiece_hud.data,tp_doll@truepiece_hud.doll") && /^\(not /.test(screen.hud_player_renderer.bindings[0].source_property_name), ui.doll.offset);
-check("the vanilla hearts, hunger and armour hide only while the HUD shows", ["centered_gui_elements_at_bottom_middle", "centered_gui_elements_at_bottom_middle_touch",
-  "not_centered_gui_elements"].every((g) => names(g).includes("tp_vanilla@truepiece_hud.data")) && ["heart_renderer", "hunger_renderer", "armor_renderer"].every((r) => {
-  const b = screen[r]?.modifications?.[0]?.value ?? [];
-  return b.some((x) => x.source_control_name === "tp_vanilla" && x.resolve_sibling_scope) && b.some((x) => x.target_property_name === "#visible" && /^\(#\w+ and not /.test(x.source_property_name));
-}));
+  names(g).join() === "tp_vanilla@truepiece_hud.data,tp_doll@truepiece_hud.doll") && screen.hud_player_renderer.bindings[0].source_property_name === `((#preserved_text - '${HUD.tag}y') = #preserved_text)`, ui.doll.offset);
+check("the hearts, hunger, armour and effect icons are the game's own files", !["heart_renderer", "hunger_renderer", "armor_renderer", "root_panel/mob_effects_renderer"].some((k) => k in screen));
 check("titles carrying the HUD data are never shown", ["title_frame/title", "title_frame/title_background", "subtitle_frame/subtitle", "subtitle_frame/subtitle_background"].every((k) =>
   JSON.stringify(screen[`hud_title_text/${k}`]).includes(`'${HUD.marker}'`)));
-const offs = new Set();
-{
-  let k = HUD.tag.length;
-  for (const [, w] of HUD.fields) {
-    offs.add(`${w}@${k}`);
-    k += w;
-  }
-}
 const reads = [...(JSON.stringify(ui) + JSON.stringify(screen)).matchAll(/\('%\.(\d+)s' \* \((#\w+) - \('%\.(\d+)s' \* \2\)\)\)/g)];
-check("every binding reads a real field of the data line", reads.length > 100 && reads.every((m) => offs.has(`${m[1]}@${m[3]}`)), reads.length);
-const steps = { hp: HUD.fill, en: HUD.fill, fd: HUD.food, sat: HUD.food, ring: HUD.ring };
+const fieldAt = (k) => {
+  let at = HUD.tag.length;
+  for (const [name, w] of HUD.fields) {
+    if (k < at + w) return { name, w, in: k - at };
+    at += w;
+  }
+  return {};
+};
+const whole = new Set(METERS.concat("mr", "mn"));
+check("every binding reads a real field of the data line", reads.length > 200 && reads.every((m) => {
+  const f = fieldAt(Number(m[3]));
+  return whole.has(f.name) ? Number(m[1]) === 1 : f.in === 0 && Number(m[1]) === f.w;
+}), reads.length);
 const size = (f) => {
   const b = readFileSync(f);
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 };
 const wanted = new Set();
 const badSize = [];
-for (const entry of ui.hud.controls.slice(1)) {
-  const [name, c] = Object.entries(entry)[0];
-  const tex = c.texture && c.texture !== "#texture" ? [c.texture] : [];
-  for (const b of c.bindings ?? []) {
-    const m = b.target_property_name === "#texture" && /^\('(textures\/ui\/truepiece\/hud\/(\w+)\/_)' \+/.exec(b.source_property_name);
-    if (m) {
-      for (let i = 0; i <= steps[m[2]]; i++) tex.push(`${m[1]}${U.step(i)}`);
-      wanted.add(`${m[1]}.png`);
-      if (!existsSync(pjoin(ROOT, "resource_pack", `${m[1]}.png`))) badSize.push([name, m[1], "no blank"]);
-    }
-  }
+for (const { name, c } of nodes.filter((n) => n.c.type === "image")) {
   const reel = c.uv ? ui[c.uv.split(".")[1]] : undefined;
-  for (const t of tex) {
-    wanted.add(`${t}.png`);
-    const f = pjoin(ROOT, "resource_pack", `${t}.png`);
-    if (!existsSync(f)) badSize.push([name, t, "missing"]);
-    else {
-      const [w, h] = size(f);
-      const [fw, fh] = c.uv_size ?? [w, h];
-      if (w !== fw * (reel?.frame_count ?? 1) || h !== fh || (reel && reel.frame_step !== fw) || Math.abs(fw / fh - c.size[0] / c.size[1]) > 1e-6) badSize.push([name, t, w, h]);
-    }
+  const f = pjoin(ROOT, "resource_pack", `${c.texture}.png`);
+  if (c.texture.includes("/hud/")) wanted.add(`${c.texture}.png`);
+  if (!existsSync(f)) badSize.push([name, c.texture, "missing"]);
+  else {
+    const [w, h] = size(f);
+    const [fw, fh] = c.uv_size ?? [w, h];
+    if (w !== fw * (reel?.frame_count ?? 1) || h !== fh || (reel && reel.frame_step !== fw) || Math.abs(fw / fh - c.size[0] / c.size[1]) > 1e-6) badSize.push([name, c.texture, w, h]);
   }
 }
-check("every texture and every step of every bar exists at its size", !badSize.length, badSize.slice(0, 5));
+check("every picture of the bars and the menu exists at its size", !badSize.length, badSize.slice(0, 5));
 const HUD_TEX = "textures/ui/truepiece/hud";
 const files = readdirSync(pjoin(ROOT, "resource_pack", HUD_TEX), { recursive: true }).map(String).filter((f) => f.endsWith(".png")).map((f) => `${HUD_TEX}/${f}`);
 check("and none is left unused", files.length === wanted.size && files.every((f) => wanted.has(f)), files.filter((f) => !wanted.has(f)).slice(0, 5));
@@ -149,8 +159,17 @@ await tick(10);
 check("the HUD waits a moment after joining", nami._hudTitles.length === 0);
 await tick(14);
 let h = hudOf(nami);
-check("then the HUD shows full bars", h?.show === "y" && h.hp === HUD.fill && h.hpt === HUD.fill && h.hpx === "HP 100/100" && h.en === HUD.fill && h.enx === "EN 100/100" &&
-  h.enk === "n" && h.fd === 20 && h.fdx === "20/20" && h.lv === "Lv.1" && h.xp === 0 && h.ar === "" && h.arm === "n" && h.low === "n" && h.hpc === "n", h);
+check("then the HUD shows full bars", h?.show === "y" && h.hp.share === 1 && h.hpt.share === 1 && h.hpx === "HP 100/100" && h.en.share === 1 && h.enx === "EN 100/100" &&
+  h.enk.n === 0 && h.fd.share === 1 && h.fdx === "Food 20" && h.lv === "Lv.1" && h.xp === 0 && h.ar === "" && h.arm === "n" && h.low === "n" && h.hp.tint === "n", h);
+const HEARTS = [HudElement.Health, HudElement.Hunger, HudElement.Armor];
+const hearts = (p) => HEARTS.filter((e) => !p._gone.has(e)).length;
+check("and the game's own hearts, hunger and armour go away, nothing else", hearts(nami) === 0 && nami._gone.size === 3, [...nami._gone]);
+const wide = (line, re, tint) => paint(line, "hud").filter((x) => re.test(x.texture) && (!tint || x.color?.join() === tint.join())).reduce((n, x) => n + x.w, 0);
+const RED = ui.hud.controls.map((e) => e.hp_fill).find(Boolean).controls.map((e) => Object.entries(e)[0]).find(([k]) => k === "p64_n")[1].color;
+const full = wide(lineOf(nami), /^hud\/hp\//, RED);
+check("the UI draws that line as full bars, the wheel, the level and three labels", full >= HUD.bars.hp.span && ["hud/back", "hud/front", "hud/wheel", "hud/flag", "hud/sea"].every((t) => paint(lineOf(nami), "hud").filter((x) => x.texture === t).length === 1) &&
+  ["Lv.1", "HP 100/100", "EN 100/100", "Food 20"].every((t) => paint(lineOf(nami), "hud").some((x) => x.text === t)) && !paint(lineOf(nami), "hud").some((x) => /shield|spin|low|absorb|flash/.test(x.texture)) && paint(lineOf(nami), "skills").length === 0,
+  paint(lineOf(nami), "hud").map((x) => x.text || x.texture));
 check("HUD data never lands in the visible titles", nami._titles.length === 0 && !nami._bars.some((b) => b.includes(HUD.marker)));
 let n0 = nami._hudTitles.length;
 await tick(30);
@@ -160,19 +179,20 @@ const zombie = still("minecraft:zombie", at(0, 6));
 blow(nami, zombie, 10);
 await tick(2);
 h = hudOf(nami);
-check("a hit drops the HP bar and leaves a trail", h.hp === Math.round(HUD.fill / 2) && h.hpt === HUD.fill && h.hpx === "HP 50/100", h);
+check("a hit drops the HP bar and leaves a trail", about(h.hp, 0.5) && h.hpt.share === 1 && h.hpx === "HP 50/100", h);
+check("half the health is half the red", Math.abs(wide(lineOf(nami), /^hud\/hp\//, RED) / full - 0.5) < 0.03, wide(lineOf(nami), /^hud\/hp\//, RED));
 await tick(60);
 h = hudOf(nami);
-check("the trail catches up", h.hpt === h.hp, h);
+check("the trail catches up", h.hpt.n === h.hp.n, h);
 nami._hp = 4;
 await tick(2);
 check("low HP pulses", hudOf(nami).low === "y");
 nami.addEffect("poison", 200, { amplifier: 0 });
 await tick(2);
-check("poison tints the bar", hudOf(nami).hpc === "p");
+check("poison tints the bar", hudOf(nami).hp.tint === "p");
 nami.addEffect("wither", 200, { amplifier: 0 });
 await tick(2);
-check("wither wins over poison", hudOf(nami).hpc === "w");
+check("wither wins over poison", hudOf(nami).hp.tint === "w");
 nami.removeEffect("poison");
 nami.removeEffect("wither");
 nami.addEffect("absorption", 200, { amplifier: 0 });
@@ -186,7 +206,7 @@ nami._sat = 2;
 nami.addEffect("hunger", 200, { amplifier: 0 });
 await tick(8);
 h = hudOf(nami);
-check("armour, hunger and saturation show", h.ar === "15" && h.arm === "y" && h.fd === 6 && h.sat === 2 && h.fdx === "6/20" && h.fdc === "h", h);
+check("armour, hunger and saturation show", h.ar === "15" && h.arm === "y" && about(h.fd, 0.3) && about(h.sat, 0.1) && h.fdx === "Food 6" && h.fd.tint === "h", h);
 nami.removeEffect("hunger");
 nami._armor = 0;
 nami._food = 20;
@@ -207,7 +227,7 @@ await tick(4);
 pick(nami, "seiryu_kaifu");
 await tick(2);
 h = hudOf(nami);
-check("holding the power previews the picked skill's cost on the energy bar", h.enk === "y" && h.en === HUD.fill && h.enb === Math.round(HUD.fill * 0.75), h);
+check("holding the power previews the picked skill's cost on the energy bar", h.enk.tint === "y" && h.enk.share === 1 && about(h.en, 0.75), h);
 let e0 = S.energyOf(nami);
 await useSkill(nami, "seiryu_kaifu");
 check("casting spends the skill's energy", near(S.energyOf(nami), e0 - 25, 0.01), S.energyOf(nami));
@@ -215,7 +235,7 @@ S.drain(nami, S.energyOf(nami) - 5);
 F.resetCooldowns(nami);
 await tick(2);
 h = hudOf(nami);
-check("a skill you can't pay for flashes red", h.enk === "x" && h.enb === 0, h);
+check("a skill you can't pay for flashes red", h.enk.tint === "x" && h.en.n === 0, h);
 e0 = S.energyOf(nami);
 await useSkill(nami, "seiryu_kaifu");
 check("and is refused", /Not enough energy/.test(lastBar(nami)) && /25 needed, 5 left/.test(lastBar(nami)) && F.cooldownLeft(nami, "seiryu_kaifu") === 0 &&
@@ -248,7 +268,7 @@ await tick(4);
 check("creative keeps the HUD, since skills still cost energy there", hudOf(nami).show === "y");
 nami.setGameMode(GameMode.Spectator);
 await tick(4);
-check("spectator hides the HUD", hudOf(nami).show === "n");
+check("spectator hides the HUD", hudOf(nami).show === "n" && METERS.every((k) => hudOf(nami)[k].n === 0) && paint(lineOf(nami), "hud").length === 0 && hearts(nami) === 3, paint(lineOf(nami), "hud"));
 n0 = nami._hudTitles.length;
 nami._hp = 10;
 await tick(30);
@@ -256,21 +276,21 @@ check("and sends nothing more", nami._hudTitles.length === n0);
 nami.setGameMode(GameMode.Survival);
 nami._hp = 20;
 await tick(4);
-check("survival brings it back", hudOf(nami).show === "y");
+check("survival brings it back", hudOf(nami).show === "y" && hearts(nami) === 0);
 
 C.pset(nami, "hud", false);
 U.refreshHud(nami);
-check("switching it off sends one last hidden line", hudOf(nami).show === "n");
+check("switching it off sends one last hidden line and gives the hearts back", hudOf(nami).show === "n" && hearts(nami) === 3);
 n0 = nami._hudTitles.length;
 blow(nami, zombie, 3);
 await tick(30);
 check("then nothing while it's off", nami._hudTitles.length === n0);
 C.pset(nami, "hud", true);
 U.refreshHud(nami);
-check("switching it on shows it at once", hudOf(nami).show === "y");
+check("switching it on shows it at once", hudOf(nami).show === "y" && hearts(nami) === 0);
 C.setSetting("hud", false);
 await tick(4);
-check("the world setting hides it for everyone", hudOf(nami).show === "n" && !U.hudOn(nami));
+check("the world setting hides it for everyone", hudOf(nami).show === "n" && !U.hudOn(nami) && hearts(nami) === 3);
 C.setSetting("hud", true);
 await tick(4);
 check("and brings it back", hudOf(nami).show === "y");
@@ -286,7 +306,7 @@ await tick(10);
 check("the film ended", !CI.watching(nami));
 const n1 = nami._hudTitles.length;
 await tick(10);
-check("the HUD comes back a moment after the film", nami._hudTitles.length > n1 && hudOf(nami).show === "y", nami._hudTitles.slice(n1));
+check("the HUD comes back a moment after the film", nami._hudTitles.length > n1 && hudOf(nami).show === "y" && hearts(nami) === 0 && nami._gone.size === 3, nami._hudTitles.slice(n1));
 
 const kiza = mkPlayer("Kiza", at(20, 0));
 home(kiza, at(20, 0));
@@ -344,7 +364,7 @@ check("defeating a foe levels you up", S.plvOf(usopp) === 2 && /Level 2!/.test(m
   [S.plvOf(usopp), S.pxpOf(usopp), msgs(usopp)]);
 await tick(2);
 h = hudOf(usopp);
-check("the level badge flashes and shows the new level", h.lv === "Lv.2" && h.lvf === "y" && h.hpx === "HP 110/110", h);
+check("the level badge flashes and shows the new level", h.lv === "Lv.2" && h.lvf === "y" && h.xp === HUD.none && h.hpx === "HP 110/110" && paint(lineOf(usopp), "hud").some((x) => x.name === "wheel_spin"), h);
 await tick(70);
 check("then stops flashing", hudOf(usopp).lvf === "n");
 C.setSetting("level_xp", 0);
@@ -415,5 +435,8 @@ check("only from 1 to 100", r.status === 1 && S.plvOf(usopp) === 77, r);
 r = await command(reg, "truepiece:info", op, [usopp]);
 check("/truepiece:info shows the level", /Usopp: level 77/.test(r.message), r.message);
 check("every menu icon exists", iconsExist().length === 0, iconsExist());
+
+for (const p of [nami, usopp, sanji, kiza]) for (const [line] of p._hudTitles) noDigit(line);
+check("no field ever starts with a digit, which the game would read as a number", !digits.length, digits.slice(0, 5));
 
 done();

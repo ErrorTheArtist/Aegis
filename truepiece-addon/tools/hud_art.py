@@ -2,6 +2,8 @@ import math
 
 from PIL import Image
 
+from skill_plan import BITS
+
 T = 2
 W, H = 168, 63
 
@@ -686,25 +688,31 @@ def bands(kind):
 SHADES = (1.0, 0.86, 0.66)
 
 
-def fills(kind, steps, rows=None):
+SPANS = {"hp": (40, 145), "en": (41, 127), "fd": (39, 99)}
+
+
+def filled(kind, rows=None, gain=1.0):
     inside, box = capsule(*BARS[kind])
     band = bands(kind)
     order = sorted(band)
-    full = {}
+    img = Image.new("RGBA", (W * T, H * T), (0, 0, 0, 0))
+    px = img.load()
     for i, j, x, y in Layer().cells(*box):
         if inside(x, y) and (rows is None or order.index(j) >= len(order) - rows):
-            full[(i, j)] = (x, SHADES[band[j]] if rows is None else 1.0)
-    out = []
-    for step in range(steps + 1):
-        limit = box[0] + (box[2] - box[0]) * step / steps
-        img = Image.new("RGBA", (W * T, H * T), (0, 0, 0, 0))
-        px = img.load()
-        for (i, j), (x, v) in full.items():
-            if step and x <= limit:
-                if limit - x < 0.6 and step < steps:
-                    v = min(1.0, v * 1.22)
-                px[i, j] = (round(255 * v),) * 3 + (255,)
-        out.append(crop(img, bar_box(kind)))
+            px[i, j] = (round(255 * min(1.0, (SHADES[band[j]] if rows is None else 1.0) * gain)),) * 3 + (255,)
+    return img
+
+
+def pieces(kind, rows=None):
+    x0, y0, x1, y1 = bar_box(kind)
+    left, right = SPANS[kind]
+    full = filled(kind, rows)
+    mid = (left + right) // 2
+    out = {str(n): crop(full, (mid, y0, mid + 1, y1)).resize((n * T, (y1 - y0) * T), Image.Resampling.NEAREST) for n in BITS if n <= right - left}
+    out["tip"] = crop(filled(kind, rows, 1.22), (mid, y0, mid + 1, y1))
+    out["left"] = crop(full, (x0, y0, left, y1))
+    if x1 - right > 1:
+        out["right"] = crop(full, (right, y0, x1, y1))
     return out
 
 

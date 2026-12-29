@@ -42,12 +42,9 @@ def emblem(key):
 
 
 def skill(sid):
-    name, lv, code = GB.strip(NAMES[sid]), P.LEVEL[sid], P.CODE[sid]
-    theme = ST.GV.THEMES[THEME[sid]]
+    name, lv = GB.strip(NAMES[sid]), P.LEVEL[sid]
     wide = SH.wide(sid)
-    seed = P.ORDER.index(sid) + 11
-    write(K.row(name, lv, wide, seed), OUT, f"row/_{code}")
-    write(K.pick(name, lv, wide, theme, seed), OUT, f"pick/_{code}", 224)
+    write(K.pick(name, lv, wide, ST.GV.THEMES[THEME[sid]], P.ORDER.index(sid) + 11), OUT, f"pick/{sid}", 224)
     card = K.card(SH.picture(sid, (112, 112), 2))
     write(card, BOOK, sid)
     write(K.locked(card), BOOK, f"locked_{sid}", 96)
@@ -55,28 +52,24 @@ def skill(sid):
 
 def head(key):
     m = P.MENU[key]
-    write(K.sign(m["title"], m["sub"], emblem(key), ST.GV.THEMES[m["theme"]], list(P.MENU).index(key) + 3), OUT, f"sign/_{P.HEADS[key]}", 224)
+    img = Image.new("RGBA", (P.W * P.T, (P.ROW_Y + P.PITCH * len(m["skills"])) * P.T), (0, 0, 0, 0))
+    img.alpha_composite(K.sign(m["title"], m["sub"], emblem(key), ST.GV.THEMES[m["theme"]], list(P.MENU).index(key) + 3), (0, 0))
+    img.alpha_composite(K.xp_frame(), (P.ROW_X * P.T, P.BAR_Y * P.T))
+    for k, (sid, lv) in enumerate(m["skills"].items()):
+        img.alpha_composite(K.row(GB.strip(NAMES[sid]), lv, SH.wide(sid), P.ORDER.index(sid) + 11), (P.ROW_X * P.T, (P.ROW_Y + P.PITCH * k) * P.T))
+    write(img, OUT, f"list/{P.list_name(key)}", 256)
 
 
 def extras(_):
-    blank = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
-    for folder in ("row", "pick", "sign"):
-        write(blank, OUT, f"{folder}/_{P.EMPTY}", 0)
-    for folder in ("row", "pick", "sign", "row_state", "pick_state", "xp", "halo"):
-        write(blank, OUT, f"{folder}/_", 0)
-    for folder in ("row_state", "pick_state"):
-        write(blank, OUT, f"{folder}/_{P.STATES['ready']}", 0)
     for d, parts in P.HINTS.items():
-        write(K.hint(parts), OUT, f"row/_{P.HINT}{d}")
-        write(blank, OUT, f"pick/_{P.HINT}{d}", 0)
-    write(K.xp_frame(), OUT, "bar", 0)
-    for k in range(P.XP_STEPS + 1):
-        write(K.xp_fill(k, P.XP_STEPS), OUT, f"xp/_{chr(97 + k // 10)}{chr(97 + k % 10)}", 0)
+        write(K.hint(parts), OUT, f"hint/{d}")
+    for name, img in K.xp_pieces().items():
+        write(img, OUT, f"xp/{name}", 0)
     for t in P.THEMES:
-        write(K.halo(ST.GV.THEMES[t]), OUT, f"halo/_{P.TINT[t]}")
-    for kind in ("locked", "wait", "active"):
+        write(K.halo(ST.GV.THEMES[t]), OUT, f"halo/{t}")
+    for kind in P.MARKS:
         for picked in (False, True):
-            write(K.state_plate(kind, picked), OUT, f"{'pick' if picked else 'row'}_state/_{P.STATES[kind]}")
+            write(K.state_plate(kind, picked), OUT, f"{'pick' if picked else 'row'}_state/{kind}")
 
 
 def job(task):
@@ -85,10 +78,9 @@ def job(task):
 
 
 def data_js():
-    menus = {k: {"head": P.HEADS[k], "tint": P.TINT[m["theme"]], "skills": list(m["skills"])} for k, m in P.MENU.items()}
-    plan = {"slots": P.SLOTS, "xp": P.XP_STEPS, "empty": P.EMPTY, "hint": P.HINT, "rows": P.ROWS, "states": P.STATES}
+    menus = {k: {"head": P.HEADS[k], "tint": P.TINT[m["theme"]], "skills": list(m["skills"]), "picks": [P.PICKS[s] for s in m["skills"]]} for k, m in P.MENU.items()}
+    plan = {"slots": P.SLOTS, "xp": P.XP_STEPS, "spaces": P.SPACES, "states": P.STATES, "off": P.OFF}
     DATA.write_text("export const PLAN = " + json.dumps(plan, separators=(",", ":")) + ";\n"
-                    "export const CODES = " + json.dumps(P.CODE, separators=(",", ":")) + ";\n"
                     "export const MENUS = " + json.dumps(menus, separators=(",", ":")) + ";\n")
 
 

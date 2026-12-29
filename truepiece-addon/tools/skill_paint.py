@@ -266,7 +266,7 @@ def pick(name, level, pic, theme, seed):
     img.alpha_composite(tint(INK, grown(tip, 2)))
     img.alpha_composite(relief(tip, GOLD, 6, 1.2))
     x0 = P.ROW_X * T
-    write(img, name, (x0 + 5, h * 0.55), 35, ((255, 255, 250), AMBER), wide=w - x0 - 16, rim=2.4)
+    write(img, name, (x0 + 5, h * 0.52), 33, ((255, 255, 250), AMBER), wide=w - x0 - 16, rim=2.4)
     if level:
         write(img, f"Mas. {level}", (x0 + 6, h * 0.875), 20, (AMBER, (232, 170, 70)), rim=1.6)
     return img
@@ -354,20 +354,16 @@ def xp_frame():
     return img
 
 
-def xp_fill(k, steps):
-    w, h = P.XP_BOX[2] * T, P.XP_BOX[3] * T
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    a = np.zeros((h, w, 4), np.uint8)
-    y, x = np.mgrid[0:h, 0:w]
-    band = np.clip(1 - np.abs(y / h - 0.32) * 1.7, 0, 1)
-    val = np.floor(band * 5) / 5
+def xp_pieces():
+    h = P.XP_BOX[3] * T
+    y = np.arange(h)
+    val = (np.floor(np.clip(1 - np.abs(y / h - 0.32) * 1.7, 0, 1) * 5) / 5 * 5).astype(int)
     ramp = np.array([(140, 64, 14), (176, 90, 20), (206, 122, 30), (228, 152, 46), (242, 178, 68), (250, 202, 104)], float)
-    a[..., :3] = ramp[(val * 5).astype(int)]
-    edge = w * k / steps
-    a[..., 3] = np.where(x + (y - h / 2) * 0.5 < edge, 255, 0) if k else 0
-    if k == steps:
-        a[..., 3] = 255
-    return Image.fromarray(a)
+    column = np.dstack([ramp[val][:, None, :].astype(np.uint8), np.full((h, 1), 255, np.uint8)])
+    bright = np.dstack([np.clip(ramp[val] * 1.12 + 26, 0, 255)[:, None, :].astype(np.uint8), np.full((h, 1), 255, np.uint8)])
+    out = {str(n): Image.fromarray(np.repeat(column, n * T, 1)) for n in P.BITS}
+    out["tip"] = Image.fromarray(np.repeat(bright, T, 1))
+    return out
 
 
 def state_plate(kind, picked):
@@ -384,7 +380,7 @@ def state_plate(kind, picked):
         return img
     img.alpha_composite(tint((12, 9, 14), ImageChops.multiply(inner, Image.new("L", size, 172 if kind == "locked" else 138))))
     if kind == "locked":
-        lock(img, w - 40 if picked else w - 128, h * 0.5, 1.25 if picked else 1.0)
+        lock(img, w - 40 if picked else w - 98, h * 0.4 if picked else h * 0.5, 1.0 if picked else 0.8)
     else:
         x = w - (158 if picked else 144)
         flag(img, x, picked, NAVY)

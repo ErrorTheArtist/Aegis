@@ -79,24 +79,21 @@ for (const [id, m] of Object.entries(F.MOVES)) {
   if (!old || !retired.has(`truepiece:${id}`)) moveIssues.push(`${id}: worlds from older versions would show an unknown item`);
   else if (!old["minecraft:tags"]?.tags.includes("truepiece:move")) moveIssues.push(`${id}: its old item is never swept`);
   if (attach[`truepiece:${id}`]) moveIssues.push(`${id}: still has a held model`);
-  if (!D.CODES[id]) moveIssues.push(`${id}: no code`);
   if (!menuIds.includes(id)) moveIssues.push(`${id}: in no list`);
-  for (const t of [`skill/${id}`, `skill/locked_${id}`]) if (!png(`textures/ui/truepiece/${t}`) && !(m.sword && t.includes("locked_"))) moveIssues.push(`${id}: no texture ${t}`);
+  for (const t of [`skill/${id}`, `skill/locked_${id}`, `skills/pick/${id}`]) if (!png(`textures/ui/truepiece/${t}`) && !(m.sword && t.includes("locked_"))) moveIssues.push(`${id}: no texture ${t}`);
 }
 for (const id of [...retired, ...menuIds.map((x) => `truepiece:${x}`)]) if (!F.MOVES[id.slice(10)]) moveIssues.push(`${id}: no such skill`);
-if (new Set(Object.values(D.CODES)).size !== Object.keys(D.CODES).length) moveIssues.push("two skills share a code");
+const codeOf = {};
+for (const m of Object.values(D.MENUS)) m.skills.forEach((id, k) => (codeOf[id] ??= new Set()).add(m.picks[k]));
+if (Object.values(codeOf).some((c) => c.size !== 1)) moveIssues.push("a skill has two codes");
+if (new Set(Object.values(codeOf).flatMap((c) => [...c])).size !== Object.keys(codeOf).length) moveIssues.push("two skills share a code");
 check("every skill is in the skill menu, with its pictures, and its old item is only there to be swept", !moveIssues.length, moveIssues);
 
-const menuTex = [];
-const shows = (t) => png(`textures/ui/truepiece/skills/${t}`) || menuTex.push(t);
-for (const code of [...Object.values(D.CODES), D.PLAN.empty]) for (const f of ["row", "pick"]) shows(`${f}/_${code}`);
-for (const m of [...Object.values(D.MENUS), { head: D.PLAN.empty, tint: "a" }]) shows(`sign/_${m.head}`) && shows(`halo/_${m.tint}`);
-for (const d of ["t", "k", "g"]) for (const f of ["row", "pick"]) shows(`${f}/_${D.PLAN.hint}${d}`);
-for (const st of Object.values(D.PLAN.states)) for (const f of ["row_state", "pick_state"]) shows(`${f}/_${st}`);
-for (let k = 0; k <= D.PLAN.xp; k++) shows(`xp/_${String.fromCharCode(97 + Math.floor(k / 10), 97 + (k % 10))}`);
-for (const f of ["row", "pick", "sign", "row_state", "pick_state", "xp", "halo"]) shows(`${f}/_`);
-const sent = [...Object.values(D.CODES), ...Object.values(D.MENUS).flatMap((m) => [m.head, m.tint]), D.PLAN.empty, D.PLAN.hint, D.PLAN.rows, ...Object.values(D.PLAN.states)];
-check("every code the skill menu sends is letters and has its texture", !menuTex.length && sent.every((c) => /^[a-z]+$/.test(c)), [menuTex.slice(0, 5), sent.filter((c) => !/^[a-z]+$/.test(c))]);
+const sent = Object.values(D.MENUS).flatMap((m) => [m.head, m.tint, ...m.picks]).concat(Object.values(D.PLAN.states), D.PLAN.off);
+const hudUi = readFileSync(join(RP, "ui", "truepiece_hud.json"), "utf8");
+const menuDir = join(RP, "textures", "ui", "truepiece", "skills");
+const idle = walk(menuDir).map((f) => f.slice(menuDir.length + 1, -4).split("\\").join("/")).filter((t) => !hudUi.includes(`"textures/ui/truepiece/skills/${t}"`));
+check("every code the skill menu sends is letters, and the UI uses each of its textures", sent.every((c) => /^[a-z]+$/.test(c)) && new Set(Object.values(D.MENUS).map((m) => m.head)).size === Object.keys(D.MENUS).length && !idle.length, [idle.slice(0, 5), sent.filter((c) => !/^[a-z]+$/.test(c))]);
 
 const listIssues = [];
 for (const [key, m] of Object.entries(D.MENUS)) {

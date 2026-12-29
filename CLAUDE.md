@@ -543,9 +543,9 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_items.py` | Every item (fruits, the power items, form pieces, the retired skill ids), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
 | `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `gen_skills.py` | The skill menu's art (see The skill menu below): `textures/ui/truepiece/skills/` (signs, rows, the lit row, states, XP bar, halos, hints), the Logbook's skill cards `textures/ui/truepiece/skill/<id>.png` and `locked_<id>.png`, and `scripts/skill_data.js`. It takes about 20 s and must run before `gen_hud.py` |
+| `gen_skills.py` | The skill menu's art (see The skill menu below): `textures/ui/truepiece/skills/` (one picture per list, the lit row per skill, states, XP bar pieces, halos, hints), the Logbook's skill cards `textures/ui/truepiece/skill/<id>.png` and `locked_<id>.png`, and `scripts/skill_data.js`. It takes about 20 s and must run before `gen_hud.py` |
 | `skill_plan.py`, `skill_paint.py`, `skill_stage.py`, `skill_shots.py` | Not generators: the menu's measures, lists and codes; its painting and lettering (`fonts/sancreek/`, SIL Open Font License); the renderer that films a skill from the shipped models, poses and particles; and one shot per skill (`SHOTS`) |
-| `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run evaluates every binding with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, `<out>_skills.png` the skill menu in five states, and `<out>_screens.png` shows both on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
+| `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run checks that every binding keeps to what the game really follows (`simple`, `check_shape`…), evaluates it with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, `<out>_skills.png` the skill menu in five states, and `<out>_screens.png` shows both on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
 | `hud_art.py` | Not a generator: the HUD's drawings, imported by `gen_hud.py` (see The HUD's look below) |
 | `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru,ship} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `ship [--only <labels>]` renders the Copper Narwhal from its shipped files with five riders: every side, the captain's and the crew's views, the engravings, at night, the sails opening, the toy in hand, the drop and the icon (`SHIP_SHOTS`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
@@ -1190,7 +1190,7 @@ is no setting and no switch for them. Never ask for one or add one back.
   theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
   themes and `READS` against the particle files.
 
-## Level, HP, energy and the HUD (`stats.js`, `hud.js`, `gen_hud.py`)
+## Level, HP, energy and the HUD (`stats.js`, `hud.js`, `hud_line.js`, `gen_hud.py`)
 
 The user asked for HP, energy and hunger bars "far more improvised than other of our addons", with HP and energy
 capped at 1100. The Naruto and JJK packs write their bars as action-bar text; TruePiece draws real bars in JSON UI.
@@ -1223,12 +1223,17 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
     goes. Its README row needs the Energy column (test6 checks it).
 - **The HUD's data channel is the title.** `hud.js` sends `setTitle(line)` with no options: one line of plain ASCII
   that starts with `TAG` (`tphud` and the version letter), then fixed-width fields (`FIELDS` in `gen_hud.py`, exported
-  as `HUD` in `hud_layout.js`; `encode` and `decode` in `hud.js`), padded with `~`.
+  as `HUD` in `hud_layout.js`; `encode` and `decode` in `hud_line.js`), padded with `~`.
   - **No field may start with a digit.** The game reads any piece of text that starts with a digit as a number, and a
     number compared with a quoted string, or joined by `and`, gives nonsense in game (it broke every bar and the skill
-    menu on an iPad in 1.19.1). So flags are `y`/`n`, steps 0–99 are two letters (`step(n)`: `aa`…`jj`, `HUD.steps`),
-    codes are letters, and text fields (`HUD.texts`) start with a `~` that the label drops.
-  - The labels' fields (`hpx`, `enx`, `fdx`, `lv`) carry their words ("HP 608/860"), so a bar needs one label.
+    menu on an iPad in 1.19.1). So flags are `y`/`n` (`HUD.off`, `o`, for nothing), the wheel's ring is two letters
+    (`step(n)`: `aa`…`jj`, `HUD.steps`), codes are letters, and text fields (`HUD.texts`) start with a `~` that the label
+    drops.
+  - **A bar's field has a letter for each piece of the bar**: `pixels(kind, n, letter)` lights the left cap, the pieces of
+    `BITS` (64, 32, 16… pixels) that add up to the length, the tip and the right cap (`HUD.bars[kind]`). The letter is the
+    tint, `o` is dark. `fill()` in `gen_hud.py` is the same sum; keep them equal.
+  - The labels' fields (`hpx`, `enx`, `fdx`, `lv`, `mm`, `mq`, `mc`) carry their words ("HP 608/860", "Food 18"), so a bar
+    needs one label. **A label's text starts with a letter or is digits only:** the game cuts "20/20" down to "20".
   - Change a field's width or meaning and bump `VERSION` in `gen_hud.py`: the UI ignores lines of another version.
 - **The HUD's look** (`hud_art.py`) follows a reference the user sent: a straw hat on a level plaque, a torn Jolly Roger
   on a gold pole, a rope, a scroll, an anchor in the waves, a ship's wheel and thick bars in gold frames. The user's
@@ -1247,15 +1252,15 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
     sibling, so every panel that reads the data has its own data control;
   - a field is read with `('%.<w>s' * (#preserved_text - ('%.<k>s' * #preserved_text)))`: `'%.Ns' *` keeps the first
     N bytes and `-` removes every copy of a string. The slices count bytes, so the line must stay ASCII;
-  - **the game's rules for a binding**, which `Eval` in `gen_hud.py` enforces (`Unsafe`): compare only text with text
-    (letters) or a flag with a flag, at most one `and`/`or` in a binding and only between flags, no number literals,
-    and no step whose result starts with a digit. A label's text is `((#tp_lead + field) - '~')`: the data control's
-    `#tp_lead` is `§r`, so no label starts with a digit, and the bindings stay ASCII (vanilla never puts `§` in one);
-  - there is no clipping. Each bar swaps its texture: the image has `"texture": "#texture"` (like vanilla's game
-    tips) and a binding `('textures/ui/truepiece/hud/hp/_' + field)` that picks one of 100 white fills (`hp/_aa` to
-    `hp/_jj`; also `en/`, `fd/`, `sat/` and `ring/`), tinted by the image's `color`. Every folder has a blank `_` for no
-    data. A literal texture next to a texture binding never changes. Pulses are `alpha` animations (`pulse_in` and
-    `pulse_out` chained with `next`);
+  - **what the game follows in a binding**, proven by the user's own iPad screenshots. The generator refuses anything else
+    (`simple`), and so does test17. More than these was tried and failed in game: `and`/`or`/`not` between slices, and a
+    `#texture` path built in a binding, which stays the magenta missing texture.
+    - one slice compared with one letter or code (`eq`, `bit`): `('<slice>' = 'y')`, for `#visible`;
+    - a label's text, `((#tp_lead + field) - '~')`. The data control's `#tp_lead` is `§r`, so the bindings stay ASCII;
+    - `((#preserved_text - 'x') = #preserved_text)`, true while the text doesn't hold `x` (`HIDDEN`).
+  - so every picture has a fixed texture and shows or hides by one question. A bar is a horizontal stack panel of pieces
+    (`parts(kind)`, `meter_control`), a white copy per tint coloured by the image's `color`; a hidden piece takes no room,
+    so the lit ones close up into one bar. Pulses are `alpha` animations (`pulse_in` and `pulse_out` chained with `next`);
   - the flag, the sea and the spinning wheel are `flip_book` animations: `uv: "@truepiece_hud.flag_wave"`, `uv_size` one
     frame in texels, `frame_step` the frame's width;
   - `elements()` lists the layers: the back 1, trails 2, fills 3–4, glass 5, flag and sea 6, the front (frames, anchor,
@@ -1266,9 +1271,10 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
     day count and the chat start `BELOW` it;
   - nothing touches the boss bar: no file changes `boss_health_panel` (test17 checks it);
   - the vanilla paper doll hides and a copy (`doll`) shows below the HUD;
-  - every panel that draws the hearts gets a data control, `tp_vanilla`. The vanilla `heart_renderer`,
-    `hunger_renderer` and `armor_renderer` read it and hide only while it says show = `y`. So if the UI fails to load or
-    the HUD is off, the vanilla bars stay. The script never calls `setHudVisibility` for this;
+  - the hearts, hunger and armour are hidden by the script, not the UI: `hearts()` in `hud.js` calls
+    `setHudVisibility(HudVisibility.Hide, [Health, Hunger, Armor])` while the bars show and resets the same three when
+    they don't. An extra `#visible` binding on their renderers doesn't work, because the game sets its own again. A film
+    resets the whole HUD, so its end hides them once more;
   - titles that contain the marker are never drawn (the `hud_title_text/...` entries); other titles still show.
   - The smallest screens are 427×240 (a small window) and about 390×293 (a tablet). The boss bar is 182 px wide at the
     top middle, so on a small window it crosses the HUD's top right. Only the rope and the scroll are there: keep
@@ -1295,7 +1301,7 @@ across pc , mobile and console". So it is a panel on the HUD, never a full-scree
 
 - **What opens it:** the held item. `menuOf(p)` gives the list's key: `<fruit>:<form>` for the power item, `<sword>:` for a
   sword outside a form. `MENU` in `skill_plan.py` holds every list (title, subtitle, theme, skills with their mastery);
-  at most `SLOTS` (10) rows.
+  at most `SLOTS` (9) rows.
 - **Next skill = crouch.** `follow()` watches `isSneaking` every tick and `InputButton.Sneak` as well, because on touch
   the button may be pressed for a single tick. Locked skills are skipped. `s.busy` ignores crouches while riding, in
   orb flight or during a film, and for `LANDED` ticks after. In the air, in water and as the dragon only a short tap
@@ -1308,13 +1314,18 @@ across pc , mobile and console". So it is a panel on the HUD, never a full-scree
 - **Picks** are the player property `picks` (list key → skill id). `pickSkill(p, id)` picks one from the Logbook, which is
   the way to change skills on a ship.
 - **Drawing:** `menuFields(p, now)` fills the menu's fields of the HUD line (`FIELDS` in `skill_plan.py`, merged by
-  `hud.js`). They are sent even while the bars are off, but not in a film. A row is a finished texture picked by the
-  skill's code (`CODES`), so names need no font: `row/_<code>`, `pick/_<code>` for the lit one, `sign/_<head>` for the
-  title. States (`r`, `l`, `c`, `a`) lie on top; seconds, cost and mastery are labels. `EMPTY` (`zz`) and `r` (ready)
-  point at blank textures, so a row hides by its picture, not by a binding.
-- **Codes are letters**, from positions in `ORDER`, the lists joined (`letters(i)`: `aa`, `ab`…). The lit row `mg` is a
-  letter of `ROWS` and the hint row `HINT` and the device. `gen_skills.py`, `gen_hud.py` and the script share them
-  through `skill_plan.py`, so run both generators after changing a list.
+  `hud.js`); `CLOSED` is no menu. They are sent even while the bars are off, but not in a film.
+  - Each list is one finished picture, `skills/list/<key>`, shown by its code (`mh`), and the lit row another,
+    `skills/pick/<id>` (`mp`), so names need no font.
+  - The lit row and the hint are moved down by hidden or shown spacers (`mr`, `mn`: the bits of `SPACES`, in rows).
+  - `t0`–`t8` are the rows' states (`r`, `l`, `c`, `a`), `c0`–`c8` their seconds, `ms` and `mw` the lit row's. The mastery
+    bar `mb` is a bar like the HUD's.
+  - Codes are letters: the lists' in `HEADS`, the skills' in `PICKS` (`letters(i)`), written to `skill_data.js` as `head` and
+    `picks`. Run `gen_skills.py` and `gen_hud.py` after changing a list.
+- **Where it stands:** on touch `DOCK` pixels from the right (`mi` = `t`), clear of the jump button; for a keyboard or a
+  controller a spacer (`aside`) pushes it to the edge. `SPOT` leaves room for the potion effect icons on its right. A
+  9-row list is as tall as an iPad's screen allows above the sprint button; on a small phone the lower rows lie behind
+  the touch buttons.
 - **`truepiece:power_<fid>`** is one item per fruit (`syncPower`: exactly one, locked to the inventory, kept on death, back
   within seconds). Eating a fruit puts it in the player's hand two ticks later (`takeInHand` in `fruits.js`: selected if it's
   on the hotbar, moved to the empty selected slot if not), so the menu opens at once. An admin's grant doesn't move it. Upgraded worlds lose their old skill items on the first sync. The old ids still exist as stubs in
@@ -1441,6 +1452,8 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.
+- `paint(line, "hud" | "skills")` draws a HUD line through the shipped JSON UI and returns every picture and text that
+  shows, with its place. It throws on a binding the game may not follow.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
   button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the

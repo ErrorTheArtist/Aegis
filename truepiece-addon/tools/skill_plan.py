@@ -1,6 +1,6 @@
 T = 4
-W = 136
-ROW_X = 12
+W = 114
+ROW_X = 10
 ROW_W = W - ROW_X
 SIGN_H = 28
 BAR_Y = 29
@@ -10,10 +10,13 @@ PITCH = 14
 ROW_H = 13
 PICK_H = 19
 PICK_UP = (PICK_H - ROW_H) // 2
-SLOTS = 10
-H = ROW_Y + PITCH * SLOTS + 8
-XP_STEPS = 60
+GLOW = 4
+SPACES = (8, 4, 2, 1)
+BITS = (64, 32, 16, 8, 4, 2, 1)
+SLOTS = 9
+H = ROW_Y + PITCH * (SLOTS + 1) + 8
 XP_BOX = (ROW_X + 3, BAR_Y + 3, ROW_W - 6, BAR_H - 6)
+XP_STEPS = XP_BOX[2]
 
 MENU = {
     "seiryu:": dict(title="Uo Uo no Mi", sub="Model: Seiryu", theme="azure", skills={
@@ -52,26 +55,36 @@ MENU = {
 
 ORDER = list(dict.fromkeys(s for m in MENU.values() for s in m["skills"]))
 LEVEL = {s: lv for m in MENU.values() for s, lv in m["skills"].items()}
+
+
 def letters(i):
     return chr(97 + i // 26) + chr(97 + i % 26)
 
 
-CODE = {s: letters(i) for i, s in enumerate(ORDER)}
+def spaces(n):
+    return "".join("y" if n & b else "n" for b in SPACES)
+
+
+def list_name(key):
+    return key.replace(":", "_").strip("_")
+
+
 HEADS = {k: letters(i) for i, k in enumerate(MENU)}
-ROWS = "abcdefghij"
+PICKS = {s: letters(i) for i, s in enumerate(ORDER)}
 THEMES = ("azure", "storm", "flame", "rose", "earth", "rubber", "haki", "sun", "gold", "light", "blade")
 TINT = {t: chr(97 + i) for i, t in enumerate(THEMES)}
 HINTS = {"t": ("Crouch", "next", "Hold screen", "use"), "k": ("Shift", "next", "Right-click", "use"), "g": ("Crouch", "next", "Left trigger", "use")}
-EMPTY = "zz"
-HINT = "x"
 STATES = {"ready": "r", "locked": "l", "wait": "c", "active": "a"}
-SPOT = (3, 3)
-SECS = (ROW_W - 28, 2, 25, 9)
-PICK_SECS = (W - 30, 2, 25, 9)
+MARKS = ("locked", "wait", "active")
+OFF = "o"
+SPOT = (22, 3)
+DOCK = 38
+SECS = (ROW_W - 24, 2, 21, 9)
+PICK_SECS = (W - 26, 2, 21, 9)
 COST = (W - 45, 10, 40, 8)
-MASTERY = (ROW_X + 6, BAR_Y + 2, 62, 8)
-AMOUNT = (ROW_X + 68, BAR_Y + 2, ROW_W - 74, 8)
+MASTERY = (ROW_X + 5, BAR_Y + 2, 46, 8)
+AMOUNT = (ROW_X + ROW_W - 65, BAR_Y + 2, 60, 8)
 
-FIELDS = [("mn", 1), ("mh", 2), ("mb", 2), ("mm", 12), ("mq", 12), ("mt", 1), ("mg", 1), ("me", 1), ("mc", 7)]
+FIELDS = [("mh", 2), ("mp", 2), ("mr", len(SPACES)), ("mn", len(SPACES)), ("md", 1), ("mi", 1), ("mt", 1), ("ms", 1), ("mw", 4), ("me", 1), ("mc", 7), ("mm", 10), ("mq", 12), ("mb", len(BITS) + 1)]
 for _k in range(SLOTS):
-    FIELDS += [(f"s{_k}", 2), (f"t{_k}", 1), (f"c{_k}", 5)]
+    FIELDS += [(f"t{_k}", 1), (f"c{_k}", 4)]

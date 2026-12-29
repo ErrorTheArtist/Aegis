@@ -8,6 +8,7 @@ import {
   CameraShakeType,
   EasingType,
   GameMode,
+  HudElement,
   HudVisibility,
   InputButton,
   InputPermissionCategory,
@@ -574,6 +575,7 @@ export class PlayerEnt extends Ent {
     this._equip = {};
     const self = this;
     this._hud = "shown";
+    this._gone = new Set();
     this._titles = [];
     this._hudTitles = [];
     this._food = 20;
@@ -622,10 +624,13 @@ export class PlayerEnt extends Ent {
         self._titles.push([String(t), now()]);
         self._bars.push(`TITLE ${t}`);
       },
-      setHudVisibility(v) {
+      setHudVisibility(v, parts) {
         __guard("setHudVisibility");
         if (!Object.values(HudVisibility).includes(v)) fail(`bad hud visibility ${v}`);
-        self._hud = v === HudVisibility.Hide ? "hidden" : "shown";
+        const all = Object.values(HudElement);
+        if (parts !== undefined && !(Array.isArray(parts) && parts.length && parts.every((e) => all.includes(e)))) fail(`bad hud elements ${parts}`);
+        for (const e of parts ?? all) v === HudVisibility.Hide ? self._gone.add(e) : self._gone.delete(e);
+        if (!parts) self._hud = v === HudVisibility.Hide ? "hidden" : "shown";
       },
     };
     this.inputPermissions = {
@@ -1311,3 +1316,45 @@ export function resetWorld() {
 }
 
 export { system, world };
+
+let hudUi;
+const SLICE = "'%\\.(\\d+)s' \\* \\(#preserved_text - \\('%\\.(\\d+)s' \\* #preserved_text\\)\\)";
+const ASKS = new RegExp(`^\\(\\(${SLICE}\\) = '([a-z]+)'\\)$`);
+const TELLS = new RegExp(`^\\(\\(#tp_lead \\+ \\(${SLICE}\\)\\) - '~'\\)$`);
+
+export function hudFile() {
+  hudUi ??= readJson(pjoin(RP, "ui", "truepiece_hud.json"));
+  return hudUi;
+}
+
+export function paint(line, panel) {
+  const out = [];
+  const read = (c) => {
+    const v = { visible: true, text: "" };
+    for (const b of c.bindings ?? []) {
+      const ask = ASKS.exec(b.source_property_name);
+      const tell = TELLS.exec(b.source_property_name);
+      if (b.target_property_name === "#visible" && ask) v.visible = line.substr(Number(ask[2]), Number(ask[1])) === ask[3];
+      else if (b.target_property_name === "#text" && tell) v.text = line.substr(Number(tell[2]), Number(tell[1])).split("~").join("");
+      else fail(`a binding the game may not follow: ${JSON.stringify(b)}`);
+    }
+    return v;
+  };
+  const visit = (name, c, x, y) => {
+    const v = read(c);
+    if (!v.visible) return false;
+    const [w, h] = c.size;
+    if (c.type === "image" || v.text) out.push({ name, texture: (c.texture ?? "").replace("textures/ui/truepiece/", ""), text: v.text, x, y, w, h, color: c.color });
+    let at = 0;
+    for (const entry of c.controls ?? []) {
+      const [key, kid] = Object.entries(entry)[0];
+      if (key.includes("@")) continue;
+      const [ox, oy] = kid.offset ?? [0, 0];
+      const place = c.type !== "stack_panel" ? [x + ox, y + oy] : c.orientation === "horizontal" ? [x + at, y] : [x, y + at];
+      if (visit(key, kid, ...place) && c.type === "stack_panel") at += kid.size[c.orientation === "horizontal" ? 0 : 1];
+    }
+    return true;
+  };
+  visit(panel, hudFile()[panel], 0, 0);
+  return out;
+}

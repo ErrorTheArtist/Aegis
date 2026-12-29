@@ -1,5 +1,6 @@
 import { world, system, ButtonState, InputButton } from "@minecraft/server";
-import { CODES, MENUS, PLAN } from "./skill_data.js";
+import { MENUS, PLAN } from "./skill_data.js";
+import { HUD, bar } from "./hud_line.js";
 import { TAP, isPlayer, pjson, pjsonSet, say, tell, valid } from "./core.js";
 import { FRUITS, MAX_LEVEL, MOVES, blocked, cast, cooldownLeft, eatHooks, formOf, fruitOf, levelOf, nextHooks, powerItem, syncPower, xpNeeded, xpOf } from "./fruits.js";
 import { GRADES, SWORDS, heldSword } from "./swords.js";
@@ -109,6 +110,8 @@ export function nextSkill(p) {
 
 nextHooks.push(nextSkill);
 
+const spaces = (n) => PLAN.spaces.map((b) => (n & b ? "y" : "n")).join("");
+
 function slots(fill) {
   const v = {};
   for (let k = 0; k < PLAN.slots; k++) fill(v, k);
@@ -116,13 +119,14 @@ function slots(fill) {
 }
 
 export const CLOSED = {
-  mn: "n",
-  mh: PLAN.empty,
-  mt: "a",
-  me: "y",
+  mh: HUD.none,
+  mp: HUD.none,
+  mr: spaces(0),
+  mn: spaces(0),
+  mb: bar("mb", 0, "y"),
+  ...Object.fromEntries(["md", "mi", "mt", "ms", "me"].map((k) => [k, HUD.off])),
   ...slots((v, k) => {
-    v[`s${k}`] = PLAN.empty;
-    v[`t${k}`] = PLAN.states.ready;
+    v[`t${k}`] = HUD.off;
   }),
 };
 
@@ -146,35 +150,41 @@ export function menuFields(p, now) {
   s.open = key;
   s.device = device;
   const pick = pickedIn(p, key);
+  const at = m.skills.indexOf(pick);
   const move = MOVES[pick];
   const leaving = !!move.toggle && formOf(p) === move.toggle;
   const need = leaving ? 0 : needOf(p, move);
   const sword = SWORDS[key.split(":")[0]];
   const lv = levelOf(p);
-  const full = sword || lv >= MAX_LEVEL;
-  const need2 = xpNeeded(lv);
+  const max = lv >= MAX_LEVEL;
+  const next = xpNeeded(lv);
   const v = {
-    mn: "y",
     mh: m.head,
+    mp: m.picks[at],
+    mr: spaces(at),
+    mn: spaces(m.skills.length),
+    md: now < s.hint ? device : HUD.off,
+    mi: device === "t" ? "t" : "k",
     mt: m.tint,
-    mg: PLAN.rows[m.skills.indexOf(pick)] ?? "",
-    mb: full ? PLAN.xp : Math.max(0, Math.min(PLAN.xp - 1, Math.floor((xpOf(p) / need2) * PLAN.xp))),
-    mm: sword ? `Damage ${GRADES[sword.grade].damage}` : `Mastery ${lv}`,
-    mq: sword ? `Power x${GRADES[sword.grade].power}` : full ? "MAX" : `${Math.floor(xpOf(p))}/${need2}`,
     me: energyOf(p) + 1e-6 >= need ? "y" : "n",
     mc: leaving ? "Leave" : need > 0 ? `EN ${Math.ceil(need)}` : "",
+    mm: sword ? `DMG ${GRADES[sword.grade].damage}` : `Mas. ${lv}`,
+    mq: sword ? `Power x${GRADES[sword.grade].power}` : max ? "MAX" : `Next ${Math.max(1, Math.ceil(next - xpOf(p)))}`,
+    mb: bar("mb", sword || max ? 1 : xpOf(p) / next, "y"),
   };
-  return Object.assign(
+  Object.assign(
     v,
     slots((o, k) => {
       const id = m.skills[k];
       const left = id ? cooldownLeft(p, id) : 0;
-      const kind = id ? stateOf(p, id, left) : "ready";
-      o[`s${k}`] = id ? CODES[id] : k === m.skills.length && now < s.hint ? `${PLAN.hint}${device}` : PLAN.empty;
-      o[`t${k}`] = PLAN.states[kind];
-      o[`c${k}`] = kind === "wait" ? `${Math.ceil(left / 20)}s` : "";
+      const kind = id ? stateOf(p, id, left) : "";
+      o[`t${k}`] = PLAN.states[kind] ?? HUD.off;
+      o[`c${k}`] = kind === "wait" ? Math.ceil(left / 20) : "";
     }),
   );
+  v.ms = v[`t${at}`];
+  v.mw = v[`c${at}`];
+  return v;
 }
 
 function press(p, id) {

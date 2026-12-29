@@ -41,23 +41,6 @@
       }
     ]
   },
-  "root_panel/boss_health_panel": {
-    "layer": 20,
-    "modifications": [
-      {
-        "array_name": "controls",
-        "operation": "insert_front",
-        "value": [
-          {
-            "tp_data@truepiece_hud.data": {}
-          },
-          {
-            "tp_boss_gap@truepiece_hud.boss_gap": {}
-          }
-        ]
-      }
-    ]
-  },
   "centered_gui_elements": {
     "modifications": [
       {
@@ -122,7 +105,7 @@
         "binding_type": "view",
         "source_control_name": "tp_vanilla",
         "resolve_sibling_scope": true,
-        "source_property_name": "(not ((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')))",
+        "source_property_name": "(not (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = 'y'))",
         "target_property_name": "#visible"
       }
     ]
@@ -148,7 +131,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#show_survival_ui and not (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = 'y'))",
             "target_property_name": "#visible"
           }
         ]
@@ -176,7 +159,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#show_survival_ui and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#show_survival_ui and not (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = 'y'))",
             "target_property_name": "#visible"
           }
         ]
@@ -204,7 +187,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#is_armor_visible and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')))",
+            "source_property_name": "(#is_armor_visible and not (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = 'y'))",
             "target_property_name": "#visible"
           }
         ]
@@ -232,7 +215,7 @@
           },
           {
             "binding_type": "view",
-            "source_property_name": "(#status_effects_visible and not ((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.67s' * #tp_text))) = '1')))",
+            "source_property_name": "(#status_effects_visible and not (('%.1s' * (#tp_text - ('%.73s' * #tp_text))) = 'y'))",
             "target_property_name": "#visible"
           }
         ]

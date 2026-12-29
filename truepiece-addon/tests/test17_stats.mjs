@@ -50,30 +50,43 @@ check("costs follow the recharge and the unlock", S.baseCost(F.MOVES.seiryu_kaif
   S.baseCost(F.MOVES.seiryu_hybrid) === 120 && S.baseCost(F.MOVES.wado_lion) > 0 && Object.values(F.MOVES).every((m) => S.baseCost(m) > 0 && S.baseCost(m) <= 180));
 check("Pika's flights pay as they fly", F.MOVES.pika_mirror.paid === true && F.MOVES.light_flight.paid === true);
 
-const round = { marker: HUD.marker, v: HUD.version, show: "1", hp: 41, hpt: 66, hpc: "p", low: "1", abs: "0", hpx: "HP 1012/1100", en: 7, enb: 3, ent: 9,
-  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "1", ar: "15",
-  mn: "1", mh: "03", mt: "d", mg: "2", mb: 41, mm: "Mastery 100", mq: "1234/56789", me: "n", mc: "EN 150",
-  ...Object.fromEntries(Array.from({ length: 10 }, (_, k) => [[`s${k}`, `${k}7`], [`t${k}`, "rlca"[k % 4]], [`c${k}`, k % 2 ? `${k}0s` : ""]]).flat()) };
+const round = { show: "y", hp: 41, hpt: 66, hpc: "p", low: "y", abs: "n", hpx: "HP 1012/1100", en: 7, enb: 3, ent: 9,
+  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "y", arm: "y", ar: "15",
+  mn: "y", mh: "ad", mt: "d", mg: "c", mb: 41, mm: "Mastery 100", mq: "1234/56789", me: "n", mc: "EN 150",
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, k) => [[`s${k}`, `${"abcdefghij"[k]}h`], [`t${k}`, "rlca"[k % 4]], [`c${k}`, k % 2 ? `${k}0s` : ""]]).flat()) };
 const enc = U.encode(round);
 const dec = U.decode(enc);
-check("the HUD data is one fixed-width line", enc.length === HUD.length && enc.startsWith(HUD.marker) && /^[\x20-\x7e]+$/.test(enc), enc);
+check("the HUD data is one fixed-width line", enc.length === HUD.length && enc.startsWith(HUD.tag) && /^[\x20-\x7e]+$/.test(enc), enc);
 check("and reads back field by field", HUD.fields.every(([k]) => dec[k] === round[k]), dec);
+const starts = [];
+{
+  let at = HUD.tag.length;
+  for (const [k, w] of HUD.fields) {
+    starts.push([k, enc[at]]);
+    at += w;
+  }
+}
+check("no field starts with a digit, which the game would read as a number", starts.every(([, c]) => !/\d/.test(c)), starts.filter(([, c]) => /\d/.test(c)));
+check("numbers travel as letters", U.step(0) === "aa" && U.step(7) === "ah" && U.step(41) === "eb" && U.step(99) === "jj" && U.step(140) === "jj" && dec.hp === 41);
 
 const defs = json("resource_pack/ui/_ui_defs.json");
 const ui = json("resource_pack/ui/truepiece_hud.json");
 const screen = json("resource_pack/ui/hud_screen.json");
-const LAYOUTS = ["#hud_visible_centered", "#hud_visible_centered_touch", "#hud_visible_not_centered"];
 const added = (path) => screen[path]?.modifications?.find((m) => m.array_name === "controls");
 const names = (path) => (added(path)?.value ?? []).map((c) => Object.keys(c)[0]);
 const bottom = ui.hud.offset[1] + ui.hud.size[1];
 check("the HUD's UI file is registered", defs.ui_defs.includes("ui/truepiece_hud.json") && ui.namespace === "truepiece_hud" && screen.namespace === "hud");
 check("it sits in the top left corner", names("root_panel").includes("truepiece_hud@truepiece_hud.hud") && ui.hud.anchor_from === "top_left" && ui.hud.anchor_to === "top_left" &&
   ui.hud.offset.every((v) => v >= 0 && v <= 4) && Object.keys(ui.hud.controls[0])[0] === "tp_data@truepiece_hud.data", [names("root_panel"), ui.hud.offset]);
-check("in every vanilla layout", LAYOUTS.every((f) => ui.hud.bindings.some((b) => b.binding_name === f && b.binding_condition === "always") && ui.hud.bindings.at(-1).source_property_name.includes(f)));
+check("in every vanilla layout, hidden only with the game's own HUD", !ui.hud.bindings && !ui.skills.bindings);
 check("coordinates and chat start below it", added("root_panel/chat_stack").operation === "insert_front" && names("root_panel/chat_stack").join() ===
   "tp_data@truepiece_hud.data,tp_gap@truepiece_hud.gap,tp_gap_rest@truepiece_hud.gap_rest" && ui.gap.size[1] + ui.gap_rest.size[1] >= bottom, [ui.gap.size, ui.gap_rest.size, bottom]);
-check("boss bars stay readable beside it", added("root_panel/boss_health_panel").operation === "insert_front" && names("root_panel/boss_health_panel").join() ===
-  "tp_data@truepiece_hud.data,tp_boss_gap@truepiece_hud.boss_gap" && screen["root_panel/boss_health_panel"].layer > ui.hud.layer + Math.max(...ui.hud.controls.slice(1).map((c) => Object.values(c)[0].layer)));
+check("the boss bar is left as the game draws it", !Object.keys(screen).some((k) => k.includes("boss")) && !Object.keys(ui).some((k) => k.includes("boss")));
+const exprs = [...(JSON.stringify(ui) + JSON.stringify(screen)).matchAll(/"source_property_name":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
+check("no binding compares against a number or chains more than one and/or", exprs.every((e) => !/= '\d/.test(e) && (e.match(/ (and|or) /g) ?? []).length <= 1),
+  exprs.filter((e) => /= '\d/.test(e) || (e.match(/ (and|or) /g) ?? []).length > 1).slice(0, 3));
+const images = [ui.hud, ui.skills].flatMap((pn) => pn.controls.slice(1).map((c) => Object.values(c)[0])).filter((c) => c.type === "image");
+check("every changing image takes its texture from its binding", images.every((c) => (c.texture === "#texture") === (c.bindings ?? []).some((b) => b.target_property_name === "#texture")));
 check("the paper doll moves below it", ui.doll.offset[1] >= bottom + 10 && ["centered_gui_elements", "not_centered_gui_elements"].every((g) =>
   names(g).join() === "tp_vanilla@truepiece_hud.data,tp_doll@truepiece_hud.doll") && /^\(not /.test(screen.hud_player_renderer.bindings[0].source_property_name), ui.doll.offset);
 check("the vanilla hearts, hunger and armour hide only while the HUD shows", ["centered_gui_elements_at_bottom_middle", "centered_gui_elements_at_bottom_middle_touch",
@@ -85,7 +98,7 @@ check("titles carrying the HUD data are never shown", ["title_frame/title", "tit
   JSON.stringify(screen[`hud_title_text/${k}`]).includes(`'${HUD.marker}'`)));
 const offs = new Set();
 {
-  let k = HUD.marker.length;
+  let k = HUD.tag.length;
   for (const [, w] of HUD.fields) {
     offs.add(`${w}@${k}`);
     k += w;
@@ -102,10 +115,14 @@ const wanted = new Set();
 const badSize = [];
 for (const entry of ui.hud.controls.slice(1)) {
   const [name, c] = Object.entries(entry)[0];
-  const tex = c.texture ? [c.texture] : [];
+  const tex = c.texture && c.texture !== "#texture" ? [c.texture] : [];
   for (const b of c.bindings ?? []) {
-    const m = b.target_property_name === "#texture" && /^\('(textures\/ui\/truepiece\/hud\/(\w+)\/)' \+/.exec(b.source_property_name);
-    if (m) for (let i = 0; i <= steps[m[2]]; i++) tex.push(`${m[1]}${String(i).padStart(2, "0")}`);
+    const m = b.target_property_name === "#texture" && /^\('(textures\/ui\/truepiece\/hud\/(\w+)\/_)' \+/.exec(b.source_property_name);
+    if (m) {
+      for (let i = 0; i <= steps[m[2]]; i++) tex.push(`${m[1]}${U.step(i)}`);
+      wanted.add(`${m[1]}.png`);
+      if (!existsSync(pjoin(ROOT, "resource_pack", `${m[1]}.png`))) badSize.push([name, m[1], "no blank"]);
+    }
   }
   const reel = c.uv ? ui[c.uv.split(".")[1]] : undefined;
   for (const t of tex) {
@@ -131,8 +148,8 @@ await tick(10);
 check("the HUD waits a moment after joining", nami._hudTitles.length === 0);
 await tick(14);
 let h = hudOf(nami);
-check("then the HUD shows full bars", h?.show === "1" && h.hp === HUD.fill && h.hpt === HUD.fill && h.hpx === "HP 100/100" && h.en === HUD.fill && h.enx === "EN 100/100" &&
-  h.enk === "n" && h.fd === 20 && h.fdx === "20/20" && h.lv === "Lv.1" && h.xp === 0 && h.ar === "" && h.low === "0" && h.hpc === "n", h);
+check("then the HUD shows full bars", h?.show === "y" && h.hp === HUD.fill && h.hpt === HUD.fill && h.hpx === "HP 100/100" && h.en === HUD.fill && h.enx === "EN 100/100" &&
+  h.enk === "n" && h.fd === 20 && h.fdx === "20/20" && h.lv === "Lv.1" && h.xp === 0 && h.ar === "" && h.arm === "n" && h.low === "n" && h.hpc === "n", h);
 check("HUD data never lands in the visible titles", nami._titles.length === 0 && !nami._bars.some((b) => b.includes(HUD.marker)));
 let n0 = nami._hudTitles.length;
 await tick(30);
@@ -148,7 +165,7 @@ h = hudOf(nami);
 check("the trail catches up", h.hpt === h.hp, h);
 nami._hp = 4;
 await tick(2);
-check("low HP pulses", hudOf(nami).low === "1");
+check("low HP pulses", hudOf(nami).low === "y");
 nami.addEffect("poison", 200, { amplifier: 0 });
 await tick(2);
 check("poison tints the bar", hudOf(nami).hpc === "p");
@@ -159,7 +176,7 @@ nami.removeEffect("poison");
 nami.removeEffect("wither");
 nami.addEffect("absorption", 200, { amplifier: 0 });
 await tick(2);
-check("absorption shows a golden rim", hudOf(nami).abs === "1");
+check("absorption shows a golden rim", hudOf(nami).abs === "y");
 nami.removeEffect("absorption");
 nami._hp = 20;
 nami._armor = 15;
@@ -168,13 +185,13 @@ nami._sat = 2;
 nami.addEffect("hunger", 200, { amplifier: 0 });
 await tick(8);
 h = hudOf(nami);
-check("armour, hunger and saturation show", h.ar === "15" && h.fd === 6 && h.sat === 2 && h.fdx === "6/20" && h.fdc === "h", h);
+check("armour, hunger and saturation show", h.ar === "15" && h.arm === "y" && h.fd === 6 && h.sat === 2 && h.fdx === "6/20" && h.fdc === "h", h);
 nami.removeEffect("hunger");
 nami._armor = 0;
 nami._food = 20;
 nami._sat = 5;
 await tick(8);
-check("no armour hides the armour badge", hudOf(nami).ar === "");
+check("no armour hides the armour badge", hudOf(nami).ar === "" && hudOf(nami).arm === "n");
 nami._max = 40000;
 nami._hp = 40000;
 await tick(2);
@@ -227,10 +244,10 @@ check("leaving a form is free", F.formOf(nami) === "" && near(S.energyOf(nami), 
 nami.selectedSlotIndex = 5;
 nami.setGameMode(GameMode.Creative);
 await tick(4);
-check("creative keeps the HUD, since skills still cost energy there", hudOf(nami).show === "1");
+check("creative keeps the HUD, since skills still cost energy there", hudOf(nami).show === "y");
 nami.setGameMode(GameMode.Spectator);
 await tick(4);
-check("spectator hides the HUD", hudOf(nami).show === "0");
+check("spectator hides the HUD", hudOf(nami).show === "n");
 n0 = nami._hudTitles.length;
 nami._hp = 10;
 await tick(30);
@@ -238,29 +255,29 @@ check("and sends nothing more", nami._hudTitles.length === n0);
 nami.setGameMode(GameMode.Survival);
 nami._hp = 20;
 await tick(4);
-check("survival brings it back", hudOf(nami).show === "1");
+check("survival brings it back", hudOf(nami).show === "y");
 
 C.pset(nami, "hud", false);
 U.refreshHud(nami);
-check("switching it off sends one last hidden line", hudOf(nami).show === "0");
+check("switching it off sends one last hidden line", hudOf(nami).show === "n");
 n0 = nami._hudTitles.length;
 blow(nami, zombie, 3);
 await tick(30);
 check("then nothing while it's off", nami._hudTitles.length === n0);
 C.pset(nami, "hud", true);
 U.refreshHud(nami);
-check("switching it on shows it at once", hudOf(nami).show === "1");
+check("switching it on shows it at once", hudOf(nami).show === "y");
 C.setSetting("hud", false);
 await tick(4);
-check("the world setting hides it for everyone", hudOf(nami).show === "0" && !U.hudOn(nami));
+check("the world setting hides it for everyone", hudOf(nami).show === "n" && !U.hudOn(nami));
 C.setSetting("hud", true);
 await tick(4);
-check("and brings it back", hudOf(nami).show === "1");
+check("and brings it back", hudOf(nami).show === "y");
 
 const film = { name: "hud_test", length: 1.5, titles: [{ t: 0.5, text: "Hello", sub: "", stay: 0.3, fin: 0, fout: 0 }] };
 n0 = nami._hudTitles.length;
 check("a film starts", CI.playFilm(nami, film, {}));
-check("the HUD hides the moment it starts", nami._hudTitles.length === n0 + 1 && hudOf(nami).show === "0");
+check("the HUD hides the moment it starts", nami._hudTitles.length === n0 + 1 && hudOf(nami).show === "n");
 blow(nami, zombie, 3);
 await tick(25);
 check("nothing interrupts the film's titles", nami._hudTitles.length === n0 + 1 && nami._titles.some(([t]) => t === "Hello"), nami._hudTitles.slice(n0));
@@ -268,7 +285,7 @@ await tick(10);
 check("the film ended", !CI.watching(nami));
 const n1 = nami._hudTitles.length;
 await tick(10);
-check("the HUD comes back a moment after the film", nami._hudTitles.length > n1 && hudOf(nami).show === "1", nami._hudTitles.slice(n1));
+check("the HUD comes back a moment after the film", nami._hudTitles.length > n1 && hudOf(nami).show === "y", nami._hudTitles.slice(n1));
 
 const kiza = mkPlayer("Kiza", at(20, 0));
 home(kiza, at(20, 0));
@@ -326,9 +343,9 @@ check("defeating a foe levels you up", S.plvOf(usopp) === 2 && /Level 2!/.test(m
   [S.plvOf(usopp), S.pxpOf(usopp), msgs(usopp)]);
 await tick(2);
 h = hudOf(usopp);
-check("the level badge flashes and shows the new level", h.lv === "Lv.2" && h.lvf === "1" && h.hpx === "HP 110/110", h);
+check("the level badge flashes and shows the new level", h.lv === "Lv.2" && h.lvf === "y" && h.hpx === "HP 110/110", h);
 await tick(70);
-check("then stops flashing", hudOf(usopp).lvf === "0");
+check("then stops flashing", hudOf(usopp).lvf === "n");
 C.setSetting("level_xp", 0);
 
 S.setPlv(usopp, 100);
@@ -360,12 +377,12 @@ choose(/^Back/, "Usopp");
 await M.openHub(usopp);
 const stats = lastForm("Usopp", /^My Stats$/);
 check("My Stats explains the numbers", /Mobs deal §b30%/.test(stats._body) && /Energy: §b/.test(stats._body), stats._body);
-check("and switches the HUD", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "0");
+check("and switches the HUD", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "n");
 choose(/^My Stats/, "Usopp");
 choose(/^Show the HUD/, "Usopp");
 choose(/^How levels work/, "Usopp");
 await M.openHub(usopp);
-check("back on", C.pget(usopp, "hud", true) === true && hudOf(usopp).show === "1");
+check("back on", C.pget(usopp, "hud", true) === true && hudOf(usopp).show === "y");
 const guide = lastForm("Usopp", /^Level, HP and energy$/);
 check("the Guide explains levels", /1100 at level 100/.test(guide?._body ?? "") && /Levels don't change in this world/.test(guide?._body ?? ""), guide?._body);
 
@@ -376,7 +393,7 @@ fill((form) => {
 }, "Usopp");
 await M.openHub(usopp);
 await tick(2);
-check("which hides it", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "0");
+check("which hides it", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "n");
 C.pset(usopp, "hud", true);
 U.refreshHud(usopp);
 

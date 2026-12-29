@@ -116,8 +116,8 @@ function slots(fill) {
 }
 
 export const CLOSED = {
-  mn: "0",
-  mh: "00",
+  mn: "n",
+  mh: PLAN.empty,
   mt: "a",
   me: "y",
   ...slots((v, k) => {
@@ -154,10 +154,10 @@ export function menuFields(p, now) {
   const full = sword || lv >= MAX_LEVEL;
   const need2 = xpNeeded(lv);
   const v = {
-    mn: "1",
+    mn: "y",
     mh: m.head,
     mt: m.tint,
-    mg: String(m.skills.indexOf(pick)),
+    mg: PLAN.rows[m.skills.indexOf(pick)] ?? "",
     mb: full ? PLAN.xp : Math.max(0, Math.min(PLAN.xp - 1, Math.floor((xpOf(p) / need2) * PLAN.xp))),
     mm: sword ? `Damage ${GRADES[sword.grade].damage}` : `Mastery ${lv}`,
     mq: sword ? `Power x${GRADES[sword.grade].power}` : full ? "MAX" : `${Math.floor(xpOf(p))}/${need2}`,
@@ -170,7 +170,7 @@ export function menuFields(p, now) {
       const id = m.skills[k];
       const left = id ? cooldownLeft(p, id) : 0;
       const kind = id ? stateOf(p, id, left) : "ready";
-      o[`s${k}`] = id ? CODES[id] : k === m.skills.length && now < s.hint ? `H${device}` : PLAN.empty;
+      o[`s${k}`] = id ? CODES[id] : k === m.skills.length && now < s.hint ? `${PLAN.hint}${device}` : PLAN.empty;
       o[`t${k}`] = PLAN.states[kind];
       o[`c${k}`] = kind === "wait" ? `${Math.ceil(left / 20)}s` : "";
     }),

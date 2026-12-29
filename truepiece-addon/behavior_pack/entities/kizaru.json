@@ -47,6 +47,7 @@
         "max": 600
       },
       "minecraft:boss": {
+        "name": "Admiral Kizaru",
         "hud_range": 48,
         "should_darken_sky": false
       },

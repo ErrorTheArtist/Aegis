@@ -99,7 +99,8 @@ KANJI = {
         ((0.63, 0.76), (0.90, 0.965)), ((0.90, 0.965), (0.955, 0.845)), ((0.90, 0.715), (0.55, 0.935)),
         ((0.74, 0.485), (0.84, 0.555))]),
 }
-LANG = ["entity.truepiece:kizaru.name=Admiral Kizaru", "item.spawn_egg.entity.truepiece:kizaru.name=Admiral Kizaru"]
+NAME = "Admiral Kizaru"
+LANG = [f"entity.truepiece:kizaru.name={NAME}", f"item.spawn_egg.entity.truepiece:kizaru.name={NAME}"]
 
 
 def px_tile(fn):
@@ -834,7 +835,7 @@ def behavior():
     comps = {
         "minecraft:type_family": {"family": ["kizaru", "admiral", "marine", "truepiece_boss", "monster", "mob"]},
         "minecraft:health": {"value": HP, "max": HP},
-        "minecraft:boss": {"hud_range": 48, "should_darken_sky": False},
+        "minecraft:boss": {"name": NAME, "hud_range": 48, "should_darken_sky": False},
         "minecraft:collision_box": {"width": BOX[0], "height": BOX[1]},
         "minecraft:scale": {"value": SCALE},
         "minecraft:movement": {"value": SPEED},

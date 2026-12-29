@@ -1104,8 +1104,8 @@ in his pockets. **The coat's writing runs top to bottom: 正 above 義, never si
     `kizaru_glow` shows the parts for the property `truepiece:mode` (0 human, 1 Pure Light, 2 orb) and `truepiece:blade`.
   - The mob kick is `v.attack_time` (the engine sets it for mobs), and `v.is_first_person = 0` in `pre_animation`
     because the player poses read it.
-- **Entity:** families `kizaru`, `admiral`, `marine`, `truepiece_boss`, `monster`, `mob`; 600 health, a boss bar,
-  vanilla melee AI (6 damage) and targeting; no fall, lightning or freezing damage (damage sensor). He despawns when
+- **Entity:** families `kizaru`, `admiral`, `marine`, `truepiece_boss`, `monster`, `mob`; 600 health, a boss bar
+  (`minecraft:boss` needs its `name`, `NAME`, or the bar reads "Unknown"), vanilla melee AI (6 damage) and targeting; no fall, lightning or freezing damage (damage sensor). He despawns when
   nobody is within 64 blocks and he isn't persistent.
 - **Spawning** (`spawn_rules/kizaru.json`): like Asa's — `monster` population, surface, brightness 0–15, Easy to Hard,
   weight 1, herd 1, density 1 — in biomes tagged `monster`, not the Nether, the End, oceans or mushroom fields. Its
@@ -1222,8 +1222,12 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
   - A new skill gets its cost from `baseCost`. Set `cost` on the move to choose it, or `paid: true` if it pays as it
     goes. Its README row needs the Energy column (test6 checks it).
 - **The HUD's data channel is the title.** `hud.js` sends `setTitle(line)` with no options: one line of plain ASCII
-  that starts with `tphud`, then fixed-width fields (`FIELDS` in `gen_hud.py`, exported as `HUD` in `hud_layout.js`;
-  `encode` and `decode` in `hud.js`). Numbers are zero-padded, the rest padded with `~`.
+  that starts with `TAG` (`tphud` and the version letter), then fixed-width fields (`FIELDS` in `gen_hud.py`, exported
+  as `HUD` in `hud_layout.js`; `encode` and `decode` in `hud.js`), padded with `~`.
+  - **No field may start with a digit.** The game reads any piece of text that starts with a digit as a number, and a
+    number compared with a quoted string, or joined by `and`, gives nonsense in game (it broke every bar and the skill
+    menu on an iPad in 1.19.1). So flags are `y`/`n`, steps 0–99 are two letters (`step(n)`: `aa`…`jj`, `HUD.steps`),
+    codes are letters, and text fields (`HUD.texts`) start with a `~` that the label drops.
   - The labels' fields (`hpx`, `enx`, `fdx`, `lv`) carry their words ("HP 608/860"), so a bar needs one label.
   - Change a field's width or meaning and bump `VERSION` in `gen_hud.py`: the UI ignores lines of another version.
 - **The HUD's look** (`hud_art.py`) follows a reference the user sent: a straw hat on a level plaque, a torn Jolly Roger
@@ -1243,22 +1247,26 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
     sibling, so every panel that reads the data has its own data control;
   - a field is read with `('%.<w>s' * (#preserved_text - ('%.<k>s' * #preserved_text)))`: `'%.Ns' *` keeps the first
     N bytes and `-` removes every copy of a string. The slices count bytes, so the line must stay ASCII;
-  - there is no clipping. Each bar swaps its texture: `('textures/ui/truepiece/hud/hp/' + field)` picks one of 100
-    white fills (`hp/00` to `hp/99`; also `en/`, `fd/`, `sat/` and `ring/`), tinted by the image's `color`. Pulses are
-    `alpha` animations (`pulse_in` and `pulse_out` chained with `next`);
+  - **the game's rules for a binding**, which `Eval` in `gen_hud.py` enforces (`Unsafe`): compare only text with text
+    (letters) or a flag with a flag, at most one `and`/`or` in a binding and only between flags, no number literals,
+    and no step whose result starts with a digit. A label's text is `(('§r' + field) - '~')`;
+  - there is no clipping. Each bar swaps its texture: the image has `"texture": "#texture"` (like vanilla's game
+    tips) and a binding `('textures/ui/truepiece/hud/hp/_' + field)` that picks one of 100 white fills (`hp/_aa` to
+    `hp/_jj`; also `en/`, `fd/`, `sat/` and `ring/`), tinted by the image's `color`. Every folder has a blank `_` for no
+    data. A literal texture next to a texture binding never changes. Pulses are `alpha` animations (`pulse_in` and
+    `pulse_out` chained with `next`);
   - the flag, the sea and the spinning wheel are `flip_book` animations: `uv: "@truepiece_hud.flag_wave"`, `uv_size` one
     frame in texels, `frame_step` the frame's width;
   - `elements()` lists the layers: the back 1, trails 2, fills 3–4, glass 5, flag and sea 6, the front (frames, anchor,
     plaque, hat, rope) 7, wheel and shield 8, the XP ring 9, the overlays (`absorb`, `low`, `flash`) 10–11, labels 12.
-- **`hud_screen.json`** puts the HUD in the top left corner of `root_panel`, at `SPOT`, for all three vanilla layouts
-  (the `#hud_visible_…` flags). The rest makes room for it, only while it shows:
+- **`hud_screen.json`** puts the HUD in the top left corner of `root_panel`, at `SPOT`. `root_panel` already hides
+  with the game's own HUD, so the panels have no bindings. The rest makes room for it, only while it shows:
   - `chat_stack` gets gaps on top (`gap`, and `gap_rest` where vanilla has no pocket padding), so the coordinates, the
     day count and the chat start `BELOW` it;
-  - `boss_health_panel` is drawn over it (`BOSS_LAYER`) and moves down `BOSS_GAP` on touch screens (`boss_gap`), where
-    vanilla puts the boss bar at the HUD's height;
+  - nothing touches the boss bar: no file changes `boss_health_panel` (test17 checks it);
   - the vanilla paper doll hides and a copy (`doll`) shows below the HUD;
   - every panel that draws the hearts gets a data control, `tp_vanilla`. The vanilla `heart_renderer`,
-    `hunger_renderer` and `armor_renderer` read it and hide only while it says show = 1. So if the UI fails to load or
+    `hunger_renderer` and `armor_renderer` read it and hide only while it says show = `y`. So if the UI fails to load or
     the HUD is off, the vanilla bars stay. The script never calls `setHudVisibility` for this;
   - titles that contain the marker are never drawn (the `hud_title_text/...` entries); other titles still show.
   - The smallest screens are 427×240 (a small window) and about 390×293 (a tablet). The boss bar is 182 px wide at the
@@ -1300,10 +1308,12 @@ across pc , mobile and console". So it is a panel on the HUD, never a full-scree
   the way to change skills on a ship.
 - **Drawing:** `menuFields(p, now)` fills the menu's fields of the HUD line (`FIELDS` in `skill_plan.py`, merged by
   `hud.js`). They are sent even while the bars are off, but not in a film. A row is a finished texture picked by the
-  skill's code (`CODES`), so names need no font: `row/<code>`, `pick/<code>` for the lit one, `sign/<head>` for the title.
-  States (`r`, `l`, `c`, `a`) lie on top; seconds, cost and mastery are labels.
-- **Codes are positions** in `ORDER`, the lists joined. `gen_skills.py`, `gen_hud.py` and the script share them through
-  `skill_plan.py`, so run both generators after changing a list.
+  skill's code (`CODES`), so names need no font: `row/_<code>`, `pick/_<code>` for the lit one, `sign/_<head>` for the
+  title. States (`r`, `l`, `c`, `a`) lie on top; seconds, cost and mastery are labels. `EMPTY` (`zz`) and `r` (ready)
+  point at blank textures, so a row hides by its picture, not by a binding.
+- **Codes are letters**, from positions in `ORDER`, the lists joined (`letters(i)`: `aa`, `ab`…). The lit row `mg` is a
+  letter of `ROWS` and the hint row `HINT` and the device. `gen_skills.py`, `gen_hud.py` and the script share them
+  through `skill_plan.py`, so run both generators after changing a list.
 - **`truepiece:power_<fid>`** is one item per fruit (`syncPower`: exactly one, locked to the inventory, kept on death, back
   within seconds). Eating a fruit puts it in the player's hand two ticks later (`takeInHand` in `fruits.js`: selected if it's
   on the hotbar, moved to the empty selected slot if not), so the menu opens at once. An admin's grant doesn't move it. Upgraded worlds lose their old skill items on the first sync. The old ids still exist as stubs in

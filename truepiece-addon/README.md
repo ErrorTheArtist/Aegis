@@ -118,7 +118,7 @@ TruePiece draws its own pirate HUD in the **top left corner**, in place of the v
 - **Armour**: a shield with your armour points, shown when you wear armour.
 
 The Jolly Roger waves and the sea rolls behind the anchor. Coordinates, chat and the small picture of your character
-start below the HUD, and on touch screens boss bars move down to stay clear of it.
+start below the HUD. Boss bars stay where the game draws them.
 
 It fits the desktop, touch and pocket layouts. It shows in survival, adventure and creative (skills cost energy in
 creative too), and hides in spectator and while the Gear Fifth awakening plays. **My Stats** says whether it's on and,

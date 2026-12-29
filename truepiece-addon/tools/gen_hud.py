@@ -17,14 +17,16 @@ SKILLS = "textures/ui/truepiece/skills"
 LAYOUT_JS = BP / "scripts" / "hud_layout.js"
 
 MARKER = "tphud"
+VERSION = "d"
+TAG = MARKER + VERSION
 PAD = "~"
-VERSION = "3"
+LEAD = "§r"
 FIELDS = [
-    ("v", 1), ("show", 1),
-    ("hp", 2), ("hpt", 2), ("hpc", 1), ("low", 1), ("abs", 1), ("hpx", 12),
-    ("en", 2), ("enb", 2), ("ent", 2), ("enc", 1), ("enk", 1), ("enx", 12),
-    ("fd", 2), ("sat", 2), ("fdc", 1), ("fdx", 5),
-    ("lv", 6), ("xp", 2), ("lvf", 1), ("ar", 2),
+    ("show", 1),
+    ("hp", 2), ("hpt", 2), ("hpc", 1), ("low", 1), ("abs", 1), ("hpx", 13),
+    ("en", 2), ("enb", 2), ("ent", 2), ("enc", 1), ("enk", 1), ("enx", 13),
+    ("fd", 2), ("sat", 2), ("fdc", 1), ("fdx", 6),
+    ("lv", 7), ("xp", 2), ("lvf", 1), ("arm", 1), ("ar", 3),
     *plan.FIELDS,
 ]
 STEPS = 99
@@ -35,8 +37,6 @@ SPOT = (2, 2)
 SIZE = (art.W, art.H)
 BELOW = SPOT[1] + SIZE[1] + 1
 POCKET_PAD = 32
-BOSS_GAP = 30
-BOSS_LAYER = 20
 DOLL = (15, 15)
 
 COLORS = {
@@ -63,14 +63,14 @@ GROUPS = {
     "not_centered_gui_elements": True,
 }
 FLAGS = ("#hud_visible_centered", "#hud_visible_centered_touch", "#hud_visible_not_centered")
-BOSS_TOUCH = "#boss_hud_touch_padding"
+POCKET = FLAGS[2]
 EFFECTS = "#status_effects_visible"
 EFFECTS_BY = plan.W + 2 * plan.SPOT[0]
 
 
 def offsets():
     out = {}
-    at = len(MARKER)
+    at = len(TAG)
     for name, width in FIELDS:
         out[name] = (at, width)
         at += width
@@ -78,9 +78,15 @@ def offsets():
 
 
 OFF, LENGTH = offsets()
-NUMS = ("hp", "hpt", "en", "enb", "ent", "fd", "sat", "xp", "mb")
-REST = {"mn": "0", "mh": "00", "mt": "a", "mg": PAD, "me": "y", **{f"s{k}": plan.EMPTY for k in range(plan.SLOTS)}, **{f"t{k}": "r" for k in range(plan.SLOTS)}}
+STEPPED = ("hp", "hpt", "en", "enb", "ent", "fd", "sat", "xp", "mb")
+TEXTS = ("hpx", "enx", "fdx", "lv", "ar", "mm", "mq", "mc", *(f"c{k}" for k in range(plan.SLOTS)))
+REST = {"mn": "n", "mh": plan.EMPTY, "mt": "a", "me": "y", **{f"s{k}": plan.EMPTY for k in range(plan.SLOTS)}, **{f"t{k}": plan.STATES["ready"] for k in range(plan.SLOTS)}}
 SRC = "#preserved_text"
+
+
+def step(n):
+    n = max(0, min(99, int(n)))
+    return chr(97 + n // 10) + chr(97 + n % 10)
 
 
 def fld(name, src=SRC):
@@ -92,20 +98,16 @@ def eq(name, value, src=SRC):
     return f"({fld(name, src)} = '{value}')"
 
 
-def ne(name, value):
-    return f"(not ({fld(name)} = '{value}'))"
-
-
-def both(*conds):
-    return "(" + " and ".join(conds) + ")"
+def both(a, b):
+    return f"({a} and {b})"
 
 
 def listing(src=SRC):
-    return both(eq("v", VERSION, src), eq("mn", "1", src))
+    return eq("mn", "y", src)
 
 
 def showing(src=SRC):
-    return both(eq("v", VERSION, src), eq("show", "1", src))
+    return eq("show", "y", src)
 
 
 SHOW = showing()
@@ -114,11 +116,11 @@ VANILLA = {"heart_renderer": "#show_survival_ui", "hunger_renderer": "#show_surv
 
 
 def step_tex(folder, name, base=TEX):
-    return f"('{base}/{folder}/' + {fld(name)})"
+    return f"('{base}/{folder}/_' + {fld(name)})"
 
 
 def text_of(name):
-    return f"({fld(name)} - '{PAD}')"
+    return f"(('{LEAD}' + {fld(name)}) - '{PAD}')"
 
 
 def textures():
@@ -137,20 +139,25 @@ def textures():
     }
     for kind, steps in (("hp", STEPS), ("en", STEPS), ("fd", FOOD_STEPS)):
         for k, img in enumerate(art.fills(kind, steps)):
-            out[f"{kind}/{k:02d}"] = img
+            out[f"{kind}/_{step(k)}"] = img
     for k, img in enumerate(art.fills("fd", FOOD_STEPS, rows=2)):
-        out[f"sat/{k:02d}"] = img
+        out[f"sat/_{step(k)}"] = img
     for k in range(RING_STEPS + 1):
-        out[f"ring/{k:02d}"] = art.xp_ring(k, RING_STEPS)
+        out[f"ring/_{step(k)}"] = art.xp_ring(k, RING_STEPS)
+    for folder in ("hp", "en", "fd", "sat", "ring"):
+        out[f"{folder}/_"] = BLANK
     return out
+
+
+BLANK = Image.new("RGBA", (1, 1), (0, 0, 0, 0))
 
 
 def rect(box):
     return (box[0], box[1], box[2] - box[0], box[3] - box[1])
 
 
-def image(name, where, texture, layer, visible, color=None, alpha=None, pulse=False, reel=None, base=TEX, first="00"):
-    return dict(kind="image", name=name, rect=where, texture=texture, layer=layer, visible=visible, color=color, alpha=alpha, pulse=pulse, reel=reel, base=base, first=first)
+def image(name, where, texture, layer, visible, color=None, alpha=None, pulse=False, reel=None, base=TEX):
+    return dict(kind="image", name=name, rect=where, texture=texture, layer=layer, visible=visible, color=color, alpha=alpha, pulse=pulse, reel=reel, base=base)
 
 
 def label(name, where, field, color, visible, align="center", layer=12):
@@ -167,9 +174,9 @@ REELS = {
 
 
 def elements():
-    level_up = both(SHOW, eq("lvf", "1"))
-    steady = both(SHOW, ne("lvf", "1"))
-    armored = both(SHOW, ne("ar", PAD * 2))
+    level_up = both(SHOW, eq("lvf", "y"))
+    steady = both(SHOW, eq("lvf", "n"))
+    armored = both(SHOW, eq("arm", "y"))
     out = [
         image("back", FULL, f"{TEX}/back", 1, SHOW),
         image("hp_trail", HP, ("hp", "hpt"), 2, SHOW, COLORS["hp_t"], 0.8),
@@ -193,8 +200,8 @@ def elements():
         image("wheel", rect(art.WHEEL_BOX), f"{TEX}/wheel", 8, steady),
         image("wheel_spin", rect(art.WHEEL_BOX), f"{TEX}/wheel_spin", 8, level_up, reel="wheel_turn"),
         image("xp", rect(art.RING_BOX), ("ring", "xp"), 9, steady),
-        image("absorb", FULL, f"{TEX}/absorb", 10, both(SHOW, eq("abs", "1"))),
-        image("low", FULL, f"{TEX}/low", 11, both(SHOW, eq("low", "1")), pulse=True),
+        image("absorb", FULL, f"{TEX}/absorb", 10, both(SHOW, eq("abs", "y"))),
+        image("low", FULL, f"{TEX}/low", 11, both(SHOW, eq("low", "y")), pulse=True),
         image("flash", FULL, f"{TEX}/flash", 11, level_up, pulse=True),
         label("lv_text", art.TEXT["lv"], "lv", CREAM, SHOW),
         label("hp_text", art.TEXT["hp"], "hpx", WHITE, SHOW),
@@ -227,20 +234,17 @@ def menu_elements():
     for k in range(p.SLOTS):
         y = p.ROW_Y + p.PITCH * k
         up = y - p.PICK_UP
-        there = both(MENU_ON, ne(f"s{k}", p.EMPTY))
-        lit = both(MENU_ON, eq("mg", k))
-        waits = eq(f"t{k}", p.STATES["wait"])
-        busy = ne(f"t{k}", p.STATES["ready"])
+        lit = eq("mg", p.ROWS[k])
         row = (p.ROW_X, y, p.ROW_W, p.ROW_H)
         pick = (0, up, p.W, p.PICK_H)
         out += [
-            image(f"row{k}", row, ("row", f"s{k}"), 1, there, base=SKILLS, first=p.EMPTY),
-            image(f"state{k}", row, ("row_state", f"t{k}"), 2, both(there, busy), base=SKILLS, first="l"),
-            label(f"secs{k}", shifted((p.ROW_X + p.SECS[0],) + p.SECS[1:], y), f"c{k}", GILT, both(there, waits), layer=3),
-            image(f"halo{k}", (0, up - 4, p.W, p.PICK_H + 8), ("halo", "mt"), 4, lit, pulse=True, base=SKILLS, first="a"),
-            image(f"pick{k}", pick, ("pick", f"s{k}"), 5, lit, base=SKILLS, first=p.EMPTY),
-            image(f"pick_state{k}", pick, ("pick_state", f"t{k}"), 6, both(lit, busy), base=SKILLS, first="l"),
-            label(f"pick_secs{k}", shifted(p.PICK_SECS, up), f"c{k}", GILT, both(lit, waits), layer=7),
+            image(f"row{k}", row, ("row", f"s{k}"), 1, MENU_ON, base=SKILLS),
+            image(f"state{k}", row, ("row_state", f"t{k}"), 2, MENU_ON, base=SKILLS),
+            label(f"secs{k}", shifted((p.ROW_X + p.SECS[0],) + p.SECS[1:], y), f"c{k}", GILT, MENU_ON, layer=3),
+            image(f"halo{k}", (0, up - 4, p.W, p.PICK_H + 8), ("halo", "mt"), 4, lit, pulse=True, base=SKILLS),
+            image(f"pick{k}", pick, ("pick", f"s{k}"), 5, lit, base=SKILLS),
+            image(f"pick_state{k}", pick, ("pick_state", f"t{k}"), 6, lit, base=SKILLS),
+            label(f"pick_secs{k}", shifted(p.PICK_SECS, up), f"c{k}", GILT, lit, layer=7),
             label(f"cost{k}", shifted(p.COST, up), "mc", COST, both(lit, eq("me", "y")), "right", 7),
             label(f"short{k}", shifted(p.COST, up), "mc", SHORT, both(lit, eq("me", "n")), "right", 7),
         ]
@@ -263,7 +267,7 @@ def control(el):
         c["type"] = "image"
         tex = el["texture"]
         if isinstance(tex, tuple):
-            c["texture"] = f"{el['base']}/{tex[0]}/{el['first']}"
+            c["texture"] = "#texture"
             binds.append(view(step_tex(*tex, el["base"]), "#texture"))
         else:
             c["texture"] = tex
@@ -286,14 +290,6 @@ def control(el):
     return {el["name"]: c}
 
 
-def flags(expr):
-    return [{"binding_name": f, "binding_type": "global", "binding_condition": "always"} for f in FLAGS if f in expr] + [
-        {"binding_type": "view", "source_property_name": expr, "target_property_name": "#visible"}]
-
-
-ANY_LAYOUT = "(" + " or ".join(FLAGS) + ")"
-
-
 def panel():
     return {
         "type": "panel",
@@ -303,7 +299,6 @@ def panel():
         "size": list(SIZE),
         "layer": 2,
         "controls": [{"tp_data@truepiece_hud.data": {}}] + [control(el) for el in elements()],
-        "bindings": flags(ANY_LAYOUT),
     }
 
 
@@ -317,7 +312,6 @@ def menu_panel():
         "size": [plan.W, plan.H],
         "layer": 2,
         "controls": [{"tp_data@truepiece_hud.data": {}}] + [control(el) for el in menu_elements()],
-        "bindings": flags(ANY_LAYOUT),
     }
 
 
@@ -340,7 +334,7 @@ def data_control():
         "bindings": [
             {"binding_name": title},
             {"binding_name": title, "binding_name_override": SRC, "binding_condition": "visibility_changed"},
-            {"binding_type": "view", "source_property_name": f"(not ({title} = {SRC}) and not (({title} - '{MARKER}') = {title}))", "target_property_name": "#visible"},
+            {"binding_type": "view", "source_property_name": f"(not ({title} = {SRC}) and not (({title} - '{TAG}') = {title}))", "target_property_name": "#visible"},
         ],
     }
 
@@ -362,8 +356,7 @@ def hud_ui():
     for name, (count, fps) in REELS.items():
         ui[name] = {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": count, "frame_step": tidy(wide[name] * art.T), "fps": fps, "easing": "linear"}
     ui["gap"] = {"type": "panel", "size": ["100%", BELOW - POCKET_PAD], "bindings": [view(SHOW, "#visible")]}
-    ui["gap_rest"] = gap(POCKET_PAD, {"binding_name": FLAGS[2], "binding_type": "global", "binding_condition": "always"}, f"not {FLAGS[2]}")
-    ui["boss_gap"] = gap(BOSS_GAP, {"binding_name": BOSS_TOUCH, "binding_condition": "always"}, BOSS_TOUCH)
+    ui["gap_rest"] = gap(POCKET_PAD, {"binding_name": POCKET, "binding_type": "global", "binding_condition": "always"}, f"not {POCKET}")
     ui["doll"] = {
         "type": "panel",
         "size": [15, 15],
@@ -405,7 +398,6 @@ def screen_ui():
         "namespace": "hud",
         "root_panel": insert("insert_back", {"truepiece_hud@truepiece_hud.hud": {}}, {"truepiece_skills@truepiece_hud.skills": {}}, {"tp_menu@truepiece_hud.data": {}}, {"truepiece_effects@truepiece_hud.effects": {}}),
         "root_panel/chat_stack": insert("insert_front", {"tp_data@truepiece_hud.data": {}}, {"tp_gap@truepiece_hud.gap": {}}, {"tp_gap_rest@truepiece_hud.gap_rest": {}}),
-        "root_panel/boss_health_panel": {"layer": BOSS_LAYER, **insert("insert_front", {"tp_data@truepiece_hud.data": {}}, {"tp_boss_gap@truepiece_hud.boss_gap": {}})},
     }
     for group, doll in GROUPS.items():
         added = [{"tp_vanilla@truepiece_hud.data": {}}]
@@ -424,7 +416,7 @@ def screen_ui():
 
 
 def layout_js():
-    data = {"marker": MARKER, "pad": PAD, "version": VERSION, "fields": FIELDS, "nums": NUMS, "fill": STEPS, "food": FOOD_STEPS, "ring": RING_STEPS, "length": LENGTH}
+    data = {"marker": MARKER, "tag": TAG, "pad": PAD, "fields": FIELDS, "steps": STEPPED, "texts": TEXTS, "fill": STEPS, "food": FOOD_STEPS, "ring": RING_STEPS, "length": LENGTH}
     return "export const HUD = " + json.dumps(data, separators=(",", ":")) + ";\n"
 
 
@@ -465,11 +457,22 @@ def tokens(expr):
     return out
 
 
+class Unsafe(ValueError):
+    pass
+
+
+def safe_text(v, where):
+    if isinstance(v, str) and v[:1].isdigit():
+        raise Unsafe(f"{where} makes {v[:24]!r}, which the game reads as a number")
+    return v
+
+
 class Eval:
     def __init__(self, expr, props):
         self.t = tokens(expr)
         self.i = 0
         self.props = props
+        self.joins = 0
 
     def peek(self):
         return self.t[self.i] if self.i < len(self.t) else (None, None)
@@ -483,35 +486,47 @@ class Eval:
         v = self.or_()
         if self.i != len(self.t):
             raise ValueError("trailing tokens")
+        if self.joins > 1:
+            raise Unsafe("more than one and/or in one binding")
         return v
+
+    def logic(self, v, r, word):
+        if not isinstance(v, bool) or not isinstance(r, bool):
+            raise Unsafe(f"{word} between {v!r} and {r!r}")
+        self.joins += 1
+        return (v or r) if word == "or" else (v and r)
 
     def or_(self):
         v = self.and_()
         while self.peek() == ("word", "or"):
             self.take()
-            r = self.and_()
-            v = bool(v) or bool(r)
+            v = self.logic(v, self.and_(), "or")
         return v
 
     def and_(self):
         v = self.not_()
         while self.peek() == ("word", "and"):
             self.take()
-            r = self.not_()
-            v = bool(v) and bool(r)
+            v = self.logic(v, self.not_(), "and")
         return v
 
     def not_(self):
         if self.peek() == ("word", "not"):
             self.take()
-            return not self.not_()
+            v = self.not_()
+            if not isinstance(v, bool):
+                raise Unsafe(f"not of {v!r}")
+            return not v
         return self.cmp()
 
     def cmp(self):
         v = self.add()
         if self.peek() == ("op", "="):
             self.take()
-            return v == self.add()
+            r = self.add()
+            if type(v) is not type(r) or not isinstance(v, (str, bool)):
+                raise Unsafe(f"{v!r} = {r!r} compares different kinds")
+            return v == r
         return v
 
     def add(self):
@@ -519,13 +534,9 @@ class Eval:
         while self.peek()[0] == "op" and self.peek()[1] in "+-":
             op = self.take()[1]
             r = self.mul()
-            if op == "+":
-                v = str(v) + str(r) if isinstance(v, str) or isinstance(r, str) else v + r
-            else:
-                if isinstance(v, str):
-                    v = v.replace(r, "") if r else v
-                else:
-                    v = v - r
+            if not isinstance(v, str) or not isinstance(r, str):
+                raise Unsafe(f"{op} between {v!r} and {r!r}")
+            v = safe_text(v + r if op == "+" else v.replace(r, "") if r else v, op)
         return v
 
     def mul(self):
@@ -534,9 +545,10 @@ class Eval:
             self.take()
             r = self.atom()
             m = re.fullmatch(r"%\.(\d+)s", v) if isinstance(v, str) else None
-            if not m:
+            if not m or not isinstance(r, str):
                 raise ValueError("only format slicing is used")
-            v = r.encode()[: int(m.group(1))].decode(errors="ignore")
+            safe_text(r, "a slice")
+            v = safe_text(r.encode()[: int(m.group(1))].decode(errors="ignore"), "a slice")
         return v
 
     def atom(self):
@@ -550,36 +562,41 @@ class Eval:
             return val[1:-1]
         if kind == "prop":
             return self.props[val]
-        if kind == "num":
-            return float(val)
-        raise ValueError(f"unexpected {val!r}")
+        raise Unsafe(f"the number {val} in a binding")
 
 
 def evaluate(expr, props):
     return Eval(expr, props).run()
 
 
+def field(name, value, width):
+    if name in STEPPED:
+        return step(value or 0)
+    text = PAD + str(value) if name in TEXTS else str(value)
+    return text.ljust(width, PAD)[:width]
+
+
 def sample(**kw):
-    vals = {"v": VERSION, "show": "1", "hp": STEPS, "hpt": STEPS, "hpc": "n", "low": "0", "abs": "0", "hpx": "HP 100/100",
+    vals = {"show": "y", "hp": STEPS, "hpt": STEPS, "hpc": "n", "low": "n", "abs": "n", "hpx": "HP 100/100",
             "en": STEPS, "enb": STEPS, "ent": STEPS, "enc": "n", "enk": "n", "enx": "EN 100/100",
-            "fd": 20, "sat": 10, "fdc": "n", "fdx": "20/20", "lv": "Lv.1", "xp": 0, "lvf": "0", "ar": "", "mb": 0, "mm": "", "mq": "", "mc": "", **REST, **{f"c{k}": "" for k in range(plan.SLOTS)}}
+            "fd": 20, "sat": 10, "fdc": "n", "fdx": "20/20", "lv": "Lv.1", "xp": 0, "lvf": "n", "arm": "n", "ar": "",
+            "mb": 0, "mm": "", "mq": "", "mc": "", "mg": "", **REST, **{f"c{k}": "" for k in range(plan.SLOTS)}}
     vals.update(kw)
-    out = MARKER
-    for name, width in FIELDS:
-        v = str(vals[name])
-        out += v.rjust(width, "0") if name in NUMS else v.ljust(width, PAD)[:width]
+    if vals["ar"] and "arm" not in kw:
+        vals["arm"] = "y"
+    out = TAG + "".join(field(name, vals[name], width) for name, width in FIELDS)
     assert len(out) == LENGTH
     return out
 
 
 def listed(key, picked, device=None, level=1, mastery="Mastery 1", amount="0/20", fill=0, waits={}, active=(), cost="EN 50", enough=True, **more):
     m = plan.MENU[key]
-    out = {"mn": "1", "mh": plan.HEADS[key], "mt": plan.TINT[m["theme"]], "mg": str(picked), "mm": mastery, "mq": amount, "mb": fill, "mc": cost, "me": "y" if enough else "n", **more}
+    out = {"mn": "y", "mh": plan.HEADS[key], "mt": plan.TINT[m["theme"]], "mg": plan.ROWS[picked], "mm": mastery, "mq": amount, "mb": fill, "mc": cost, "me": "y" if enough else "n", **more}
     for k, (sid, need) in enumerate(m["skills"].items()):
         kind = "active" if sid in active else "locked" if need > level else "wait" if sid in waits else "ready"
         out |= {f"s{k}": plan.CODE[sid], f"t{k}": plan.STATES[kind], f"c{k}": f"{waits[sid]}s" if kind == "wait" else ""}
     if device:
-        out[f"s{len(m['skills'])}"] = f"H{device}"
+        out[f"s{len(m['skills'])}"] = plan.HINT + device
     return out
 
 
@@ -683,9 +700,13 @@ def paste(img, art_img, x, y, w, h, k, smooth=False):
     img.alpha_composite(art_img.resize((round(w * k), round(h * k)), Image.BILINEAR if smooth else Image.NEAREST), (round(x * k), round(y * k)))
 
 
+def shown_text(text):
+    return text.replace(LEAD, "").replace(PAD, "")
+
+
 def draw_hud(img, data, flags, t, k, panel="hud"):
     ui = hud_ui()
-    if not bound(ui[panel], data, flags)["#visible"]:
+    if not bound(ui[panel], data, flags).get("#visible", True):
         return
     x0, y0 = ui[panel]["offset"]
     if ui[panel]["anchor_from"] == "top_right":
@@ -699,7 +720,7 @@ def draw_hud(img, data, flags, t, k, panel="hud"):
     for _, _, c, vals in sorted(drawn, key=lambda v: v[:2]):
         (x, y), (w, h) = c["offset"], c["size"]
         if c["type"] == "label":
-            draw_text(img, vals["#text"].replace(PAD, ""), (x0 + x, y0 + y, w, h), c["color"], k, c["text_alignment"])
+            draw_text(img, shown_text(vals["#text"]), (x0 + x, y0 + y, w, h), c["color"], k, c["text_alignment"])
             continue
         pic = picture(vals.get("#texture", c["texture"]))
         if "uv" in c:
@@ -737,7 +758,6 @@ SCREENS = {
 def draw_screen(kind, data, t, k, boss=False, doll=False, chat=(), night=False):
     (w, h), mode = SCREENS[kind]
     flags = {f: i == mode for i, f in enumerate(FLAGS)}
-    flags[BOSS_TOUCH] = mode == 1
     ui = hud_ui()
     img = backdrop(w, h, k, night)
     d = ImageDraw.Draw(img, "RGBA")
@@ -760,7 +780,7 @@ def draw_screen(kind, data, t, k, boss=False, doll=False, chat=(), night=False):
         for i in range(3):
             box(mid - 36 + i * 24, 2, 22, 22, (24, 24, 28, 130), (220, 220, 220, 150))
     if boss:
-        y = (h * 0.15 if mode == 1 else 0) + (BOSS_GAP if bound(ui["boss_gap"], data, flags)["#visible"] else 0) + 2
+        y = (h * 0.15 if mode else 0) + 2
         name = "Admiral Kizaru"
         d.text(((mid - d.textlength(name, font=font) / k / 2) * k, y * k - k), name, font=font, fill=(255, 255, 255, 255))
         box(mid - 91, y + 10, 182, 5, (60, 20, 60, 255), (20, 8, 20, 255))
@@ -782,10 +802,10 @@ def draw_screen(kind, data, t, k, boss=False, doll=False, chat=(), night=False):
 STATES = {
     "new pirate": dict(hpx="HP 100/100", enx="EN 100/100", lv="Lv.1", xp=6),
     "hit, trail": dict(hp=51, hpt=83, hpx="HP 505/980", en=75, enb=75, ent=88, enx="EN 745/980", fd=14, sat=3, fdx="14/20", lv="Lv.87", xp=23, ar="15"),
-    "skill cost": dict(hpx="HP 640/640", en=69, enb=48, ent=69, enk="y", enx="EN 450/640", fd=18, sat=18, fdx="18/20", lv="Lv.55", xp=31, lvf="1", ar="8"),
-    "poison, low": dict(hp=19, hpt=19, hpc="p", low="1", hpx="HP 210/1100", en=25, enb=25, ent=25, enx="EN 280/1100", fd=6, sat=0, fdc="h", fdx="6/20", lv="Lv.100", xp=40, ar="20"),
-    "too costly": dict(hp=78, hpt=78, abs="1", hpx="HP 420/530", en=15, enb=0, ent=15, enk="x", enc="d", enx="EN 80/530", fd=9, sat=2, fdx="9/20", lv="Lv.44", xp=12),
-    "wither, low": dict(hp=12, hpt=20, hpc="w", low="1", hpx="HP 66/530", en=99, enb=99, ent=99, enx="EN 530/530", fd=20, sat=20, fdx="20/20", lv="Lv.44", xp=39, ar="11"),
+    "skill cost": dict(hpx="HP 640/640", en=69, enb=48, ent=69, enk="y", enx="EN 450/640", fd=18, sat=18, fdx="18/20", lv="Lv.55", xp=31, lvf="y", ar="8"),
+    "poison, low": dict(hp=19, hpt=19, hpc="p", low="y", hpx="HP 210/1100", en=25, enb=25, ent=25, enx="EN 280/1100", fd=6, sat=0, fdc="h", fdx="6/20", lv="Lv.100", xp=40, ar="20"),
+    "too costly": dict(hp=78, hpt=78, abs="y", hpx="HP 420/530", en=15, enb=0, ent=15, enk="x", enc="d", enx="EN 80/530", fd=9, sat=2, fdx="9/20", lv="Lv.44", xp=12),
+    "wither, low": dict(hp=12, hpt=20, hpc="w", low="y", hpx="HP 66/530", en=99, enb=99, ent=99, enx="EN 530/530", fd=20, sat=20, fdx="20/20", lv="Lv.44", xp=39, ar="11"),
 }
 LISTS = {
     "a new fruit, on a phone": listed("nika:", 0, "t"),
@@ -853,7 +873,7 @@ def movie(path, k=5, fps=15):
         hpt = max(hp, hpt - (1.8 if t % 1 > 0.5 else 0)) if hpt > hp else hp
         ent = max(en, ent - (1.8 if t % 1 > 0.5 else 0)) if ent > en else en
         up = 7 < t < 8.6
-        data = sample(hp=round(hp), hpt=round(hpt), hpx=f"HP {round(608 * hp / 99)}/608", en=round(en), enb=round(en), ent=round(ent), enx=f"EN {round(608 * en / 99)}/608", fd=17, sat=6, fdx="17/20", lv="Lv.52" if t > 7 else "Lv.51", xp=2 if t > 7 else round(xp), lvf="1" if up else "0", ar="12")
+        data = sample(hp=round(hp), hpt=round(hpt), hpx=f"HP {round(608 * hp / 99)}/608", en=round(en), enb=round(en), ent=round(ent), enx=f"EN {round(608 * en / 99)}/608", fd=17, sat=6, fdx="17/20", lv="Lv.52" if t > 7 else "Lv.51", xp=2 if t > 7 else round(xp), lvf="y" if up else "n", ar="12")
         img = back.copy()
         draw_hud(img, data, flags, t, k)
         frames.append(img.convert("RGB").quantize(128, dither=Image.Dither.NONE))
@@ -865,41 +885,67 @@ def fail(text):
     raise SystemExit(f"hud check: {text}")
 
 
-def check_list(ui, screen, flags):
+def lines():
+    out = [sample(), sample(show="n"), sample(show="n", **listed("pika:", 2))]
+    out += [sample(**st) for st in STATES.values()]
+    out += [sample(**v) for v in LISTS.values()]
+    out += [sample(**{**st, **v}) for st, v in zip(STATES.values(), LISTS.values())]
+    return out
+
+
+def textures_of(c, data, flags):
+    vals = bound(c, data, flags)
+    if c["type"] != "image":
+        return vals, None
+    tex = vals.get("#texture") if c["texture"] == "#texture" else c["texture"]
+    if c["texture"] == "#texture" and not any(b.get("target_property_name") == "#texture" for b in c["bindings"]):
+        fail("an image waits for a texture nobody sends")
+    if c["texture"] != "#texture" and any(b.get("target_property_name") == "#texture" for b in c["bindings"]):
+        fail("a fixed texture would hide its binding")
+    return vals, tex
+
+
+def check_panel(ui, panel, box, flags, scale):
     count = 0
-    closed, bars_off = sample(), sample(show="0", **listed("pika:", 2))
-    for entry in ui["skills"]["controls"][1:]:
+    for entry in ui[panel]["controls"][1:]:
         (name, c), = entry.items()
-        for data in (closed, ""):
-            if bound(c, data, flags)["#visible"]:
-                fail(f"{name} shows with no list open")
         count += len(c["bindings"])
         (x, y), (w, h) = c["offset"], c["size"]
-        if x < 0 or y < 0 or x + w > plan.W or y + h > plan.H:
-            fail(f"{name} leaves the list")
-        for data in LISTS.values():
-            vals = bound(c, sample(**data), flags)
-            if not vals["#visible"]:
-                continue
-            if c["type"] == "label":
-                text = vals["#text"]
-                if text_width(text) > w:
-                    fail(f"{name}: {text} is too wide")
-                continue
-            pic = picture(vals.get("#texture", c["texture"]))
-            if pic.size not in ((w * plan.T, h * plan.T), (1, 1)):
-                fail(f"{name}: {vals.get('#texture')} is {pic.size}, not {(w * plan.T, h * plan.T)}")
-    for sid, code in plan.CODE.items():
-        for folder in ("row", "pick"):
-            picture(f"{SKILLS}/{folder}/{code}")
+        if x < 0 or y < 0 or x + w > box[0] or y + h > box[1]:
+            fail(f"{name} leaves the panel")
+        reel = ui[c["uv"].split(".")[1]] if "uv" in c else None
+        want = (round(w * scale * (reel["frame_count"] if reel else 1)), round(h * scale))
+        for data in ("", *lines()):
+            try:
+                vals, tex = textures_of(c, data, flags)
+            except Unsafe as e:
+                fail(f"{name}: {e}")
+            if tex is not None:
+                pic = picture(tex)
+                if pic.size not in (want, (1, 1)):
+                    fail(f"{name}: {tex} is {pic.size}, not {want}")
+            if c["type"] == "label" and vals["#visible"] and text_width(shown_text(vals["#text"])) > w:
+                fail(f"{name}: {shown_text(vals['#text'])} is too wide")
+    return count
+
+
+def check_list(ui, screen, flags):
+    count = check_panel(ui, "skills", (plan.W, plan.H), flags, plan.T)
+    closed, bars_off = sample(), sample(show="n", **listed("pika:", 2))
+    for entry in ui["skills"]["controls"][1:]:
+        (name, c), = entry.items()
+        for data in (closed, "", "other title", sample(show="n")):
+            if bound(c, data, flags)["#visible"]:
+                fail(f"{name} shows with no list open")
+    for key, m in plan.MENU.items():
+        for picked in range(len(m["skills"])):
+            data = sample(**listed(key, picked, "t"))
+            lit = [name for entry in ui["skills"]["controls"][1:] for name, c in entry.items() if name.startswith("pick") and not name.startswith("pick_") and bound(c, data, flags)["#visible"]]
+            if lit != [f"pick{picked}"]:
+                fail(f"{key}: row {picked} lights {lit}")
     for key, code in plan.HEADS.items():
-        picture(f"{SKILLS}/sign/{code}")
         if len(plan.MENU[key]["skills"]) + 1 > plan.SLOTS:
             fail(f"{key} has too many skills")
-    for k in range(plan.XP_STEPS + 1):
-        picture(f"{SKILLS}/xp/{k:02d}")
-    for d in plan.HINTS:
-        picture(f"{SKILLS}/row/H{d}")
     if not bound(ui["skills"]["controls"][1]["sign"], bars_off, flags)["#visible"] or evaluate(SHOW, {SRC: bars_off}):
         fail("the list needs the bars")
     icons = {"property_bag": screen["root_panel/mob_effects_renderer"]["property_bag"], "bindings": screen["root_panel/mob_effects_renderer"]["modifications"][0]["value"]}
@@ -910,46 +956,41 @@ def check_list(ui, screen, flags):
     return count
 
 
+def check_line():
+    for data in lines():
+        for name, (start, width) in OFF.items():
+            rest = data[start:]
+            if rest[:1].isdigit():
+                fail(f"field {name} starts with a digit in {data!r}")
+            if evaluate(fld(name), {SRC: data}) != data[start:start + width]:
+                fail(f"field {name}")
+        if not data.isascii():
+            fail("the line must stay ASCII")
+
+
 def check():
     ui, screen = hud_ui(), screen_ui()
-    shown, off = sample(), sample(show="0")
+    shown, off = sample(), sample(show="n")
     flags = {f: i == 0 for i, f in enumerate(FLAGS)}
-    count = 0
+    check_line()
+    count = check_panel(ui, "hud", SIZE, flags, art.T)
     for entry in ui["hud"]["controls"][1:]:
         (name, c), = entry.items()
-        for data in (shown, off, "", *(sample(**st) for st in STATES.values())):
-            vals = bound(c, data, flags)
-            if data in (off, "") and vals["#visible"]:
+        for data in (off, "", "other title"):
+            if bound(c, data, flags)["#visible"]:
                 fail(f"{name} shows without data")
-        count += len(c["bindings"])
-        (x, y), (w, h) = c["offset"], c["size"]
-        if x < 0 or y < 0 or x + w > SIZE[0] or y + h > SIZE[1]:
-            fail(f"{name} leaves the panel")
-        if c["type"] == "image":
-            pic = picture(c["texture"])
-            reel = ui[c["uv"].split(".")[1]] if "uv" in c else None
-            want = (w * art.T * (reel["frame_count"] if reel else 1), h * art.T)
-            if pic.size != want:
-                fail(f"{c['texture']} is {pic.size}, not {want}")
     count += check_list(ui, screen, flags)
-    for folder, steps in (("hp", STEPS), ("en", STEPS), ("fd", FOOD_STEPS), ("sat", FOOD_STEPS), ("ring", RING_STEPS)):
-        for k in range(steps + 1):
-            picture(f"{TEX}/{folder}/{k:02d}")
-    for f in FLAGS:
-        if not bound(ui["hud"], "", {g: g == f for g in FLAGS})["#visible"]:
-            fail(f"hidden with {f}")
-    if bound(ui["hud"], "", dict.fromkeys(FLAGS, False))["#visible"]:
-        fail("shown with no layout")
+    for panel in ("hud", "skills"):
+        if "bindings" in ui[panel]:
+            fail(f"{panel} hides itself; the game's own HUD switch is enough")
     for mode, pads in enumerate((BELOW, BELOW, BELOW - POCKET_PAD)):
         now = {f: i == mode for i, f in enumerate(FLAGS)}
         for data, want in ((shown, pads), (off, 0), ("", 0)):
             got = sum(ui[g]["size"][1] for g in ("gap", "gap_rest") if bound(ui[g], data, now)["#visible"])
             if got != want:
                 fail(f"chat gap {got}, not {want}")
-    for touch in (True, False):
-        for data in (shown, off, ""):
-            if bound(ui["boss_gap"], data, {BOSS_TOUCH: touch})["#visible"] != (touch and data == shown):
-                fail("boss gap")
+    if any("boss" in k for k in list(screen) + list(ui)):
+        fail("the boss bar is the game's own")
     for renderer, flag in VANILLA.items():
         c = {"property_bag": screen[renderer]["property_bag"], "bindings": screen[renderer]["modifications"][0]["value"]}
         for data, want in ((shown, False), (off, True), ("", True), ("other title", True)):
@@ -959,17 +1000,31 @@ def check():
     for data, want in ((shown, True), (off, False), ("", False)):
         if bound(ui["doll"], data, {})["#visible"] != want or bound(screen["hud_player_renderer"], data, {})["#visible"] == want:
             fail("paper doll")
-    for k, (start, width) in OFF.items():
-        if evaluate(fld(k), {SRC: shown}) != shown[start:start + width]:
-            fail(f"field {k}")
+    keep = ui["data"]["bindings"][-1]["source_property_name"]
+
+    def takes(title, kept):
+        return evaluate(keep, {"#hud_title_text_string": title, SRC: kept})
+
+    for title, kept, want in ((shown, "", True), (off, shown, True), (shown, shown, False), ("", shown, False), ("Welcome aboard", shown, False),
+                              (shown.replace(TAG, MARKER + "c"), "", False), ("", "", False)):
+        if takes(title, kept) != want:
+            fail(f"the data control takes {title[:12]!r} over {kept[:12]!r}: {not want}")
+    for key in ("hud_title_text/title_frame/title_background", "hud_title_text/subtitle_frame/subtitle_background"):
+        c = screen[key]
+        for text, want in ((shown, False), ("Welcome aboard", True)):
+            if bound(c, "", {"#hud_title_text_string": text})["#visible"] != want:
+                fail(f"{key} for {text!r}")
     for name, text in (("lv", "Lv.100"), ("hp", "HP 1100/1100"), ("en", "EN 1100/1100"), ("fd", "20/20"), ("ar", "99")):
         if text_width(text) > art.TEXT[name][2]:
             fail(f"{text} is too wide")
+    for name in TEXTS:
+        if OFF[name][1] < 2:
+            fail(f"{name} has no room for its lead")
     for img, box in [(art.wheel(a), art.WHEEL_BOX) for a in range(0, 45, 5)] + [(art.shield(), art.SHIELD_BOX)]:
         x0, y0, x1, y1 = img.getbbox()
         if x0 < box[0] * art.T or y0 < box[1] * art.T or x1 > box[2] * art.T or y1 > box[3] * art.T:
             fail(f"box {box} cuts {img.getbbox()}")
-    print(f"{count} bindings evaluate; {len(FIELDS)} fields read back; every texture is there")
+    print(f"{count} bindings evaluate the game's way; {len(FIELDS)} fields read back; every texture is there")
 
 
 def main():

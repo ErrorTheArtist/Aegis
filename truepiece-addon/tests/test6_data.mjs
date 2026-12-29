@@ -87,6 +87,17 @@ for (const id of [...retired, ...menuIds.map((x) => `truepiece:${x}`)]) if (!F.M
 if (new Set(Object.values(D.CODES)).size !== Object.keys(D.CODES).length) moveIssues.push("two skills share a code");
 check("every skill is in the skill menu, with its pictures, and its old item is only there to be swept", !moveIssues.length, moveIssues);
 
+const menuTex = [];
+const shows = (t) => png(`textures/ui/truepiece/skills/${t}`) || menuTex.push(t);
+for (const code of [...Object.values(D.CODES), D.PLAN.empty]) for (const f of ["row", "pick"]) shows(`${f}/_${code}`);
+for (const m of [...Object.values(D.MENUS), { head: D.PLAN.empty, tint: "a" }]) shows(`sign/_${m.head}`) && shows(`halo/_${m.tint}`);
+for (const d of ["t", "k", "g"]) for (const f of ["row", "pick"]) shows(`${f}/_${D.PLAN.hint}${d}`);
+for (const st of Object.values(D.PLAN.states)) for (const f of ["row_state", "pick_state"]) shows(`${f}/_${st}`);
+for (let k = 0; k <= D.PLAN.xp; k++) shows(`xp/_${String.fromCharCode(97 + Math.floor(k / 10), 97 + (k % 10))}`);
+for (const f of ["row", "pick", "sign", "row_state", "pick_state", "xp", "halo"]) shows(`${f}/_`);
+const sent = [...Object.values(D.CODES), ...Object.values(D.MENUS).flatMap((m) => [m.head, m.tint]), D.PLAN.empty, D.PLAN.hint, D.PLAN.rows, ...Object.values(D.PLAN.states)];
+check("every code the skill menu sends is letters and has its texture", !menuTex.length && sent.every((c) => /^[a-z]+$/.test(c)), [menuTex.slice(0, 5), sent.filter((c) => !/^[a-z]+$/.test(c))]);
+
 const listIssues = [];
 for (const [key, m] of Object.entries(D.MENUS)) {
   const [who, form] = key.split(":");

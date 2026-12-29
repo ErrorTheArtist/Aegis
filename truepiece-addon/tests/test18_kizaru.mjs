@@ -47,6 +47,7 @@ const out = cond["minecraft:biome_filter"].filter((f) => f.operator === "not").m
 check("never in the Nether, the End or the ocean", ["nether", "the_end", "ocean"].every((b) => out.includes(b)));
 const ent = readJson("behavior_pack", "entities", "kizaru.json")["minecraft:entity"];
 check("he is a boss with a health bar", ent.components["minecraft:health"].max === 600 && !!ent.components["minecraft:boss"] && ent.description.is_spawnable);
+check("which carries his name, not Unknown", ent.components["minecraft:boss"].name === "Admiral Kizaru", ent.components["minecraft:boss"]);
 const loot = readJson("behavior_pack", "loot_tables", "entities", "kizaru.json");
 check("he drops treasure", JSON.stringify(loot).includes("minecraft:emerald") && JSON.stringify(loot).includes("minecraft:gold_ingot"));
 check("his spawn settings are world settings", C.setting("kizaru_spawn") === 100 && C.setting("kizaru_fruit") === 10);

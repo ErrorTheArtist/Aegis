@@ -52,12 +52,18 @@ MENU = {
 
 ORDER = list(dict.fromkeys(s for m in MENU.values() for s in m["skills"]))
 LEVEL = {s: lv for m in MENU.values() for s, lv in m["skills"].items()}
-CODE = {s: f"{i:02d}" for i, s in enumerate(ORDER)}
-HEADS = {k: f"{i:02d}" for i, k in enumerate(MENU)}
+def letters(i):
+    return chr(97 + i // 26) + chr(97 + i % 26)
+
+
+CODE = {s: letters(i) for i, s in enumerate(ORDER)}
+HEADS = {k: letters(i) for i, k in enumerate(MENU)}
+ROWS = "abcdefghij"
 THEMES = ("azure", "storm", "flame", "rose", "earth", "rubber", "haki", "sun", "gold", "light", "blade")
 TINT = {t: chr(97 + i) for i, t in enumerate(THEMES)}
 HINTS = {"t": ("Crouch", "next", "Hold screen", "use"), "k": ("Shift", "next", "Right-click", "use"), "g": ("Crouch", "next", "Left trigger", "use")}
-EMPTY = "99"
+EMPTY = "zz"
+HINT = "x"
 STATES = {"ready": "r", "locked": "l", "wait": "c", "active": "a"}
 SPOT = (3, 3)
 SECS = (ROW_W - 28, 2, 25, 9)
@@ -66,6 +72,6 @@ COST = (W - 45, 10, 40, 8)
 MASTERY = (ROW_X + 6, BAR_Y + 2, 62, 8)
 AMOUNT = (ROW_X + 68, BAR_Y + 2, ROW_W - 74, 8)
 
-FIELDS = [("mn", 1), ("mh", 2), ("mb", 2), ("mm", 11), ("mq", 11), ("mt", 1), ("mg", 1), ("me", 1), ("mc", 6)]
+FIELDS = [("mn", 1), ("mh", 2), ("mb", 2), ("mm", 12), ("mq", 12), ("mt", 1), ("mg", 1), ("me", 1), ("mc", 7)]
 for _k in range(SLOTS):
-    FIELDS += [(f"s{_k}", 2), (f"t{_k}", 1), (f"c{_k}", 4)]
+    FIELDS += [(f"s{_k}", 2), (f"t{_k}", 1), (f"c{_k}", 5)]

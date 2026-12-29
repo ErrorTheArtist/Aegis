@@ -1,7 +1,8 @@
 import { system, world } from "@minecraft/server";
 import { EYES } from "./limitless_data.js";
 import { alive } from "./core.js";
-import { awaken, colour, watching } from "./awaken.js";
+import { awaken, colour } from "./awaken.js";
+import { watching } from "./film.js";
 import { pathOf, sheltered } from "./traits.js";
 import { pace } from "./energy.js";
 import { wins } from "./deeds.js";

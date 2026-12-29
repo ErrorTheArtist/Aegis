@@ -7,7 +7,8 @@ import { H, POSES, boot, commands, damage, done, fire, ok, player, reset, spawn,
 await boot({ paths: true });
 const D = await import("./path_data.mjs");
 const { GIFTS, chosen, night, pathOf, swear } = await import("./traits.mjs");
-const { BEAT, LONG, awaken, watching } = await import("./awaken.mjs");
+const { BEAT, LONG, awaken } = await import("./awaken.mjs");
+const { watching } = await import("./film.mjs");
 const { rule, turnRule } = await import("./rules.mjs");
 const { PAGES } = await import("./record.mjs");
 const { bytes } = await import("./leaf.mjs");

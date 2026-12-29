@@ -4,7 +4,8 @@ import { H, POSES, TYPES, boot, damage, done, drop, fire, ok, player, reset, spa
 await boot({ paths: true });
 H.clans = true;
 const { swear, unswear, sheltered } = await import("./traits.mjs");
-const { watching, LONG } = await import("./awaken.mjs");
+const { LONG } = await import("./awaken.mjs");
+const { watching } = await import("./film.mjs");
 const { CLANS, birth, clanOf, craftOf, disown, eyesOf, seeWith, thrift } = await import("./clans.mjs");
 const { ARTS, burn, burnOut, carried, carry, cast, isStill, known, price, waits } = await import("./arts.mjs");
 const { domainAt, guarded } = await import("./limitless.mjs");

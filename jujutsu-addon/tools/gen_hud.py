@@ -28,6 +28,9 @@ def ours():
         out[f"cover/{i:02d}"] = img
     for i in range(Q.RINGS + 1):
         out[f"ring/{i:02d}"] = H.ring(i)
+    out["film/ink"] = H.Image.new("RGB", (4, 4), (0, 0, 0))
+    for name in Q.TITLES:
+        out[f"film/{name}"] = H.caption(name)
     return out
 
 

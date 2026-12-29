@@ -482,6 +482,28 @@ def credit_glow():
     return img
 
 
+def caption(name):
+    text, gw, gh = Q.TITLES[name]
+    w, h = gw * S, gh * S
+    img = B.blank(w, h)
+    x, y = grid(w, h)
+    if name == "hint":
+        a = A.glyphs(text, A.ANTIQUE, 6.4 * S, w, h, w - 2 * S, h / 2, 0, anchor="rm")
+        B.put(img, (150, 176, 226), a * 0.85)
+        return img
+    a = A.glyphs(text, A.ANTIQUE, 11.5 * S, w, h, w / 2, h / 2, 0.20)
+    wide = np.abs(np.where(a.max(0) > 0.2)[0] / S - gw / 2).max() + 6
+    for side in (-1, 1):
+        u = (x - gw / 2) * side - wide
+        line = np.abs(y - gh / 2) - 0.30 * np.clip(1 - u / 22, 0, 1)
+        B.put(img, (142, 186, 255), B.cover(line, 0.3) * (u > 3) * (u < 22) * 0.9)
+        B.put(img, (224, 240, 255), B.cover(np.abs(u) + np.abs(y - gh / 2) - 1.5, 0.3))
+    B.put(img, (40, 92, 255), np.clip(P.blur(a, 2.2 * S) * 1.5, 0, 0.9))
+    B.put(img, (120, 176, 255), np.clip(P.blur(a, 0.7 * S) * 1.1, 0, 0.8))
+    B.put(img, (244, 250, 255), a)
+    return img
+
+
 def slot(gw=20, gh=22, first=False, last=False):
     w, h = gw * S, gh * S
     x, y = grid(w, h)

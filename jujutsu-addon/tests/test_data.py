@@ -309,6 +309,14 @@ ok(f"TrueJujutsu_v{'_'.join(map(str, man['bp']['header']['version']))}.mcaddon" 
 for n, t in code.items():
     ok(not re.search(r"(^|\s)//|/\*", t), f"{n}: no comments")
 
+for n, s in sounds.items():
+    own = [x["name"] for x in s["sounds"] if isinstance(x, dict) and x["name"].startswith("sounds/jujutsu/")]
+    for x in own:
+        f = RP / f"{x}.ogg"
+        ok(f.exists() and f.read_bytes()[:4] == b"OggS" and f.stat().st_size < 2e6, f"{n}: its music is there")
+import film_plan
+ok((BP / "scripts" / "film_data.js").read_text() == "".join(f"export const {k} = {json.dumps(v, separators=(',', ':'))};\n" for k, v in film_plan.data().items()), "the film follows its plan")
+ok(film_plan.SHOTS == sorted(film_plan.SHOTS, key=lambda s: s[0]) and len({film_plan.ticks(s[0]) for s in film_plan.SHOTS}) == len(film_plan.SHOTS), "one shot at a time")
 for who, e in docs[RP / "sounds.json"]["entity_sounds"]["entities"].items():
     ok(who in servers and all(v in sounds for v in e["events"].values()), f"{who}: its sound events exist")
 for n, icon in atlas.items():

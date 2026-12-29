@@ -4,16 +4,16 @@
     "name": "True Jujutsu",
     "description": "An original Jujutsu add-on for Bedrock \u2014 made by Meric \u00b7 Discord: alwaysmeric",
     "uuid": "9d529644-98b4-4d3e-bd2f-3f14c797db74",
-    "version": [0, 8, 0],
+    "version": [0, 9, 0],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
-    { "type": "data", "uuid": "3340f41b-b430-4294-9593-7d9d8f524b9e", "version": [0, 8, 0] },
-    { "type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": "9b6ac7d1-401b-4e26-93be-4a7500d924b3", "version": [0, 8, 0] }
+    { "type": "data", "uuid": "3340f41b-b430-4294-9593-7d9d8f524b9e", "version": [0, 9, 0] },
+    { "type": "script", "language": "javascript", "entry": "scripts/main.js", "uuid": "9b6ac7d1-401b-4e26-93be-4a7500d924b3", "version": [0, 9, 0] }
   ],
   "dependencies": [
     { "module_name": "@minecraft/server", "version": "2.12.0" },
     { "module_name": "@minecraft/server-ui", "version": "2.4.0" },
-    { "uuid": "aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f", "version": [0, 8, 0] }
+    { "uuid": "aecc9f1f-6e77-4ae8-8c43-188d75a9ab9f", "version": [0, 9, 0] }
   ]
 }

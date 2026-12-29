@@ -1446,6 +1446,9 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
 | `record_view.py` | Not a generator: draws the shipped JSON UI (see below) |
 | `gen_limitless.py` | Everything of the Limitless technique (see Clans and techniques below): the orbs, the Infinity shell, the dark sphere others see around a domain, their textures and entities, the skill items, their icons, the player's poses and `scripts/limitless_data.js`. `--entities` skips the models and textures |
 | `gen_void.py` | The inside of Unlimited Void: the sky and its reflection, the black hole, the entity `jujutsu:void_sky`. `--only sky,floor,hole,entity` runs parts (the sky takes 20 s). `void_art.py` paints them |
+| `gen_film.py` | The Unlimited Void film's set (see The Unlimited Void film below): the giant eye, the star tunnel, the panes of knowledge and `scripts/film_data.js`. `--only paint,models,entity,data` runs parts |
+| `gen_score.py` | The film's original score, synthesised with numpy on the same beats (needs ffmpeg with libvorbis): `sounds/jujutsu/unlimited_void.ogg`. `--wav out.wav` writes a WAV to listen to |
+| `film_plan.py`, `film_art.py`, `film_poses.py` | Not generators: the film's plan (beats, shots, fades, captions, sets, poses), its painting and its poses |
 | `limitless_plan.py`, `limitless_entity.py`, `limitless_poses.py`, `limitless_art.py`, `limitless_items.py` | Not generators: the skills' names, prices and timings, the effect entities, the poses (`--preview out.png`), the painted icons, the items and the empty-hand attachables |
 | `gen_wheel.py` | Mahoraga's Wheel (`jujutsu:divine_wheel`): the 3D model, its hold, icon, item, the player's poses (`animation.jujutsu.player.*`) and `scripts/wheel_data.js`. `--preview out.png` |
 | `gen_drops.py` | The 3D drops: `jujutsu:drop` (both packs), a ground model per kind made from its held model, the glowing seal and `scripts/drop_data.js`. Run it after the items' own generators. `--preview out.png` |
@@ -1647,6 +1650,32 @@ technique. The first is the Gojo clan with Limitless. Until there are others, ev
   4. scenes in `tests/trace.mjs`, cameras in `stage.py` (`--view pov` is through the caster's eyes, with their hands), the README's table (checked by
      `test_data.py`) and a test like `test_limitless.mjs`.
 
+## The Unlimited Void film (`film_plan.py`, `void_film.js`, `film.js`, `gen_film.py`, `gen_score.py`)
+
+The user asked for "a full unlimited void cutscene … with original music". It is 28.8 s long. **Never ship the anime's audio or frames:**
+the score is our own, and no credit line would change that.
+
+- **The plan is `film_plan.py`.** One bar is 2.4 s. `AT` names the cues in seconds, `SHOTS` are `(t, "cut" | ease, frame, camera, look)`, `FADES`
+  the fades, `CODES` what the HUD shows (black bars, captions, the hint), `SETS` which set pieces stand when, `POSES` the master's. The score
+  (`gen_score.py`), the set and the script all read it, so after moving a beat run `gen_film.py --only data` and `gen_score.py`.
+  - Shots before the lift are measured from the master on the ground, the others from the master in the void (`sky`) or from a set piece
+    (`PLACES`: `eye`, `tunnel`). Both set pieces must stay inside the void sky's sphere (radius 48), or it cuts through them. The tunnel is
+    drawn at half its size for that (`HALF` in `gen_film.py`).
+- **`film.js` is the lock every film uses** (the awakening too): `seize(p, { yaw, code, sneak })`, `release(p)`, `watching(p)`, `show(p, code)`,
+  `stage(p, crowd)` (is there room for a camera?) and `clearView`. `release` gives back the camera, input, HUD and fog, also after leaving halfway.
+- **`void_film.js`** plays it: `premiere({ p, viewers, valid, rise, settle, over, … })`. `limitless.js` calls it from `unfold`, lifts everyone at
+  `rise` and starts the domain's 8 seconds at `over`.
+  - The film's time is the ticks, pulled gently toward the wall clock so the pictures stay on the music when the game lags.
+  - Nothing bright right in front of the eyes but the two small flares, and at most one camera command a tick.
+  - **Sneak skips it:** the master's ends it for everyone, a captive's only their own view. No damage is done while it plays.
+  - Captives stand on an arc 8.5 blocks ahead of the master (`arrange`), so the cameras find them where the plan expects.
+  - Off switches: the player's choice `film` ("Cutscenes") and the world's rule `film`. Without room, in water or riding, the domain opens the
+    short way. The mock world starts with the rule off; `boot({ film: true })` turns it on.
+- The black bars and captions are the HUD's own panel (`film` in `hud_ui.py`, the line's field `film`, `Q.FILM`). They sit under the credit, never
+  over it.
+- **Look at every change:** `python3 stage.py -o out.png --only void_film --view cam --cols 3 --size 560x315 --ticks 20,76,120,240,322` renders the
+  film through its own camera, from the real script. `python3 hud_view.py <pack> -o out.png --only film,skip` shows the captions.
+
 ## The HUD, cursed energy and the inventory (`hud.js`, `energy.js`, `gen_hud.py`, `gen_inventory.py`)
 
 The user's rules, in their words: "Make customized asthetic hud and ui like ui on inventory and all hp bars , cursed energy bars and all",
@@ -1685,7 +1714,7 @@ How it works:
   `test_mahoraga.mjs` (every skill's damage, budget, fog and clean-up, dodging, walls, roofs, his choices, difficulty,
   adaptation, death and unloading, water, the command), `test_drops.mjs` (the drops, the wheel's poses and the calling), `test_record.mjs` (the book, every page and every button for guests
   and operators, the seals and numbers from real fights, the rules, the choices), `test_paths.mjs` (the first join, closing, busy players, both awakenings, the camera in caves, leaving halfway, every gift, the
-  operator's reset, the rule), `test_limitless.mjs` (the birth, the Six Eyes, the items, every skill's damage, price, walls and clean-up, Infinity against everything, the domain, PvP, Mahoraga learning, casters who leave), `test_hud.mjs` (the line, the trails, creative, the awakening, every energy cost and the regeneration), `test_hud.py`
+  operator's reset, the rule), `test_limitless.mjs` (the birth, the Six Eyes, the items, every skill's damage, price, walls and clean-up, Infinity against everything, the domain, PvP, Mahoraga learning, casters who leave), `test_film.mjs` (the film's cameras, fades, music, skipping, captives, dying and leaving halfway, the switches), `test_hud.mjs` (the line, the trails, creative, the awakening, every energy cost and the regeneration), `test_hud.py`
   (its lines drawn through the shipped JSON UI, no hearts, the boss bar untouched, the credit) and `test_screen.py` (the JSON UI's references
   and expressions, and that all text fits on three screen sizes) on the mock world in `harness.mjs` and `mock/`. `stage.sh` copies the
   scripts there and checks their syntax.

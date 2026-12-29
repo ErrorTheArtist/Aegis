@@ -1,0 +1,77 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.jujutsu.film_eye": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.eye"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.film_veil": {
+      "geometry": "Geometry.veil",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.eye"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.film_black": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.solid"
+        }
+      ],
+      "textures": [
+        "Texture.set"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.film_tunnel": {
+      "geometry": "Geometry.tunnel",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.set"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.film_panes_low": {
+      "geometry": "Geometry.low",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.deep"
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.jujutsu.film_panes": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Texture.set"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

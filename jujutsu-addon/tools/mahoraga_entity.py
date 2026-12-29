@@ -167,7 +167,8 @@ ALIKE = {
 def sounds():
     wjson(RP / "sounds" / "sound_definitions.json", {"format_version": "1.14.0", "sound_definitions": {
         f"{NS}.{group}.{n}": {"category": "hostile", "min_distance": 4.0, "max_distance": float(far), "sounds": s}
-        for group, table in (("mahoraga", SOUNDS), ("fx", ALIKE)) for n, (s, far) in table.items()}})
+        for group, table in (("mahoraga", SOUNDS), ("fx", ALIKE)) for n, (s, far) in table.items()} | {
+        f"{NS}.score.unlimited_void": {"category": "ui", "sounds": [{"name": f"sounds/{NS}/unlimited_void", "stream": True, "is3D": False, "volume": 1.0, "load_on_low_memory": True}]}}})
     wjson(RP / "sounds.json", {"entity_sounds": {"entities": {ID: {
         "volume": 1.0, "pitch": [0.95, 1.05], "events": {n: f"{NS}.mahoraga.{n}" for n in ("ambient", "hurt", "death", "step")}}}}})
 

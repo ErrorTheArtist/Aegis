@@ -647,10 +647,10 @@ def name(which):
     return img
 
 
-def column(which):
-    kanji = Q.SCROLLS[which][0]
+def column(which, kanji=None):
+    kanji = kanji or Q.SCROLLS[which][0]
     w, h = Q.SCROLL[0], Q.SCROLL[1] * len(kanji)
-    a = A.brushed(A.glyphs(kanji, A.BOKU, w * 0.80, w, h, w * 0.5, h * 0.5, Q.SCROLL[1] / (w * 0.80) - 1, True), {"sorcerer": 14, "curse": 23, "gojo": 37}[which], 0.30)
+    a = A.brushed(A.glyphs(kanji, A.BOKU, w * 0.80, w, h, w * 0.5, h * 0.5, Q.SCROLL[1] / (w * 0.80) - 1, True), {"sorcerer": 14, "curse": 23, "gojo": 37}[which] + ord(kanji[0]) % 7 * (which == "gojo" and len(kanji) > 3), 0.30)
     gx, gy = A.grid(w, h)
     img = blank(w, h)
     edge = np.clip(np.minimum(np.minimum(gx, w - gx), np.minimum(gy, h - gy)) / 14, 0, 1)

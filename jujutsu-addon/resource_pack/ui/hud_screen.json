@@ -7,6 +7,9 @@
     "operation": "insert_back",
     "value": [
      {
+      "jujutsu_film@jujutsu_hud.film": {}
+     },
+     {
       "jujutsu_hud@jujutsu_hud.hud": {}
      },
      {
@@ -99,7 +102,7 @@
     "binding_type": "view",
     "source_control_name": "jj_vanilla",
     "resolve_sibling_scope": true,
-    "source_property_name": "(not ((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '1') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')))",
+    "source_property_name": "(not ((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')))",
     "target_property_name": "#visible"
    }
   ]

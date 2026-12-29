@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+import film_poses as FM
 import gen_book as GB
 import gen_wheel as GW
 import limitless_plan as LP
@@ -75,6 +76,9 @@ AIMED = {"infinity": (0.12, 0.25, 0.50, 0.70), "lapse_blue": (0.15, B["born"], B
          "hollow_purple": (H["fire"] - 0.15, H["fire"], 2.70, LONG["hollow_purple"])}
 SHAKES = {"lapse_blue": (B["born"], B["crush"], 1.0), "reversal_red": (0.20, R["fire"] - 0.05, 1.6), "hollow_purple": (H["blue"], H["fire"] - 0.05, 1.2), "unlimited_void": (U["sign"], U["open"], 0.9)}
 
+for book, more in ((KEYS, FM.KEYS), (LONG, FM.LONG), (FAST, FM.FAST), (SHAKES, FM.SHAKES)):
+    book.update(more)
+
 RESTS = {"rightArm": (np.array(GB.ARM_ROT, float), np.array(GB.ARM_POS, float), np.array((-5.0, 22.0, 0.0)), np.array((-6.0, 12.0, 0.0))),
          "leftArm": (np.zeros(3), np.zeros(3), np.array((5.0, 22.0, 0.0)), np.array((6.0, 12.0, 0.0)))}
 PALM = ((3.6, -2.6, 24.0), (0.6, -0.4, 44.0))
@@ -103,7 +107,7 @@ def trembling(name):
     def f(t):
         s = k if a < t < b else 0.0
         p, q = s * math.sin(t * 61), s * math.sin(t * 53 + 1)
-        return {"rightArm": (p, 0, q), "leftArm": (q, 0, -p) if name in ("hollow_purple", "unlimited_void") else (0, 0, 0)}
+        return {"rightArm": (p, 0, q), "leftArm": (q, 0, -p) if name in ("hollow_purple", "unlimited_void", "void_raise", "void_master") else (0, 0, 0)}
     return f
 
 
@@ -164,6 +168,8 @@ def poses():
     out = {}
     for n in KEYS:
         out[f"{GW.BODY}.{n}"] = {"animation_length": LONG[n], "blend_weight": GW.THIRD, "bones": third(n)}
+        if n not in FP:
+            continue
         out[f"{GW.BODY}.{n}.fp"] = {"animation_length": LONG[n], "blend_weight": GW.FIRST, "bones": {arm: first(n, arm) for arm in FP[n]}}
     return out
 

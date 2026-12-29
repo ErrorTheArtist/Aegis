@@ -65,8 +65,8 @@
       "minecraft:transient": {},
       "minecraft:timer": {
         "time": {
-          "min": 24,
-          "max": 24
+          "min": 60,
+          "max": 60
         },
         "looping": false,
         "time_down_event": {

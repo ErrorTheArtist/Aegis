@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:film_panes",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "set": "textures/entity/jujutsu/fx/film_panes",
+        "deep": "textures/entity/jujutsu/fx/film_panes_low"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.film_panes",
+        "low": "geometry.jujutsu.film_panes_low"
+      },
+      "animations": {
+        "run": "animation.jujutsu.film_panes.run"
+      },
+      "scripts": {
+        "animate": [
+          "run"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.jujutsu.film_panes_low",
+        "controller.render.jujutsu.film_panes"
+      ]
+    }
+  }
+}

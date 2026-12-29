@@ -210,7 +210,7 @@ export class Entity {
         const e = o.easeOptions;
         if (e && !(e.easeTime > 0 && e.easeType in EasingType)) errors.push(`bad ease ${JSON.stringify(e)}`);
         const from = e && this.lens ? sight(this) : points;
-        this.lens = { from, to: points, tick: system.currentTick, secs: e?.easeTime ?? 0 };
+        this.lens = { from, to: points, tick: system.currentTick, secs: e?.easeTime ?? 0, ease: e?.easeType };
         if (this.lensTick === system.currentTick) errors.push("two camera commands in one tick");
         this.lensTick = system.currentTick;
         this.lenses = [...(this.lenses ?? []), points];
@@ -220,7 +220,7 @@ export class Entity {
       },
       fade: ({ fadeColor: c, fadeTime: t }) => {
         if (![c.red, c.green, c.blue].every((v) => v >= 0 && v <= 1) || ![t.fadeInTime, t.holdTime, t.fadeOutTime].every((v) => v >= 0 && v <= 10)) errors.push("bad fade");
-        this.faded = { tick: system.currentTick, hold: t.fadeInTime + t.holdTime, out: t.fadeOutTime };
+        this.faded = { tick: system.currentTick, into: t.fadeInTime, hold: t.fadeInTime + t.holdTime, out: t.fadeOutTime, rgb: [c.red, c.green, c.blue] };
       },
     };
     this.locked = new Set();
@@ -233,11 +233,19 @@ export class Entity {
     this.told = [];
     this.titles = [];
     this.sendMessage = (m) => this.told.push(m);
-    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m), setTitle: (m, o) => this.titles.push([system.currentTick, m, o]), setHudVisibility: (v) => void (this.hidden = v === 0) };
+    this.onScreenDisplay = { setActionBar: (m) => H.bars.push(m), setTitle: (m, o) => this.titles.push([system.currentTick, m, o]), setHudVisibility: (v, only) => void Object.assign(this, { hidden: v === 0, spared: only && v === 0 ? 13 - only.length : 0 }) };
     this.mode = "Survival";
     if (id !== "minecraft:player") return;
     this.name = `Player${ids}`;
     this.playerPermissionLevel = 1;
+    this.isSneaking = false;
+    this.inputInfo = { lastInputModeUsed: "KeyboardAndMouse" };
+    this.stopMusic = () => (this.quiet = true);
+    this.runCommand = (line) => {
+      const [, name, id] = line.match(/^(stopsound) @s (\S+)$/) ?? [];
+      if (!name || !SOUNDS.has(id)) errors.push(`bad command ${line}`);
+      this.cutOff = [...(this.cutOff ?? []), id];
+    };
     this.commandPermissionLevel = 0;
     this.heard = [];
     this.slots = Array(36).fill(undefined);
@@ -475,19 +483,21 @@ function physics(e) {
   e.vel = { x: v.x * slide, y: down && v.y <= 0 ? 0 : (v.y - 0.08) * 0.98, z: v.z * slide };
 }
 
+const EASES = { InOutSine: (t) => (1 - Math.cos(Math.PI * t)) / 2, InCubic: (t) => t ** 3, InQuart: (t) => t ** 4, OutExpo: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)) };
+
 export function sight(p) {
-  const { from, to, tick, secs } = p.lens;
+  const { from, to, tick, secs, ease } = p.lens;
   const t = secs ? Math.min(1, (system.currentTick - tick) / 20 / secs) : 1;
-  const k = 1 - (1 - t) ** 3;
+  const k = EASES[ease]?.(t) ?? 1 - (1 - t) ** 3;
   return from.map((a, i) => ({ x: a.x + (to[i].x - a.x) * k, y: a.y + (to[i].y - a.y) * k, z: a.z + (to[i].z - a.z) * k }));
 }
 
 function lens() {
   const p = H.entities.find((e) => e.lens);
   if (!p) return undefined;
-  const { tick = -99, hold = 0, out = 0 } = p.faded ?? {};
+  const { tick = -99, into = 0, hold = 0, out = 0, rgb = [0, 0, 0] } = p.faded ?? {};
   const t = (system.currentTick - tick) / 20;
-  return { eye: sight(p).map((v) => [v.x, v.y, v.z]), dark: t < hold ? 1 : out ? Math.max(0, 1 - (t - hold) / out) : 0 };
+  return { eye: sight(p).map((v) => [v.x, v.y, v.z]), dark: t < into ? t / into : t < hold ? 1 : out ? Math.max(0, 1 - (t - hold) / out) : 0, rgb };
 }
 
 const posing = (e) => {
@@ -539,7 +549,8 @@ export function reset() {
 }
 
 export const commands = {};
-export async function boot({ paths = false } = {}) {
+export async function boot({ paths = false, film = false } = {}) {
+  if (!film) world.setDynamicProperty("rule_film", 1);
   if (!paths) world.setDynamicProperty("rule_path", 1);
   await import("./main.mjs");
   fire("sb.startup", { customCommandRegistry: { registerCommand: (c, f) => (commands[c.name] = { ...c, f }) } });

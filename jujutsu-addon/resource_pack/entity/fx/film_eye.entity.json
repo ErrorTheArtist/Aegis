@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:film_eye",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "eye": "textures/entity/jujutsu/fx/film_eye"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.film_eye",
+        "veil": "geometry.jujutsu.film_veil"
+      },
+      "animations": {
+        "open": "animation.jujutsu.film_eye.open"
+      },
+      "scripts": {
+        "animate": [
+          "open"
+        ]
+      },
+      "render_controllers": [
+        {
+          "controller.render.jujutsu.film_eye": "q.distance_from_camera < 15"
+        },
+        {
+          "controller.render.jujutsu.film_veil": "q.distance_from_camera < 15"
+        }
+      ]
+    }
+  }
+}

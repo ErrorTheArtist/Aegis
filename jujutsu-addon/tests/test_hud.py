@@ -93,10 +93,10 @@ with tempfile.TemporaryDirectory() as tmp:
     (pack / "textures").symlink_to(RP / "textures")
     shelf = V.Pack(None, pack)
 
-    def show(line, **more):
+    def show(line, part="hud", **more):
         data = {U.TITLE: line, "#hud_visible_centered": True, "#hud_visible_not_centered": False, "#hud_visible_centered_touch": False, **more}
         view = V.View(shelf, (427, 240), data, {}, {}, 0.3)
-        root = view.open("jujutsu_hud.hud")
+        root = view.open(f"jujutsu_hud.{part}")
         out = {n.name.split("@")[0]: n for *_, n, clip, alpha in ((*e[:2], e[2], e[3], e[4]) for e in view.listed(root)) if n.type in ("image", "label")}
         view.draw(Image.new("RGBA", (427 * 2, 240 * 2)), root, 2)
         ok(not view.missing and not view.unknown, f"missing {view.missing} {set(view.unknown)}")
@@ -135,6 +135,16 @@ with tempfile.TemporaryDirectory() as tmp:
     ok(not show(one[:6] + "0" + one[7:]), "a hidden line hides them")
     ok(not show(one[:5] + "0" + one[6:]), "a line of another version is ignored")
     ok(not show(one, **{"#hud_visible_centered": False}), "they go with the rest of the screen")
+    film = lambda code: show(Q.MARKER + "".join({"v": Q.VERSION, "show": "0", "film": code}.get(k, "0" if k in Q.NUMS else "").ljust(w, Q.PAD) for k, w in Q.FIELDS), "film")
+    for code, word in Q.FILM.items():
+        s = film(code)
+        ok(("top" in s and "bottom" in s) == (code != "n"), f"film {code}: the bars")
+        ok({k for k in Q.TITLES if k in s} == ({word} if word else set()), f"film {code}: its words")
+        if code != "n":
+            ok(all(s[k].rect[2] >= 427 and 24 <= s[k].rect[3] <= 32 for k in ("top", "bottom")), "the bars are as wide as the screen")
+    ok(not show(one, "film"), "no bars while playing")
+    order = json.dumps(screen["root_panel"])
+    ok(order.index("jujutsu_film@") < order.index("jujutsu_credit@") and book["credit"].get("layer", 0) > book["film"]["layer"], "the credit stays above the bars")
     wide = Q.SPOT[0] + Q.HP[0] + Q.HP[2] + 3
     ok(wide <= (427 - 182) / 2 + 1, f"the bars end where the boss bar begins ({wide})")
 

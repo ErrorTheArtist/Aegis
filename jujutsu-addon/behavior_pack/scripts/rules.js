@@ -6,11 +6,13 @@ export const RULES = {
   adapt: { title: "Adaptation", steps: [[1, "On"], [0, "Off"]], first: 0 },
   path: { title: "Sorcerers and curses", steps: [[1, "On"], [0, "Off"]], first: 0 },
   energy: { title: "Gifts and skills use energy", steps: [[1, "On"], [0, "Off"]], first: 0 },
+  film: { title: "The Unlimited Void film", steps: [[1, "On"], [0, "Off"]], first: 0 },
   book: { title: "Everyone has the Record", steps: [[1, "On"], [0, "Off"]], first: 0 },
 };
 export const PREFS = {
   book: { title: "Carry the Record", on: "It stays in your inventory", off: "Open it with /jujutsu:record" },
   names: { title: "Skill names", on: "Shown above the hotbar", off: "Hidden" },
+  film: { title: "Cutscenes", on: "Unlimited Void plays as a film", off: "Your domain opens at once" },
   news: { title: "Seal announcements", on: "A message for each new seal", off: "Earned in silence" },
 };
 

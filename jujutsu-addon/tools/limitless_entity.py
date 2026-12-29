@@ -3,7 +3,7 @@ from sculpt import BP, NS, RP, wjson
 
 FACE = {"rotation": ["q.camera_rotation(0)", "q.camera_rotation(1)", 0]}
 OPEN_INIT = ["v.open = 0;", "v.goal = 0;"]
-SPAN = {"orb": 60, "void_dome": 24}
+SPAN = {"orb": 60, "void_dome": 60}
 
 
 def opening(speed, close):

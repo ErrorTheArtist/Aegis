@@ -11,12 +11,14 @@ FEEDS = {
     "sorcerer": dict(path="s", hp=74, hpt=86, hpx="15/20", ce=62, cet=62, ces="o", cex="75/120", fd=84, fdx="17/20", fed=1, ar=15, lv=24, xp=31),
     "curse": dict(path="c", hp=22, hpt=34, low=1, hpx="4/20", ce=88, cet=99, ces="f", cex="106/120", fd=59, fdx="12/20", fed=0, ar="", lv=7, xp=12),
     "unsworn": dict(path="n", hp=99, hpt=99, abs=1, hpx="20/20", ce=0, cet=0, ces="s", cex="", fd=99, fdx="20/20", fed=1, ar=20, lv=0, xp=0),
+    "film": dict(show=0, film="v"),
+    "skip": dict(show=0, film="h"),
     "sick": dict(path="s", hp=50, hpt=50, hpc="p", hpx="10/20", ce=99, cet=99, ces="b", cex="220/220", fd=25, fdx="5/20", fed=0, fdc="h", ar=7, lv=112, xp=44),
 }
 
 
 def line(**v):
-    v = {"v": Q.VERSION, "show": 1, "hpc": "n", "low": 0, "abs": 0, "fdc": "n", **v}
+    v = {"v": Q.VERSION, "show": 1, "film": "n", "hpc": "n", "low": 0, "abs": 0, "fdc": "n", **v}
     out = Q.MARKER
     for name, wide in Q.FIELDS:
         s = str(v.get(name, ""))
@@ -49,7 +51,7 @@ ROWS = {"heart_renderer": strip(["heart"] * 10), "hunger_renderer": strip(["hung
 def shot(pack, game, feed, touch, size, k, icons, boss, t, water):
     flags = {"#hud_visible_centered": not touch, "#hud_visible_not_centered": touch, "#hud_visible_centered_touch": False}
     data = {**C.facts(game), "#hud_title_text_string": line(**FEEDS[feed]) if feed else "", "#hud_visible": True, "#hud_visible_centered_gui_elements": not touch, "#show_survival_ui": True, "#is_armor_visible": True,
-            "#hotbar_visible": True, "#hotbar_with_xp_bar": True, "#exp_progress": 0.36, "#level_number": "24", "#boss_hud_touch_padding": touch, "#boss_grid_dimension": [1, 1], "#is_not_riding_bubbles": water,
+            "#hotbar_visible": feed not in ("film", "skip"), "#hotbar_with_xp_bar": True, "#exp_progress": 0.36, "#level_number": "24", "#boss_hud_touch_padding": touch, "#boss_grid_dimension": [1, 1], "#is_not_riding_bubbles": water,
             "#survival_horse_hearts": False, "#horse_hearts_touch": False, "#hotbar_grid_dimensions": [9, 1], "#exp_bar_size_x": 180, "#exp_bar_size_y": 5, "#paper_doll_visible": False, **flags}
     data["boss_bars", "#bar_visible"] = bool(boss)
     data["boss_bars", "#bossName"] = boss or ""

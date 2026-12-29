@@ -354,7 +354,7 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
             body += quads(ent, actors[ent["id"]])
         elif math.dist(cam.pos, np.array(ent["at"]) * (1, 1, -1) + (0, 1.62, 0)) > 0.3:
             body += people(ent, name in LQ.KEYS)
-        elif skill(ent) or (mode == "eyes" and not ent.get("pose")):
+        elif not lens and skill(ent) or (mode == "eyes" and not ent.get("pose")):
             turn, at = matrix(ent)
             a = math.radians(ent["pitch"])
             nod = np.array(((1, 0, 0), (0, math.cos(a), math.sin(a)), (0, -math.sin(a), math.cos(a))))
@@ -397,7 +397,8 @@ def scene(name, tick, cam_spec, size, ss=1, under=()):
             V.draw(big, img, zb, q)
 
     def dark(big, img, zb):
-        img *= 1 - (lens["dark"] if lens else 0)
+        k = lens["dark"] if lens else 0
+        img[...] = img * (1 - k) + np.array(lens.get("rgb") or (0, 0, 0) if lens else (0, 0, 0), float) * 255 * k
 
     return V.render(cam, cut, ss=ss, sky=SKY, base=tr["floor"], ground=GROUNDS.get(tr["block"], (120, 120, 120)), after=(*under, mist, clear, particles, dark))
 
@@ -420,6 +421,7 @@ VIEWS = {
     "lapse_blue": {"cam": ((7.0, 14.0, 5.0), (6.0, 0, 1.6), 60), "ticks": (4, 7, 12, 20, 30, 42, 54, 62, 66, 67, 69, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
     "reversal_red": {"cam": ((6.5, 14.0, 4.5), (6.5, 0, 1.6), 64), "ticks": (4, 8, 11, 12, 13, 14, 16, 17, 18, 20, 24, 30), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
     "hollow_purple": {"cam": ((9.0, 19.0, 6.0), (9.5, 0, 2.0), 66), "ticks": (8, 18, 28, 33, 36, 44, 46, 49, 53, 58, 66, 74), "pov": ((0, 0, 1.62), (1, 0, 1.62), 74, "eyes")},
+    "void_film": {"cam": ((0, 0, 1.62), (3.0, 0, 1.5), 68, "film"), "ticks": (10, 40, 52, 74, 90, 110, 124, 134, 150, 168, 182, 189, 200, 240, 276, 290, 300, 322, 338, 352, 362, 376, 390, 410, 428, 440, 462, 470, 484, 510, 530, 545, 555, 572)},
     "unlimited_void": {"cam": ((-3.4, 4.2, 2.3), (4.0, 0, 2.2), 78, "follow"), "ticks": (6, 14, 19, 21, 24, 30, 45, 70, 120, 178, 181, 188), "pov": ((0, 0, 1.62), (1, 0, 1.62), 80, "eyes"),
                        "out": ((-16.0, 17.0, 3.4), (3.0, 0, 4.4), 74)},
     "adapt": {"cam": ((9.0, -5.0, 3.2), (0, 0, 3.0), 52), "ticks": (3, 6, 9, 10, 12, 14, 18, 28), "pov": ((8.0, 3.0, 1.8), (0, 0, 3.0), 62)},

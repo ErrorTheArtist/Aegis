@@ -9,6 +9,7 @@ from PIL import Image
 
 import paint as P
 import path_art as T
+import film_plan as F
 import path_plan as Q
 from gen_effects import deep_space
 from sculpt import BP, NS, RP, wjson
@@ -261,7 +262,7 @@ def pool():
 PICTURES = {"flare": flare, "nova": nova, "halo": halo, "ripple": ripple, "seal": seal, "warn": warn, "closing": closing, "crackle": crackle, "scar": scar,
             "streak": streak, "mote": mote, "bolts": bolts, "smoke": smoke, "blaze": blaze, "cut": cut, "ink": ink, "feather": feather, "shaft": shaft, "pool": pool,
             "rock": lambda: chips(32, 110, rock_chip), "space": lambda: chips(64, 130, space_chip), "gilt": lambda: chips(32, 150, gold_chip),
-            **{f"oath_{w}": lambda w=w: T.column(w) for w in Q.SCROLLS}}
+            **{f"oath_{w}": lambda w=w: T.column(w) for w in Q.SCROLLS}, **{f"oath_{w}": lambda k=k: T.column("gojo", k) for w, k in F.WORDS.items()}}
 
 
 def paint_one(name):
@@ -421,8 +422,8 @@ PARTICLES = {
 WRITING = "math.clamp(v.particle_age * 2.4, 0.02, 1)"
 
 
-def oath(which):
-    w, h = Q.SCROLL[0], Q.SCROLL[1] * len(Q.SCROLLS[which][0])
+def oath(which, kanji=None):
+    w, h = Q.SCROLL[0], Q.SCROLL[1] * len(kanji or Q.SCROLLS[which][0])
     return (f"oath_{which}", BLEND, {**burst(1), **point(), **life("variable.life"),
             "minecraft:particle_motion_parametric": {"relative_position": [0, f"{SIZE} * (1 - {WRITING}) + v.particle_age * 0.05", 0]},
             **bill([f"{SIZE} * {w / h:.4f}", f"{SIZE} * {WRITING}"], uv={"texture_width": w, "texture_height": h, "uv": [0, 0], "uv_size": [w, f"{h} * {WRITING}"]}),
@@ -430,6 +431,7 @@ def oath(which):
 
 
 PARTICLES.update({f"oath_{w}": oath(w) for w in Q.SCROLLS})
+PARTICLES.update({f"oath_{w}": oath(w, k) for w, k in F.WORDS.items()})
 PARTICLES["gloom"] = ("bolts", BLEND, {**PARTICLES["bolt"][2], **bill([f"{SIZE} * (0.34 + {R2} * 0.42)", f"{SIZE} * 0.15"], "lookat_direction", uv=flip(256, 32, 1, BOLTS, True), **ALONG)})
 
 

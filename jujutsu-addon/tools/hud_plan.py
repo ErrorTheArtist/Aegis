@@ -24,10 +24,13 @@ RINGS = 48
 FLOW = 8
 PAD = "~"
 MARKER = "jjhud"
-VERSION = "1"
+VERSION = "2"
 FIELDS = [("v", 1), ("show", 1), ("path", 1), ("hp", 2), ("hpt", 2), ("hpc", 1), ("low", 1), ("abs", 1), ("hpx", 11), ("ce", 2), ("cet", 2), ("ces", 1), ("cex", 9), ("fd", 2), ("fdx", 5), ("fdc", 1), ("fed", 1), ("ar", 2),
-          ("lv", 4), ("xp", 2)]
+          ("lv", 4), ("xp", 2), ("film", 1)]
 NUMS = ["hp", "hpt", "ce", "cet", "fd", "xp"]
+FILM = {"n": None, "b": None, "h": "hint", "d": "domain", "v": "void"}
+BAR = 12
+TITLES = {"domain": ("Domain Expansion", 190, 22), "void": ("Unlimited Void", 190, 22), "hint": ("Sneak to skip", 70, 12)}
 LINES = ["This fan made addon belongs to", "Meric", "discord - alwaysmeric"]
 
 

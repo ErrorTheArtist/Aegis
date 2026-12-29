@@ -1,0 +1,365 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.jujutsu.film_eye.open": {
+      "loop": true,
+      "bones": {
+        "upper": {
+          "position": [
+            0,
+            "((1 - (1 - math.pow(1 - math.clamp((q.life_time - 0.25) / 0.62, 0, 1), 3))) + math.sin(math.clamp((q.life_time - 1.05) / 0.22, 0, 1) * 180) * 0.16) * -106.93",
+            0
+          ]
+        },
+        "lower": {
+          "position": [
+            0,
+            "((1 - (1 - math.pow(1 - math.clamp((q.life_time - 0.25) / 0.62, 0, 1), 3))) + math.sin(math.clamp((q.life_time - 1.05) / 0.22, 0, 1) * 180) * 0.16) * 81.91",
+            0
+          ]
+        },
+        "iris": {
+          "scale": [
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5",
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5",
+            1
+          ]
+        },
+        "deep0": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 6"
+          ]
+        },
+        "deep1": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -11"
+          ]
+        },
+        "glint": {
+          "scale": [
+            "1 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 2",
+            "1 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 2",
+            1
+          ]
+        },
+        "veil0": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 14"
+          ],
+          "scale": [
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5 + math.sin(q.life_time * 500) * 0.012",
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5 + math.sin(q.life_time * 500) * 0.012",
+            1
+          ]
+        },
+        "veil1": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -9"
+          ],
+          "scale": [
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5 + 0.05 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3)",
+            "1 + 0.16 * math.pow(1 - math.clamp((q.life_time - 0.25) / 1.0, 0, 1), 2) + math.sin(q.life_time * 1300) * 0.004 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3) * 0.5 + 0.05 + math.pow(math.clamp((q.life_time - 1.3) / 1.1, 0, 1), 3)",
+            1
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.film_tunnel.run": {
+      "loop": true,
+      "bones": {
+        "r0": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 0.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 3"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r1": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 6.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -4"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r2": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 12.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 5"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r3": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 18.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -6"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r4": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 24.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 7"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r5": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 30.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -8"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r6": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 36.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 9"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r7": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 42.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -10"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "r8": {
+          "position": [
+            0,
+            0,
+            "(6 - 54.0 + math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) + 48.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 11"
+          ],
+          "scale": [
+            1,
+            1,
+            "1 + math.min(5.5, q.life_time * q.life_time * 0.26)"
+          ]
+        },
+        "near_run": {
+          "position": [
+            0,
+            0,
+            "math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) * 0.62, 16.0) * 16"
+          ]
+        },
+        "far_run": {
+          "position": [
+            0,
+            0,
+            "math.mod((q.life_time * 7 + math.pow(q.life_time, 3) * 1.9) * 0.4, 16.0) * 16"
+          ]
+        },
+        "near": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * 7 + q.life_time * q.life_time * 2"
+          ]
+        },
+        "far": {
+          "rotation": [
+            0,
+            0,
+            "q.life_time * -5 - q.life_time * q.life_time * 1.4"
+          ]
+        },
+        "gate": {
+          "scale": [
+            "0.12 + math.pow(q.life_time / 4.7, 4) * 1.45 + math.sin(q.life_time * 700) * 0.01",
+            "0.12 + math.pow(q.life_time / 4.7, 4) * 1.45 + math.sin(q.life_time * 700) * 0.01",
+            1
+          ]
+        }
+      }
+    },
+    "animation.jujutsu.film_panes.run": {
+      "loop": true,
+      "bones": {
+        "f0": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 0.000, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 0) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 0.000, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f1": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 7.714, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 53) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 7.714, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f2": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 15.429, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 106) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 15.429, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f3": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 23.143, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 159) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 23.143, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f4": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 30.857, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 212) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 30.857, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f5": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 38.571, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 265) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 38.571, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        },
+        "f6": {
+          "position": [
+            0,
+            0,
+            "(8 - 54.0 + math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 46.286, 54.0)) * 16"
+          ],
+          "rotation": [
+            0,
+            0,
+            "math.sin(q.life_time * 40 + 318) * 2.5"
+          ],
+          "scale": "math.clamp(math.mod((q.life_time * 8 + math.pow(q.life_time, 3) * 0.95) + 46.286, 54.0) / 7, 0, 1) * math.min(1, q.life_time * 3)"
+        }
+      }
+    }
+  }
+}

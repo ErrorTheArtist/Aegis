@@ -890,6 +890,18 @@
           "volume": 0.35
         }
       ]
+    },
+    "jujutsu.score.unlimited_void": {
+      "category": "ui",
+      "sounds": [
+        {
+          "name": "sounds/jujutsu/unlimited_void",
+          "stream": true,
+          "is3D": false,
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

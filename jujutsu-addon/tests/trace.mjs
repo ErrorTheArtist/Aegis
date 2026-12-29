@@ -123,6 +123,13 @@ const SCENES = {
     herd([[0, 6], [-4, 8], [5, 3]]);
     use(p, "unlimited_void", 230);
   },
+  void_film(p) {
+    learn(p);
+    herd([[0, 5], [-3, 7], [4, 4], [2, 9]]);
+    turnRule("film");
+    use(p, "unlimited_void", 600);
+    turnRule("film");
+  },
   treasure(p) {
     KINDS.forEach((k, i) => lay(H.dims.overworld, { x: i * 2.2, y: 65.2, z: 4 }, new ItemStack(k.id, 1), { x: 0, y: 0.25, z: 0 }));
     step(50);

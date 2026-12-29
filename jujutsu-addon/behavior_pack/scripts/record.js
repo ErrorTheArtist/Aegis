@@ -220,7 +220,7 @@ const ART_PAGES = {
   unlimited_void: {
     facts: [["Damage", "4 a second"], ["Lasts", "8 s, 13 blocks around"]],
     text: "Your domain. It has no end and no way out. Everyone inside is given all there is to know, and can't move, strike or use a skill. Not even Infinity shields them.\n\nWhen it closes, your technique is burnt out for 15 s.",
-    tip: "Only you can move in it. Not even Mahoraga breaks out, but his wheel turns for it afterwards.",
+    tip: "Sneak to skip its film. Only you can move inside. Not even Mahoraga breaks out, but his wheel turns for it afterwards.",
   },
 };
 
@@ -370,7 +370,7 @@ const TOPICS = {
   clans: ["The clans", "Born into a technique",
     `A Jujutsu Sorcerer is born into a clan, and its technique is in their blood.\n\n\u00a74\u00a7l${CLANS.gojo.name}\u00a7r\n${CLANS.gojo.craft}: Infinity, Blue Step, Blue, Red, Hollow Purple and Unlimited Void. Some are born with the Six Eyes.\n\nThe skills come to your inventory. Hold one and use it. Your clan is under My Record, where you can also put skills away.`],
   domain: ["Domains", "The peak of a technique",
-    "A domain closes a space around its master. What happens inside can't be missed or stopped, and nobody leaves until it closes or they die.\n\nIt falls when its master dies, and it burns out their technique: for a while no skill of theirs works.\n\nIt needs open sky far above, and no other domain nearby."],
+    "A domain closes a space around its master. What happens inside can't be missed or stopped, and nobody leaves until it closes or they die.\n\nUnlimited Void opens as a film, for you and everyone caught. Sneak to skip it, or switch it off in Settings.\n\nIt falls when its master dies, and it burns out their technique: for a while no skill of theirs works.\n\nIt needs open sky far above, and no other domain nearby."],
   bars: ["Your bars", "What the corner shows",
     "Red is health: green while poisoned, grey while withering, with a golden rim while absorption shields you. Below it are cursed energy, hunger and armour.\n\nThe ring around your emblem fills toward your next level.\n\nA sealed bar means you have no path yet."],
   seals: ["Seals", "Twelve deeds, twelve stamps",
@@ -473,7 +473,7 @@ PAGES.operator = (p, how, word = "") => {
 
 PAGES.credits = (p) => {
   const page = leaf(p, "credits", "credits", "Credits", "cover",
-    "\u00a7lTrue Jujutsu\u00a7r\nMade by \u00a74\u00a7lMeric\u00a7r\nDiscord: \u00a74alwaysmeric\u00a7r\n\nAn original add-on: its models, prints, brushwork, effects and scripts were made for it.\n\nThe lettering uses Yuji Boku and Zen Antique, under the SIL Open Font License.\n\nJujutsu Kaisen belongs to its creator, Gege Akutami, and its publishers. This is a fan work.");
+    "\u00a7lTrue Jujutsu\u00a7r\nMade by \u00a74\u00a7lMeric\u00a7r\nDiscord: \u00a74alwaysmeric\u00a7r\n\nAn original add-on: its models, prints, brushwork, effects, scripts and the music of its film were made for it.\n\nThe lettering uses Yuji Boku and Zen Antique, under the SIL Open Font License.\n\nJujutsu Kaisen belongs to its creator, Gege Akutami, and its publishers. This is a fan work.");
   return turn(p, page, go(p, "contents"));
 };
 

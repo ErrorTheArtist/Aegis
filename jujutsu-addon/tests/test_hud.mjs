@@ -10,7 +10,8 @@ const { energyOf, gain, mostOf, paceOf, spend } = await import("./energy.mjs");
 const { PRICE, REFUND, swear, unswear } = await import("./traits.mjs");
 const { deeds } = await import("./deeds.mjs");
 const { rule, turnRule } = await import("./rules.mjs");
-const { awaken, watching } = await import("./awaken.mjs");
+const { awaken } = await import("./awaken.mjs");
+const { watching } = await import("./film.mjs");
 
 const luck = Math.random;
 Math.random = () => 0.5;

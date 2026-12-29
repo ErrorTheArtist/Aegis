@@ -1,17 +1,13 @@
-import { EasingType, HudVisibility, InputPermissionCategory, world } from "@minecraft/server";
+import { EasingType } from "@minecraft/server";
 import { KANJI, NAMES } from "./path_data.js";
-import { RAD, dirt, facing, ground, later, onLoad, place, soil, sub, task, unit, up, dist, mix, wallAhead } from "./core.js";
+import { RAD, dirt, ground, place, soil, task, up } from "./core.js";
+import { clearView, forget, release, seize, stage, watching } from "./film.js";
 import { WHITE, clearFog, fog, fx, gone, model, prop, shake, sound } from "./vfx.js";
 import { aura, burst } from "./mahoraga_vfx.js";
 import { spare } from "./traits.js";
 
 export const BEAT = 31;
 export const LONG = 84;
-const FILM = "film";
-const FAR = 6;
-const NEED = 2.6;
-const TURNS = [0, 40, -40, 80, -80, 130, -130, 180];
-const LOCK = [InputPermissionCategory.Camera, InputPermissionCategory.LateralMovement, InputPermissionCategory.Jump, InputPermissionCategory.Sneak, InputPermissionCategory.Mount];
 const SHOTS = [
   { t: 0, at: [2.2, 1.1, 1.95], look: [0, 0, 1.4], to: { at: [2.9, 0.3, 1.6], look: [0, 0, 1.3] }, secs: 1.45, ease: EasingType.InOutSine },
   { t: BEAT, at: [2.3, 0.9, 0.5], look: [0, -0.2, 1.45], to: { at: [3.7, 0.35, 0.8], look: [0, -0.82, 1.5] }, secs: 2.4, ease: EasingType.OutCubic },
@@ -55,30 +51,8 @@ const LOOKS = {
     first: [["hush", 1, 0.8], ["merge", 1, 1.2]], main: [["open", 1.4, 0.8], ["erase", 0.9, 1.3], ["gong", 1, 0.8]], brush: [3, 9, 15], stroke: ["swing", 0.8, 1.3],
   },
 };
-const films = new Set();
-
-export const watching = (p) => films.has(p.id);
 export const caption = (path) => `${LOOKS[path].code}${KANJI[path]}  \u00a7f\u00a7l${NAMES[path]}`;
 export const colour = (path) => LOOKS[path].code;
-
-function reach(dim, from, yaw) {
-  return wallAhead(dim, from, facing(yaw), FAR)?.d ?? FAR;
-}
-
-function stage(p) {
-  if (!p.isOnGround || p.isInWater || p.getComponent("minecraft:riding")) return undefined;
-  const from = up(p.location, 1.2);
-  const yaw = p.getRotation().y;
-  let best;
-  for (const a of TURNS) {
-    const d = reach(p.dimension, from, yaw + a);
-    if (!best || d > best.d + 0.05) best = { d, yaw: yaw + a };
-    if (d >= FAR - 0.2) break;
-  }
-  if (best.d < NEED) return undefined;
-  const side = reach(p.dimension, up(p.location, 1.8), best.yaw - 90) >= Math.min(NEED, reach(p.dimension, up(p.location, 1.8), best.yaw + 90)) ? 1 : -1;
-  return { yaw: best.yaw, side };
-}
 
 function view(c, spot) {
   const [f, r, h] = spot;
@@ -87,10 +61,7 @@ function view(c, spot) {
 
 function aim(c, shot, more) {
   const look = view(c, shot.look);
-  let cam = view(c, shot.at);
-  const d = dist(look, cam);
-  const wall = wallAhead(c.dim, look, unit(sub(cam, look)), d + 0.3);
-  if (wall) cam = mix(look, cam, Math.max(0.12, (wall.d - 0.35) / d));
+  const cam = clearView(c.dim, view(c, shot.at), look);
   c.p.camera.setCamera("minecraft:free", { location: cam, facingLocation: look, ...more });
 }
 
@@ -101,31 +72,9 @@ function film(c, t) {
   }
 }
 
-export function release(p) {
-  films.delete(p.id);
-  try {
-    p.setDynamicProperty(FILM, undefined);
-  } catch {}
-  try {
-    p.camera.clear();
-  } catch {}
-  for (const k of LOCK) {
-    try {
-      p.inputPermissions.setPermissionCategory(k, true);
-    } catch {}
-  }
-  try {
-    p.onScreenDisplay.setHudVisibility(HudVisibility.Reset);
-  } catch {}
-}
-
-function seize(c) {
+function begin(c) {
   const { p } = c;
-  films.add(p.id);
-  p.setDynamicProperty(FILM, true);
-  p.teleport(p.location, { rotation: { x: 0, y: c.yaw } });
-  for (const k of LOCK) p.inputPermissions.setPermissionCategory(k, false);
-  p.onScreenDisplay.setHudVisibility(HudVisibility.Hide);
+  seize(p, { yaw: c.yaw });
   p.camera.fade({ fadeColor: { red: 0, green: 0, blue: 0 }, fadeTime: { fadeInTime: 0, holdTime: 0.15, fadeOutTime: 0.55 } });
   fog(p, c.path, LONG / 20);
 }
@@ -176,7 +125,7 @@ function light(c, t) {
 }
 
 export function awaken(p, path, then = undefined) {
-  if (films.has(p.id)) return;
+  if (watching(p)) return;
   const id = p.id;
   const set = stage(p);
   const c = { p, path, film: !!set, dim: p.dimension, at: { ...p.location }, yaw: set?.yaw ?? p.getRotation().y, side: set?.side ?? 1, look: LOOKS[path] };
@@ -185,7 +134,7 @@ export function awaken(p, path, then = undefined) {
     (t) => {
       if (!p.isValid) return false;
       if (t === 0) {
-        if (c.film) seize(c);
+        if (c.film) begin(c);
         try {
           p.playAnimation(c.look.pose, { controller: "jujutsu_pose", blendOutTime: 0.2 });
         } catch {}
@@ -197,7 +146,7 @@ export function awaken(p, path, then = undefined) {
     },
     LONG + 5,
     () => {
-      films.delete(id);
+      forget(id);
       if (!p.isValid) return;
       if (c.film) {
         release(p);
@@ -208,12 +157,3 @@ export function awaken(p, path, then = undefined) {
     },
   );
 }
-
-const loose = (p) => {
-  if (p.getDynamicProperty(FILM)) release(p);
-};
-world.afterEvents.playerSpawn.subscribe(({ player }) => {
-  if (!films.has(player.id)) loose(player);
-});
-world.afterEvents.playerLeave.subscribe(({ playerId }) => films.delete(playerId));
-onLoad(() => later(1, () => world.getAllPlayers().forEach(loose)));

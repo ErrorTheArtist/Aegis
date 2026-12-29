@@ -3,8 +3,10 @@ import { SKILLS } from "./limitless_data.js";
 import { add, alive, beside, chest, clamp, dist, facing, flat, ground, len, marked, mix, mul, players, shields, stopped, sub, task, unit, up, wallAhead, wrap } from "./core.js";
 import { crowded, enter, fall, gather, heaven, inside, leave, raise, widen } from "./beyond.js";
 import { around, along, burnOut, drag, free, going, heavy, holdStill, kit, letGo, owns, prey, quits, rest, root, shove, teach, wound, isStill, moors } from "./arts.js";
-import { rule } from "./rules.js";
-import { watching } from "./awaken.js";
+import { pref, rule } from "./rules.js";
+import { stage, watching } from "./film.js";
+import { LONG } from "./film_data.js";
+import { premiere } from "./void_film.js";
 import { clearFog, fog, gone, model, prop, sound } from "./vfx.js";
 import { ID, hold, strain, turnTo } from "./mahoraga.js";
 import * as V from "./limitless_vfx.js";
@@ -143,7 +145,7 @@ system.runInterval(() => {
       V.touched(p.dimension, s.wave.mid, s.wave.dir, s.wave.size, s.wave.cracked);
       s.wave = undefined;
     }
-    if (!alive(p) || watching(p) || !owns(p, "infinity")) {
+    if (!alive(p) || !owns(p, "infinity")) {
       shut(p);
       continue;
     }
@@ -440,6 +442,7 @@ const SIZE = 7;
 const LASTS = 160;
 const EVERY = 20;
 const TIRED = 300;
+const SLOW = 600;
 const APART = 120;
 const FOLLOW = 28;
 const LIMIT = 56;
@@ -453,8 +456,11 @@ function capture(d, e) {
   if (e.typeId === "minecraft:ender_dragon" || d.gone.has(e.id)) return;
   const { spot, home } = enter(d.v, e, d.at);
   d.caught.set(e.id, { e, at: spot, home });
-  if (e.typeId === ID) hold(e, d.until - system.currentTick + 5);
-  if (e.typeId !== "minecraft:player") return;
+  if (e.typeId === ID) hold(e, d.film ? LONG + LASTS : d.until - system.currentTick + 5);
+  if (e.typeId === "minecraft:player" && !d.film) overwhelm(e);
+}
+
+function overwhelm(e) {
   fog(e, "void", 1.6);
   e.onScreenDisplay.setActionBar("\u00a7bUnlimited Void \u00a77You know everything, and you can do nothing");
 }
@@ -537,6 +543,10 @@ function reign(d) {
   keep(d);
   if (now % 5 === 0) seize(d);
   for (const h of d.caught.values()) bind(d, h);
+  if (d.film) {
+    if (now % EVERY === 0) for (const o of within(d)) if (!watching(o) || d.film.T >= 280) fog(o, "void", 1.6);
+    return true;
+  }
   const age = now - d.born;
   if (age % EVERY === 10) {
     for (const h of d.caught.values()) {
@@ -570,44 +580,131 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
   }
 });
 
+function unfold(p, dim, v, lasts) {
+  const g = ground(dim, p.location, 1, 8);
+  const at = { x: p.location.x, y: g?.y ?? p.location.y, z: p.location.z };
+  const now = system.currentTick;
+  const yaw = p.getRotation().y;
+  const { spot } = enter(v, p, at);
+  const d = { p, id: p.id, dim, at, v, last: spot, born: now, until: now + lasts, caught: new Map(), graves: [], gone: new Set() };
+  d.graves.push({ at: spot, home: at });
+  d.dome = model(dim, "void_dome", up(at, 0.04), { size: SIZE, yaw, life: lasts + 40 });
+  d.sky = model(dim, "void_sky", up(spot, EYES), { tone: v.stone ? 1 : 0, life: lasts + 40 });
+  domains.set(d.id, d);
+  V.unfolded(dim, at, ROUND);
+  task(() => domains.has(d.id) && reign(d), lasts + 5, () => collapse(d));
+  return d;
+}
+
+function turn(e, y) {
+  try {
+    e.teleport(e.location, { rotation: { x: 0, y }, keepVelocity: false });
+  } catch {}
+}
+
+function arrange(d, yaw) {
+  let i = 0;
+  for (const h of d.caught.values()) {
+    const ring = Math.floor(i / 10);
+    const side = i % 2 ? -1 : 1;
+    const a = yaw + side * (18 + 15 * Math.floor((i % 10) / 2));
+    i++;
+    h.real = h.at;
+    h.yaw = h.e.getRotation().y;
+    h.at = add(d.last, mul(facing(a), 8.5 + ring * 2.4));
+    try {
+      h.e.teleport(h.at, { rotation: { x: 0, y: wrap(a + 180) }, keepVelocity: false });
+    } catch {}
+  }
+}
+
+function settle(d) {
+  for (const h of d.caught.values()) {
+    if (!h.real) continue;
+    h.at = h.real;
+    h.real = undefined;
+    try {
+      h.e.teleport(h.at, { rotation: { x: 0, y: h.yaw }, keepVelocity: false });
+    } catch {}
+  }
+}
+
+function screened(p, dim, v, art) {
+  if (!rule("film") || !pref(p, "film")) return false;
+  const near = around(p, dim, p.location, ROUND).filter((e) => e.typeId !== "minecraft:ender_dragon");
+  const set = stage(p, near.map((e) => e.location));
+  if (!set) return false;
+  const yaw = p.getRotation().y;
+  const from = { ...p.location };
+  const held = near.map((e) => ({ e, at: { ...e.location } }));
+  for (const { e } of held) if (e.typeId === ID) hold(e, LONG);
+  let d;
+  premiere({
+    p,
+    dim,
+    set,
+    yaw,
+    at: from,
+    viewers: [p, ...near.filter((e) => e.typeId === "minecraft:player" && pref(e, "film") && !watching(e))],
+    valid: () => (d ? domains.has(d.id) && d.until > system.currentTick : owns(p, "unlimited_void") && dist(p.location, from) < 8),
+    tick: () => d ?? held.forEach((h) => bind({ dim }, h)),
+    rise() {
+      turn(p, yaw);
+      d = unfold(p, dim, v, LONG + SLOW + LASTS);
+      d.film = this;
+      prop(d.sky, "yaw", wrap(yaw));
+      for (const { e } of held) if (alive(e) && e.dimension.id === dim.id) capture(d, e);
+      seize(d);
+      arrange(d, yaw);
+      for (const { e } of d.caught.values()) if (e.typeId === "minecraft:player" && !watching(e)) darken(e);
+      return d.last;
+    },
+    settle: () => d && settle(d),
+    over(how) {
+      if (!d) {
+        held.forEach(({ e }) => letGo(e));
+        fall(v);
+        return;
+      }
+      d.film = undefined;
+      settle(d);
+      d.born = system.currentTick;
+      d.until = how === "lost" ? 0 : d.born + LASTS;
+      for (const { e } of d.caught.values()) {
+        if (!alive(e)) continue;
+        if (e.typeId === ID) hold(e, LASTS + 5);
+        if (e.typeId === "minecraft:player") overwhelm(e);
+      }
+      if (p.isValid && !free(p)) rest(p, "unlimited_void", art.cool);
+    },
+  });
+  return true;
+}
+
 const unlimitedVoid = {
   ready(p) {
     if (crowded(p.dimension, p.location, APART)) return "Another domain stands too close";
     return heaven(p.dimension, p.location) === undefined ? "There is no open sky above you for a domain" : undefined;
   },
   run({ p, dim, art }) {
+    const v = raise(dim, p.location, heaven(dim, p.location));
+    if (screened(p, dim, v, art)) return;
     root(p, art.open + 6);
-    let v;
     let d;
-    const end = () => d || !v || fall(v);
+    sound(dim, "omen", chest(p), 1.4, 1.3);
     task((t) => {
       if (!going({ p, dim })) return false;
-      const mid = chest(p);
-      if (t === 0) {
-        v = raise(dim, p.location, heaven(dim, p.location));
-        sound(dim, "omen", mid, 1.4, 1.3);
-      }
       if (t === art.sign) V.signed(dim, add(eye(p), mul(gaze(p), 0.9)));
       if (t === art.open - 4) for (const o of players(dim, p.location, ROUND)) if (!watching(o)) darken(o);
       if (t < art.open) return true;
-      const g = ground(dim, p.location, 1, 8);
-      const at = { x: p.location.x, y: g?.y ?? p.location.y, z: p.location.z };
-      const now = system.currentTick;
       const yaw = p.getRotation().y;
-      const { spot } = enter(v, p, at);
-      d = { p, id: p.id, dim, at, v, last: spot, born: now, until: now + LASTS, caught: new Map(), graves: [], gone: new Set() };
-      d.graves.push({ at: spot, home: at });
-      d.dome = model(dim, "void_dome", up(at, 0.04), { size: SIZE, yaw, life: LASTS + 40 });
-      d.sky = model(dim, "void_sky", up(spot, EYES), { tone: v.stone ? 1 : 0, life: LASTS + 40 });
+      d = unfold(p, dim, v, LASTS);
       prop(d.sky, "yaw", wrap(yaw));
-      domains.set(d.id, d);
-      V.unfolded(dim, at, ROUND);
-      V.boundless(dim, spot);
+      V.boundless(dim, d.last);
       fog(p, "void", 1.6);
       seize(d);
-      task(() => domains.has(d.id) && reign(d), LASTS + 5, () => collapse(d));
       return false;
-    }, art.open + 2, end);
+    }, art.open + 2, () => d || fall(v));
   },
 };
 

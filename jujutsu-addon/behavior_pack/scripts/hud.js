@@ -3,7 +3,7 @@ import { HUD } from "./hud_data.js";
 import { energyOf, mostOf, sparked, weary } from "./energy.js";
 import { clamp, fighting } from "./core.js";
 import { pathOf } from "./traits.js";
-import { watching } from "./awaken.js";
+import { screen, watching } from "./film.js";
 
 const WIDE = Object.fromEntries(HUD.fields);
 const URGENT = ["show", "path", "hp", "hpt", "hpc", "low", "abs", "cet", "ces", "lv"];
@@ -102,6 +102,7 @@ function look(p, s, now) {
     fed: (part(p, "minecraft:player.saturation")?.currentValue ?? 0) > 0 ? "1" : "0",
     ar: armor > 0 ? Math.min(99, armor) : "",
     lv: Math.min(9999, p.level),
+    film: "n",
     xp: clamp(Math.floor((p.xpEarnedAtCurrentLevel / need) * HUD.rings), 0, HUD.rings),
   };
 }
@@ -126,7 +127,8 @@ function pass(p, now) {
   const s = state(p);
   if (now < s.hold) return;
   if (!fighting(p) || watching(p)) {
-    if (s.shown !== false && send(p, s, encode({ v: HUD.version, show: "0" }), now)) s.shown = false;
+    const still = encode({ v: HUD.version, show: "0", film: screen(p) });
+    if ((s.shown !== false || still !== s.line) && send(p, s, still, now)) s.shown = false;
     return;
   }
   const v = look(p, s, now);

@@ -176,6 +176,24 @@ def credit():
             "controls": [{"plaque": image("credit", (0, 0, w, h), 1)}, {"glow": image("credit_glow", (0, 0, w, h), 2, alpha=f"@{NS}.breathe")}]}
 
 
+def film():
+    bars = []
+    for side in ("top", "bottom"):
+        c = {"type": "image", "texture": f"{TEX}/film/ink", "size": ["100%", f"{Q.BAR}%"], "anchor_from": f"{side}_middle", "anchor_to": f"{side}_middle", "layer": 1}
+        words_ = []
+        if side == "bottom":
+            for code, name in Q.FILM.items():
+                if name:
+                    _, w, h = Q.TITLES[name]
+                    spot = {"anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [-10, 0]} if name == "hint" else {}
+                    words_.append({name: {"type": "image", "texture": f"{TEX}/film/{name}", "size": [w, h], **spot, "layer": 1, "bilinear": True, "alpha": f"@{NS}.appear", "disable_anim_fast_forward": True, "bindings": [view(eq("film", code), "#visible")]}})
+        if words_:
+            c["controls"] = [{f"{DATA}@{NS}.data": {}}, *words_]
+        bars.append({side: c})
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [{f"{DATA}@{NS}.data": {}}, {"bars": {
+        "type": "panel", "size": ["100%", "100%"], "bindings": [view(f"({eq('v', Q.VERSION)} and (not {eq('film', 'n')}) and (not {eq('film', Q.PAD)}))", "#visible")], "controls": bars}}]}
+
+
 def flips(frames, step, fps):
     return {"anim_type": "flip_book", "initial_uv": [0, 0], "frame_count": frames, "frame_step": tidy(step), "fps": fps, "easing": "linear"}
 
@@ -194,6 +212,8 @@ def library():
     out["surge"] = flips(Q.FLOW, Q.CE[2] * Q.S, 11)
     out["strike"] = flips(6, (Q.CE[2] + 18) * Q.S, 14)
     out["burn"] = flips(8, Q.HELD * Q.S, 12)
+    out["appear"] = {"anim_type": "alpha", "easing": "out_sine", "duration": 0.7, "from": 0, "to": 1}
+    out["film"] = film()
     out["hud"] = hud()
     out["credit"] = credit()
     out["gap"] = {"type": "panel", "size": ["100%", Q.BELOW - POCKET_PAD], "bindings": [view(showing(), "#visible")]}
@@ -214,7 +234,7 @@ def unmarked(prop):
 def screen():
     glob = {"binding_name": TITLE, "binding_type": "global"}
     out = {"namespace": "hud"}
-    out["root_panel"] = insert("insert_back", {f"jujutsu_hud@{NS}.hud": {}}, {f"jujutsu_credit@{NS}.credit": {}})
+    out["root_panel"] = insert("insert_back", {f"jujutsu_film@{NS}.film": {}}, {f"jujutsu_hud@{NS}.hud": {}}, {f"jujutsu_credit@{NS}.credit": {}})
     out["root_panel/chat_stack"] = insert("insert_front", {f"{DATA}@{NS}.data": {}}, {f"jj_gap@{NS}.gap": {}}, {f"jj_gap_rest@{NS}.gap_rest": {}})
     for group, doll in GROUPS.items():
         out[group] = insert("insert_front", {f"jj_vanilla@{NS}.data": {}}, *([{f"jj_doll@{NS}.doll": {}}] if doll else []))

@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_8_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_9_0.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)
@@ -65,6 +65,13 @@ stays empty while you hold a skill, and your arms and body play each one. Damage
   his wheel only turns for it afterwards. The domain closes after 8 seconds, or at once if its master dies or leaves the game.
 - Everyone then stands where they were caught, and what the dead dropped inside lies where they were taken. Afterwards the master's
   technique is burnt out: no skill of theirs works for 15 seconds.
+- **It opens as a film** of 29 seconds with its own original music: the hand sign, an eye that opens, a tunnel of stars, the black hole,
+  and everything there is to know. You and every player you caught see it. Nobody can be hurt and nothing moves until it ends; then
+  the 8 seconds begin.
+  - **Sneak to skip it.** When the master skips, it ends for everyone and the domain is open at once. When someone caught skips, only
+    their own film ends.
+  - Switch it off under **Cutscenes** in the Record's Settings: your domains then open in a second. Operators can switch it off for
+    the whole world. It also opens in a second when there's no room for a camera, in water or while riding.
 - The domain needs open sky far above you (in the Nether, the bedrock roof), and at least 120 blocks between two domains.
 - Your skills hit monsters, animals, villagers and players who can be hurt. They leave your own tamed animals, and players when the world's
   PvP is off, alone. Purple and Red break the ground only in looks: none of your blocks is ever changed.
@@ -188,7 +195,7 @@ book with washi pages, brushwork, a turning golden wheel, moving prints of his s
 | **Seals** | Twelve deeds, stamped in red with the day you earned them |
 | **Sorcerers** | Everyone in the world, their path, their seals and their numbers |
 | **Guide** | The two paths, cursed energy, the clans, domains, your bars, meeting him, the fight, his skills, beating the wheel, seals and the Record |
-| **Settings** | Carry the Record, show skill names, announce new seals |
+| **Settings** | Carry the Record, show skill names, play cutscenes, announce new seals |
 | **Operator** | For operators only (see below). Everyone else sees Credits there |
 
 ### The twelve seals
@@ -220,6 +227,7 @@ them choose their path again, gives or takes a clan, and opens or closes the Six
 | **Adaptation** | **On**, Off |
 | **Sorcerers and curses** | **On**, Off: nobody is asked, and the gifts rest |
 | **Gifts and skills use energy** | **On**, Off: they are free, and the bar stays full |
+| **The Unlimited Void film** | **On**, Off: domains open in a second |
 | **Everyone has the Record** | **On**, Off (the command still opens it) |
 
 ### With other add-ons
@@ -242,6 +250,9 @@ python3 gen_mahoraga.py
 python3 gen_effects.py
 python3 gen_particles.py
 python3 gen_limitless.py
+python3 gen_void.py
+python3 gen_film.py
+python3 gen_score.py
 python3 gen_path.py
 python3 gen_record.py
 python3 gen_inventory.py

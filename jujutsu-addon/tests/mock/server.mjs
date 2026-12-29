@@ -63,9 +63,11 @@ export class ItemStack {
     this.keepOnDeath = false;
   }
 }
-export const EasingType = Object.fromEntries(["Linear", "Spring", "InOutSine", "OutCubic", "InCubic", "OutQuad"].map((k) => [k, k]));
+export const EasingType = Object.fromEntries(["Linear", "Spring", "InOutSine", "OutCubic", "InCubic", "OutQuad", "InQuart", "OutExpo"].map((k) => [k, k]));
 export const HudVisibility = { Hide: 0, Reset: 1 };
 export const InputPermissionCategory = { Camera: 1, Movement: 2, LateralMovement: 4, Sneak: 5, Jump: 6, Mount: 7, Dismount: 8 };
+export const HudElement = Object.fromEntries(["PaperDoll", "Armor", "ToolTips", "TouchControls", "Crosshair", "Hotbar", "Health", "ProgressBar", "Hunger", "AirBubbles", "HorseHealth", "StatusEffects", "ItemText"].flatMap((k, i) => [[k, i], [i, k]]));
+export const InputMode = Object.fromEntries(["Gamepad", "KeyboardAndMouse", "Touch"].map((k) => [k, k]));
 export const CameraShakeType = { Positional: "Positional", Rotational: "Rotational" };
 export const EntityDamageCause = Object.fromEntries(
   [

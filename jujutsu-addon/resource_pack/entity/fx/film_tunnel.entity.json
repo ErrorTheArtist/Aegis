@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "jujutsu:film_tunnel",
+      "materials": {
+        "solid": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "set": "textures/entity/jujutsu/fx/film_tunnel"
+      },
+      "geometry": {
+        "default": "geometry.jujutsu.film_black",
+        "tunnel": "geometry.jujutsu.film_tunnel"
+      },
+      "animations": {
+        "run": "animation.jujutsu.film_tunnel.run"
+      },
+      "scripts": {
+        "animate": [
+          "run"
+        ],
+        "scale": "0.5"
+      },
+      "render_controllers": [
+        {
+          "controller.render.jujutsu.film_black": "q.distance_from_camera < 6"
+        },
+        {
+          "controller.render.jujutsu.film_tunnel": "q.distance_from_camera < 6"
+        }
+      ]
+    }
+  }
+}

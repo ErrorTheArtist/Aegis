@@ -3,7 +3,7 @@ import { NS, alive, chest, clamp, dist, fighting, hit, later, len, mul, sub, uni
 import { clanOf, craftOf, thrift } from "./clans.js";
 import { energyOf, spend } from "./energy.js";
 import { sheltered } from "./traits.js";
-import { watching } from "./awaken.js";
+import { watching } from "./film.js";
 import { rule } from "./rules.js";
 import { gone } from "./vfx.js";
 

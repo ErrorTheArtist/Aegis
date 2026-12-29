@@ -3405,9 +3405,7 @@
             "v.angle * 0.5 - q.life_time * 14",
             0
           ],
-          "scale": [
-            "v.open * (1 + v.pulse * 0.10 + math.sin(q.life_time * 90) * 0.01)"
-          ]
+          "scale": "v.open * (1 + v.pulse * 0.10 + math.sin(q.life_time * 90) * 0.01)"
         },
         "seal2": {
           "rotation": [
@@ -3415,9 +3413,7 @@
             "q.life_time * 32 - v.angle",
             0
           ],
-          "scale": [
-            "v.open * (0.9 + v.pulse * 0.25)"
-          ]
+          "scale": "v.open * (0.9 + v.pulse * 0.25)"
         }
       }
     }

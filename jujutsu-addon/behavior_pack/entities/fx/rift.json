@@ -77,7 +77,10 @@
       },
       "minecraft:transient": {},
       "minecraft:timer": {
-        "time": 4,
+        "time": {
+          "min": 4,
+          "max": 4
+        },
         "looping": false,
         "time_down_event": {
           "event": "jujutsu:vanish",

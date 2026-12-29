@@ -43,8 +43,8 @@ def animations(extra):
         "wheel.aim": {"loop": True, "bones": AIM},
         "wheel.turn": {"loop": True, "bones": {"spin": {"rotation": [0, "v.angle", 0], "scale": ["v.open", "v.open", "v.open"]}}},
         "wheel.seal": {"loop": True, "bones": {
-            "seal": {"rotation": [0, f"v.angle * 0.5 - {T} * 14", 0], "scale": [f"v.open * (1 + v.pulse * 0.10 + math.sin({T} * 90) * 0.01)"]},
-            "seal2": {"rotation": [0, f"{T} * 32 - v.angle", 0], "scale": [f"v.open * (0.9 + v.pulse * 0.25)"]}}},
+            "seal": {"rotation": [0, f"v.angle * 0.5 - {T} * 14", 0], "scale": f"v.open * (1 + v.pulse * 0.10 + math.sin({T} * 90) * 0.01)"},
+            "seal2": {"rotation": [0, f"{T} * 32 - v.angle", 0], "scale": "v.open * (0.9 + v.pulse * 0.25)"}}},
     }
 
 
@@ -79,7 +79,7 @@ def fx(name, props, life, box=0.25):
             "minecraft:knockback_resistance": {"value": 1.0},
             "minecraft:breathable": {"breathes_air": True, "breathes_water": True, "suffocate_time": 0},
             "minecraft:transient": {},
-            "minecraft:timer": {"time": life, "looping": False, "time_down_event": {"event": f"{NS}:vanish", "target": "self"}}},
+            "minecraft:timer": {"time": {"min": life, "max": life}, "looping": False, "time_down_event": {"event": f"{NS}:vanish", "target": "self"}}},
         "events": {f"{NS}:vanish": {"add": {"component_groups": [f"{NS}:gone"]}}}}}
 
 

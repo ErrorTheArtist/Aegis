@@ -240,6 +240,31 @@ for p, d in docs.items():
         played.add(full)
         for text in strings(animations.get(full, {}).get("bones", {})):
             ok(not molang(text, full), f"{full}: it needs no variables")
+def shaped(v):
+    if isinstance(v, dict):
+        return all(shaped(x) for x in (v.values() if not {"pre", "post"} & set(v) else [v[k] for k in ("pre", "post") if k in v]))
+    return isinstance(v, (int, float, str)) or isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float, str)) for x in v)
+
+
+for full, a in animations.items():
+    for b, ch in a["bones"].items():
+        for k, v in ch.items():
+            ok(k in ("rotation", "position", "scale", "relative_to") and (k == "relative_to" or shaped(v)), f"{full} {b}: {k} is one value or three")
+for p, d in docs.items():
+    if "minecraft:entity" in d:
+        e = d["minecraft:entity"]
+        for cs in (e["components"], *e.get("component_groups", {}).values()):
+            t = cs.get("minecraft:timer")
+            ok(t is None or isinstance(t.get("time"), dict) and set(t["time"]) == {"min", "max"} and 0 < t["time"]["min"] <= t["time"]["max"], f"{p.name}: a timer's time is a min and a max")
+for ident, g in geometry.items():
+    for b in g["bones"]:
+        for c in b.get("cubes", []):
+            for i, (one, two) in enumerate((("west", "east"), ("up", "down"), ("north", "south"))):
+                if not c["size"][i] and isinstance(c["uv"], dict) and one in c["uv"] and two in c["uv"]:
+                    u, v = c["uv"][one], c["uv"][two]
+                    box = lambda q: [sorted((q["uv"][k], q["uv"][k] + q["uv_size"][k])) for k in (0, 1)]
+                    ok(box(u) == box(v), f"{ident} {b['name']}: a flat plate shows one picture on both sides")
+
 posed = {n: a for n, a in animations.items() if ".player." in n}
 said = {w for text in code.values() for w in re.findall(r'"([\w.]+)"', text)}
 for name in said:

@@ -70,7 +70,7 @@ def animations():
     return {
         f"animation.{NS}.drop.turn": {"loop": True, "bones": {"turn": {"rotation": [0, f"{t} * 42", 0], "position": [0, f"math.sin({t} * 110) * 0.9", 0]}}},
         f"animation.{NS}.drop.live": {"loop": True, "bones": {"spin": {"rotation": [0, GW.SPIN, 0]}, **GW.SWAY}},
-        f"animation.{NS}.drop.glow": {"loop": True, "bones": {"seal": {"rotation": [0, f"{t} * -36", 0], "scale": [f"1 + math.sin({t} * 130) * 0.04"]},
+        f"animation.{NS}.drop.glow": {"loop": True, "bones": {"seal": {"rotation": [0, f"{t} * -36", 0], "scale": f"1 + math.sin({t} * 130) * 0.04"},
                                                               "beam": {"rotation": [0, f"{t} * 20", 0], "scale": [1, f"0.92 + math.sin({t} * 90) * 0.08", 1]}}},
     }
 

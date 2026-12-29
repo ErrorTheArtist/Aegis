@@ -31,6 +31,7 @@ SHELL_SHEET = Sheet(256, 256).spot("cell", 256, 256)
 DOME_ROUND, DOME_HIGH = 20, 9
 DOME_CELL = (96, 72)
 DOME_R = 32.0
+DOME_GAP = 0.5
 SKY_AT = np.array((0.0, 0.56, -0.83))
 
 
@@ -323,8 +324,9 @@ def dome_model(sheet):
     g.bone("root")
     g.bone("dome", "root")
     for i, (pitch, yaw, wide, tall) in enumerate(dome_tiles()):
-        o, s = (-wide / 2 - 0.02, -tall / 2 - 0.02, -DOME_R), (wide + 0.04, tall + 0.04, 0)
-        g.box("dome", o, s, {"north": f"out{i}", "south": f"in{i}"}, (pitch, yaw, 0), (0, 0, 0))
+        for r, face, name in ((DOME_R + DOME_GAP, "north", "out"), (DOME_R, "south", "in")):
+            w, h = wide * r / DOME_R + 0.04, tall * r / DOME_R + 0.04
+            g.box("dome", (-w / 2, -h / 2, -r), (w, h, 0), {face: f"{name}{i}"}, (pitch, yaw, 0), (0, 0, 0))
     return g
 
 

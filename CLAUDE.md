@@ -1412,6 +1412,14 @@ working title (the user hasn't named it); the namespace `jujutsu:` stays if the 
   `d550a645-d327-4955-a7c7-c50320830e83`.
 - It targets Minecraft 1.26.70 and `@minecraft/server` 2.12.0. The TruePiece notes about that version's schemas and API
   apply.
+- **Check new JSON against Mojang's own schemas** before shipping. A content log from the user once showed that the game had
+  refused all 14 effect entities, which no mock test could see. The schemas are in `Mojang/bedrock-samples`, in
+  `metadata/json_schemas` (`server/entity/<version>/Entity component definitions.json`, `server/item/…`); read them with
+  `jsonschema` and never copy them into the repo. Two rules from that log, both now checked by `test_data.py`:
+  - from format 1.26.60 a `minecraft:timer`'s `time` is `{"min": …, "max": …}`, never a number or a pair;
+  - an animation channel is one value or three. A list with a single expression is refused.
+- `entity_alphatest` draws both sides of every face, so a flat plate must show the same picture on both. The domain's
+  sphere is two shells a little apart (`DOME_GAP`), the painted sky inside and the dark shroud outside.
 - The manifests and the Record's Credits page credit Meric (Discord alwaysmeric), like the corner credit. The same general rules apply: no comments, everything visual is generated.
 
 | File (`tools/`) | Makes |

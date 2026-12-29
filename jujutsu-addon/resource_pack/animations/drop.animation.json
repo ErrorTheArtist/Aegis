@@ -74,9 +74,7 @@
             "q.life_time * -36",
             0
           ],
-          "scale": [
-            "1 + math.sin(q.life_time * 130) * 0.04"
-          ]
+          "scale": "1 + math.sin(q.life_time * 130) * 0.04"
         },
         "beam": {
           "rotation": [

@@ -1,7 +1,7 @@
 import { GameMode, ItemStack } from "@minecraft/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { H, ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, slotOf, spawn, tick, use } from "./harness.mjs";
+import { ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, pick, recharge, spawn, tick, useSkill } from "./harness.mjs";
 
 const reg = await boot();
 const C = await import("./core.mjs");
@@ -51,7 +51,9 @@ check("costs follow the recharge and the unlock", S.baseCost(F.MOVES.seiryu_kaif
 check("Pika's flights pay as they fly", F.MOVES.pika_mirror.paid === true && F.MOVES.light_flight.paid === true);
 
 const round = { marker: HUD.marker, v: HUD.version, show: "1", hp: 41, hpt: 66, hpc: "p", low: "1", abs: "0", hpx: "HP 1012/1100", en: 7, enb: 3, ent: 9,
-  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "1", ar: "15" };
+  enc: "n", enk: "y", enx: "EN 80/1100", fd: 6, sat: 2, fdc: "h", fdx: "6/20", lv: "Lv.100", xp: 40, lvf: "1", ar: "15",
+  mn: "1", mh: "03", mt: "d", mg: "2", mb: 41, mm: "Mastery 100", mq: "1234/56789", me: "n", mc: "EN 150",
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, k) => [[`s${k}`, `${k}7`], [`t${k}`, "rlca"[k % 4]], [`c${k}`, k % 2 ? `${k}0s` : ""]]).flat()) };
 const enc = U.encode(round);
 const dec = U.decode(enc);
 check("the HUD data is one fixed-width line", enc.length === HUD.length && enc.startsWith(HUD.marker) && /^[\x20-\x7e]+$/.test(enc), enc);
@@ -184,12 +186,12 @@ await tick(2);
 C.setSetting("energy_cost", 1);
 F.grantFruit(nami, "seiryu");
 await tick(4);
-nami.selectedSlotIndex = slotOf(nami, "seiryu_kaifu");
+pick(nami, "seiryu_kaifu");
 await tick(2);
 h = hudOf(nami);
-check("holding a skill previews its cost on the energy bar", h.enk === "y" && h.en === HUD.fill && h.enb === Math.round(HUD.fill * 0.75), h);
+check("holding the power previews the picked skill's cost on the energy bar", h.enk === "y" && h.en === HUD.fill && h.enb === Math.round(HUD.fill * 0.75), h);
 let e0 = S.energyOf(nami);
-await use(nami, "truepiece:seiryu_kaifu");
+await useSkill(nami, "seiryu_kaifu");
 check("casting spends the skill's energy", near(S.energyOf(nami), e0 - 25, 0.01), S.energyOf(nami));
 S.drain(nami, S.energyOf(nami) - 5);
 F.resetCooldowns(nami);
@@ -197,7 +199,7 @@ await tick(2);
 h = hudOf(nami);
 check("a skill you can't pay for flashes red", h.enk === "x" && h.enb === 0, h);
 e0 = S.energyOf(nami);
-await use(nami, "truepiece:seiryu_kaifu");
+await useSkill(nami, "seiryu_kaifu");
 check("and is refused", /Not enough energy/.test(lastBar(nami)) && /25 needed, 5 left/.test(lastBar(nami)) && F.cooldownLeft(nami, "seiryu_kaifu") === 0 &&
   near(S.energyOf(nami), e0, 0.01), lastBar(nami));
 e0 = S.energyOf(nami);
@@ -212,16 +214,17 @@ F.setLevel(nami, 100);
 await tick(4);
 F.resetCooldowns(nami);
 e0 = Math.floor(S.energyOf(nami));
-await use(nami, "truepiece:seiryu_hybrid");
+await useSkill(nami, "seiryu_hybrid");
 check("a form that costs more than your bar needs a full bar", F.formOf(nami) === "" && new RegExp(`100 needed, ${e0} left`).test(lastBar(nami)), lastBar(nami));
 S.refill(nami);
-await use(nami, "truepiece:seiryu_hybrid");
+await useSkill(nami, "seiryu_hybrid");
 check("a full bar pays for it", F.formOf(nami) === "hybrid" && S.energyOf(nami) < 1, [F.formOf(nami), S.energyOf(nami)]);
 await tick(22);
 e0 = S.energyOf(nami);
-await use(nami, "truepiece:seiryu_hybrid");
+await useSkill(nami, "seiryu_hybrid");
 check("leaving a form is free", F.formOf(nami) === "" && near(S.energyOf(nami), e0, 0.01), [F.formOf(nami), e0, S.energyOf(nami)]);
 
+nami.selectedSlotIndex = 5;
 nami.setGameMode(GameMode.Creative);
 await tick(4);
 check("creative hides the HUD", hudOf(nami).show === "0");
@@ -272,8 +275,7 @@ F.grantFruit(kiza, "pika");
 F.setLevel(kiza, 5);
 await tick(4);
 look(kiza, { x: 0, y: 0.3, z: 1 });
-kiza.selectedSlotIndex = slotOf(kiza, "pika_mirror");
-await use(kiza, "truepiece:pika_mirror");
+await useSkill(kiza, "pika_mirror");
 check("nothing is paid before the orb forms", S.energyOf(kiza) === 100);
 await tick(5);
 const start = S.costOf(F.MOVES.pika_mirror);
@@ -284,18 +286,18 @@ check("flying uses energy every second", S.energyOf(kiza) < e0 - 4 && near(S.fli
 S.refill(kiza);
 S.drain(kiza, 40);
 e0 = S.energyOf(kiza);
-await fire("w.itemStopUse", { source: kiza, itemStack: new ItemStack("truepiece:pika_mirror", 1), useDuration: 0 });
+await fire("w.itemStopUse", { source: kiza, itemStack: new ItemStack("truepiece:power_pika", 1), useDuration: 0 });
 check("landing doesn't charge the flight again", worn(kiza, "Chest") !== "truepiece:pika_orb" && near(S.energyOf(kiza), e0, 1), [e0, S.energyOf(kiza)]);
 for (let i = 0; i < 160 && !kiza._ground; i++) await tick(1);
 await tick(70);
 home(kiza, at(20, 0));
-await use(kiza, "truepiece:pika_mirror");
+await useSkill(kiza, "pika_mirror");
 await tick(5);
 check("flying again", worn(kiza, "Chest") === "truepiece:pika_orb");
 S.drain(kiza, S.energyOf(kiza) - 1);
 await tick(22);
 check("running out of energy lands you", worn(kiza, "Chest") !== "truepiece:pika_orb" && /ran out of energy/.test(msgs(kiza) + kiza._bars.join("\n")) &&
-  kiza._cds.truepiece_pika_mirror?.ticks === 60, [worn(kiza, "Chest"), kiza._cds.truepiece_pika_mirror]);
+  recharge(kiza, "pika_mirror") === 60, [worn(kiza, "Chest"), recharge(kiza, "pika_mirror")]);
 
 const usopp = mkPlayer("Usopp", at(40, 0));
 home(usopp, at(40, 0));
@@ -366,8 +368,8 @@ check("the Guide explains levels", /1100 at level 100/.test(guide?._body ?? "") 
 
 choose(/^Settings/, "Usopp");
 fill((form) => {
-  check("Settings has a HUD switch", form.fields.length === 5 && /TruePiece HUD/.test(form.fields[3].label) && form.fields[3].value === true, form.fields);
-  return [true, true, true, false];
+  check("Settings has a HUD switch", form.fields.length === 4 && /TruePiece HUD/.test(form.fields[2].label) && form.fields[2].value === true, form.fields);
+  return [true, true, false];
 }, "Usopp");
 await M.openHub(usopp);
 await tick(2);

@@ -1,4 +1,4 @@
-import { H, OWN_SOUNDS, boot, check, done, fire, join, kill, lastBar, look, mkPlayer, msgs, setBlock, tick, hp } from "./harness.mjs";
+import { H, OWN_SOUNDS, boot, check, done, fire, hp, join, kill, lastBar, look, mkPlayer, msgs, setBlock, tick } from "./harness.mjs";
 import { ItemStack, system } from "@minecraft/server";
 
 await boot();
@@ -29,7 +29,7 @@ async function nika(name, loc, armour = false) {
   await tick(12);
   F.grantFruit(p, "nika");
   F.setLevel(p, 100);
-  F.syncSkills(p, true);
+  F.syncPower(p, true);
   if (armour) {
     p._equip.Head = new ItemStack("minecraft:diamond_helmet", 1);
     p._equip.Chest = new ItemStack("minecraft:iron_chestplate", 1);
@@ -52,7 +52,7 @@ check("Gear Fifth isn't awoken yet", !A.awoken(p) && C.setting("cutscenes") === 
 const t0 = system.currentTick;
 const before = { ...p.location };
 check("the first Gear Fifth plays the awakening instead", F.cast(p, "nika_gear5") === false && CI.watching(p) && F.formOf(p) === "");
-check("no cooldown is spent on it", !p._cds.truepiece_nika_gear5 && F.cooldownLeft(p, "nika_gear5") === 0);
+check("no cooldown is spent on it", F.cooldownLeft(p, "nika_gear5") === 0);
 check("the score plays for the watcher alone", p._heard.some(([id]) => id === "truepiece.awakening")
   && !other._heard.some(([id]) => id === "truepiece.awakening") && p._music.some(([id]) => id === "stop"));
 check("the camera is taken", cams(p).length >= 1 && locked(p) && p._hud === "hidden");

@@ -1,4 +1,4 @@
-import { H, boot, check, done, items, join, kill, lastBar, look, mkPlayer, msgs, press, respawn, setBlock, slotOf, spawn, steer, tick, use, hp } from "./harness.mjs";
+import { H, boot, check, done, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, press, recharge, respawn, setBlock, spawn, steer, tick } from "./harness.mjs";
 import { ItemStack, ItemLockMode } from "@minecraft/server";
 
 await boot();
@@ -18,7 +18,6 @@ p._equip.Head = helmet;
 p._equip.Chest = plate;
 p._equip.Legs = legs;
 p._equip.Feet = boots;
-const base = { bolo: slotOf(p, "seiryu_bolo"), kaifu: slotOf(p, "seiryu_kaifu"), clouds: slotOf(p, "seiryu_clouds") };
 
 check("Hybrid Form starts", F.cast(p, "seiryu_hybrid") && F.formOf(p) === "hybrid");
 check("horns and scales are worn", p._equip.Head?.typeId === "truepiece:seiryu_horns" && p._equip.Chest?.typeId === "truepiece:seiryu_scales");
@@ -35,9 +34,9 @@ await tick(24);
 check("and keep it while the scales are on", brute("hybrid").length === 1 && brute("hybrid")[0][5] === HYBRID_STOP, brute("hybrid"));
 check("hybrid buffs", ["strength", "speed", "jump_boost", "fire_resistance"].every((e) => p.getEffect(e)));
 check("hybrid skills take the base skills' slots",
-  slotOf(p, "hybrid_ragnaraku") === base.bolo && slotOf(p, "hybrid_kamaitachi") === base.kaifu && slotOf(p, "hybrid_tail") === base.clouds, items(p));
-check("base skills are put away", slotOf(p, "seiryu_bolo") < 0 && slotOf(p, "seiryu_thunder") < 0 && slotOf(p, "seiryu_tatsumaki") < 0, items(p));
-check("the hybrid toggle stays to leave the form", slotOf(p, "seiryu_hybrid") >= 0);
+  offers(p, "hybrid_ragnaraku") && offers(p, "hybrid_kamaitachi") && offers(p, "hybrid_tail"), items(p));
+check("base skills are put away", !offers(p, "seiryu_bolo") && !offers(p, "seiryu_thunder") && !offers(p, "seiryu_tatsumaki"), items(p));
+check("the hybrid toggle stays to leave the form", offers(p, "seiryu_hybrid"));
 check("hybrid power is stronger", Math.abs(F.power(p) - 1.49 * 1.2) < 1e-9, F.power(p));
 check("base skills can't be cast in hybrid form", F.cast(p, "seiryu_bolo") === false);
 await tick(70);
@@ -79,9 +78,9 @@ for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === chain) p._inv.setItem(i, 
 check("form pieces are gone", !p._inv._s.some((s) => s?.hasTag("truepiece:form")));
 check("buffs are removed", !p.getEffect("strength"));
 check("base skills come back to their slots",
-  slotOf(p, "seiryu_bolo") === base.bolo && slotOf(p, "seiryu_kaifu") === base.kaifu && slotOf(p, "seiryu_clouds") === base.clouds, items(p));
-check("hybrid skills are put away", slotOf(p, "hybrid_tail") < 0);
-check("leaving starts the toggle's cooldown", p._cds.truepiece_seiryu_hybrid?.ticks === 60);
+  offers(p, "seiryu_bolo") && offers(p, "seiryu_kaifu") && offers(p, "seiryu_clouds"), items(p));
+check("hybrid skills are put away", !offers(p, "hybrid_tail"));
+check("leaving starts the toggle's cooldown", recharge(p, "seiryu_hybrid") === 60);
 check("you can't switch straight back", F.cast(p, "seiryu_hybrid") === false);
 
 await tick(61);
@@ -99,7 +98,7 @@ await kill(p);
 check("dying ends the form", F.formOf(p) === "" && !p._equip.Head);
 await respawn(p);
 await tick(12);
-check("after respawning the skills are back", slotOf(p, "seiryu_bolo") >= 0 && slotOf(p, "hybrid_tail") < 0, items(p));
+check("after respawning the skills are back", offers(p, "seiryu_bolo") && !offers(p, "hybrid_tail"), items(p));
 check("your armour is in the inventory", p._inv._s.includes(helmet));
 check("and so are your leggings and boots", p._inv._s.includes(legs) && p._inv._s.includes(boots));
 for (let i = 0; i < 36; i++) if ([helmet, plate, legs, boots].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
@@ -162,8 +161,8 @@ check("a great storm rises with you", H.particles.slice(f0).some((x) => x.id ===
 check("scales: Resistance II, Fire Resistance and Slow Falling", d.getEffect("resistance")?.amplifier === 1 &&
   !!d.getEffect("fire_resistance") && !!d.getEffect("slow_falling"));
 check("dragon skills replace the base ones",
-  slotOf(d, "dragon_bolo") >= 0 && slotOf(d, "dragon_rajin") >= 0 && slotOf(d, "dragon_twister") >= 0 && slotOf(d, "seiryu_bolo") < 0, items(d));
-check("the hybrid toggle is hidden in dragon form", slotOf(d, "seiryu_hybrid") < 0 && F.cast(d, "seiryu_hybrid") === false);
+  offers(d, "dragon_bolo") && offers(d, "dragon_rajin") && offers(d, "dragon_twister") && !offers(d, "seiryu_bolo"), items(d));
+check("the hybrid toggle is hidden in dragon form", !offers(d, "seiryu_hybrid") && F.cast(d, "seiryu_hybrid") === false);
 await tick(31);
 check("the camera pulls far back to show the whole dragon", camsOf(d).at(-1)?.preset === "truepiece:dragon_view", camsOf(d));
 check("the dragon lifts you to its flying height", near(d._loc.y, HOVER, 1.2), d._loc.y);
@@ -291,8 +290,8 @@ check("you are yourself again", d._equip.Head === cap && d._equip.Chest === shir
 check("the camera comes back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
 check("the stance is cleared", H.played.slice(-4).some(([id, n, , k]) => id === d.id && k === GIANT && n === "animation.truepiece.player.clear"));
 check("you float down safely", !!d.getEffect("slow_falling"));
-check("dragon skills are put away", slotOf(d, "dragon_bolo") < 0 && slotOf(d, "seiryu_bolo") >= 0, items(d));
-check("leaving starts the dragon cooldown", d._cds.truepiece_seiryu_dragon?.ticks === 400);
+check("dragon skills are put away", !offers(d, "dragon_bolo") && offers(d, "seiryu_bolo"), items(d));
+check("leaving starts the dragon cooldown", recharge(d, "seiryu_dragon") === 400);
 const fallHp = hp(d);
 await tick(300);
 check("no fall damage after the dragon", hp(d) === fallHp && d._ground, [fallHp, hp(d)]);
@@ -364,7 +363,7 @@ check("dying ends the dragon form", F.formOf(d) === "" && !head(d));
 check("death gives the camera back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
 await respawn(d);
 await tick(12);
-check("respawned with base skills", slotOf(d, "seiryu_bolo") >= 0 && slotOf(d, "dragon_bolo") < 0, items(d));
+check("respawned with base skills", offers(d, "seiryu_bolo") && !offers(d, "dragon_bolo"), items(d));
 check("messages are friendly", !/undefined|NaN|\[object/.test(msgs(d) + d._bars.join("|") + msgs(p) + p._bars.join("|")));
 
 done();

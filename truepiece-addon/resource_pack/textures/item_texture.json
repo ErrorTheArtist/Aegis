@@ -5,26 +5,32 @@
     "truepiece_fruit_seiryu": {
       "textures": "textures/items/truepiece/fruit_seiryu"
     },
-    "truepiece_seiryu_bolo": {
-      "textures": "textures/items/truepiece/seiryu_bolo"
+    "truepiece_fruit_hito": {
+      "textures": "textures/items/truepiece/fruit_hito"
     },
-    "truepiece_seiryu_kaifu": {
-      "textures": "textures/items/truepiece/seiryu_kaifu"
+    "truepiece_fruit_nika": {
+      "textures": "textures/items/truepiece/fruit_nika"
     },
-    "truepiece_seiryu_clouds": {
-      "textures": "textures/items/truepiece/seiryu_clouds"
+    "truepiece_fruit_daibutsu": {
+      "textures": "textures/items/truepiece/fruit_daibutsu"
     },
-    "truepiece_seiryu_thunder": {
-      "textures": "textures/items/truepiece/seiryu_thunder"
+    "truepiece_fruit_pika": {
+      "textures": "textures/items/truepiece/fruit_pika"
     },
-    "truepiece_seiryu_hybrid": {
-      "textures": "textures/items/truepiece/seiryu_hybrid"
+    "truepiece_power_seiryu": {
+      "textures": "textures/items/truepiece/power_seiryu"
     },
-    "truepiece_seiryu_tatsumaki": {
-      "textures": "textures/items/truepiece/seiryu_tatsumaki"
+    "truepiece_power_hito": {
+      "textures": "textures/items/truepiece/power_hito"
     },
-    "truepiece_seiryu_dragon": {
-      "textures": "textures/items/truepiece/seiryu_dragon"
+    "truepiece_power_nika": {
+      "textures": "textures/items/truepiece/power_nika"
+    },
+    "truepiece_power_daibutsu": {
+      "textures": "textures/items/truepiece/power_daibutsu"
+    },
+    "truepiece_power_pika": {
+      "textures": "textures/items/truepiece/power_pika"
     },
     "truepiece_seiryu_horns": {
       "textures": "textures/items/truepiece/seiryu_horns"
@@ -41,86 +47,11 @@
     "truepiece_seiryu_dragon_body": {
       "textures": "textures/items/truepiece/seiryu_dragon_body"
     },
-    "truepiece_hybrid_ragnaraku": {
-      "textures": "textures/items/truepiece/hybrid_ragnaraku"
-    },
-    "truepiece_hybrid_kamaitachi": {
-      "textures": "textures/items/truepiece/hybrid_kamaitachi"
-    },
-    "truepiece_hybrid_tail": {
-      "textures": "textures/items/truepiece/hybrid_tail"
-    },
-    "truepiece_dragon_bolo": {
-      "textures": "textures/items/truepiece/dragon_bolo"
-    },
-    "truepiece_dragon_rajin": {
-      "textures": "textures/items/truepiece/dragon_rajin"
-    },
-    "truepiece_dragon_twister": {
-      "textures": "textures/items/truepiece/dragon_twister"
-    },
-    "truepiece_fruit_hito": {
-      "textures": "textures/items/truepiece/fruit_hito"
-    },
-    "truepiece_hito_cross": {
-      "textures": "textures/items/truepiece/hito_cross"
-    },
-    "truepiece_hito_guard": {
-      "textures": "textures/items/truepiece/hito_guard"
-    },
-    "truepiece_hito_jump": {
-      "textures": "textures/items/truepiece/hito_jump"
-    },
-    "truepiece_hito_horn": {
-      "textures": "textures/items/truepiece/hito_horn"
-    },
-    "truepiece_hito_scope": {
-      "textures": "textures/items/truepiece/hito_scope"
-    },
-    "truepiece_hito_rumble": {
-      "textures": "textures/items/truepiece/hito_rumble"
-    },
-    "truepiece_hito_heavy": {
-      "textures": "textures/items/truepiece/hito_heavy"
-    },
-    "truepiece_hito_walk": {
-      "textures": "textures/items/truepiece/hito_walk"
-    },
-    "truepiece_heavy_gong": {
-      "textures": "textures/items/truepiece/heavy_gong"
-    },
-    "truepiece_heavy_roseo": {
-      "textures": "textures/items/truepiece/heavy_roseo"
-    },
-    "truepiece_heavy_palme": {
-      "textures": "textures/items/truepiece/heavy_palme"
-    },
-    "truepiece_walk_stampede": {
-      "textures": "textures/items/truepiece/walk_stampede"
-    },
-    "truepiece_walk_quake": {
-      "textures": "textures/items/truepiece/walk_quake"
-    },
-    "truepiece_walk_toss": {
-      "textures": "textures/items/truepiece/walk_toss"
-    },
     "truepiece_hito_antlers": {
       "textures": "textures/items/truepiece/hito_antlers"
     },
     "truepiece_hito_fur": {
       "textures": "textures/items/truepiece/hito_fur"
-    },
-    "truepiece_hito_monster": {
-      "textures": "textures/items/truepiece/hito_monster"
-    },
-    "truepiece_monster_smash": {
-      "textures": "textures/items/truepiece/monster_smash"
-    },
-    "truepiece_monster_roar": {
-      "textures": "textures/items/truepiece/monster_roar"
-    },
-    "truepiece_monster_rampage": {
-      "textures": "textures/items/truepiece/monster_rampage"
     },
     "truepiece_hito_monster_head": {
       "textures": "textures/items/truepiece/hito_monster_head"
@@ -130,51 +61,6 @@
     },
     "truepiece_hito_monster_body": {
       "textures": "textures/items/truepiece/hito_monster_body"
-    },
-    "truepiece_fruit_nika": {
-      "textures": "textures/items/truepiece/fruit_nika"
-    },
-    "truepiece_nika_pistol": {
-      "textures": "textures/items/truepiece/nika_pistol"
-    },
-    "truepiece_nika_gatling": {
-      "textures": "textures/items/truepiece/nika_gatling"
-    },
-    "truepiece_nika_rocket": {
-      "textures": "textures/items/truepiece/nika_rocket"
-    },
-    "truepiece_nika_bazooka": {
-      "textures": "textures/items/truepiece/nika_bazooka"
-    },
-    "truepiece_nika_gear2": {
-      "textures": "textures/items/truepiece/nika_gear2"
-    },
-    "truepiece_nika_elephant": {
-      "textures": "textures/items/truepiece/nika_elephant"
-    },
-    "truepiece_nika_gear4": {
-      "textures": "textures/items/truepiece/nika_gear4"
-    },
-    "truepiece_nika_gear5": {
-      "textures": "textures/items/truepiece/nika_gear5"
-    },
-    "truepiece_bound_kong": {
-      "textures": "textures/items/truepiece/bound_kong"
-    },
-    "truepiece_bound_culverin": {
-      "textures": "textures/items/truepiece/bound_culverin"
-    },
-    "truepiece_bound_leo": {
-      "textures": "textures/items/truepiece/bound_leo"
-    },
-    "truepiece_nika_bajrang": {
-      "textures": "textures/items/truepiece/nika_bajrang"
-    },
-    "truepiece_nika_thunder": {
-      "textures": "textures/items/truepiece/nika_thunder"
-    },
-    "truepiece_nika_toon": {
-      "textures": "textures/items/truepiece/nika_toon"
     },
     "truepiece_nika_bound_head": {
       "textures": "textures/items/truepiece/nika_bound_head"
@@ -188,57 +74,6 @@
     "truepiece_nika_sun_body": {
       "textures": "textures/items/truepiece/nika_sun_body"
     },
-    "truepiece_nika_sun_sleep": {
-      "textures": "textures/items/truepiece/nika_sun_sleep"
-    },
-    "truepiece_nika_sun_grin": {
-      "textures": "textures/items/truepiece/nika_sun_grin"
-    },
-    "truepiece_nika_sun_laugh": {
-      "textures": "textures/items/truepiece/nika_sun_laugh"
-    },
-    "truepiece_fruit_daibutsu": {
-      "textures": "textures/items/truepiece/fruit_daibutsu"
-    },
-    "truepiece_dai_palm": {
-      "textures": "textures/items/truepiece/dai_palm"
-    },
-    "truepiece_dai_clap": {
-      "textures": "textures/items/truepiece/dai_clap"
-    },
-    "truepiece_dai_drop": {
-      "textures": "textures/items/truepiece/dai_drop"
-    },
-    "truepiece_dai_wave": {
-      "textures": "textures/items/truepiece/dai_wave"
-    },
-    "truepiece_dai_lotus": {
-      "textures": "textures/items/truepiece/dai_lotus"
-    },
-    "truepiece_dai_golden": {
-      "textures": "textures/items/truepiece/dai_golden"
-    },
-    "truepiece_dai_great": {
-      "textures": "textures/items/truepiece/dai_great"
-    },
-    "truepiece_golden_palm": {
-      "textures": "textures/items/truepiece/golden_palm"
-    },
-    "truepiece_golden_barrage": {
-      "textures": "textures/items/truepiece/golden_barrage"
-    },
-    "truepiece_golden_roar": {
-      "textures": "textures/items/truepiece/golden_roar"
-    },
-    "truepiece_great_palm": {
-      "textures": "textures/items/truepiece/great_palm"
-    },
-    "truepiece_great_clap": {
-      "textures": "textures/items/truepiece/great_clap"
-    },
-    "truepiece_great_press": {
-      "textures": "textures/items/truepiece/great_press"
-    },
     "truepiece_daibutsu_head": {
       "textures": "textures/items/truepiece/daibutsu_head"
     },
@@ -247,36 +82,6 @@
     },
     "truepiece_daibutsu_great": {
       "textures": "textures/items/truepiece/daibutsu_great"
-    },
-    "truepiece_fruit_pika": {
-      "textures": "textures/items/truepiece/fruit_pika"
-    },
-    "truepiece_pika_beam": {
-      "textures": "textures/items/truepiece/pika_beam"
-    },
-    "truepiece_pika_kick": {
-      "textures": "textures/items/truepiece/pika_kick"
-    },
-    "truepiece_pika_mirror": {
-      "textures": "textures/items/truepiece/pika_mirror"
-    },
-    "truepiece_pika_jewels": {
-      "textures": "textures/items/truepiece/pika_jewels"
-    },
-    "truepiece_pika_flash": {
-      "textures": "textures/items/truepiece/pika_flash"
-    },
-    "truepiece_pika_light": {
-      "textures": "textures/items/truepiece/pika_light"
-    },
-    "truepiece_light_sword": {
-      "textures": "textures/items/truepiece/light_sword"
-    },
-    "truepiece_light_flight": {
-      "textures": "textures/items/truepiece/light_flight"
-    },
-    "truepiece_light_sun": {
-      "textures": "textures/items/truepiece/light_sun"
     },
     "truepiece_pika_light_head": {
       "textures": "textures/items/truepiece/pika_light_head"
@@ -287,20 +92,20 @@
     "truepiece_pika_orb": {
       "textures": "textures/items/truepiece/pika_orb"
     },
+    "truepiece_nika_sun_sleep": {
+      "textures": "textures/items/truepiece/nika_sun_sleep"
+    },
+    "truepiece_nika_sun_grin": {
+      "textures": "textures/items/truepiece/nika_sun_grin"
+    },
+    "truepiece_nika_sun_laugh": {
+      "textures": "textures/items/truepiece/nika_sun_laugh"
+    },
     "truepiece_logbook": {
       "textures": "textures/items/truepiece/logbook"
     },
     "truepiece_wado_ichimonji": {
       "textures": "textures/items/truepiece/wado_ichimonji"
-    },
-    "truepiece_wado_lion": {
-      "textures": "textures/items/truepiece/wado_lion"
-    },
-    "truepiece_wado_phoenix": {
-      "textures": "textures/items/truepiece/wado_phoenix"
-    },
-    "truepiece_wado_blaze": {
-      "textures": "textures/items/truepiece/wado_blaze"
     },
     "truepiece_copper_narwhal": {
       "textures": "textures/items/truepiece/copper_narwhal"

@@ -1,4 +1,4 @@
-import { H, boot, check, done, look, mkPlayer, tick, use } from "./harness.mjs";
+import { H, boot, check, done, look, mkPlayer, tick, useSkill } from "./harness.mjs";
 
 await boot();
 const F = await import("./fruits.mjs");
@@ -111,7 +111,7 @@ for (const [fid, skill, marks] of SKILLS) {
   F.setLevel(q, 100);
   await tick(2);
   n0 = H.particles.length;
-  check(`${skill} casts`, (await use(q, `truepiece:${skill}`)) === "used");
+  check(`${skill} casts`, (await useSkill(q, skill)) === "used");
   await tick(40);
   const got = [...new Set(ids(since(n0).filter((r) => Math.abs(r.l.x - x) < 25)))];
   check(`${skill} shows heavy effects`, marks.every((m) => got.includes(m)), got);

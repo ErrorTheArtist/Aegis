@@ -1,4 +1,4 @@
-import { H, boot, check, dismount, done, eat, hold, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, hp } from "./harness.mjs";
+import { H, boot, check, dismount, done, eat, hold, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, recharge, respawn, setBlock, spawn, tick } from "./harness.mjs";
 import { ItemStack, ItemLockMode } from "@minecraft/server";
 
 await boot();
@@ -33,8 +33,8 @@ check("the Hito Hito no Mi can be eaten", (await eat(p, "truepiece:fruit_hito"))
 check("its power is granted", F.fruitOf(p) === "hito" && F.levelOf(p) === 1 && F.formOf(p) === "");
 check("the fruit is named", /Hito Hito no Mi, Model: Human/.test(msgs(p)) && /Zoan/.test(msgs(p)), msgs(p));
 check("the eater bristles with fur", fxSince("truepiece:fur", f0).length === 1);
-check("level 1 skills are on the hotbar", slotOf(p, "hito_cross") === 0 && slotOf(p, "hito_guard") === 1, items(p));
-check("locked skills stay hidden", ["hito_jump", "hito_horn", "hito_scope", "hito_heavy", "hito_rumble", "hito_walk"].every((id) => slotOf(p, id) < 0), items(p));
+check("level 1 skills are in the skill menu", offers(p, "hito_cross") && offers(p, "hito_guard"), items(p));
+check("locked skills can't be used yet", ["hito_jump", "hito_horn", "hito_scope", "hito_heavy", "hito_rumble", "hito_walk"].every((id) => !offers(p, id)), items(p));
 check("locked skills say when they unlock", F.cast(p, "hito_jump") === false && /Unlocks at mastery 10/.test(lastBar(p)), lastBar(p));
 check("skill items are locked to the inventory", p._inv.getItem(0).lockMode === ItemLockMode.inventory && p._inv.getItem(0).keepOnDeath);
 
@@ -47,7 +47,7 @@ await tick(6);
 check("Kokutei Cross strikes in front", ahead._dmg.length === 1 && near(ahead._dmg[0].amount, 8), ahead._dmg);
 check("but not behind", behind._dmg.length === 0);
 check("an X flashes", fxSince("truepiece:cross", f0).length === 1);
-check("Kokutei Cross recharges in 5s", p._cds.truepiece_hito_cross?.ticks === 100, p._cds.truepiece_hito_cross);
+check("Kokutei Cross recharges in 5s", recharge(p, "hito_cross") === 100, recharge(p, "hito_cross"));
 clear(ahead, behind);
 
 check("Guard Point casts", F.cast(p, "hito_guard"));
@@ -92,7 +92,7 @@ clear(brute, sniper);
 p._hp = p._max;
 
 F.setLevel(p, 10);
-check("Jumping Point unlocks at mastery 10", slotOf(p, "hito_jump") === 2, items(p));
+check("Jumping Point unlocks at mastery 10", offers(p, "hito_jump"), items(p));
 const line = [3, 5, 7, 9, 11, 13, 15, 17].map((z) => still("minecraft:zombie", { x: 0.5, y: 64, z }));
 hp0 = hp(p);
 f0 = H.particles.length;
@@ -123,12 +123,12 @@ check("Horn Point casts", F.cast(p, "hito_horn"));
 await tick(12);
 check("you charge forward", p._loc.z > 4, p._loc);
 check("the antlers hit once and toss the foe up", bull._dmg.length === 1 && near(bull._dmg[0].amount, 10 * 1.19) && near(bull._kb[0]?.v, 1.1), [bull._dmg, bull._kb]);
-check("Horn Point recharges in 9s", p._cds.truepiece_hito_horn?.ticks === 180);
+check("Horn Point recharges in 9s", recharge(p, "hito_horn") === 180);
 clear(bull);
 
 home(p, { ...ORIGIN });
 F.setLevel(p, 30);
-check("Brain Point: Scope needs a foe in sight", F.cast(p, "hito_scope") === false && /No foes in sight/.test(lastBar(p)) && !p._cds.truepiece_hito_scope, lastBar(p));
+check("Brain Point: Scope needs a foe in sight", F.cast(p, "hito_scope") === false && /No foes in sight/.test(lastBar(p)) && !recharge(p, "hito_scope"), lastBar(p));
 const marked = still("minecraft:iron_golem", { x: 0.5, y: 64, z: 3 });
 const aside = still("minecraft:iron_golem", { x: 6.5, y: 64, z: 3 });
 f0 = H.particles.length;
@@ -159,12 +159,12 @@ check("Rumble Ball casts", F.cast(p, "hito_rumble"));
 check("you speed up", !!p.getEffect("speed"));
 check("Rumble Ball powers you up", near(F.power(p), pow0 * 1.15), [pow0, F.power(p)]);
 check("a golden pulse beats around you", fxSince("truepiece:pulse", f0).length >= 1);
-check("Rumble Ball's own cooldown isn't halved", p._cds.truepiece_hito_rumble?.ticks === 1800, p._cds.truepiece_hito_rumble);
+check("Rumble Ball's own cooldown isn't halved", recharge(p, "hito_rumble") === 1800, recharge(p, "hito_rumble"));
 check("Kokutei Cross while rumbling", F.cast(p, "hito_cross"));
-check("skills recharge twice as fast", p._cds.truepiece_hito_cross?.ticks === 50, p._cds.truepiece_hito_cross);
+check("skills recharge twice as fast", recharge(p, "hito_cross") === 50, recharge(p, "hito_cross"));
 await tick(810);
 check("the Rumble Ball wears off", near(F.power(p), pow0) && /wears off/.test(p._bars.join("|")), F.power(p));
-check("cooldowns are back to normal", F.cast(p, "hito_cross") && p._cds.truepiece_hito_cross?.ticks === 100, p._cds.truepiece_hito_cross);
+check("cooldowns are back to normal", F.cast(p, "hito_cross") && recharge(p, "hito_cross") === 100, recharge(p, "hito_cross"));
 
 F.setLevel(p, 60);
 await tick(101);
@@ -176,7 +176,6 @@ p._equip.Head = helmet;
 p._equip.Chest = plate;
 p._equip.Legs = legs;
 p._equip.Feet = boots;
-const base = { cross: slotOf(p, "hito_cross"), guard: slotOf(p, "hito_guard"), jump: slotOf(p, "hito_jump") };
 f0 = H.particles.length;
 let c0 = H.cmds.length;
 check("Heavy Point starts", F.cast(p, "hito_heavy") && F.formOf(p) === "heavy");
@@ -187,9 +186,9 @@ check("form pieces are locked in their slots", p._equip.Head.lockMode === ItemLo
 check("you swell up", played(p, "heavy"));
 check("Heavy Point is strong and tough", p.getEffect("strength")?.amplifier === 1 && p.getEffect("resistance")?.amplifier === 0);
 check("Heavy Point skills take the base skills' slots",
-  slotOf(p, "heavy_gong") === base.cross && slotOf(p, "heavy_roseo") === base.guard && slotOf(p, "heavy_palme") === base.jump, items(p));
-check("base skills are put away", ["hito_cross", "hito_guard", "hito_jump", "hito_horn", "hito_scope", "hito_rumble"].every((id) => slotOf(p, id) < 0), items(p));
-check("the Walk Point toggle is hidden in Heavy Point", slotOf(p, "hito_walk") < 0 && F.cast(p, "hito_walk") === false && slotOf(p, "hito_heavy") >= 0);
+  offers(p, "heavy_gong") && offers(p, "heavy_roseo") && offers(p, "heavy_palme"), items(p));
+check("base skills are put away", ["hito_cross", "hito_guard", "hito_jump", "hito_horn", "hito_scope", "hito_rumble"].every((id) => !offers(p, id)), items(p));
+check("the Walk Point toggle is hidden in Heavy Point", !offers(p, "hito_walk") && F.cast(p, "hito_walk") === false && offers(p, "hito_heavy"));
 check("Heavy Point is stronger", near(F.power(p), 1.59 * 1.2), F.power(p));
 check("base skills can't be cast in Heavy Point", F.cast(p, "hito_cross") === false);
 await tick(16);
@@ -237,9 +236,9 @@ check("your armour goes back on", p._equip.Head === helmet && p._equip.Chest ===
 check("form pieces are gone", !p._inv._s.some((s) => s?.hasTag("truepiece:form")));
 check("Heavy Point buffs are removed", !p.getEffect("strength") && !p.getEffect("resistance"));
 check("base skills come back to their slots",
-  slotOf(p, "hito_cross") === base.cross && slotOf(p, "hito_guard") === base.guard && slotOf(p, "hito_jump") === base.jump, items(p));
-check("Heavy Point skills are put away", slotOf(p, "heavy_gong") < 0);
-check("leaving Heavy Point starts a 3s cooldown", p._cds.truepiece_hito_heavy?.ticks === 60, p._cds.truepiece_hito_heavy);
+  offers(p, "hito_cross") && offers(p, "hito_guard") && offers(p, "hito_jump"), items(p));
+check("Heavy Point skills are put away", !offers(p, "heavy_gong"));
+check("leaving Heavy Point starts a 3s cooldown", recharge(p, "hito_heavy") === 60, recharge(p, "hito_heavy"));
 check("you can't switch straight back", F.cast(p, "hito_heavy") === false);
 for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === chain) p._inv.setItem(i, undefined);
 
@@ -252,7 +251,7 @@ await kill(p);
 check("dying ends Heavy Point", F.formOf(p) === "" && !p._equip.Head && !p._equip.Chest);
 await respawn(p);
 await tick(12);
-check("after respawning the base skills are back", slotOf(p, "hito_cross") >= 0 && slotOf(p, "heavy_gong") < 0, items(p));
+check("after respawning the base skills are back", offers(p, "hito_cross") && !offers(p, "heavy_gong"), items(p));
 for (let i = 0; i < 36; i++) if ([helmet, plate, legs, boots].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
 
 await tick(61);
@@ -275,7 +274,6 @@ const cap = new ItemStack("minecraft:diamond_helmet", 1);
 const shoes = new ItemStack("minecraft:iron_boots", 1);
 w._equip.Head = cap;
 w._equip.Feet = shoes;
-const wbase = { cross: slotOf(w, "hito_cross"), guard: slotOf(w, "hito_guard"), jump: slotOf(w, "hito_jump") };
 f0 = H.particles.length;
 check("Walk Point starts", F.cast(w, "hito_walk") && F.formOf(w) === "walk");
 const deer = H.entities.find((e) => e._valid && e.typeId === "truepiece:reindeer");
@@ -285,8 +283,8 @@ check("it grows from small and rears up", deer._eprops["truepiece:grow"] < 0.5 &
 check("your human body is hidden", !!w.getEffect("invisibility") && w._effects.invisibility.showParticles === false);
 check("armour comes off and is kept", !w._equip.Head && !w._equip.Feet && w._inv._s.includes(cap) && w._inv._s.includes(shoes));
 check("Walk Point skills take the base skills' slots",
-  slotOf(w, "walk_stampede") === wbase.cross && slotOf(w, "walk_quake") === wbase.guard && slotOf(w, "walk_toss") === wbase.jump, items(w));
-check("the Heavy Point toggle is hidden in Walk Point", slotOf(w, "hito_heavy") < 0 && slotOf(w, "hito_walk") >= 0, items(w));
+  offers(w, "walk_stampede") && offers(w, "walk_quake") && offers(w, "walk_toss"), items(w));
+check("the Heavy Point toggle is hidden in Walk Point", !offers(w, "hito_heavy") && offers(w, "hito_walk"), items(w));
 check("Walk Point is stronger still", near(F.power(w), 1.79 * 1.3), F.power(w));
 check("fur bursts as you change", fxSince("truepiece:fur", f0).length >= 1);
 await tick(20);
@@ -346,13 +344,15 @@ w._hp = w._max;
 await tick(40);
 check("the sweeper leaves a ridden reindeer alone", deer._valid);
 await dismount(w);
-check("getting off makes the reindeer vanish", !deer._valid);
+await tick(4);
+check("the dismount button doesn't end Walk Point", F.formOf(w) === "walk" && deer._valid && w._ridingOn === deer);
+await tick(60);
+check("Walk Point changes back from its own skill", F.cast(w, "hito_walk") && F.formOf(w) === "" && !deer._valid);
 await tick(10);
-check("getting off ends Walk Point", F.formOf(w) === "");
 check("you are visible again", !w.getEffect("invisibility"));
 check("your armour goes back on", w._equip.Head === cap && w._equip.Feet === shoes);
-check("walk skills are put away", slotOf(w, "walk_stampede") < 0 && slotOf(w, "hito_cross") === wbase.cross, items(w));
-check("leaving Walk Point starts a 20s cooldown", w._cds.truepiece_hito_walk?.ticks === 400, w._cds.truepiece_hito_walk);
+check("walk skills are put away", !offers(w, "walk_stampede") && offers(w, "hito_cross"), items(w));
+check("leaving Walk Point starts a 20s cooldown", recharge(w, "hito_walk") === 400, recharge(w, "hito_walk"));
 check("you can't change straight back", F.cast(w, "hito_walk") === false);
 
 await tick(401);
@@ -382,7 +382,7 @@ await tick(2);
 check("dying ends Walk Point", F.formOf(w) === "" && !H.entities.some((e) => e._valid && e.typeId === "truepiece:reindeer"));
 await respawn(w);
 await tick(12);
-check("respawned with the base skills", slotOf(w, "hito_cross") >= 0 && slotOf(w, "walk_stampede") < 0, items(w));
+check("respawned with the base skills", offers(w, "hito_cross") && !offers(w, "walk_stampede"), items(w));
 for (let i = 0; i < 36; i++) if ([cap, shoes].includes(w._inv.getItem(i))) w._inv.setItem(i, undefined);
 
 await tick(401);

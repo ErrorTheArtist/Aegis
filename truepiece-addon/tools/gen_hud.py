@@ -7,22 +7,25 @@ import re
 from PIL import Image, ImageDraw, ImageFont
 
 import hud_art as art
+import skill_plan as plan
 from tp_kit import BP, RP, save, wjson
 
 TEX = "textures/ui/truepiece/hud"
 HUD = RP / "textures" / "ui" / "truepiece" / "hud"
 UI = RP / "ui"
+SKILLS = "textures/ui/truepiece/skills"
 LAYOUT_JS = BP / "scripts" / "hud_layout.js"
 
 MARKER = "tphud"
 PAD = "~"
-VERSION = "2"
+VERSION = "3"
 FIELDS = [
     ("v", 1), ("show", 1),
     ("hp", 2), ("hpt", 2), ("hpc", 1), ("low", 1), ("abs", 1), ("hpx", 12),
     ("en", 2), ("enb", 2), ("ent", 2), ("enc", 1), ("enk", 1), ("enx", 12),
     ("fd", 2), ("sat", 2), ("fdc", 1), ("fdx", 5),
     ("lv", 6), ("xp", 2), ("lvf", 1), ("ar", 2),
+    *plan.FIELDS,
 ]
 STEPS = 99
 FOOD_STEPS = 20
@@ -61,6 +64,8 @@ GROUPS = {
 }
 FLAGS = ("#hud_visible_centered", "#hud_visible_centered_touch", "#hud_visible_not_centered")
 BOSS_TOUCH = "#boss_hud_touch_padding"
+EFFECTS = "#status_effects_visible"
+EFFECTS_BY = plan.W + 2 * plan.SPOT[0]
 
 
 def offsets():
@@ -73,7 +78,8 @@ def offsets():
 
 
 OFF, LENGTH = offsets()
-NUMS = ("hp", "hpt", "en", "enb", "ent", "fd", "sat", "xp")
+NUMS = ("hp", "hpt", "en", "enb", "ent", "fd", "sat", "xp", "mb")
+REST = {"mn": "0", "mh": "00", "mt": "a", "mg": PAD, "me": "y", **{f"s{k}": plan.EMPTY for k in range(plan.SLOTS)}, **{f"t{k}": "r" for k in range(plan.SLOTS)}}
 SRC = "#preserved_text"
 
 
@@ -94,6 +100,10 @@ def both(*conds):
     return "(" + " and ".join(conds) + ")"
 
 
+def listing(src=SRC):
+    return both(eq("v", VERSION, src), eq("mn", "1", src))
+
+
 def showing(src=SRC):
     return both(eq("v", VERSION, src), eq("show", "1", src))
 
@@ -103,8 +113,8 @@ HIDDEN = f"(not {SHOW})"
 VANILLA = {"heart_renderer": "#show_survival_ui", "hunger_renderer": "#show_survival_ui", "armor_renderer": "#is_armor_visible"}
 
 
-def step_tex(folder, name):
-    return f"('{TEX}/{folder}/' + {fld(name)})"
+def step_tex(folder, name, base=TEX):
+    return f"('{base}/{folder}/' + {fld(name)})"
 
 
 def text_of(name):
@@ -139,12 +149,12 @@ def rect(box):
     return (box[0], box[1], box[2] - box[0], box[3] - box[1])
 
 
-def image(name, where, texture, layer, visible, color=None, alpha=None, pulse=False, reel=None):
-    return dict(kind="image", name=name, rect=where, texture=texture, layer=layer, visible=visible, color=color, alpha=alpha, pulse=pulse, reel=reel)
+def image(name, where, texture, layer, visible, color=None, alpha=None, pulse=False, reel=None, base=TEX, first="00"):
+    return dict(kind="image", name=name, rect=where, texture=texture, layer=layer, visible=visible, color=color, alpha=alpha, pulse=pulse, reel=reel, base=base, first=first)
 
 
-def label(name, where, field, color, visible):
-    return dict(kind="label", name=name, rect=where, field=field, color=color, visible=visible, layer=12)
+def label(name, where, field, color, visible, align="center", layer=12):
+    return dict(kind="label", name=name, rect=where, field=field, color=color, visible=visible, layer=layer, align=align)
 
 
 FULL = (0, 0) + SIZE
@@ -195,6 +205,48 @@ def elements():
     return out
 
 
+MENU_ON = listing()
+COST = (0.62, 0.9, 1.0)
+SHORT = (1.0, 0.42, 0.38)
+GILT = (1.0, 0.88, 0.56)
+
+
+def shifted(box, y):
+    return (box[0], box[1] + y, box[2], box[3])
+
+
+def menu_elements():
+    p = plan
+    out = [
+        image("sign", (0, 0, p.W, p.SIGN_H), ("sign", "mh"), 1, MENU_ON, base=SKILLS),
+        image("bar", (p.ROW_X, p.BAR_Y, p.ROW_W, p.BAR_H), f"{SKILLS}/bar", 1, MENU_ON, base=SKILLS),
+        image("mastery_fill", p.XP_BOX, ("xp", "mb"), 2, MENU_ON, base=SKILLS),
+        label("mastery", p.MASTERY, "mm", WHITE, MENU_ON, "left", 3),
+        label("amount", p.AMOUNT, "mq", WHITE, MENU_ON, "right", 3),
+    ]
+    for k in range(p.SLOTS):
+        y = p.ROW_Y + p.PITCH * k
+        up = y - p.PICK_UP
+        there = both(MENU_ON, ne(f"s{k}", p.EMPTY))
+        lit = both(MENU_ON, eq("mg", k))
+        waits = eq(f"t{k}", p.STATES["wait"])
+        busy = ne(f"t{k}", p.STATES["ready"])
+        row = (p.ROW_X, y, p.ROW_W, p.ROW_H)
+        pick = (0, up, p.W, p.PICK_H)
+        out += [
+            image(f"row{k}", row, ("row", f"s{k}"), 1, there, base=SKILLS, first=p.EMPTY),
+            image(f"state{k}", row, ("row_state", f"t{k}"), 2, both(there, busy), base=SKILLS, first="l"),
+            label(f"secs{k}", shifted((p.ROW_X + p.SECS[0],) + p.SECS[1:], y), f"c{k}", GILT, both(there, waits), layer=3),
+            image(f"halo{k}", (0, up - 4, p.W, p.PICK_H + 8), ("halo", "mt"), 4, lit, pulse=True, base=SKILLS, first="a"),
+            image(f"pick{k}", pick, ("pick", f"s{k}"), 5, lit, base=SKILLS, first=p.EMPTY),
+            image(f"pick_state{k}", pick, ("pick_state", f"t{k}"), 6, both(lit, busy), base=SKILLS, first="l"),
+            label(f"pick_secs{k}", shifted(p.PICK_SECS, up), f"c{k}", GILT, both(lit, waits), layer=7),
+            label(f"cost{k}", shifted(p.COST, up), "mc", COST, both(lit, eq("me", "y")), "right", 7),
+            label(f"short{k}", shifted(p.COST, up), "mc", SHORT, both(lit, eq("me", "n")), "right", 7),
+        ]
+    return out
+
+
 def tidy(v):
     return int(v) if float(v).is_integer() else v
 
@@ -211,10 +263,12 @@ def control(el):
         c["type"] = "image"
         tex = el["texture"]
         if isinstance(tex, tuple):
-            c["texture"] = f"{TEX}/{tex[0]}/00"
-            binds.append(view(step_tex(*tex), "#texture"))
+            c["texture"] = f"{el['base']}/{tex[0]}/{el['first']}"
+            binds.append(view(step_tex(*tex, el["base"]), "#texture"))
         else:
             c["texture"] = tex
+        if el["base"] == SKILLS:
+            c["bilinear"] = True
         if el["color"]:
             c["color"] = [round(v, 3) for v in el["color"]]
         if el["reel"]:
@@ -226,7 +280,7 @@ def control(el):
         elif el["alpha"] is not None:
             c["alpha"] = el["alpha"]
     else:
-        c.update({"type": "label", "text": "#text", "color": [round(v, 3) for v in el["color"]], "shadow": True, "localize": False, "text_alignment": "center"})
+        c.update({"type": "label", "text": "#text", "color": [round(v, 3) for v in el["color"]], "shadow": True, "localize": False, "text_alignment": el["align"]})
         binds.append(view(text_of(el["field"]), "#text"))
     c["bindings"] = binds
     return {el["name"]: c}
@@ -250,6 +304,30 @@ def panel():
         "layer": 2,
         "controls": [{"tp_data@truepiece_hud.data": {}}] + [control(el) for el in elements()],
         "bindings": flags(ANY_LAYOUT),
+    }
+
+
+def menu_panel():
+    x, y = plan.SPOT
+    return {
+        "type": "panel",
+        "anchor_from": "top_right",
+        "anchor_to": "top_right",
+        "offset": [-x, y],
+        "size": [plan.W, plan.H],
+        "layer": 2,
+        "controls": [{"tp_data@truepiece_hud.data": {}}] + [control(el) for el in menu_elements()],
+        "bindings": flags(ANY_LAYOUT),
+    }
+
+
+def effects():
+    return {
+        "type": "panel",
+        "size": ["100%", "75%"],
+        "offset": [-EFFECTS_BY, 24],
+        "bindings": [view(MENU_ON, "#visible", "tp_menu")],
+        "controls": [{"icons@hud.mob_effects_renderer": {"size": ["100%", "100%"], "bindings": [{"binding_name": EFFECTS, "binding_name_override": "#visible"}]}}],
     }
 
 
@@ -296,6 +374,8 @@ def hud_ui():
         "bindings": [view(SHOW, "#visible", "tp_vanilla")],
     }
     ui["hud"] = panel()
+    ui["skills"] = menu_panel()
+    ui["effects"] = effects()
     return ui
 
 
@@ -307,12 +387,23 @@ def insert(where, *controls):
     return {"modifications": [{"array_name": "controls", "operation": where, "value": list(controls)}]}
 
 
+def beside(flag, source, when):
+    return {
+        "property_bag": {"#tp_text": ""},
+        "modifications": [{"array_name": "bindings", "operation": "insert_back", "value": [
+            {"binding_name": flag},
+            view(SRC, "#tp_text", source),
+            {"binding_type": "view", "source_property_name": f"({flag} and not {when})", "target_property_name": "#visible"},
+        ]}],
+    }
+
+
 def screen_ui():
     title = "#hud_title_text_string"
     glob = {"binding_name": title, "binding_type": "global"}
     out = {
         "namespace": "hud",
-        "root_panel": insert("insert_back", {"truepiece_hud@truepiece_hud.hud": {}}),
+        "root_panel": insert("insert_back", {"truepiece_hud@truepiece_hud.hud": {}}, {"truepiece_skills@truepiece_hud.skills": {}}, {"tp_menu@truepiece_hud.data": {}}, {"truepiece_effects@truepiece_hud.effects": {}}),
         "root_panel/chat_stack": insert("insert_front", {"tp_data@truepiece_hud.data": {}}, {"tp_gap@truepiece_hud.gap": {}}, {"tp_gap_rest@truepiece_hud.gap_rest": {}}),
         "root_panel/boss_health_panel": {"layer": BOSS_LAYER, **insert("insert_front", {"tp_data@truepiece_hud.data": {}}, {"tp_boss_gap@truepiece_hud.boss_gap": {}})},
     }
@@ -323,14 +414,8 @@ def screen_ui():
         out[group] = insert("insert_back", *added)
     out["hud_player_renderer"] = {"bindings": [view(HIDDEN, "#visible", "tp_vanilla")]}
     for renderer, flag in VANILLA.items():
-        out[renderer] = {
-            "property_bag": {"#tp_text": ""},
-            "modifications": [{"array_name": "bindings", "operation": "insert_back", "value": [
-                {"binding_name": flag},
-                view(SRC, "#tp_text", "tp_vanilla"),
-                {"binding_type": "view", "source_property_name": f"({flag} and not {showing('#tp_text')})", "target_property_name": "#visible"},
-            ]}],
-        }
+        out[renderer] = beside(flag, "tp_vanilla", showing("#tp_text"))
+    out["root_panel/mob_effects_renderer"] = beside(EFFECTS, "tp_menu", listing("#tp_text"))
     out["hud_title_text/title_frame/title"] = {"modifications": [{"array_name": "bindings", "operation": "insert_back", "value": [hide_marked("#text")]}]}
     out["hud_title_text/subtitle_frame/subtitle"] = {"modifications": [{"array_name": "bindings", "operation": "insert_back", "value": [glob, hide_marked(title)]}]}
     out["hud_title_text/title_frame/title_background"] = {"bindings": [glob, hide_marked(title)]}
@@ -477,13 +562,24 @@ def evaluate(expr, props):
 def sample(**kw):
     vals = {"v": VERSION, "show": "1", "hp": STEPS, "hpt": STEPS, "hpc": "n", "low": "0", "abs": "0", "hpx": "HP 100/100",
             "en": STEPS, "enb": STEPS, "ent": STEPS, "enc": "n", "enk": "n", "enx": "EN 100/100",
-            "fd": 20, "sat": 10, "fdc": "n", "fdx": "20/20", "lv": "Lv.1", "xp": 0, "lvf": "0", "ar": ""}
+            "fd": 20, "sat": 10, "fdc": "n", "fdx": "20/20", "lv": "Lv.1", "xp": 0, "lvf": "0", "ar": "", "mb": 0, "mm": "", "mq": "", "mc": "", **REST, **{f"c{k}": "" for k in range(plan.SLOTS)}}
     vals.update(kw)
     out = MARKER
     for name, width in FIELDS:
         v = str(vals[name])
         out += v.rjust(width, "0") if name in NUMS else v.ljust(width, PAD)[:width]
     assert len(out) == LENGTH
+    return out
+
+
+def listed(key, picked, device=None, level=1, mastery="Mastery 1", amount="0/20", fill=0, waits={}, active=(), cost="EN 50", enough=True, **more):
+    m = plan.MENU[key]
+    out = {"mn": "1", "mh": plan.HEADS[key], "mt": plan.TINT[m["theme"]], "mg": str(picked), "mm": mastery, "mq": amount, "mb": fill, "mc": cost, "me": "y" if enough else "n", **more}
+    for k, (sid, need) in enumerate(m["skills"].items()):
+        kind = "active" if sid in active else "locked" if need > level else "wait" if sid in waits else "ready"
+        out |= {f"s{k}": plan.CODE[sid], f"t{k}": plan.STATES[kind], f"c{k}": f"{waits[sid]}s" if kind == "wait" else ""}
+    if device:
+        out[f"s{len(m['skills'])}"] = f"H{device}"
     return out
 
 
@@ -507,6 +603,21 @@ GLYPHS = {
     "v": ["00000", "00000", "10001", "10001", "10001", "01010", "00100"],
     ".": ["0", "0", "0", "0", "0", "1", "1"],
     " ": ["000"] * 7,
+    "M": ["10001", "11011", "10101", "10001", "10001", "10001", "10001"],
+    "A": ["01110", "10001", "11111", "10001", "10001", "10001", "10001"],
+    "X": ["10001", "01010", "00100", "00100", "01010", "10001", "10001"],
+    "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+    "a": ["00000", "00000", "01110", "00001", "01111", "10001", "01111"],
+    "e": ["00000", "00000", "01110", "10001", "11111", "10000", "01111"],
+    "g": ["00000", "00000", "01111", "10001", "01111", "00001", "11110"],
+    "m": ["00000", "00000", "11010", "10101", "10101", "10001", "10001"],
+    "o": ["00000", "00000", "01110", "10001", "10001", "10001", "01110"],
+    "r": ["00000", "00000", "10110", "11001", "10000", "10000", "10000"],
+    "s": ["00000", "00000", "01111", "10000", "01110", "00001", "11110"],
+    "t": ["010", "010", "111", "010", "010", "010", "001"],
+    "w": ["00000", "00000", "10001", "10001", "10101", "10101", "01111"],
+    "x": ["00000", "00000", "10001", "01010", "00100", "01010", "10001"],
+    "y": ["00000", "00000", "10001", "10001", "01111", "00001", "11110"],
 }
 LINE_TOP = 1
 
@@ -515,10 +626,12 @@ def text_width(text):
     return sum(len(GLYPHS[ch][0]) + 1 for ch in text) - 1
 
 
-def draw_text(img, text, box, color, k):
+def draw_text(img, text, box, color, k, align="center"):
+    if not text:
+        return
     x, y, w, _ = box
     d = ImageDraw.Draw(img)
-    left = x + (w - text_width(text)) / 2
+    left = x + (w - text_width(text)) * {"left": 0, "center": 0.5, "right": 1}[align]
     rgb = tuple(int(c * 255) for c in color)
     for off, col in ((1, tuple(c // 4 for c in rgb)), (0, rgb)):
         at = left + off
@@ -566,17 +679,19 @@ def picture(path, cache={}):
     return cache[path]
 
 
-def paste(img, art_img, x, y, w, h, k):
-    img.alpha_composite(art_img.resize((round(w * k), round(h * k)), Image.NEAREST), (round(x * k), round(y * k)))
+def paste(img, art_img, x, y, w, h, k, smooth=False):
+    img.alpha_composite(art_img.resize((round(w * k), round(h * k)), Image.BILINEAR if smooth else Image.NEAREST), (round(x * k), round(y * k)))
 
 
-def draw_hud(img, data, flags, t, k):
+def draw_hud(img, data, flags, t, k, panel="hud"):
     ui = hud_ui()
-    if not bound(ui["hud"], data, flags)["#visible"]:
+    if not bound(ui[panel], data, flags)["#visible"]:
         return
-    x0, y0 = ui["hud"]["offset"]
+    x0, y0 = ui[panel]["offset"]
+    if ui[panel]["anchor_from"] == "top_right":
+        x0 += img.width / k - ui[panel]["size"][0]
     drawn = []
-    for entry in ui["hud"]["controls"][1:]:
+    for entry in ui[panel]["controls"][1:]:
         (_, c), = entry.items()
         vals = bound(c, data, flags)
         if vals["#visible"]:
@@ -584,7 +699,7 @@ def draw_hud(img, data, flags, t, k):
     for _, _, c, vals in sorted(drawn, key=lambda v: v[:2]):
         (x, y), (w, h) = c["offset"], c["size"]
         if c["type"] == "label":
-            draw_text(img, vals["#text"], (x0 + x, y0 + y, w, h), c["color"], k)
+            draw_text(img, vals["#text"].replace(PAD, ""), (x0 + x, y0 + y, w, h), c["color"], k, c["text_alignment"])
             continue
         pic = picture(vals.get("#texture", c["texture"]))
         if "uv" in c:
@@ -592,7 +707,7 @@ def draw_hud(img, data, flags, t, k):
             at = int(t * reel["fps"]) % reel["frame_count"] * reel["frame_step"]
             pic = pic.crop((at, 0, at + c["uv_size"][0], c["uv_size"][1]))
         alpha = c.get("alpha", 1.0)
-        paste(img, tinted(pic, c.get("color"), pulse_at(ui, t) if isinstance(alpha, str) else alpha), x0 + x, y0 + y, w, h, k)
+        paste(img, tinted(pic, c.get("color"), pulse_at(ui, t) if isinstance(alpha, str) else alpha), x0 + x, y0 + y, w, h, k, c.get("bilinear"))
 
 
 def backdrop(w, h, k, night):
@@ -640,6 +755,7 @@ def draw_screen(kind, data, t, k, boss=False, doll=False, chat=(), night=False):
     box(mid - 91, h - 29, 182, 5, (16, 34, 16, 220))
     box(mid - 91, h - 29, 70, 5, (128, 224, 64, 255))
     draw_hud(img, data, flags, t, k)
+    draw_hud(img, data, flags, t, k, "skills")
     if mode == 1:
         for i in range(3):
             box(mid - 36 + i * 24, 2, 22, 22, (24, 24, 28, 130), (220, 220, 220, 150))
@@ -671,6 +787,13 @@ STATES = {
     "too costly": dict(hp=78, hpt=78, abs="1", hpx="HP 420/530", en=15, enb=0, ent=15, enk="x", enc="d", enx="EN 80/530", fd=9, sat=2, fdx="9/20", lv="Lv.44", xp=12),
     "wither, low": dict(hp=12, hpt=20, hpc="w", low="1", hpx="HP 66/530", en=99, enb=99, ent=99, enx="EN 530/530", fd=20, sat=20, fdx="20/20", lv="Lv.44", xp=39, ar="11"),
 }
+LISTS = {
+    "a new fruit, on a phone": listed("nika:", 0, "t"),
+    "picked, waiting and locked": listed("seiryu:", 3, level=34, mastery="Mastery 34", amount="118/245", fill=29, waits={"seiryu_bolo": 4, "seiryu_tatsumaki": 27}, cost="EN 85"),
+    "in a form": listed("nika:sun", 1, "k", level=81, mastery="Mastery 81", amount="402/560", fill=43, active=("nika_gear5",), waits={"nika_bajrang": 12}, cost="EN 145", enough=False),
+    "a sword, on a console": listed("wado_ichimonji:", 2, "g", level=1, mastery="Damage 8", amount="Power x1", fill=60, waits={"wado_blaze": 9}, cost="EN 40"),
+    "every slot": listed("hito:", 8, "k", level=100, mastery="Mastery 100", amount="MAX", fill=60, active=("hito_monster",), waits={"hito_rumble": 88}, cost="Leave"),
+}
 COORDS = "Position: 128, 71, -340"
 
 
@@ -686,19 +809,31 @@ def preview(path, k=6):
     for i, c in enumerate(cells):
         sheet.paste(c, (i % 2 * (w * k + 8), i // 2 * (h * k + 8)))
     sheet.save(path)
-    st = list(STATES.values())
+    lists = [draw_list(sample(**v), 0.45 * i, k, i % 2 == 1) for i, v in enumerate(LISTS.values())]
+    row = Image.new("RGBA", (sum(i.width + 8 for i in lists) - 8, lists[0].height), (20, 20, 24, 255))
+    for i, im in enumerate(lists):
+        row.paste(im, (i * (im.width + 8), 0))
+    row.save(path.replace(".png", "_skills.png"))
+    st, menus = list(STATES.values()), list(LISTS.values())
     shots = [
-        draw_screen("desktop", sample(**st[1]), 0.3, 2, boss=True, chat=(COORDS,)),
-        draw_screen("tablet", sample(**st[2]), 0.6, 2, boss=True, chat=(COORDS, "<Nami> all hands on deck!")),
-        draw_screen("phone", sample(**st[0]), 0.9, 2, doll=True, chat=(COORDS,)),
-        draw_screen("small window", sample(**st[3]), 1.2, 2, boss=True, doll=True, chat=(COORDS,), night=True),
+        draw_screen("desktop", sample(**{**st[1], **menus[1]}), 0.3, 2, boss=True, chat=(COORDS,)),
+        draw_screen("tablet", sample(**{**st[2], **menus[2]}), 0.6, 2, boss=True, chat=(COORDS, "<Nami> all hands on deck!")),
+        draw_screen("phone", sample(**{**st[0], **menus[0]}), 0.9, 2, doll=True, chat=(COORDS,)),
+        draw_screen("small window", sample(**{**st[3], **menus[4]}), 1.2, 2, boss=True, doll=True, chat=(COORDS,), night=True),
     ]
     cw, ch = max(s.width for s in shots), max(s.height for s in shots)
     grid = Image.new("RGBA", (2 * cw + 8, 2 * ch + 8), (20, 20, 24, 255))
     for i, s in enumerate(shots):
         grid.paste(s, (i % 2 * (cw + 8), i // 2 * (ch + 8)))
     grid.save(path.replace(".png", "_screens.png"))
-    print(f"wrote {path} and {path.replace('.png', '_screens.png')}")
+    print(f"wrote {path} {path.replace('.png', '_skills.png')} and {path.replace('.png', '_screens.png')}")
+
+
+def draw_list(data, t, k, night):
+    w, h = plan.W + 2 * plan.SPOT[0], plan.H + 2 * plan.SPOT[1]
+    img = backdrop(w, h * 2, k, night).crop((0, 0, w * k, h * k))
+    draw_hud(img, data, {f: i == 0 for i, f in enumerate(FLAGS)}, t, k, "skills")
+    return img
 
 
 def movie(path, k=5, fps=15):
@@ -730,6 +865,51 @@ def fail(text):
     raise SystemExit(f"hud check: {text}")
 
 
+def check_list(ui, screen, flags):
+    count = 0
+    closed, bars_off = sample(), sample(show="0", **listed("pika:", 2))
+    for entry in ui["skills"]["controls"][1:]:
+        (name, c), = entry.items()
+        for data in (closed, ""):
+            if bound(c, data, flags)["#visible"]:
+                fail(f"{name} shows with no list open")
+        count += len(c["bindings"])
+        (x, y), (w, h) = c["offset"], c["size"]
+        if x < 0 or y < 0 or x + w > plan.W or y + h > plan.H:
+            fail(f"{name} leaves the list")
+        for data in LISTS.values():
+            vals = bound(c, sample(**data), flags)
+            if not vals["#visible"]:
+                continue
+            if c["type"] == "label":
+                text = vals["#text"]
+                if text_width(text) > w:
+                    fail(f"{name}: {text} is too wide")
+                continue
+            pic = picture(vals.get("#texture", c["texture"]))
+            if pic.size not in ((w * plan.T, h * plan.T), (1, 1)):
+                fail(f"{name}: {vals.get('#texture')} is {pic.size}, not {(w * plan.T, h * plan.T)}")
+    for sid, code in plan.CODE.items():
+        for folder in ("row", "pick"):
+            picture(f"{SKILLS}/{folder}/{code}")
+    for key, code in plan.HEADS.items():
+        picture(f"{SKILLS}/sign/{code}")
+        if len(plan.MENU[key]["skills"]) + 1 > plan.SLOTS:
+            fail(f"{key} has too many skills")
+    for k in range(plan.XP_STEPS + 1):
+        picture(f"{SKILLS}/xp/{k:02d}")
+    for d in plan.HINTS:
+        picture(f"{SKILLS}/row/H{d}")
+    if not bound(ui["skills"]["controls"][1]["sign"], bars_off, flags)["#visible"] or evaluate(SHOW, {SRC: bars_off}):
+        fail("the list needs the bars")
+    icons = {"property_bag": screen["root_panel/mob_effects_renderer"]["property_bag"], "bindings": screen["root_panel/mob_effects_renderer"]["modifications"][0]["value"]}
+    for data, open_ in ((bars_off, True), (closed, False), ("", False), ("other title", False)):
+        for on in (True, False):
+            if bound(icons, data, {EFFECTS: on})["#visible"] != (on and not open_) or bound(ui["effects"], data, {})["#visible"] != open_:
+                fail(f"effect icons for {data!r}")
+    return count
+
+
 def check():
     ui, screen = hud_ui(), screen_ui()
     shown, off = sample(), sample(show="0")
@@ -751,6 +931,7 @@ def check():
             want = (w * art.T * (reel["frame_count"] if reel else 1), h * art.T)
             if pic.size != want:
                 fail(f"{c['texture']} is {pic.size}, not {want}")
+    count += check_list(ui, screen, flags)
     for folder, steps in (("hp", STEPS), ("en", STEPS), ("fd", FOOD_STEPS), ("sat", FOOD_STEPS), ("ring", RING_STEPS)):
         for k in range(steps + 1):
             picture(f"{TEX}/{folder}/{k:02d}")

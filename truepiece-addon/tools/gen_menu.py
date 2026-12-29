@@ -18,7 +18,6 @@ EDGE = (16, 10, 6)
 CREAM = (240, 228, 198)
 CREAMD = (190, 172, 136)
 SKIN = (232, 190, 146)
-SKIND = (184, 136, 96)
 COAT = (176, 48, 40)
 COATD = (110, 26, 22)
 HAIR = (34, 26, 22)
@@ -467,31 +466,6 @@ def glyph(img, rows, x, y, col):
                 px[x + c, y + r] = rgba(col)
 
 
-def padlock(img):
-    d = ImageDraw.Draw(img)
-    d.rectangle((21, 24, 30, 31), fill=rgba(EDGE))
-    d.rectangle((22, 25, 29, 30), fill=rgba((214, 176, 76)))
-    d.rectangle((22, 28, 29, 30), fill=rgba((168, 128, 44)))
-    d.point((25, 27), fill=rgba(EDGE))
-    d.point((26, 27), fill=rgba(EDGE))
-    d.rectangle((22, 19, 29, 24), outline=rgba(EDGE))
-    d.rectangle((23, 20, 28, 24), outline=rgba((190, 196, 206)))
-    d.rectangle((24, 21, 27, 24), fill=(0, 0, 0, 0))
-
-
-def locked(src):
-    out = src.copy()
-    px = out.load()
-    for x in range(out.width):
-        for y in range(out.height):
-            r, g, b, a = px[x, y]
-            if a:
-                v = int((r * 0.3 + g * 0.59 + b * 0.11) * 0.5 + 18)
-                px[x, y] = (v, v, int(v * 1.08), a)
-    padlock(out)
-    return out
-
-
 def unknown(src):
     out = Image.new("RGBA", src.size, (0, 0, 0, 0))
     sp, op = src.load(), out.load()
@@ -617,19 +591,11 @@ def book_files():
 BOOK_TILT = (0.0, -70.0, 0.0)
 
 
-def skill_ids():
-    return list(G.MOVES)
-
-
 def main():
     UI.mkdir(parents=True, exist_ok=True)
     n = 0
     for name, fn in MENU.items():
         save(finish(fn()), UI / f"{name}.png")
-        n += 1
-    for iid in skill_ids():
-        src = Image.open(G.ICONS / f"{iid}.png").convert("RGBA")
-        save(locked(src), UI / f"locked_{iid}.png")
         n += 1
     for iid, (_, fid) in G.FRUITS.items():
         src = Image.open(G.ICONS / f"{iid}.png").convert("RGBA")
@@ -642,7 +608,6 @@ def main():
 
 def sheet(path):
     files = sorted(UI.glob("*.png"))
-    files = [f for f in files if not f.stem.startswith("locked_")] + [f for f in files if f.stem.startswith("locked_")][:12]
     cols, cell = 10, 84
     rows = (len(files) + cols - 1) // cols
     img = Image.new("RGBA", (cols * cell, rows * (cell + 14)), (60, 62, 68, 255))

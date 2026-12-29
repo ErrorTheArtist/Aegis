@@ -26,20 +26,6 @@
         }
       }
     },
-    "component_groups": {
-      "truepiece:gone": {
-        "minecraft:instant_despawn": {}
-      }
-    },
-    "events": {
-      "truepiece:vanish": {
-        "add": {
-          "component_groups": [
-            "truepiece:gone"
-          ]
-        }
-      }
-    },
     "components": {
       "minecraft:type_family": {
         "family": [
@@ -144,7 +130,6 @@
           "player"
         ],
         "interact_text": "",
-        "on_rider_exit_event": "truepiece:vanish",
         "seats": [
           {
             "min_rider_count": 0,

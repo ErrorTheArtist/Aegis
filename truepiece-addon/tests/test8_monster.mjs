@@ -1,4 +1,4 @@
-import { H, boot, check, done, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, hp } from "./harness.mjs";
+import { H, boot, check, done, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, recharge, respawn, setBlock, spawn, tick } from "./harness.mjs";
 import { ItemStack, system } from "@minecraft/server";
 
 await boot();
@@ -40,11 +40,11 @@ await tick(12);
 F.grantFruit(p, "hito");
 F.setLevel(p, 84);
 await tick(2);
-check("Monster Point is hidden below mastery 85", slotOf(p, "hito_monster") < 0 && F.cast(p, "hito_monster") === false && /Unlocks at mastery 85/.test(lastBar(p)), lastBar(p));
+check("Monster Point is hidden below mastery 85", !offers(p, "hito_monster") && F.cast(p, "hito_monster") === false && /Unlocks at mastery 85/.test(lastBar(p)), lastBar(p));
 F.setLevel(p, 95);
 await tick(2);
-check("Monster Point unlocks at mastery 85", slotOf(p, "hito_monster") >= 0, items(p));
-check("its skills stay hidden outside the form", ["monster_smash", "monster_roar", "monster_rampage"].every((id) => slotOf(p, id) < 0) && F.cast(p, "monster_smash") === false);
+check("Monster Point unlocks at mastery 85", offers(p, "hito_monster"), items(p));
+check("its skills stay hidden outside the form", ["monster_smash", "monster_roar", "monster_rampage"].every((id) => !offers(p, id)) && F.cast(p, "monster_smash") === false);
 check("the time limit is a world setting", C.setting("monster_time") === 45 && C.SETTINGS.monster_time.max === 300);
 
 check("Monster Point needs a Rumble Ball", F.cast(p, "hito_monster") === false && /needs a Rumble Ball/.test(lastBar(p)), lastBar(p));
@@ -68,7 +68,6 @@ const helmet = new ItemStack("minecraft:diamond_helmet", 1);
 const plate = new ItemStack("minecraft:iron_chestplate", 1);
 p._equip.Head = helmet;
 p._equip.Chest = plate;
-const base = { cross: slotOf(p, "hito_cross"), guard: slotOf(p, "hito_guard"), jump: slotOf(p, "hito_jump") };
 let f0 = H.particles.length;
 let s0 = H.sounds.length;
 let c0 = H.cmds.length;
@@ -83,8 +82,8 @@ check("the Rumble Ball is used up", near(F.power(p), 1.94 * 1.6), F.power(p));
 check("Resistance III, Strength II, Speed I and Jump Boost II", p.getEffect("resistance")?.amplifier === 2 &&
   p.getEffect("strength")?.amplifier === 1 && p.getEffect("speed")?.amplifier === 0 && p.getEffect("jump_boost")?.amplifier === 1);
 check("Monster Point skills take the base skills' slots",
-  slotOf(p, "monster_smash") === base.cross && slotOf(p, "monster_roar") === base.guard && slotOf(p, "monster_rampage") === base.jump, items(p));
-check("the other toggles are hidden", slotOf(p, "hito_heavy") < 0 && slotOf(p, "hito_walk") < 0 && slotOf(p, "hito_monster") >= 0, items(p));
+  offers(p, "monster_smash") && offers(p, "monster_roar") && offers(p, "monster_rampage"), items(p));
+check("the other toggles are hidden", !offers(p, "hito_heavy") && !offers(p, "hito_walk") && offers(p, "hito_monster"), items(p));
 check("base skills can't be cast as the monster", F.cast(p, "hito_cross") === false);
 check("fur bursts out", fxSince("truepiece:fur", f0).length >= 1 && fxSince("truepiece:smoke", f0).length >= 1);
 check("you don't grow before the body is on", giantPlays(p, "monster_rise", a0).length === 0);
@@ -130,7 +129,7 @@ check("and launch it", crushed._kb[0]?.z > 0 && near(crushed._kb[0]?.v, 1), crus
 check("the slam only reaches around the impact", far._dmg.length === 0 && rear._dmg.length === 0);
 check("the ground breaks", fxSince("truepiece:debris", f0).some((x) => x.v["variable.radius"] === 6) && fxSince("truepiece:ring", f0).length >= 1);
 check("you feel it", shook(p, c0));
-check("Monster Smash recharges in 9s", F.cooldownLeft(p, "monster_smash") > 160 && p._cds.truepiece_monster_smash?.ticks === 180, p._cds.truepiece_monster_smash);
+check("Monster Smash recharges in 9s", F.cooldownLeft(p, "monster_smash") > 160 && recharge(p, "monster_smash") === 180, recharge(p, "monster_smash"));
 await tick(10);
 check("the snarl passes", calm(p), head(p));
 clear(crushed, far, rear);
@@ -148,7 +147,7 @@ check("and throws them back", ring.every((g) => g._kb[0].x * (g._loc.x - 300.5) 
 check("leaving them weak and slow", ring.every((g) => g.getEffect("weakness")?.amplifier === 0 && g.getEffect("slowness")?.amplifier === 1));
 check("but not beyond 10 blocks", distant._dmg.length === 0 && !distant.getEffect("weakness"));
 check("the roar rumbles", heard("mob.warden.roar", s0) && heard("mob.ravager.roar", s0));
-check("Monster Roar recharges in 14s", p._cds.truepiece_monster_roar?.ticks === 280, p._cds.truepiece_monster_roar);
+check("Monster Roar recharges in 14s", recharge(p, "monster_roar") === 280, recharge(p, "monster_roar"));
 clear(...ring, distant);
 await tick(30);
 check("the jaw shuts after the roar", calm(p), head(p));
@@ -167,7 +166,7 @@ check("half a second apart", front._dmg.every((d, i) => i === 0 || d.tick - fron
 check("the arms swat left and right in turn", front._kb.length === 6 && front._kb.every((k, i) => (i % 2 === 0 ? k.x > 0 : k.x < 0)), front._kb);
 check("nothing behind is touched", back._dmg.length === 0);
 check("the rampage ends after 3 seconds", calm(p), head(p));
-check("Rampage recharges in 12s", p._cds.truepiece_monster_rampage?.ticks === 240, p._cds.truepiece_monster_rampage);
+check("Rampage recharges in 12s", recharge(p, "monster_rampage") === 240, recharge(p, "monster_rampage"));
 clear(front, back);
 
 home(p, { ...ORIGIN });
@@ -213,8 +212,8 @@ check("it leaves you exhausted for 15 seconds", p.getEffect("weakness")?.amplifi
   p._effects.weakness.until - system.currentTick === 300, p._effects.weakness);
 check("and says so", /Monster Point wears off/.test(p._bars.join("|")));
 check("base skills come back to their slots",
-  slotOf(p, "hito_cross") === base.cross && slotOf(p, "hito_guard") === base.guard && slotOf(p, "hito_jump") === base.jump, items(p));
-check("leaving Monster Point starts a 60s cooldown", p._cds.truepiece_hito_monster?.ticks === 1200, p._cds.truepiece_hito_monster);
+  offers(p, "hito_cross") && offers(p, "hito_guard") && offers(p, "hito_jump"), items(p));
+check("leaving Monster Point starts a 60s cooldown", recharge(p, "hito_monster") === 1200, recharge(p, "hito_monster"));
 check("you can't change straight back", F.cast(p, "hito_monster") === false);
 await tick(30);
 check("you land safely", p._ground && hp(p) === p._max, [p._loc, hp(p)]);
@@ -234,7 +233,7 @@ const enter = async (who) => {
   return ok && F.formOf(who) === "monster";
 };
 check("Monster Point at mastery 85", await enter(z));
-check("only Monster Smash is unlocked yet", slotOf(z, "monster_smash") >= 0 && slotOf(z, "monster_roar") < 0 && slotOf(z, "monster_rampage") < 0, items(z));
+check("only Monster Smash is unlocked yet", offers(z, "monster_smash") && !offers(z, "monster_roar") && !offers(z, "monster_rampage"), items(z));
 await tick(21);
 check("Monster Point ends on the toggle", F.cast(z, "hito_monster") && F.formOf(z) === "" && !z._equip.Chest);
 check("changing back leaves you exhausted too", z.getEffect("weakness")?.amplifier === 1 && /exhausted/.test(lastBar(z)), lastBar(z));
@@ -261,7 +260,7 @@ check("dying ends Monster Point", F.formOf(z) === "" && !z._inv._s.some((s) => s
 check("the dead aren't left exhausted", !z.getEffect("weakness"));
 await respawn(z);
 await tick(12);
-check("respawned with the base skills", slotOf(z, "hito_cross") >= 0 && slotOf(z, "monster_smash") < 0, items(z));
+check("respawned with the base skills", offers(z, "hito_cross") && !offers(z, "monster_smash"), items(z));
 
 await tick(1801);
 z.addEffect("invisibility", 600, { amplifier: 0, showParticles: false });

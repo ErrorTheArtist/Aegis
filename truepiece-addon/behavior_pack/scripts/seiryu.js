@@ -20,6 +20,7 @@ import {
   sub,
   task,
   valid,
+  TAP,
 } from "./core.js";
 import { drained, endForm, formOf, levelOf, registerFruit } from "./fruits.js";
 import { groundAt, vfx } from "./vfx.js";
@@ -482,6 +483,8 @@ function fly(p, st) {
   const f = { x: v.x / h, z: v.z / h };
   const r = { x: -f.z, z: f.x };
   const io = inputOf(p);
+  st.low = io.sneak ? st.low + 1 : 0;
+  io.sneak = st.low > TAP;
   const speed = st.speed;
   let fw = io.fwd;
   let side = -io.left * 0.7;
@@ -529,7 +532,7 @@ function fly(p, st) {
 }
 
 function startFlight(p) {
-  const st = { v: { x: 0, y: 0, z: 0 }, alt: undefined, speed: flightSpeed(p) };
+  const st = { v: { x: 0, y: 0, z: 0 }, alt: undefined, low: 0, speed: flightSpeed(p) };
   task((t) => {
     if (!dragonNow(p)) return false;
     if (t % 40 === 0) st.speed = flightSpeed(p);
@@ -659,7 +662,7 @@ const dragonForm = {
     dragonRise(p);
     openWide(p);
     startFlight(p);
-    say(p, "§9Dragon Form! §7Move to fly where you look · jump to climb · sneak to sink");
+    say(p, "§9Dragon Form! §7Move to fly where you look · jump to climb · hold sneak to sink");
     return true;
   },
   tick(p, now) {
@@ -738,11 +741,11 @@ registerFruit({
     seiryu_hybrid: { name: "§3Hybrid Form", lv: 40, cd: 1, toggle: "hybrid", info: "Horns, scales and a dragon's tail. Stronger, faster, and three new skills." },
     seiryu_tatsumaki: { name: "§fTatsumaki", lv: 30, cd: 16, run: tatsumaki, info: "Raise a tornado where you look. It pulls foes in, lifts them, then flings them away." },
     seiryu_dragon: { name: "§9Dragon Form", lv: 60, cd: 1, toggle: "dragon", info: "Become the Azure Dragon and fly. Your scales take the edge off every blow." },
-    hybrid_ragnaraku: { name: "§6Ragnaraku", lv: 40, cd: 8, form: "hybrid", slotOf: "seiryu_bolo", run: ragnaraku, info: "Leap high and crash down in a shockwave." },
-    hybrid_kamaitachi: { name: "§aKamaitachi", lv: 45, cd: 7, form: "hybrid", slotOf: "seiryu_kaifu", run: kamaitachi, info: "A wide fan of seven wind scythes." },
-    hybrid_tail: { name: "§3Dragon Tail", lv: 50, cd: 6, form: "hybrid", slotOf: "seiryu_clouds", run: dragonTail, info: "Sweep your tail around you and knock everything away." },
-    dragon_bolo: { name: "§cBolo Breath: Full Power", lv: 60, cd: 10, form: "dragon", slotOf: "seiryu_bolo", run: fullBreath, info: "A burning beam of dragon fire up to 48 blocks long." },
-    dragon_rajin: { name: "§eKamaitachi Rajin", lv: 70, cd: 9, form: "dragon", slotOf: "seiryu_kaifu", run: rajin, info: "Five giant wind scythes charged with thunder." },
-    dragon_twister: { name: "§bDragon Twister", lv: 80, cd: 18, form: "dragon", slotOf: "seiryu_clouds", run: twister, info: "Spin into a storm that swallows everything around you." },
+    hybrid_ragnaraku: { name: "§6Ragnaraku", lv: 40, cd: 8, form: "hybrid", run: ragnaraku, info: "Leap high and crash down in a shockwave." },
+    hybrid_kamaitachi: { name: "§aKamaitachi", lv: 45, cd: 7, form: "hybrid", run: kamaitachi, info: "A wide fan of seven wind scythes." },
+    hybrid_tail: { name: "§3Dragon Tail", lv: 50, cd: 6, form: "hybrid", run: dragonTail, info: "Sweep your tail around you and knock everything away." },
+    dragon_bolo: { name: "§cBolo Breath: Full Power", lv: 60, cd: 10, form: "dragon", run: fullBreath, info: "A burning beam of dragon fire up to 48 blocks long." },
+    dragon_rajin: { name: "§eKamaitachi Rajin", lv: 70, cd: 9, form: "dragon", run: rajin, info: "Five giant wind scythes charged with thunder." },
+    dragon_twister: { name: "§bDragon Twister", lv: 80, cd: 18, form: "dragon", run: twister, info: "Spin into a storm that swallows everything around you." },
   },
 });

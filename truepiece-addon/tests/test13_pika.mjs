@@ -1,4 +1,4 @@
-import { H, boot, check, done, eat, fire, hold, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, hp, use } from "./harness.mjs";
+import { H, boot, check, done, eat, fire, hold, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, recharge, respawn, setBlock, spawn, tick, useSkill } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 
 await boot();
@@ -34,11 +34,8 @@ const realRandom = Math.random;
 const fixRandom = (v) => {
   Math.random = () => v;
 };
-const holdUse = (p, id) => {
-  p.selectedSlotIndex = slotOf(p, id);
-  return use(p, `truepiece:${id}`);
-};
-const letGo = (p, id) => fire("w.itemStopUse", { source: p, itemStack: new ItemStack(`truepiece:${id}`, 1), useDuration: 0 });
+const holdUse = useSkill;
+const letGo = (p) => fire("w.itemStopUse", { source: p, itemStack: new ItemStack("truepiece:power_pika", 1), useDuration: 0 });
 const blow = (p, by, amount = 4) => {
   p._lastHurt = -99;
   p.applyDamage(amount, { cause: "entityAttack", damagingEntity: by });
@@ -62,10 +59,10 @@ check("the Pika fruit can be eaten", (await eat(p, "truepiece:fruit_pika")) === 
 check("its power is granted", F.fruitOf(p) === "pika" && F.levelOf(p) === 1 && F.formOf(p) === "");
 check("the fruit is named", /Pika Pika no Mi/.test(msgs(p)) && /Logia/.test(msgs(p)), msgs(p));
 check("a flash of light", heard("beacon.activate", s0) >= 1 && fxSince("truepiece:lightburst", f0).length >= 1);
-check("level 1 skills are on the hotbar", slotOf(p, "pika_beam") >= 0 && slotOf(p, "pika_kick") >= 0, items(p));
-check("locked skills stay hidden", ["pika_mirror", "pika_jewels", "pika_flash", "pika_light"].every((id) => slotOf(p, id) < 0), items(p));
+check("level 1 skills are in the skill menu", offers(p, "pika_beam") && offers(p, "pika_kick"), items(p));
+check("locked skills can't be used yet", ["pika_mirror", "pika_jewels", "pika_flash", "pika_light"].every((id) => !offers(p, id)), items(p));
 check("locked skills say when they unlock", F.cast(p, "pika_light") === false && /Unlocks at mastery 50/.test(lastBar(p)), lastBar(p));
-check("form skills stay hidden outside the form", ["light_sword", "light_flight", "light_sun"].every((id) => slotOf(p, id) < 0));
+check("form skills stay hidden outside the form", ["light_sword", "light_flight", "light_sun"].every((id) => !offers(p, id)));
 
 let pow = F.power(p);
 const front = still(GOLEM, at(0, 8));
@@ -76,7 +73,7 @@ s0 = H.sounds.length;
 check("Pika Beam casts", F.cast(p, "pika_beam"));
 check("it plays the pointing pose and its first-person hand", plays(p, "pika_beam") === 1 && ctl(p, "pika_beam") === "truepiece_form" &&
   plays(p, "pika_beam.fp") === 1 && ctl(p, "pika_beam.fp") === "truepiece_fp");
-check("Pika Beam recharges in 5s", p._cds.truepiece_pika_beam?.ticks === 100, p._cds.truepiece_pika_beam);
+check("Pika Beam recharges in 5s", recharge(p, "pika_beam") === 100, recharge(p, "pika_beam"));
 await tick(4);
 check("nothing is hit while the finger aims", hitsOn(front, p).length === 0);
 await tick(2);
@@ -103,13 +100,13 @@ check("the kick hasn't landed yet", hitsOn(kicked, p).length === 0);
 await tick(3);
 check("the kick lands", hitsOn(kicked, p).length === 1 && near(hitsOn(kicked, p)[0].amount, 14 * pow), kicked._dmg);
 check("and sends the foe flying", kicked._kb.at(-1)?.z > 2 && near(kicked._kb.at(-1)?.x, 0), kicked._kb);
-check("Light Kick recharges in 6s", p._cds.truepiece_pika_kick?.ticks === 120);
+check("Light Kick recharges in 6s", recharge(p, "pika_kick") === 120);
 clear(kicked);
 
 F.setLevel(p, 5);
 await tick(2);
 home(p, { ...ORIGIN });
-check("Yata no Kagami unlocks at mastery 5", slotOf(p, "pika_mirror") >= 0, items(p));
+check("Yata no Kagami unlocks at mastery 5", offers(p, "pika_mirror"), items(p));
 const plate = new ItemStack("minecraft:iron_chestplate", 1);
 const helmet = new ItemStack("minecraft:iron_helmet", 1);
 p._equip.Chest = plate;
@@ -118,7 +115,7 @@ look(p, { x: 0, y: 0.3, z: 1 });
 f0 = H.particles.length;
 check("holding Yata no Kagami starts the flight", (await holdUse(p, "pika_mirror")) === "used" && plays(p, "pika_mirror") === 1 &&
   plays(p, "pika_mirror.fp") === 1);
-check("nothing recharges while you hold it", !p._cds.truepiece_pika_mirror, p._cds.truepiece_pika_mirror);
+check("nothing recharges while you hold it", !recharge(p, "pika_mirror"), recharge(p, "pika_mirror"));
 await tick(5);
 check("you become an orb of light", worn(p, "Chest") === "truepiece:pika_orb" && !worn(p, "Head") && !!p.getEffect("invisibility"),
   [worn(p, "Head"), worn(p, "Chest")]);
@@ -136,12 +133,12 @@ Math.random = realRandom;
 await tick(1);
 check("blows pass straight through the orb", hp(p) === h0, [h0, hp(p)]);
 f0 = H.particles.length;
-await letGo(p, "pika_mirror");
+await letGo(p);
 check("letting go turns you back", worn(p, "Chest") === "minecraft:iron_chestplate" && worn(p, "Head") === "minecraft:iron_helmet" &&
   !p.getEffect("invisibility"), [worn(p, "Head"), worn(p, "Chest")]);
 check("with a landing pose and a burst of light", plays(p, "pika_land") === 1 && plays(p, "pika_land.fp") === 1 &&
   fxSince("truepiece:lightburst", f0).length === 1);
-check("Yata no Kagami recharges in 3s once you land", p._cds.truepiece_pika_mirror?.ticks === 60, p._cds.truepiece_pika_mirror);
+check("Yata no Kagami recharges in 3s once you land", recharge(p, "pika_mirror") === 60, recharge(p, "pika_mirror"));
 h0 = hp(p);
 await fallTo(p);
 check("you float down and take no fall damage", p._ground && hp(p) === h0, [p._ground, h0, hp(p)]);
@@ -213,7 +210,7 @@ check("both hands fire a storm of pearls", pearls.length >= 15 && pearls.some((x
 const jh = hitsOn(target, p);
 check("the pearls batter the foe again and again", jh.length >= 3 && jh.every((d) => near(d.amount, 5 * pow)), target._dmg);
 check("never faster than the game takes hits", jh.every((d, i) => i === 0 || d.tick - jh[i - 1].tick >= 10), jh.map((d) => d.tick));
-check("Yasakani no Magatama recharges in 14s", p._cds.truepiece_pika_jewels?.ticks === 280);
+check("Yasakani no Magatama recharges in 14s", recharge(p, "pika_jewels") === 280);
 clear(target);
 
 F.setLevel(p, 20);
@@ -235,15 +232,14 @@ check("and blinds them", seen.every((g) => g.getEffect("blindness") && g.getEffe
 check("but not those out of reach or behind a wall", hitsOn(far, p).length === 0 && hitsOn(hidden, p).length === 0,
   [far._dmg, hidden._dmg]);
 check("with a great flash", fxSince("truepiece:lightflash", f0).length >= 1);
-check("Blinding Flash recharges in 16s", p._cds.truepiece_pika_flash?.ticks === 320);
+check("Blinding Flash recharges in 16s", recharge(p, "pika_flash") === 320);
 clear(...seen, far, hidden);
 H.blocks.clear();
 
 F.setLevel(p, 60);
 await tick(2);
 home(p, { ...ORIGIN });
-check("Pure Light unlocks at mastery 50", slotOf(p, "pika_light") >= 0, items(p));
-const base = { kick: slotOf(p, "pika_kick"), mirror: slotOf(p, "pika_mirror"), flash: slotOf(p, "pika_flash") };
+check("Pure Light unlocks at mastery 50", offers(p, "pika_light"), items(p));
 f0 = H.particles.length;
 check("Pure Light starts", F.cast(p, "pika_light") && F.formOf(p) === "light");
 check("your body turns to light", worn(p, "Head") === "truepiece:pika_light_head" && worn(p, "Chest") === "truepiece:pika_light_body" &&
@@ -254,8 +250,8 @@ check("faster, stronger and tougher", p.getEffect("speed")?.amplifier === 1 && p
   p.getEffect("resistance")?.amplifier === 0);
 await tick(12);
 check("with a flash", fxSince("truepiece:lightflash", f0).length >= 1);
-check("the form's skills take the base slots", slotOf(p, "light_sword") === base.kick && slotOf(p, "light_flight") === base.mirror &&
-  slotOf(p, "light_sun") === base.flash, [base, items(p)]);
+check("the form's skills replace the base skills", offers(p, "light_sword") && offers(p, "light_flight") &&
+  offers(p, "light_sun"), items(p));
 await tick(20);
 check("a countdown shows the time left", /Pure Light §7· \d+s/.test(lastBar(p)), lastBar(p));
 
@@ -284,7 +280,7 @@ const cuts = hitsOn(close, p);
 check("three cuts land on the foe in front", cuts.length === 3 && near(cuts[0].amount, 9 * pow) && near(cuts[1].amount, 10 * pow) &&
   near(cuts[2].amount, 15 * pow), close._dmg);
 check("the last cut sends a wave of light", hitsOn(wave, p).length === 1 && near(hitsOn(wave, p)[0].amount, 8 * pow), wave._dmg);
-check("Ama no Murakumo recharges in 8s", p._cds.truepiece_light_sword?.ticks === 160);
+check("Ama no Murakumo recharges in 8s", recharge(p, "light_sword") === 160);
 clear(close, wave);
 
 home(p, { ...ORIGIN });
@@ -295,10 +291,10 @@ await tick(5);
 check("as an orb too", worn(p, "Chest") === "truepiece:pika_orb" && !worn(p, "Head"));
 for (let i = 0; i < 20 && !hitsOn(rammed, p).length; i++) await tick(1);
 check("ramming foes in your path", hitsOn(rammed, p).length === 1 && near(hitsOn(rammed, p)[0].amount, 10 * pow), rammed._dmg);
-await letGo(p, "light_flight");
+await letGo(p);
 check("letting go brings back the body of light", worn(p, "Head") === "truepiece:pika_light_head" &&
   worn(p, "Chest") === "truepiece:pika_light_body" && F.formOf(p) === "light", [worn(p, "Head"), worn(p, "Chest")]);
-check("Speed of Light recharges in 2s", p._cds.truepiece_light_flight?.ticks === 40);
+check("Speed of Light recharges in 2s", recharge(p, "light_flight") === 40);
 await fallTo(p);
 clear(rammed);
 
@@ -321,7 +317,7 @@ await tick(16);
 check("the sun flies to the foe you aim at and explodes", hitsOn(aim, p).length === 1 && near(hitsOn(aim, p)[0].amount, 22 * pow), aim._dmg);
 check("burning everything near it", hitsOn(nearby, p).length === 1 && hitsOn(safe, p).length === 0, [nearby._dmg, safe._dmg]);
 check("the sun is spent", live("truepiece:sun").length === 0 && heard("random.explode", s0) >= 1);
-check("Amaterasu recharges in 18s", p._cds.truepiece_light_sun?.ticks === 360);
+check("Amaterasu recharges in 18s", recharge(p, "light_sun") === 360);
 clear(aim, nearby, safe);
 
 await tick(20);
@@ -329,7 +325,7 @@ check("Pure Light ends when used again", F.cast(p, "pika_light") && F.formOf(p) 
 check("your armour comes back", worn(p, "Head") === "minecraft:iron_helmet" && worn(p, "Chest") === "minecraft:iron_chestplate",
   [worn(p, "Head"), worn(p, "Chest")]);
 check("and the light leaves you spent", p.getEffect("weakness")?.amplifier === 1 && p.getEffect("slowness")?.amplifier === 1);
-check("the base skills come back", slotOf(p, "pika_kick") === base.kick && slotOf(p, "light_sword") < 0, items(p));
+check("the base skills come back", offers(p, "pika_kick") && !offers(p, "light_sword"), items(p));
 check("Pure Light needs 30s to recharge", F.cast(p, "pika_light") === false && F.formOf(p) === "");
 
 F.resetCooldowns(p);

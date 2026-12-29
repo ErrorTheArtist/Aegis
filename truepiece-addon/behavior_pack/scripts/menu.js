@@ -1,11 +1,10 @@
 import { world, system } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
-import { isPlayer, pget, pjson, pjsonSet, pset, setting, tell, valid } from "./core.js";
+import { isPlayer, pget, pset, setting, tell, valid } from "./core.js";
 import {
   FRUITS,
   MAX_LEVEL,
   MOVES,
-  arrange,
   blocked,
   cast,
   cooldownLeft,
@@ -13,12 +12,10 @@ import {
   formLabel,
   formOf,
   fruitOf,
-  hiddenSkills,
   levelOf,
   menuHooks,
   power,
-  skillSlot,
-  syncSkills,
+  syncPower,
   xpNeeded,
   xpOf,
 } from "./fruits.js";
@@ -28,6 +25,7 @@ import { ICON, PAGES, Page, bar, clock, fruitIcon, isAdmin, itemIcon, nav, num, 
 import { adminHub, playerPage } from "./admin.js";
 import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
 import { hudOn, refreshHud } from "./hud.js";
+import { howTo, isPicked, pickSkill } from "./skill_menu.js";
 import { BOSS_LEVEL } from "./kizaru.js";
 import { chooseView } from "./seiryu.js";
 import { VIEWS, viewOf } from "./wide.js";
@@ -36,13 +34,12 @@ import { SHIPS, fleet, giveShip, packUp } from "./ships.js";
 export { giveFruitItem, openAdmin, openSettings } from "./admin.js";
 
 const TITLE = "TruePiece Logbook";
-const PLACES = ["Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5", "Slot 6", "Slot 7", "Slot 8", "Slot 9", "Inventory", "Don't carry"];
 const AIM = 8;
 const WORLDS = { "minecraft:overworld": "the Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End" };
 
 const movesOf = (fid) => Object.keys(FRUITS[fid]?.moves ?? {}).map((id) => MOVES[id]);
 const unlocked = (p, id) => levelOf(p) >= MOVES[id].lv;
-const skillIcon = (p, id) => (unlocked(p, id) ? itemIcon(id) : ICON(`locked_${id}`));
+const skillIcon = (p, id) => ICON(`skill/${unlocked(p, id) ? "" : "locked_"}${id}`);
 const everyone = () => world.getAllPlayers();
 
 export async function openHub(p) {
@@ -65,10 +62,6 @@ function skillSets(fid) {
     sets.push({ key: form, label: formLabel(fid, form), toggle, ids: all.filter((m) => m.form === form).map((m) => m.id) });
   }
   return sets;
-}
-
-function setOf(id) {
-  return skillSets(MOVES[id].fruit).find((s) => s.ids.includes(id));
 }
 
 function masteryLine(p) {
@@ -111,7 +104,6 @@ function whereOf(m) {
 function stateOf(p, id) {
   const m = MOVES[id];
   if (!unlocked(p, id)) return `§8Unlocks at mastery ${m.lv}`;
-  if (hiddenSkills(p).has(id)) return "§8Not carried";
   const form = formOf(p);
   if (m.toggle && form === m.toggle) return "§1Active now";
   const left = cooldownLeft(p, id);
@@ -121,18 +113,11 @@ function stateOf(p, id) {
   return "§2Ready";
 }
 
-function carriedOf(p, id) {
-  if (hiddenSkills(p).has(id)) return "§8not carried";
-  const at = skillSlot(p, id);
-  if (at < 0) return "§8put away until it can be used";
-  return at <= 8 ? `§bhotbar slot ${at + 1}` : "§binventory";
-}
-
 function tip() {
   const tips = [
-    "Sneak and use any skill to open your Logbook.",
+    "Hold your fruit's power or a sword to open its skill menu.",
+    "In the skill menu, crouch and stand up to change skills.",
     "Aim your Logbook at a player to see their card.",
-    "Hotbar Layout puts every skill on the slot you choose.",
     "Each mastery level makes your skills 1% stronger.",
     "A form swaps your skills for three of its own.",
     "A fruit's page fills in when you hold one or see a user's card.",
@@ -149,8 +134,7 @@ function hub(p) {
   const ids = Object.keys(FRUITS);
   const lines = [`§l§f${p.name}§r`, levelLine(p), vitalsLine(p)];
   if (f) {
-    const hidden = hiddenSkills(p);
-    const mine = expectedSkills(p).filter((id) => MOVES[id].fruit && !hidden.has(id));
+    const mine = expectedSkills(p);
     const ready = mine.filter((id) => cooldownLeft(p, id) <= 0).length;
     lines.push(`§7Devil Fruit: ${f.title}`, masteryLine(p), formLine(p), `§7Skills ready: §a${ready}§7/${mine.length}`);
   } else {
@@ -162,7 +146,6 @@ function hub(p) {
     const all = movesOf(fid);
     page.add(`My Devil Fruit\n§8${shortName(f)}`, fruitIcon(fid), () => fruitPage(p));
     page.add(`Skill Book\n§8${all.filter((m) => unlocked(p, m.id)).length} of ${all.length} unlocked`, ICON("skills"), () => skillBook(p));
-    page.add("Hotbar Layout\n§8Choose each skill's slot", ICON("hotbar"), () => layout(p));
   } else page.add("Devil Fruits\n§8What they are", ICON("fruits"), () => topic(p, "fruits", () => hub(p)));
   const blades = carried(p);
   page.add(`Swords\n§8${blades.length ? `${blades.length} carried` : "Graded blades and their skills"}`, ICON("swords"), () => swordsPage(p));
@@ -229,8 +212,8 @@ function fruitPage(p) {
       return stay ? () => fruitPage(p) : undefined;
     });
   }
-  page.add("Put my skills back\n§8On their slots", ICON("hotbar"), () => {
-    if (!syncSkills(p, true).length) tell(p, "§bYour skills are on your hotbar.");
+  page.add("Put my power back\n§8In your inventory", ICON("hotbar"), () => {
+    if (syncPower(p, true)) tell(p, `§bThe power of the ${plain(f.title)} is in your inventory. ${howTo(p)}`);
     return () => fruitPage(p);
   });
   page.add("Back", ICON("back"), () => hub(p));
@@ -270,7 +253,7 @@ function skillBook(p) {
   const all = movesOf(fid);
   const page = new Page(
     "Skill Book",
-    [f.title, `§7Skills unlocked: §b${all.filter((m) => unlocked(p, m.id)).length}§7/${all.length}`, "", "§7Pick a skill to read about it or change where you carry it."].join("\n"),
+    [f.title, `§7Skills unlocked: §b${all.filter((m) => unlocked(p, m.id)).length}§7/${all.length}`, "", `§7${howTo(p).slice(2)}`, "", "§7Open a skill to read about it."].join("\n"),
   );
   for (const set of skillSets(fid)) {
     for (const id of set.ids) page.add(`${plain(MOVES[id].name)}\n${stateOf(p, id)}`, skillIcon(p, id), () => skillPage(p, id));
@@ -279,26 +262,12 @@ function skillBook(p) {
   return page.open(p);
 }
 
-function carryRows(page, p, id, here) {
-  const m = MOVES[id];
-  const hidden = hiddenSkills(p);
-  if (hidden.has(id)) {
-    page.add("Carry it again\n§8Back on its slot", ICON("on"), () => {
-      hidden.delete(id);
-      pjsonSet(p, "hide", [...hidden]);
-      syncSkills(p, true);
-      tell(p, `§b${plain(m.name)} is back in your inventory.`);
-      return here;
-    });
-  } else {
-    page.add("Stop carrying it\n§8Frees its slot", ICON("off"), () => {
-      hidden.add(id);
-      pjsonSet(p, "hide", [...hidden]);
-      syncSkills(p);
-      tell(p, `§7${plain(m.name)} is put away. Carry it again from ${m.sword ? "the sword's page" : "the Skill Book or Hotbar Layout"}.`);
-      return here;
-    });
-  }
+function pickRow(page, p, id, back) {
+  if (isPicked(p, id)) return page.add("Picked in your skill menu\n§8Use it from there", ICON("on"), back);
+  return page.add("Pick it in the skill menu\n§8Ready for your next use", ICON("hotbar"), () => {
+    if (pickSkill(p, id)) tell(p, `§b${plain(MOVES[id].name)} is picked. ${howTo(p)}`);
+    return back;
+  });
 }
 
 function skillPage(p, id) {
@@ -311,111 +280,16 @@ function skillPage(p, id) {
     if (def?.exitCooldown) lines.push(`§7Recharge after leaving: §b${def.exitCooldown}s`);
   } else lines.push(`§7Recharge: §b${m.cd}s`);
   lines.push(costLine(p, m));
-  if (lv >= m.lv) lines.push(`§7Carried: ${carriedOf(p, id)}`);
   lines.push(`§7Now: ${stateOf(p, id).replace(/^§[0-9a-f]/, "§f")}`);
   const page = new Page(plain(m.name), lines.join("\n"));
-  const here = () => skillPage(p, id);
-  if (lv >= m.lv && !m.toggle) carryRows(page, p, id, here);
-  if (lv >= m.lv) page.add("Change its slot\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, setOf(id), here));
+  if (lv >= m.lv) pickRow(page, p, id, () => skillPage(p, id));
   page.add("Back", ICON("back"), () => skillBook(p));
   return page.open(p);
 }
 
-function hotbarLines(p) {
-  let inv;
-  try {
-    inv = p.getComponent("minecraft:inventory")?.container;
-  } catch {}
-  if (!inv) return [];
-  const out = [];
-  for (let i = 0; i < 9; i++) {
-    const it = inv.getItem(i);
-    const id = it?.typeId?.startsWith("truepiece:") ? it.typeId.slice(10) : "";
-    const name = MOVES[id] ? MOVES[id].name : SWORDS[id] ? SWORDS[id].title : it?.typeId === LOGBOOK ? "§6Logbook" : it ? "§8(another item)" : "§8(empty)";
-    out.push(`§7${i + 1}  ${name}`);
-  }
-  return out;
-}
-
-function layout(p) {
-  const fid = fruitOf(p);
-  if (!FRUITS[fid]) return hub(p);
-  const sets = skillSets(fid).filter((s) => !s.key || (s.toggle && unlocked(p, s.toggle)));
-  const page = new Page(
-    "Hotbar Layout",
-    [
-      "§7Choose where each skill goes: a hotbar slot, your inventory, or not carried at all.",
-      "§7Each form has its own layout: its skills take their slots while you're transformed.",
-      "",
-      "§fYour hotbar now",
-      ...hotbarLines(p),
-    ].join("\n"),
-  );
-  for (const set of sets) {
-    const n = set.ids.filter((id) => unlocked(p, id)).length;
-    page.add(`${set.label} skills\n§8${n} unlocked`, set.key ? skillIcon(p, set.toggle) : ICON("profile"), () => layoutSet(p, set, () => layout(p)));
-  }
-  page.add("Reset the layout\n§8Every skill in its first place", ICON("hourglass"), () => {
-    pjsonSet(p, "slots", undefined);
-    pjsonSet(p, "hide", undefined);
-    arrange(p, {});
-    tell(p, "§bYour skills are back in their first places.");
-    return () => layout(p);
-  });
-  page.add("Back", ICON("back"), () => hub(p));
-  return page.open(p);
-}
-
-function placeIndex(p, id, hidden, slots) {
-  if (hidden.has(id)) return 10;
-  const at = skillSlot(p, id);
-  const m = MOVES[id];
-  const s = at >= 0 ? at : (slots[id] ?? (m.slotOf ? slots[m.slotOf] : undefined));
-  if (typeof s !== "number") return 9;
-  return s >= 0 && s <= 8 ? s : 9;
-}
-
-async function layoutSet(p, set, back) {
-  const ids = (set?.ids ?? []).filter((id) => unlocked(p, id));
-  if (!ids.length) {
-    tell(p, "§7No skills are unlocked there yet.");
-    return back;
-  }
-  const hidden = hiddenSkills(p);
-  const slots = pjson(p, "slots", {});
-  const form = new ModalFormData().title(`${set.label} skills`);
-  for (const id of ids) {
-    const m = MOVES[id];
-    form.dropdown(plain(m.name), m.toggle ? PLACES.slice(0, 10) : PLACES, { defaultValueIndex: placeIndex(p, id, hidden, slots) });
-  }
-  form.submitButton("Save");
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues || !valid(p)) return back;
-  const plan = {};
-  ids.forEach((id, i) => {
-    const v = Number(r.formValues[i]);
-    plan[id] = v < 9 ? v : v === 9 ? "bag" : "hide";
-  });
-  const reserved = {};
-  if (set.key && set.toggle) {
-    const at = placeIndex(p, set.toggle, hidden, slots);
-    if (at < 9) reserved[at] = set.toggle;
-  }
-  const { clashes, blocked: full } = arrange(p, plan, reserved);
-  for (const [id, other] of clashes) {
-    tell(p, `§e${plain(MOVES[id].name)} and ${plain(MOVES[other].name)} picked the same slot, so ${plain(MOVES[id].name)} went to your inventory.`);
-  }
-  for (const id of full) tell(p, `§eYour inventory had no room to clear ${plain(MOVES[id].name)}'s slot, so it went to a free one.`);
-  if (!clashes.length && !full.length) tell(p, "§bHotbar layout saved.");
-  return back;
-}
-
-const swordSet = (sid) => ({ key: "", label: SWORDS[sid].name, ids: SWORDS[sid].skills });
-
 function swordState(p, id) {
   const m = MOVES[id];
   if (!carries(p, m.sword)) return "§8Carry the sword to use it";
-  if (hiddenSkills(p).has(id)) return "§8Not carried";
   if (formOf(p)) return "§8Leave your form first";
   const left = cooldownLeft(p, id);
   if (left > 0) return `§4Recharging · ${Math.ceil(left / 20)}s`;
@@ -428,8 +302,9 @@ function swordsPage(p) {
     "§fEvery sword has a grade.",
     "§7A finer grade cuts harder and makes the sword's three skills stronger.",
     "",
-    "§7Carry a sword anywhere in your inventory and its three skills join your hotbar. A form puts them away until you change back.",
-    "§7Hold it to take its stance. Hit to slash: three hits in a row end in a finishing cut that also strikes the foes beside your target.",
+    "§7Hold a sword to take its stance and open its skill menu. A form puts its skills away until you change back.",
+    howTo(p),
+    "§7 Hit to slash: three hits in a row end in a finishing cut that also strikes the foes beside your target.",
     "",
     "§fGrades",
     ...GRADE_ORDER.map((g) => `§6${GRADES[g].name} §8(${GRADES[g].label}) §7hits for §f${GRADES[g].damage}§7, skills §f×${GRADES[g].power}`),
@@ -454,14 +329,13 @@ function swordPage(p, sid) {
     "",
     `§7Each hit: §b${g.damage}§7 damage. The third hit in a row is a finishing cut.`,
     `§7Skill power: §b×${g.power}`,
-    has ? "§7You carry it, so its skills are in your inventory." : "§7You don't carry it.",
+    has ? "§7You carry it. Hold it to open its skill menu." : "§7You don't carry it.",
     "",
     "§fIts skills",
   ];
   for (const id of sw.skills) lines.push(`${MOVES[id].name}§r §8· recharge ${MOVES[id].cd}s · energy ${costOf(MOVES[id])}`, `§7  ${MOVES[id].info}`);
   const page = new Page(plain(sw.title), lines.join("\n"));
-  for (const id of sw.skills) page.add(`${plain(MOVES[id].name)}\n${swordState(p, id)}`, itemIcon(id), () => swordSkill(p, id));
-  if (has) page.add("Change their slots\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, swordSet(sid), () => swordPage(p, sid)));
+  for (const id of sw.skills) page.add(`${plain(MOVES[id].name)}\n${swordState(p, id)}`, ICON(`skill/${id}`), () => swordSkill(p, id));
   if (isAdmin(p)) {
     page.add("Give me this sword\n§8Admin", ICON("give"), () => {
       if (giveSword(p, sid)) tell(p, `§bYou now carry the ${sw.title}§b.`);
@@ -477,14 +351,9 @@ function swordSkill(p, id) {
   const sid = m.sword;
   const has = carries(p, sid);
   const lines = [`§l${m.name}§r`, `§7${SWORDS[sid].name} skill · ${gradeText(sid)}`, "", `§f${m.info}`, "", `§7Recharge: §b${m.cd}s`, costLine(p, m)];
-  if (has) lines.push(`§7Carried: ${carriedOf(p, id)}`);
   lines.push(`§7Now: ${swordState(p, id).replace(/^§[0-9a-f]/, "§f")}`);
   const page = new Page(plain(m.name), lines.join("\n"));
-  const here = () => swordSkill(p, id);
-  if (has) {
-    carryRows(page, p, id, here);
-    page.add("Change its slot\n§8Hotbar Layout", ICON("hotbar"), () => layoutSet(p, swordSet(sid), here));
-  }
+  if (has) pickRow(page, p, id, () => swordSkill(p, id));
   page.add("Back", ICON("back"), () => swordPage(p, sid));
   return page.open(p);
 }
@@ -693,6 +562,7 @@ function statsPage(p) {
 
 const TOPICS = {
   start: ["Getting started", "logbook"],
+  skills: ["The skill menu", "skills"],
   fruits: ["Devil Fruits", "fruits"],
   stats: ["Level, HP and energy", "stats"],
   mastery: ["Mastery", "mastery"],
@@ -712,11 +582,27 @@ function topicText(p, key) {
     return [
       "§fDevil Fruits are rare fruits that each grant one great power.",
       "",
-      "§7Hold use to eat one. Its skills appear in your inventory as items: use a skill to cast it. Skills can't be dropped and stay with you when you die.",
+      "§7Hold use to eat one. Its power joins your inventory as an item. It can't be dropped and stays with you when you die.",
       "",
-      "§7Open this Logbook by using it, by sneaking and using any skill, or with §f/truepiece:fruit§7.",
+      "§7Open this Logbook by using it, or with §f/truepiece:fruit§7.",
       "",
       `§7Aim the Logbook at a player up to ${AIM} blocks away to see their card.`,
+    ];
+  }
+  if (key === "skills") {
+    return [
+      "§fYour skills live in a list on the right side of the screen.",
+      "",
+      "§7Hold your fruit's power or a sword and the list opens. The lit skill is the picked one, with its energy cost.",
+      "",
+      "§fNext skill§7: crouch and stand up. That's the crouch button on a phone or tablet, Shift on a PC and the crouch button on a controller.",
+      "§fUse it§7: hold the screen on a phone or tablet, right-click on a PC, pull the left trigger on a console.",
+      "",
+      "§7A dark row with a padlock unlocks at a higher mastery. One with an hourglass is recharging. In a form the list changes to the form's skills, and its last row changes you back.",
+      "",
+      "§7As the Azure Dragon, tap crouch quickly for the next skill and hold it to sink. As a reindeer, the dismount button picks the next skill. On a ship or a mount, pick a skill from the Skill Book instead.",
+      "",
+      "§7Each list remembers your last pick.",
     ];
   }
   if (key === "fruits") {
@@ -736,7 +622,7 @@ function topicText(p, key) {
       "",
       `§7Hitting and defeating foes gives level XP. Each level raises your HP and energy, from ${statMax(1)} at level 1 to ${STAT_CAP} at level ${MAX_PLV}. Leveling up fills both.`,
       "",
-      "§7Energy pays for skills. It comes back over time, twice as fast out of a fight, and fills up when you respawn. A skill's page shows its cost, and holding a skill shows it on your energy bar. A transformation costs energy to start, and flying as light uses it every second.",
+      "§7Energy pays for skills. It comes back over time, twice as fast out of a fight, and fills up when you respawn. The skill menu shows the picked skill's cost, and your energy bar marks it. A transformation costs energy to start, and flying as light uses it every second.",
       "",
       "§7Mobs hurt you less as your level grows. Between players, the higher level hits harder and takes less.",
       "",
@@ -766,7 +652,7 @@ function topicText(p, key) {
     return [
       "§fTransformations change your body.",
       "",
-      "§7Use a form's skill to transform and again to change back. While transformed, three skills of the form take the slots of your base skills.",
+      "§7Use a form's skill to transform. While transformed, your skill menu holds the form's three skills, and its last row changes you back.",
       "",
       "§7Leaving a form starts its recharge. Some forms wear you out when they end.",
       "",
@@ -780,7 +666,7 @@ function topicText(p, key) {
       "§7Every sword has a grade, from the finest down:",
       ...GRADE_ORDER.map((g) => `§6  ${GRADES[g].name} §8(${GRADES[g].label})`),
       "",
-      "§7Carry a sword and its three skills join your inventory. Use them like fruit skills: use casts, sneak + use opens this Logbook. A form puts them away until you change back.",
+      "§7Hold a sword and its three skills open in the skill menu, just like a fruit's. A form puts them away until you change back.",
       "",
       "§7Hold the sword to take its stance and hit to slash. Three hits in a row end in a finishing cut. Sword hits don't count toward your fruit's mastery.",
       "",
@@ -851,16 +737,14 @@ async function settingsPage(p) {
   const form = new ModalFormData()
     .title("Settings")
     .toggle(`Carry a Logbook in my inventory${note("logbook")}`, { defaultValue: pget(p, "logbook", true) !== false })
-    .toggle("Sneak + use a skill opens the Logbook", { defaultValue: pget(p, "menu_sneak", true) !== false })
     .toggle(`Play awakening cutscenes${note("cutscenes")}`, { defaultValue: pget(p, "cine_off", false) !== true })
     .toggle(`Show the TruePiece HUD (HP, energy and hunger bars)${note("hud")}`, { defaultValue: pget(p, "hud", true) !== false })
     .dropdown("Camera in the Azure Dragon form", VIEWS, { defaultValueIndex: viewOf(p) })
     .submitButton("Save");
   const r = await show(p, form);
   if (r.canceled || !r.formValues || !valid(p)) return () => hub(p);
-  const [book, sneak, cine, hud, view] = r.formValues;
+  const [book, cine, hud, view] = r.formValues;
   pset(p, "logbook", !!book);
-  pset(p, "menu_sneak", !!sneak);
   pset(p, "cine_off", !cine);
   pset(p, "hud", !!hud);
   chooseView(p, Number(view) || 0);
@@ -870,12 +754,6 @@ async function settingsPage(p) {
   if (!book) tell(p, "§7Open the Logbook any time with /truepiece:fruit.");
   return () => hub(p);
 }
-
-menuHooks.open = (p) => {
-  if (pget(p, "menu_sneak", true) === false) return false;
-  system.run(() => openHub(p));
-  return true;
-};
 
 function aimedPlayer(p) {
   try {

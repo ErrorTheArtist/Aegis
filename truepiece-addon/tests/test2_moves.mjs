@@ -1,4 +1,4 @@
-import { H, boot, check, choose, dmgFrom, done, hold, hp, items, lastBar, look, mkPlayer, press, setBlock, shown, slotOf, spawn, tick, use, world } from "./harness.mjs";
+import { H, boot, check, choose, dmgFrom, done, hold, hp, items, lastBar, look, mkPlayer, press, recharge, setBlock, shown, spawn, tick, use, useSkill, world } from "./harness.mjs";
 import { GameMode } from "@minecraft/server";
 
 await boot();
@@ -12,14 +12,14 @@ F.setLevel(p, 30);
 await tick(2);
 const pow = F.power(p);
 const fresh = () => H.entities.filter((e) => e._valid && e.typeId !== "minecraft:player").forEach((e) => e.remove());
-const cd = (id) => p._cds[`truepiece_${id}`]?.ticks;
+const cd = (id) => recharge(p, id);
 
 const front = spawn("minecraft:zombie", { x: 0.5, y: 64, z: 4.5 });
 const behind = spawn("minecraft:zombie", { x: 0.5, y: 64, z: -4.5 });
 const hidden = spawn("minecraft:zombie", { x: 3.5, y: 64, z: 6.5 });
 for (let y = 64; y < 68; y++) for (let x = 2; x < 6; x++) setBlock(x, y, 5, "minecraft:stone");
 look(p, { x: 0.35, y: -0.1, z: 1 });
-check("Bolo Breath casts", (await use(p, "truepiece:seiryu_bolo")) === "used");
+check("Bolo Breath casts", (await useSkill(p, "seiryu_bolo")) === "used");
 look(p, { x: 0, y: -0.1, z: 1 });
 await tick(30);
 check("Bolo Breath burns what is in front", hp(front) <= 20 - 15 * pow + 0.01 && front._fire === 4, [hp(front), front._fire]);
@@ -27,9 +27,7 @@ check("Bolo Breath lands all three hits", front._dmg.length === 3, front._dmg.le
 check("Bolo Breath misses what is behind", hp(behind) === 20);
 check("Bolo Breath doesn't go through walls", hp(hidden) === 20, hp(hidden));
 check("Bolo Breath goes on cooldown", cd("seiryu_bolo") === 120, cd("seiryu_bolo"));
-check("a skill on cooldown is blocked by the item", (await use(p, "truepiece:seiryu_bolo")) === "cooling");
-p._cds = {};
-check("the script keeps its own cooldown too", F.cast(p, "seiryu_bolo") === false && /ready in/.test(lastBar(p)), lastBar(p));
+check("a skill on cooldown can't be cast", F.cast(p, "seiryu_bolo") === false && /ready in/.test(lastBar(p)), lastBar(p));
 await tick(100);
 check("after the cooldown it casts again", F.cast(p, "seiryu_bolo") === true);
 await tick(30);
@@ -52,7 +50,6 @@ fresh();
 
 for (let y = 64; y < 70; y++) for (let x = -3; x < 4; x++) setBlock(x, y, 10, "minecraft:stone");
 const walled = spawn("minecraft:zombie", { x: 0.5, y: 64, z: 14.5 });
-p._cds = {};
 await tick(120);
 F.cast(p, "seiryu_kaifu");
 await tick(40);
@@ -122,10 +119,13 @@ check("a locked skill says when it unlocks", F.cast(low, "seiryu_clouds") === fa
 check("a toggle above your mastery is refused", F.cast(low, "seiryu_dragon") === false);
 
 const thief = mkPlayer("Thief", { x: 310, y: 64, z: 300 });
+const before = H.particles.length;
+hold(thief, "truepiece:power_seiryu", 0);
+await use(thief, "truepiece:power_seiryu");
+check("someone else's power doesn't work", H.particles.length === before && items(thief).length === 0, items(thief));
 hold(thief, "truepiece:seiryu_bolo", 0);
-await use(thief, "truepiece:seiryu_bolo");
-check("someone else's skill item doesn't work", /isn't yours/.test(lastBar(thief)));
-check("and is taken away", items(thief).length === 0, items(thief));
+await tick(110);
+check("skill items from older versions are taken away", !items(thief).some((s) => /seiryu/.test(s)), items(thief));
 
 for (const y of [64, 65]) setBlock(300, y, 300, "minecraft:water");
 low._water = true;
@@ -145,7 +145,6 @@ const other = mkPlayer("Luffy", { x: 0.5, y: 64, z: 3.5 });
 p._loc = { x: 0.5, y: 64, z: 0.5 };
 p._vel = { x: 0, y: 0, z: 0 };
 look(p, { x: 0, y: -0.1, z: 1 });
-p._cds = {};
 await tick(200);
 F.cast(p, "seiryu_bolo");
 await tick(30);
@@ -180,12 +179,10 @@ check("your own pets are spared", pet._dmg.length === 0);
 pet.remove();
 
 const n = shown.length;
-p.isSneaking = true;
 choose(/^Skill Book/);
-hold(p, "truepiece:seiryu_kaifu", 1);
-await use(p, "truepiece:seiryu_kaifu");
+await use(p, "truepiece:logbook");
 await tick(3);
-check("sneak + use opens the Logbook instead of casting", shown.length === n + 2 && shown[n].form._title === "TruePiece Logbook");
+check("the Logbook opens on its hub", shown.length === n + 2 && shown[n].form._title === "TruePiece Logbook");
 check("the Logbook shows your mastery", /Mastery/.test(shown[n].form._body) && /Uo Uo no Mi/.test(shown[n].form._body));
 const book = shown[n + 1].form;
 check("the Skill Book shows each skill and when it unlocks", book._title === "Skill Book" && book.buttons.some((b) => /^Kaifu\n/.test(b.text))

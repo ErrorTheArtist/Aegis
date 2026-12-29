@@ -1,7 +1,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { GRADES, GRADE_ORDER, SWORDS, SWORD_SKILLS } from "./sword_data.js";
 import { add, around, dist, dot, flat, fx, hurt as strike, isPlayer, knock, len, mul, noFall, rayBlock, say, sound, sub, valid } from "./core.js";
-import { MOVES, formOf, skillSources, syncSkills } from "./fruits.js";
+import { MOVES, formOf } from "./fruits.js";
 import { NAMES } from "./drops.js";
 import { UP, cone, killFx, ridingOn, shake, spawnFx, yawOf } from "./kit.js";
 import { vfx } from "./vfx.js";
@@ -48,7 +48,7 @@ export function swordOfItem(it) {
     return undefined;
   }
   const id = it.typeId.slice(10);
-  return SWORDS[id] ? id : SWORD_SKILLS[id]?.sword;
+  return SWORDS[id] ? id : undefined;
 }
 
 export function carried(p) {
@@ -88,11 +88,8 @@ export function giveSword(p, sid) {
       p.dimension.spawnItem(left, p.location);
     } catch {}
   }
-  system.run(() => valid(p) && syncSkills(p, true));
   return true;
 }
-
-skillSources.push((p) => (formOf(p) ? [] : carried(p).flatMap((sid) => SWORDS[sid].skills)));
 
 function st(p) {
   let s = state.get(p.id);
@@ -182,12 +179,8 @@ world.afterEvents.playerHotbarSelectedSlotChange.subscribe(({ player }) => {
   st(player).stance = "";
 });
 
-world.afterEvents.playerInventoryItemChange.subscribe(({ player, beforeItemStack, itemStack, slot }) => {
-  const was = beforeItemStack?.typeId?.slice(10);
-  const now = itemStack?.typeId?.slice(10);
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot }) => {
   if (slot === player.selectedSlotIndex) st(player).stance = "";
-  if (!SWORDS[was] && !SWORDS[now]) return;
-  system.run(() => valid(player) && syncSkills(player, true));
 });
 
 world.afterEvents.playerSwingStart.subscribe(({ player: p, heldItemStack, swingSource }) => {

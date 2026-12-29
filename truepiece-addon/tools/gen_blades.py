@@ -2,7 +2,7 @@
 import math
 import random
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 from fruit_model import GRIP_Y, HOLD_POS, HOLD_ROT
 from gen_anims import EASE, FIRST, FP_EYE, FP_REST, FPS, PIVOT, TP, euler_of, rot_keys, unwrap
@@ -131,22 +131,6 @@ def paint_rows(src, y0):
     def p(tile, rnd):
         part = src.crop((0, y0, src.width, min(src.height, y0 + TILE)))
         tile.paste(part, (0, 0))
-    return p
-
-
-def paint_flat(base, light, dark, grain=0.03, bands=True):
-    def p(tile, rnd):
-        px = tile.load()
-        for y in range(TILE):
-            k = y / (TILE - 1)
-            row = mix(light, base, min(1, k * 2)) if k < 0.5 else mix(base, dark, (k - 0.5) * 2)
-            for x in range(TILE):
-                c = row
-                if grain and rnd.random() < 0.3:
-                    c = shade(c, 1 + rnd.uniform(-grain, grain))
-                if bands and (x + y // 3) % 11 == 0:
-                    c = shade(c, 0.97)
-                px[x, y] = tuple(c[:3]) + (255,)
     return p
 
 
@@ -690,16 +674,6 @@ def blend_frames(a, b, u):
     return (m[0][0], m[1][0], m[2][0]), (m[0][1], m[1][1], m[2][1])
 
 
-def slerp(a, b, u):
-    a, b = norm(a), norm(b)
-    c = max(-1.0, min(1.0, dot(a, b)))
-    w = math.acos(c)
-    if w < 1e-4:
-        return norm(tuple(x + (y - x) * u for x, y in zip(a, b)))
-    s = math.sin(w)
-    return norm(tuple((math.sin((1 - u) * w) * x + math.sin(u * w) * y) / s for x, y in zip(a, b)))
-
-
 S_LEFT = (-5.2, -2.9, -3.8)
 
 
@@ -1229,36 +1203,20 @@ def sword_name(sid):
     return f"{sw['color']}{sw['name']}"
 
 
-def skill_text(sid, iid):
-    name, lore = SWORDS[sid]["skills"][iid]
-    return f"{name}§r\n§7{lore}\n{grade_line(sid)} §8· {SWORDS[sid]['name']}\n§8Use: cast · Sneak + use: Logbook"
-
-
 def items():
     for sid, sw in SWORDS.items():
         dmg = GRADES[sw["grade"]][2]
         tags = ["truepiece:blade", tag_of(sid)]
         item_file(sid, {
-            "minecraft:display_name": {"value": f"{sword_name(sid)}§r\n{grade_line(sid)}\n§7{sw['lore']}\n§8Hit: slash · Three hits: a finishing cut"},
+            "minecraft:display_name": {"value": f"{sword_name(sid)}§r\n{grade_line(sid)}\n§7{sw['lore']}\n§8Hit: slash · Crouch: next skill · Use: cast it"},
             "minecraft:max_stack_size": 1,
             "minecraft:hand_equipped": {"value": True},
             "minecraft:damage": {"value": dmg},
+            "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0},
             "minecraft:can_destroy_in_creative": False,
             "minecraft:tags": {"tags": ["truepiece:sword", *tags]},
         }, category="equipment", group="minecraft:itemGroup.name.sword")
         wjson(RP / "attachables" / f"{sid}.json", attachable(sid, sid))
-        for iid in sw["skills"]:
-            item_file(iid, {
-                "minecraft:display_name": {"value": skill_text(sid, iid)},
-                "minecraft:max_stack_size": 1,
-                "minecraft:hand_equipped": {"value": True},
-                "minecraft:damage": {"value": dmg},
-                "minecraft:use_modifiers": {"use_duration": 0.25, "movement_modifier": 1.0},
-                "minecraft:cooldown": {"category": f"truepiece_{iid}", "duration": 0.1},
-                "minecraft:can_destroy_in_creative": False,
-                "minecraft:tags": {"tags": ["truepiece:move", *tags]},
-            })
-            wjson(RP / "attachables" / f"{iid}.json", attachable(iid, sid))
 
 
 GLOW = (150, 226, 255)

@@ -1,4 +1,4 @@
-import { H, boot, check, done, eat, hold, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, hp } from "./harness.mjs";
+import { H, boot, check, done, eat, hold, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, recharge, respawn, setBlock, spawn, tick } from "./harness.mjs";
 import { ItemStack, system } from "@minecraft/server";
 
 await boot();
@@ -48,11 +48,11 @@ check("the Daibutsu fruit can be eaten", (await eat(p, "truepiece:fruit_daibutsu
 check("its power is granted", F.fruitOf(p) === "daibutsu" && F.levelOf(p) === 1 && F.formOf(p) === "");
 check("the fruit is named", /Hito Hito no Mi, Model: Daibutsu/.test(msgs(p)) && /Mythical Zoan/.test(msgs(p)), msgs(p));
 check("a bell rings and gold motes rise", heard("block.bell.hit", s0) >= 1 && fxSince("truepiece:pulse", f0).length >= 1);
-check("level 1 skills are on the hotbar", slotOf(p, "dai_palm") >= 0 && slotOf(p, "dai_clap") >= 0, items(p));
-check("locked skills stay hidden", ["dai_drop", "dai_wave", "dai_lotus", "dai_golden", "dai_great"].every((id) => slotOf(p, id) < 0), items(p));
+check("level 1 skills are in the skill menu", offers(p, "dai_palm") && offers(p, "dai_clap"), items(p));
+check("locked skills can't be used yet", ["dai_drop", "dai_wave", "dai_lotus", "dai_golden", "dai_great"].every((id) => !offers(p, id)), items(p));
 check("locked skills say when they unlock", F.cast(p, "dai_great") === false && /Unlocks at mastery 70/.test(lastBar(p)), lastBar(p));
 check("form skills stay hidden outside their forms",
-  ["golden_palm", "golden_barrage", "golden_roar", "great_palm", "great_clap", "great_press"].every((id) => slotOf(p, id) < 0));
+  ["golden_palm", "golden_barrage", "golden_roar", "great_palm", "great_clap", "great_press"].every((id) => !offers(p, id)));
 
 let pow = F.power(p);
 let front = still("minecraft:iron_golem", at(0, 5));
@@ -62,7 +62,7 @@ f0 = H.particles.length;
 s0 = H.sounds.length;
 check("Shockwave Palm casts", F.cast(p, "dai_palm"));
 check("it plays the palm thrust", plays(p, "dai_palm") === 1 && ctl(p, "dai_palm") === "truepiece_form");
-check("Shockwave Palm recharges in 5s", p._cds.truepiece_dai_palm?.ticks === 100, p._cds.truepiece_dai_palm);
+check("Shockwave Palm recharges in 5s", recharge(p, "dai_palm") === 100, recharge(p, "dai_palm"));
 await tick(2);
 check("nothing is hit during the wind-up", hitsOn(front, p).length === 0);
 await tick(4);
@@ -91,14 +91,14 @@ ring = live("truepiece:shockwave");
 check("a flat ring spreads on the ground", ring.length === 1 && near(ring[0]._eprops["truepiece:pitch"], 0) && ring[0].location.y < 64.5,
   ring.map((r) => [r._eprops, r.location]));
 check("with a golden ripple", fxSince("truepiece:goldring", f0).length === 1);
-check("Temple Clap recharges in 10s", p._cds.truepiece_dai_clap?.ticks === 200);
+check("Temple Clap recharges in 10s", recharge(p, "dai_clap") === 200);
 clear(...golems, distant);
 await tick(20);
 
 F.setLevel(p, 10);
 await tick(2);
 home(p, { ...ORIGIN });
-check("Heaven's Descent unlocks at mastery 10", slotOf(p, "dai_drop") >= 0, items(p));
+check("Heaven's Descent unlocks at mastery 10", offers(p, "dai_drop"), items(p));
 const hp0 = hp(p);
 const landing = still("minecraft:iron_golem", at(0, 4));
 const away = still("minecraft:iron_golem", at(0, 15));
@@ -165,7 +165,7 @@ check("foes nearby are pushed away", pest._kb.length >= 1 && pest._kb[0].x > 0 &
 const cleared = clears(p);
 await tick(72);
 check("after 4 seconds you stand up", live("truepiece:lotus").length === 0 && clears(p) === cleared + 1);
-check("Lotus Meditation recharges in 35s", p._cds.truepiece_dai_lotus?.ticks === 700, p._cds.truepiece_dai_lotus);
+check("Lotus Meditation recharges in 35s", recharge(p, "dai_lotus") === 700, recharge(p, "dai_lotus"));
 F.resetCooldowns(p);
 check("meditate again", F.cast(p, "dai_lotus") && live("truepiece:lotus").length === 1);
 await tick(3);
@@ -186,12 +186,11 @@ home(p, { ...ORIGIN });
 
 F.setLevel(p, 50);
 await tick(2);
-check("Golden Buddha unlocks at mastery 40", slotOf(p, "dai_golden") >= 0 && slotOf(p, "dai_great") < 0, items(p));
+check("Golden Buddha unlocks at mastery 40", offers(p, "dai_golden") && !offers(p, "dai_great"), items(p));
 const helmet = new ItemStack("minecraft:diamond_helmet", 1);
 const boots = new ItemStack("minecraft:iron_boots", 1);
 p._equip.Head = helmet;
 p._equip.Feet = boots;
-const base = { palm: slotOf(p, "dai_palm"), clap: slotOf(p, "dai_clap"), drop: slotOf(p, "dai_drop") };
 const pow0 = F.power(p);
 s0 = H.sounds.length;
 check("Golden Buddha starts", F.cast(p, "dai_golden") && F.formOf(p) === "golden");
@@ -202,7 +201,7 @@ check("you join your hands in prayer", plays(p, "golden") === 1 && heard("beacon
 check("tougher and stronger", p.getEffect("resistance")?.amplifier === 1 && p.getEffect("strength")?.amplifier === 0);
 check("and your skills hit harder", near(F.power(p), pow0 * 1.25), [pow0, F.power(p)]);
 check("its skills take the base skills' slots",
-  slotOf(p, "golden_palm") === base.palm && slotOf(p, "golden_barrage") === base.clap && slotOf(p, "golden_roar") === base.drop, items(p));
+  offers(p, "golden_palm") && offers(p, "golden_barrage") && offers(p, "golden_roar"), items(p));
 check("base skills can't be cast in the form", F.cast(p, "dai_wave") === false);
 await tick(24);
 check("the form opens with a golden ring", live("truepiece:shockwave").length >= 1 || fxSince("truepiece:goldring", f0).length >= 1);
@@ -217,7 +216,7 @@ check("both palms blast far ahead", hitsOn(front, p).length === 1 && near(hitsOn
 await tick(12);
 check("then the blow echoes where it lands", hitsOn(front, p).length === 2 && near(hitsOn(front, p)[1].amount, 6 * pow), front._dmg);
 check("ten ticks later, outside the hurt window", front._dmg[1].tick - front._dmg[0].tick >= 10, front._dmg.map((d) => d.tick));
-check("Buddha Palm recharges in 6s", p._cds.truepiece_golden_palm?.ticks === 120);
+check("Buddha Palm recharges in 6s", recharge(p, "golden_palm") === 120);
 clear(front);
 await tick(10);
 
@@ -240,7 +239,7 @@ check("the roar blasts the foe ahead", hitsOn(roared, p).length === 1 && near(hi
 check("leaving it slow and weak", roared.getEffect("slowness")?.amplifier === 1 && roared.getEffect("weakness")?.amplifier === 0);
 check("not what stands beside you", hitsOn(beside, p).length === 0);
 check("the roar is heard", heard("mob.ravager.roar", s0) === 1);
-check("Lion's Roar recharges in 14s", p._cds.truepiece_golden_roar?.ticks === 280);
+check("Lion's Roar recharges in 14s", recharge(p, "golden_roar") === 280);
 clear(roared, beside);
 
 const greaves = new ItemStack("minecraft:chainmail_leggings", 1);
@@ -251,8 +250,8 @@ for (let i = 0; i < 36; i++) if (p._inv.getItem(i) === greaves) p._inv.setItem(i
 check("Golden Buddha ends on toggle", F.cast(p, "dai_golden") && F.formOf(p) === "");
 check("your armour comes back", p._equip.Head === helmet && p._equip.Feet === boots && !p._equip.Chest);
 check("the golden buffs go", !p.getEffect("resistance") && !p.getEffect("strength"));
-check("leaving starts a 5s cooldown", p._cds.truepiece_dai_golden?.ticks === 100, p._cds.truepiece_dai_golden);
-check("base skills come back", slotOf(p, "dai_palm") === base.palm && slotOf(p, "dai_clap") === base.clap, items(p));
+check("leaving starts a 5s cooldown", recharge(p, "dai_golden") === 100, recharge(p, "dai_golden"));
+check("base skills come back", offers(p, "dai_palm") && offers(p, "dai_clap"), items(p));
 p._equip.Head = undefined;
 p._equip.Feet = undefined;
 for (let i = 0; i < 36; i++) if ([helmet, boots].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);
@@ -264,7 +263,7 @@ const giantPlays = (e, name, from = 0) => H.played.slice(from).filter(([id, n, ,
 const rides = () => live("truepiece:great_buddha").length;
 F.setLevel(p, 80);
 await tick(2);
-check("Great Buddha unlocks at mastery 70", slotOf(p, "dai_great") >= 0, items(p));
+check("Great Buddha unlocks at mastery 70", offers(p, "dai_great"), items(p));
 const cow = spawn("minecraft:cow", { ...ORIGIN });
 p._ridingOn = cow;
 check("you can't become the Great Buddha while riding", F.cast(p, "dai_great") === false && /Dismount first/.test(lastBar(p)));
@@ -291,8 +290,8 @@ check("you wear the Great Buddha's head and body", p._equip.Head?.typeId === "tr
 check("your armour is kept", p._inv._s.includes(plate) && p._inv._s.includes(greaves2));
 check("Resistance III and Strength II", p.getEffect("resistance")?.amplifier === 2 && p.getEffect("strength")?.amplifier === 1);
 check("its skills take the base skills' slots",
-  slotOf(p, "great_palm") === base.palm && slotOf(p, "great_clap") === base.clap && slotOf(p, "great_press") === base.drop, items(p));
-check("Golden Buddha is hidden while you're giant", slotOf(p, "dai_golden") < 0 && slotOf(p, "dai_great") >= 0, items(p));
+  offers(p, "great_palm") && offers(p, "great_clap") && offers(p, "great_press"), items(p));
+check("Golden Buddha is hidden while you're giant", !offers(p, "dai_golden") && offers(p, "dai_great"), items(p));
 check("you don't grow before the body is on", giantPlays(p, "great_rise", a0).length === 0);
 await tick(3);
 const rose = giantPlays(p, "great_rise", a0);
@@ -338,7 +337,7 @@ check("not what is behind", hitsOn(back, p).length === 0);
 check("the shockwave starts at the giant's chest", fxSince("truepiece:goldshock", f0).some((x) => x.l.y > ORIGIN.y + 3),
   fxSince("truepiece:goldshock", f0).map((x) => x.l));
 check("you feel it", shook(p, c0));
-check("Great Palm recharges in 8s", p._cds.truepiece_great_palm?.ticks === 160);
+check("Great Palm recharges in 8s", recharge(p, "great_palm") === 160);
 clear(front, back);
 await tick(10);
 
@@ -351,7 +350,7 @@ await tick(4);
 check("the clap launches every foe within 14 blocks", golems.every((g) => hitsOn(g, p).length === 1 && near(hitsOn(g, p)[0].amount, 14 * pow) &&
   near(g._kb[0].v, 1.2)), golems.map((g) => g._dmg));
 check("but not beyond", hitsOn(distant, p).length === 0);
-check("Heavenly Clap recharges in 12s", p._cds.truepiece_great_clap?.ticks === 240);
+check("Heavenly Clap recharges in 12s", recharge(p, "great_clap") === 240);
 clear(...golems, distant);
 await tick(20);
 
@@ -370,7 +369,7 @@ check("the third ring reaches 16 blocks", hitsOn(far1, p).length === 1 && hitsOn
 check("each foe is struck once", [near1, mid1, far1].every((g) => hitsOn(g, p).length === 1 && near(hitsOn(g, p)[0].amount, 12 * pow)));
 check("the rings follow each other half a second apart", hitsOn(mid1, p)[0].tick - hitsOn(near1, p)[0].tick === 10 &&
   hitsOn(far1, p)[0].tick - hitsOn(mid1, p)[0].tick === 10);
-check("Great Seal recharges in 14s", p._cds.truepiece_great_press?.ticks === 280);
+check("Great Seal recharges in 14s", recharge(p, "great_press") === 280);
 clear(near1, mid1, far1, out1);
 await tick(10);
 
@@ -399,7 +398,7 @@ check("you are yourself again", p._equip.Chest === plate && p._equip.Legs === gr
 check("the giant's buffs go", !p.getEffect("resistance") && !p.getEffect("strength"));
 check("it leaves you exhausted", p.getEffect("weakness")?.amplifier === 1 && p.getEffect("slowness")?.amplifier === 1);
 check("and says so", /The Great Buddha fades/.test(p._bars.join("|")));
-check("leaving starts a 60s cooldown", p._cds.truepiece_dai_great?.ticks === 1200, p._cds.truepiece_dai_great);
+check("leaving starts a 60s cooldown", recharge(p, "dai_great") === 1200, recharge(p, "dai_great"));
 p._equip.Chest = undefined;
 p._equip.Legs = undefined;
 for (let i = 0; i < 36; i++) if ([plate, greaves2].includes(p._inv.getItem(i))) p._inv.setItem(i, undefined);

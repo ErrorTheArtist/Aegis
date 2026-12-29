@@ -31,20 +31,40 @@ More fruits will follow on the same system.
   Mi. A fruit is a 3D model in your hand and on the ground.
 - **Eat** it by holding use, like food. You can only carry one fruit's power. A second fruit is refused before you
   take a bite.
-- Your skills appear on your hotbar as items:
-  - **use** casts a skill,
-  - **sneak + use** opens your [Logbook](#the-logbook).
-- Skill items show their icon in the inventory, but you hold them **empty-handed**, in first and third person.
-  They can't be dropped, and they stay with you when you die.
+- Eating it puts **one item** in your inventory: the fruit's power, a gold medallion. Hold it and your
+  [skill menu](#the-skill-menu) opens. You hold it **empty-handed**, in first and third person. It can't be dropped,
+  and it stays with you when you die.
 - **Every skill moves your whole body.** Each skill and each transformation has its own pose that others see in third
   person, and its own hand animation that you see in first person: you breathe fire with your arms braced, wind up a
   cross cut, curl up behind Guard Point, clap your golden palms. Walk Point is the one exception: there you are the
   reindeer, which rears, tosses and charges instead.
-- Move skill items anywhere in your inventory, or choose each one's slot in the Logbook's **Hotbar Layout**. When a
-  form swaps your skills, the new ones take the slots you chose.
-- Lost a skill item or filled your inventory? Free a slot. Your skills come back on their own within a few seconds,
-  or press **Put my skills back** on the Logbook's Devil Fruit page.
+- Move the power anywhere in your inventory.
+- Lost it or filled your inventory? Free a slot. It comes back on its own within a few seconds, or press **Put my power
+  back** on the Logbook's Devil Fruit page.
 - **The sea drains you.** In deep water you can't use skills, any form ends, and you sink, weak and slow.
+
+### The skill menu
+
+Hold your fruit's power or a sword and its skills appear as a list on the right side of the screen: a wooden sign with
+the name, your mastery and XP (a sword shows its damage and power), and a painted row for every skill. The lit row is
+the picked skill.
+
+| | Phone or tablet | PC | Controller |
+|---|---|---|---|
+| **Next skill** | crouch and stand up (the crouch button) | Shift | the crouch button |
+| **Use the lit skill** | hold the screen | right-click | left trigger |
+
+- The menu notices what you play on and shows the right buttons for a few seconds when it opens.
+- A row shows the mastery its skill needs, a padlock while it's locked, an hourglass with the seconds while it
+  recharges, and **Active** on the form you're in. The lit row also shows its energy cost, red when you can't pay.
+  Locked skills are skipped.
+- In a form the list changes to the form's skills. Its last row changes you back.
+- Each list remembers your last pick, also after you leave the world.
+- As the Azure Dragon, or while you swim, glide or fly, crouch **quickly** for the next skill; holding it sinks as usual.
+- As the Walk Point reindeer, the dismount button picks the next skill.
+- On a ship or a mount, crouching gets you off as usual, so pick a skill from the Logbook's **Skill Book** instead. The
+  Skill Book can always pick one for you.
+- Holding the screen casts a skill again each time it has recharged. A transformation needs a new press.
 
 ### Mastery
 
@@ -91,8 +111,8 @@ TruePiece draws its own pirate HUD in the **top left corner**, in place of the v
 - **HP**: the big red bar that ends at the anchor, with a pale trail that shows what the last blow took. The bar turns
   green when you're poisoned and grey when you wither. Its frame shines gold with Absorption and pulses red below a
   quarter.
-- **Energy**: the blue bar, with a pale trail. Hold a skill and the bar shows what it would leave you; it flashes red
-  when you can't pay. It turns grey while the sea drains you.
+- **Energy**: the blue bar, with a pale trail. Hold your power or a sword and the bar shows what the picked skill would
+  leave you; it flashes red when you can't pay. It turns grey while the sea drains you.
 - **Hunger**: the orange bar with the drumstick, with a yellow line for saturation. It turns sickly green with the
   Hunger effect.
 - **Armour**: a shield with your armour points, shown when you wear armour.
@@ -102,7 +122,8 @@ start below the HUD, and on touch screens boss bars move down to stay clear of i
 
 It fits the desktop, touch and pocket layouts. It hides in creative and spectator, and while the Gear Fifth awakening
 plays. Hide it in the Logbook (**My Stats** or **Settings**) and the vanilla bars come back. An admin can switch it off
-for the whole world.
+for the whole world. The [skill menu](#the-skill-menu) still shows then. While the menu is open, the potion effect icons
+move to its left.
 
 ## Uo Uo no Mi, Model: Seiryu
 
@@ -135,7 +156,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
   goes to your inventory too.
 - You need free inventory slots for your armour first.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -151,7 +172,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You fly as the dragon:
   - your movement keys fly you forward, back and sideways, the way you look;
   - flying forward while looking up or down climbs or dives;
-  - hold jump to climb, and hold sneak to sink lower;
+  - hold jump to climb, and hold sneak to sink lower (a quick crouch picks the next skill);
   - let go and you hover where you are, about 6 blocks above the ground or the water.
 - Your scales give you Resistance II and Fire Resistance, you take no fall damage, and your skills hit 35% harder.
 - The form lasts 120 seconds by default, with a countdown on screen. Use Dragon Form again to change back.
@@ -168,7 +189,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   - **The game's own camera** leaves your view as it is.
 - Your whole body moves with your skills: it rears up to roar and breathe fire, snaps to rake with its claws and rolls
   like a corkscrew for the twister.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -207,7 +228,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   goes to your inventory too.
 - You need free inventory slots for your armour first.
 - Changing form ends Guard Point.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -221,10 +242,11 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You control it like a horse:
   - move to run,
   - jump to leap,
-  - sneak to change back.
+  - the dismount button (crouch) picks the next skill instead of getting off.
+- Use **Walk Point**, the last row of the list, to change back.
 - Damage that hits the reindeer reaches you at 75%. There's no time limit.
 - Your armour waits in your inventory and goes back on when you change back.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -252,7 +274,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - Only your look grows. Your hitbox stays the size of a player, and so does your first-person view: the monster's
   body is hidden there so it doesn't block your sight, and you see its furry arms and hooves. In third person the
   giant fills the screen.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -301,7 +323,7 @@ Both Gears work the same way:
 - You blow up into Boundman: your arms and legs swell and harden with black haki laced with red flames, steam rises off
   your shoulders and you grit your teeth in a fierce grin. You bounce on the spot as you stand.
 - You gain Jump Boost III, Resistance II and Strength II.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -315,7 +337,7 @@ Both Gears work the same way:
   behind your head, an open white coat with a purple sash, and a wide grin. You throw your head back and laugh as you
   change, then sway loosely to the beat.
 - You gain Speed II, Jump Boost II, Resistance II and Strength II.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -368,7 +390,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes
   to your inventory too.
 - You need free inventory slots for your armour first.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -392,7 +414,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   when you shrink back.
 - Only your look grows. Your hitbox stays the size of a player, and so does your first-person view: the giant's body
   is hidden there so it doesn't block your sight. In third person the giant fills the screen.
-- In this form, three skills replace your first three:
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -448,8 +470,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - The head and body take your helmet and chestplate slots, and they cover your legs and feet too. Your own armour waits
   in your inventory and goes back on when you leave the form. You need free inventory slots for it first.
 - In first person you see your arms of light.
-- In this form, three skills replace three of yours: Ama no Murakumo takes Light Kick's slot, Speed of Light takes
-  Yata no Kagami's and Amaterasu takes Blinding Flash's.
+- In this form, your skill menu holds the form's three skills:
 
 | Skill | Mastery | Cooldown | Energy | What it does |
 |---|---|---|---|---|
@@ -470,11 +491,9 @@ the grade, the harder it cuts and the stronger its skills.
 | Ryō Wazamono | Skillful Grade | 7 | ×0.85 |
 | Wazamono | Grade | 6 | ×0.7 |
 
-- **Carry a sword** anywhere in your inventory and its three skills join your inventory. They work like fruit skills:
-  **use** casts one and **sneak + use** opens your Logbook. Drop the sword or put it in a chest and its skills go
-  with it. A transformation puts them away until you change back.
-- **Hold it** and you take its stance, which others see in third person; in first person you see the blade in your
-  hand. Holding one of its skills shows the drawn sword too.
+- **Hold it** and its three skills open in the [skill menu](#the-skill-menu), just like a fruit's: crouch for the next
+  one, use the sword to cast it. A transformation puts them away until you change back.
+- You take its stance, which others see in third person; in first person you see the blade in your hand.
 - **Hit to slash.** Every hit swings a slash of its own, and three hits in a row end in a **finishing cut**. Each slash
   also cuts the foes just in front of you for 60% of the sword's damage. The finishing cut hits 130% of it in a wider
   arc, so it reaches the foes beside your target too, and throws them back.
@@ -518,7 +537,8 @@ Craft it at a crafting table:
 - **Launch it:** stand at the edge of open water, face it and use the ship. It needs a stretch about 8 blocks long and
   3 wide, and it finds the nearest berth that fits.
 - **Get aboard** like any boat. The first aboard has the wheel at the stern, and up to four more sit on the benches.
-  The crew and the captain can use the skills that work while riding. Sneak to get off, and you step onto the deck.
+  The crew and the captain can use the skills that work while riding: pick them in the Logbook's Skill Book, because
+  sneaking gets you off, and you step onto the deck.
 - **Steer** by looking: push forward and the ship turns to where the captain looks and sails there, about 10 blocks a
   second at full speed. Push sideways to sail left or right of your look, pull back to back up, and let go to glide to a
   stop. When the captain leaves, the next in line takes the wheel.
@@ -593,25 +613,23 @@ You get one on your last hotbar slot when you join. It can't be dropped and stay
 anywhere in your inventory, or put it away in its Settings.
 
 - **Use** it to open it. **Aim** it at a player up to 8 blocks away to see their card instead.
-- **Sneak + use** any skill opens it too (you can switch that off), and so do `/truepiece:fruit` and
-  `/truepiece:logbook`.
+- `/truepiece:fruit` and `/truepiece:logbook` open it too.
 
 Its pages:
 
 | Page | What's in it |
 |---|---|
 | Front page | Your level, HP and energy, your fruit, mastery bar, form and power, how many skills are ready, your encyclopedia, and a tip |
-| My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my skills back** |
-| Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Pick one to read it, see its recharge and energy cost and where you carry it, stop carrying it or change its slot |
-| Hotbar Layout | Your hotbar as it is now, and a layout for your Human skills and one for each form you've unlocked: put every skill on a slot of your choice, in your inventory, or don't carry it. **Reset the layout** puts everything back |
+| My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my power back** |
+| Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Open one to read it, see its recharge and energy cost, and **pick it in the skill menu** |
 | My Stats | Your level and level XP, HP, energy and how fast it comes back now, what the next level brings, how much of a mob's damage reaches you, and a switch for the HUD |
-| Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; pick a skill to read it, see where you carry it, stop carrying it or change its slot. **Change their slots** lays out the sword's three skills on your hotbar |
+| Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; open a skill to read it and pick it in the skill menu |
 | Ships | How ships work, every ship with its recipe, where each of yours lies, and a button to pack up one that's near |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
 | Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How fruits, levels and energy, mastery, forms, swords and their grades, ships, the sea and fighting players work, with this world's own settings, and the commands you can use |
-| Settings | Carry a Logbook, sneak + use a skill opens the Logbook, play awakening cutscenes, show the TruePiece HUD, choose the camera of the Dragon Form |
+| Guide | How the skill menu, fruits, levels and energy, mastery, forms, swords and their grades, ships, the sea and fighting players work, with this world's own settings, and the commands you can use |
+| Settings | Carry a Logbook, play awakening cutscenes, show the TruePiece HUD, choose the camera of the Dragon Form |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
 A player's card shows their level, HP and energy, fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery

@@ -85,7 +85,7 @@
         "binding_type": "view",
         "source_control_name": "tp_data",
         "resolve_sibling_scope": true,
-        "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+        "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
         "target_property_name": "#visible"
       }
     ]
@@ -114,7 +114,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '2') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')) and not #hud_visible_not_centered)",
+        "source_property_name": "(((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')) and not #hud_visible_not_centered)",
         "target_property_name": "#visible"
       }
     ]
@@ -142,7 +142,7 @@
       },
       {
         "binding_type": "view",
-        "source_property_name": "(((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '2') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')) and #boss_hud_touch_padding)",
+        "source_property_name": "(((('%.1s' * (#tp_text - ('%.5s' * #tp_text))) = '3') and (('%.1s' * (#tp_text - ('%.6s' * #tp_text))) = '1')) and #boss_hud_touch_padding)",
         "target_property_name": "#visible"
       }
     ]
@@ -179,7 +179,7 @@
         "binding_type": "view",
         "source_control_name": "tp_vanilla",
         "resolve_sibling_scope": true,
-        "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+        "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
         "target_property_name": "#visible"
       }
     ]
@@ -221,7 +221,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -253,7 +253,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -292,7 +292,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -331,7 +331,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.33s' * #preserved_text))) = 'y'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.33s' * #preserved_text))) = 'y'))",
               "target_property_name": "#visible"
             },
             {
@@ -370,7 +370,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.33s' * #preserved_text))) = 'x'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.33s' * #preserved_text))) = 'x'))",
               "target_property_name": "#visible"
             },
             {
@@ -408,7 +408,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'n'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'n'))",
               "target_property_name": "#visible"
             },
             {
@@ -446,7 +446,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'p'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'p'))",
               "target_property_name": "#visible"
             },
             {
@@ -484,7 +484,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'w'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.11s' * #preserved_text))) = 'w'))",
               "target_property_name": "#visible"
             },
             {
@@ -522,7 +522,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.32s' * #preserved_text))) = 'n'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.32s' * #preserved_text))) = 'n'))",
               "target_property_name": "#visible"
             },
             {
@@ -560,7 +560,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.32s' * #preserved_text))) = 'd'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.32s' * #preserved_text))) = 'd'))",
               "target_property_name": "#visible"
             },
             {
@@ -598,7 +598,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.50s' * #preserved_text))) = 'n'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.50s' * #preserved_text))) = 'n'))",
               "target_property_name": "#visible"
             },
             {
@@ -636,7 +636,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.50s' * #preserved_text))) = 'h'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.50s' * #preserved_text))) = 'h'))",
               "target_property_name": "#visible"
             },
             {
@@ -674,7 +674,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -707,7 +707,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -739,7 +739,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -771,7 +771,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -797,7 +797,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -823,7 +823,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.65s' * #preserved_text))) = '~~')))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.65s' * #preserved_text))) = '~~')))",
               "target_property_name": "#visible"
             }
           ]
@@ -849,7 +849,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1')))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1')))",
               "target_property_name": "#visible"
             }
           ]
@@ -881,7 +881,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -907,7 +907,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1')))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1')))",
               "target_property_name": "#visible"
             },
             {
@@ -940,7 +940,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.13s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -967,7 +967,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = '1'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.12s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -994,7 +994,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1'))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.64s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             }
           ]
@@ -1028,7 +1028,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -1069,7 +1069,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -1110,7 +1110,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -1151,7 +1151,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1'))",
               "target_property_name": "#visible"
             },
             {
@@ -1192,7 +1192,7 @@
               "binding_type": "view",
               "source_control_name": "tp_data",
               "resolve_sibling_scope": true,
-              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '2') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.65s' * #preserved_text))) = '~~')))",
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.6s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.65s' * #preserved_text))) = '~~')))",
               "target_property_name": "#visible"
             },
             {
@@ -1226,6 +1226,3610 @@
         "binding_type": "view",
         "source_property_name": "(#hud_visible_centered or #hud_visible_centered_touch or #hud_visible_not_centered)",
         "target_property_name": "#visible"
+      }
+    ]
+  },
+  "skills": {
+    "type": "panel",
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [
+      -3,
+      3
+    ],
+    "size": [
+      136,
+      191
+    ],
+    "layer": 2,
+    "controls": [
+      {
+        "tp_data@truepiece_hud.data": {}
+      },
+      {
+        "sign": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            0
+          ],
+          "size": [
+            136,
+            28
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/sign/00",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/sign/' + ('%.2s' * (#preserved_text - ('%.68s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "bar": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            29
+          ],
+          "size": [
+            124,
+            11
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/bar",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "mastery_fill": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            15,
+            32
+          ],
+          "size": [
+            118,
+            5
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/xp/00",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/xp/' + ('%.2s' * (#preserved_text - ('%.70s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "mastery": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            18,
+            31
+          ],
+          "size": [
+            62,
+            8
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "left",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.11s' * (#preserved_text - ('%.72s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "amount": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            80,
+            31
+          ],
+          "size": [
+            50,
+            8
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.11s' * (#preserved_text - ('%.83s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            43
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.103s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.103s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            43
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.103s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            45
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.103s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.106s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            36
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            40
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.103s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            40
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0')) and (not (('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            42
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0')) and (('%.1s' * (#preserved_text - ('%.105s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.106s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            50
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short0": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            50
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '0')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            57
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.110s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.110s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            57
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.110s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            59
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.110s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.113s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            50
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            54
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.110s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            54
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1')) and (not (('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            56
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.112s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.113s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            64
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short1": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            64
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            71
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.117s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.117s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            71
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.117s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            73
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.117s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.120s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            64
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            68
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.117s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            68
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2')) and (not (('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            70
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2')) and (('%.1s' * (#preserved_text - ('%.119s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.120s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            78
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short2": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            78
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '2')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            85
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            85
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            87
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.127s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            78
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            82
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            82
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3')) and (not (('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            84
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3')) and (('%.1s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.127s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            92
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short3": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            92
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '3')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            99
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.131s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.131s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            99
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.131s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            101
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.131s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.134s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            92
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            96
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.131s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            96
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4')) and (not (('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            98
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4')) and (('%.1s' * (#preserved_text - ('%.133s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.134s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            106
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short4": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            106
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '4')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            113
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.138s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.138s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            113
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.138s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            115
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.138s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.141s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            106
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            110
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.138s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            110
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5')) and (not (('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            112
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5')) and (('%.1s' * (#preserved_text - ('%.140s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.141s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            120
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short5": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            120
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '5')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            127
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.145s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.145s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            127
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.145s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            129
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.145s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.148s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            120
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            124
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.145s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            124
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6')) and (not (('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            126
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6')) and (('%.1s' * (#preserved_text - ('%.147s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.148s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            134
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short6": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            134
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '6')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            141
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.152s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.152s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            141
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.152s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            143
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.152s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.155s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            134
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            138
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.152s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            138
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7')) and (not (('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            140
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7')) and (('%.1s' * (#preserved_text - ('%.154s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.155s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            148
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short7": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            148
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '7')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            155
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.159s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.159s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            155
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.159s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            157
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.159s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.162s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            148
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            152
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.159s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            152
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8')) and (not (('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            154
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8')) and (('%.1s' * (#preserved_text - ('%.161s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.162s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            162
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short8": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            162
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '8')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            169
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 1,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.166s' * #preserved_text))) = '99')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row/' + ('%.2s' * (#preserved_text - ('%.166s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "state9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            12,
+            169
+          ],
+          "size": [
+            124,
+            13
+          ],
+          "layer": 2,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/row_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.166s' * #preserved_text))) = '99'))) and (not (('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/row_state/' + ('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "secs9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            108,
+            171
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 3,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (not (('%.2s' * (#preserved_text - ('%.166s' * #preserved_text))) = '99'))) and (('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.169s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "halo9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            162
+          ],
+          "size": [
+            136,
+            27
+          ],
+          "layer": 4,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/halo/a",
+          "bilinear": true,
+          "alpha": "@truepiece_hud.pulse_in",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/halo/' + ('%.1s' * (#preserved_text - ('%.94s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            166
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 5,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick/99",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick/' + ('%.2s' * (#preserved_text - ('%.166s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_state9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            0,
+            166
+          ],
+          "size": [
+            136,
+            19
+          ],
+          "layer": 6,
+          "type": "image",
+          "texture": "textures/ui/truepiece/skills/pick_state/l",
+          "bilinear": true,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9')) and (not (('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))) = 'r')))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "('textures/ui/truepiece/skills/pick_state/' + ('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))))",
+              "target_property_name": "#texture"
+            }
+          ]
+        }
+      },
+      {
+        "pick_secs9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            106,
+            168
+          ],
+          "size": [
+            25,
+            9
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.88,
+            0.56
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9')) and (('%.1s' * (#preserved_text - ('%.168s' * #preserved_text))) = 'c'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.4s' * (#preserved_text - ('%.169s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "cost9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            176
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            0.62,
+            0.9,
+            1.0
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'y'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "short9": {
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [
+            91,
+            176
+          ],
+          "size": [
+            40,
+            8
+          ],
+          "layer": 7,
+          "type": "label",
+          "text": "#text",
+          "color": [
+            1.0,
+            0.42,
+            0.38
+          ],
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "right",
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "((((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1')) and (('%.1s' * (#preserved_text - ('%.95s' * #preserved_text))) = '9')) and (('%.1s' * (#preserved_text - ('%.96s' * #preserved_text))) = 'n'))",
+              "target_property_name": "#visible"
+            },
+            {
+              "binding_type": "view",
+              "source_control_name": "tp_data",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(('%.6s' * (#preserved_text - ('%.97s' * #preserved_text))) - '~')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_visible_centered",
+        "binding_type": "global",
+        "binding_condition": "always"
+      },
+      {
+        "binding_name": "#hud_visible_centered_touch",
+        "binding_type": "global",
+        "binding_condition": "always"
+      },
+      {
+        "binding_name": "#hud_visible_not_centered",
+        "binding_type": "global",
+        "binding_condition": "always"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_visible_centered or #hud_visible_centered_touch or #hud_visible_not_centered)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "effects": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "75%"
+    ],
+    "offset": [
+      -142,
+      24
+    ],
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_control_name": "tp_menu",
+        "resolve_sibling_scope": true,
+        "source_property_name": "((('%.1s' * (#preserved_text - ('%.5s' * #preserved_text))) = '3') and (('%.1s' * (#preserved_text - ('%.67s' * #preserved_text))) = '1'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "icons@hud.mob_effects_renderer": {
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "bindings": [
+            {
+              "binding_name": "#status_effects_visible",
+              "binding_name_override": "#visible"
+            }
+          ]
+        }
       }
     ]
   }

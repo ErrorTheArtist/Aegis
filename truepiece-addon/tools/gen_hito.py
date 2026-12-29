@@ -648,8 +648,6 @@ def walk_files():
                         "properties": {"truepiece:grow": {"type": "float", "range": [0.0, 1.0], "default": 1.0,
                                                           "client_sync": True},
                                        "truepiece:act": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True}}},
-        "component_groups": {"truepiece:gone": {"minecraft:instant_despawn": {}}},
-        "events": {"truepiece:vanish": {"add": {"component_groups": ["truepiece:gone"]}}},
         "components": {
             "minecraft:type_family": {"family": ["truepiece_mount", "truepiece_reindeer"]},
             "minecraft:collision_box": {"width": 1.2, "height": 1.7},
@@ -671,7 +669,7 @@ def walk_files():
             "minecraft:damage_sensor": {"triggers": [{"cause": c, "deals_damage": "no"} for c in immune]},
             "minecraft:rideable": {
                 "seat_count": 1, "crouching_skip_interact": True, "pull_in_entities": False, "family_types": ["player"],
-                "interact_text": "", "on_rider_exit_event": "truepiece:vanish",
+                "interact_text": "",
                 "seats": [{"min_rider_count": 0, "max_rider_count": 1, "position": SEAT, "third_person_camera_radius": 5.5,
                            "camera_relax_distance_smoothing": 4.0}]},
             "minecraft:behavior.player_ride_tamed": {"priority": 0},

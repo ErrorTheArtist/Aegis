@@ -1,4 +1,4 @@
-import { H, answer, boot, check, choose, command, done, fill, iconsExist, items, lastForm, mkPlayer, msgs, shown, tick, world } from "./harness.mjs";
+import { H, answer, boot, check, choose, command, done, fill, iconsExist, items, lastForm, mkPlayer, msgs, offers, shown, tick, world } from "./harness.mjs";
 import { FormCancelationReason } from "@minecraft/server-ui";
 
 const reg = await boot();
@@ -37,14 +37,14 @@ r = await command(reg, "truepiece:givefruit", op, [user], "gomu");
 check("an unknown fruit fails", r.status === 1 && /Unknown fruit/.test(r.message));
 
 r = await command(reg, "truepiece:setfruit", op, [user], "seiryu");
-check("/truepiece:setfruit grants the power", r.status === 0 && F.fruitOf(user) === "seiryu" && items(user).some((s) => /seiryu_bolo/.test(s)));
+check("/truepiece:setfruit grants the power", r.status === 0 && F.fruitOf(user) === "seiryu" && offers(user, "seiryu_bolo"));
 F.setLevel(user, 33);
 r = await command(reg, "truepiece:setfruit", op, [user], "seiryu");
 check("setting a fruit again starts over", F.levelOf(user) === 1);
 
 r = await command(reg, "truepiece:mastery", op, [user], 55);
 check("/truepiece:mastery sets mastery", r.status === 0 && F.levelOf(user) === 55);
-check("and the skills follow", items(user).some((s) => /seiryu_hybrid/.test(s)) && !items(user).some((s) => /seiryu_dragon/.test(s)));
+check("and the skills follow", offers(user, "seiryu_hybrid") && !offers(user, "seiryu_dragon"));
 r = await command(reg, "truepiece:mastery", op, [user], 0);
 check("mastery 0 is refused", r.status === 1 && F.levelOf(user) === 55);
 r = await command(reg, "truepiece:mastery", op, [user], 101);
@@ -56,7 +56,7 @@ r = await command(reg, "truepiece:info", op, [user, other]);
 check("/truepiece:info reports each player", r.status === 0 && /Usopp: .*Uo Uo no Mi.*mastery 55/.test(r.message) && /Sanji: level 1, no fruit/.test(r.message), r.message);
 
 r = await command(reg, "truepiece:removefruit", op, [user]);
-check("/truepiece:removefruit takes the power", r.status === 0 && F.fruitOf(user) === "" && !items(user).some((s) => /seiryu_bolo/.test(s)));
+check("/truepiece:removefruit takes the power", r.status === 0 && F.fruitOf(user) === "" && !offers(user, "seiryu_bolo"));
 
 await command(reg, "truepiece:admin", user);
 check("players can't open the admin panel", shown.every((s) => !(s.player === "Usopp" && /Admin/.test(s.form._title))));
@@ -114,7 +114,7 @@ toSanji();
 choose(/^Reset recharges/, "Admin");
 await M.openAdmin(op);
 await tick(2);
-check("the admin panel resets recharges", F.cooldownLeft(other, move) === 0 && other.getItemCooldown(`truepiece_${move}`) <= 1);
+check("the admin panel resets recharges", F.cooldownLeft(other, move) === 0);
 
 toSanji();
 choose(/^Take their fruit/, "Admin");
@@ -155,7 +155,7 @@ check("Back returns to the Logbook", shown.length === n1 + 2 && shown[n1 + 1].fo
 
 answer({ cancelationReason: FormCancelationReason.UserBusy, canceled: true }, "Usopp");
 choose(/^My Devil Fruit/, "Usopp");
-choose(/^Put my skills back/, "Usopp");
+choose(/^Put my power back/, "Usopp");
 F.grantFruit(user, "seiryu");
 user._msgs.length = 0;
 const n2 = shown.length;
@@ -163,7 +163,7 @@ const opened = M.openFruitMenu(user);
 await tick(8);
 await opened;
 check("a busy player gets the Logbook again a moment later", shown.length >= n2 + 3 && shown[n2 + 1].form._title === "TruePiece Logbook");
-check("Put my skills back puts skills on the hotbar", /Your skills are on your hotbar/.test(msgs(user)));
+check("Put my power back puts it in the inventory", /power of the .* is in your inventory/.test(msgs(user)));
 
 choose(/^Skill Book/, "Usopp");
 await M.openFruitMenu(user);

@@ -11,6 +11,7 @@ import "./daibutsu.js";
 import "./pika.js";
 import "./swords.js";
 import "./stats.js";
+import "./skill_menu.js";
 import "./kizaru.js";
 import "./ships.js";
 import "./hud.js";

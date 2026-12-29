@@ -22,6 +22,8 @@ const BP = pjoin(ROOT, "behavior_pack");
 const RP = pjoin(ROOT, "resource_pack");
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 
+let lib;
+
 export const H = (globalThis.H = {
   players: [],
   entities: [],
@@ -43,7 +45,7 @@ export const H = (globalThis.H = {
   noRoom: false,
 });
 
-for (const f of readdirSync(pjoin(BP, "items"))) {
+for (const f of readdirSync(pjoin(BP, "items"), { recursive: true }).filter((x) => x.endsWith(".json"))) {
   const d = readJson(pjoin(BP, "items", f))["minecraft:item"];
   const c = d.components;
   H.items[d.description.identifier] = {
@@ -82,6 +84,7 @@ for (const f of readdirSync(pjoin(RP, "animations"))) {
 }
 
 export const SOUNDS = new Set([
+  "random.click",
   "mob.enderdragon.growl", "mob.enderdragon.flap", "mob.blaze.shoot", "fire.fire", "mob.ghast.fireball", "wind_charge.burst",
   "breeze_wind_charge.burst", "mob.breeze.shoot", "mob.breeze.whirl", "ambient.weather.thunder", "ambient.weather.lightning.impact",
   "random.explode", "item.trident.thunder", "item.trident.riptide_3", "item.trident.throw", "mob.ravager.roar", "random.levelup",
@@ -315,7 +318,6 @@ export class Ent {
     if (H.defs[this.typeId] && !H.defs[this.typeId].events[x]) fail(`${this.typeId} has no event ${x}`);
     this._events.push(x);
     for (const [k, v] of Object.entries(H.defs[this.typeId]?.events[x]?.set_property ?? {})) this._eprops[k] = v;
-    if (x === "truepiece:vanish") this.remove();
   }
   addEffect(id, duration, o = {}) {
     this._alive("addEffect");
@@ -583,9 +585,13 @@ export class PlayerEnt extends Ent {
     this._heard = [];
     this._move = { x: 0, y: 0 };
     this._buttons = {};
+    this._device = "KeyboardAndMouse";
     this.inputInfo = {
       getMovementVector() {
         return { ...self._move };
+      },
+      get lastInputModeUsed() {
+        return self._device;
       },
       getButtonState(b) {
         if (!Object.values(InputButton).includes(b)) fail(`bad input button ${b}`);
@@ -1010,8 +1016,27 @@ export async function fire(name, ev) {
   await settle();
 }
 
+const charges = new Map();
+function sample() {
+  if (!lib) return;
+  for (const p of H.players) {
+    for (const id of Object.keys(lib.F.MOVES)) {
+      const left = lib.F.cooldownLeft(p, id);
+      if (left <= 0) continue;
+      const key = `${p.id} ${id}`;
+      if (charges.get(key)?.until !== now() + left) charges.set(key, { until: now() + left, ticks: left });
+    }
+  }
+}
+
+export function recharge(p, id) {
+  sample();
+  return charges.get(`${p.id} ${id}`)?.ticks;
+}
+
 export async function tick(n = 1) {
   for (let i = 0; i < n; i++) {
+    sample();
     system.currentTick++;
     physics();
     for (const it of [...system._intervals]) {
@@ -1211,6 +1236,43 @@ export { answers, shown };
 
 export const items = (p) => p._inv._s.map((s, i) => (s ? `${i}:${s.typeId.replace("truepiece:", "")}` : null)).filter(Boolean);
 export const slotOf = (p, id) => p._inv._s.findIndex((s) => s?.typeId === `truepiece:${id}`);
+export const powerSlot = (p) => p._inv._s.findIndex((s) => s?.typeId.startsWith("truepiece:power_"));
+
+const keysOf = (p) => {
+  const fid = lib.F.fruitOf(p);
+  const form = lib.F.formOf(p);
+  const power = fid && p._inv._s.filter((s) => s?.typeId === `truepiece:power_${fid}`).length === 1;
+  const swords = form ? [] : Object.keys(lib.B.SWORDS).filter((sid) => slotOf(p, sid) >= 0);
+  return [...(power ? [`${fid}:${form}`] : []), ...swords.map((sid) => `${sid}:`)];
+};
+
+export const offers = (p, id) => {
+  const m = lib.F.MOVES[id];
+  return !!m && keysOf(p).some((k) => lib.D.MENUS[k]?.skills.includes(id)) && (!m.fruit || lib.F.levelOf(p) >= m.lv);
+};
+
+export function pick(p, id) {
+  const m = lib.F.MOVES[id];
+  const slot = m.sword ? slotOf(p, m.sword) : powerSlot(p);
+  if (slot < 0) fail(`${p.name} holds nothing to use ${id} with`);
+  p.selectedSlotIndex = slot;
+  return lib.M.pickSkill(p, id);
+}
+
+export async function useSkill(p, id) {
+  if (!pick(p, id)) return "locked";
+  return use(p, p._inv.getItem(p.selectedSlotIndex).typeId);
+}
+
+export async function crouch(p, ticks = 4) {
+  p._sneak = true;
+  await press(p, "Sneak", "Pressed");
+  await tick(ticks);
+  p._sneak = false;
+  await press(p, "Sneak", "Released");
+  await tick(4);
+}
+
 export const hp = (e) => Math.round(e._hp * 100) / 100;
 export const dmgFrom = (e, p) => e._dmg.filter((d) => d.by === p.id).reduce((a, d) => a + d.applied, 0);
 export const lastBar = (p) => p._bars[p._bars.length - 1] ?? "";
@@ -1235,6 +1297,12 @@ export async function boot() {
   __wprops["tp:set_energy_cost"] = 0;
   __wprops["tp:set_level_xp"] = 0;
   await import("./main.mjs");
+  lib = {
+    F: await import("./fruits.mjs"),
+    B: await import("./swords.mjs"),
+    D: await import("./skill_data.mjs"),
+    M: await import("./skill_menu.mjs"),
+  };
   return startup();
 }
 

@@ -20,7 +20,7 @@ import {
   task,
   valid,
 } from "./core.js";
-import { cooldownMods, endForm, formOf, power, powerMods, registerFruit } from "./fruits.js";
+import { cooldownMods, drained, endForm, formOf, pickNext, power, powerMods, registerFruit } from "./fruits.js";
 import { vfx } from "./vfx.js";
 import {
   UP,
@@ -38,6 +38,7 @@ import {
   mountType,
   onMount,
   pose,
+  remount,
   ridingOn,
   seenBy,
   shake,
@@ -667,6 +668,33 @@ const heavyForm = {
   },
 };
 
+const walkers = new Map();
+
+function saddle(id, w, now) {
+  const p = world.getEntity(id);
+  if (!valid(p) || formOf(p) !== "walk") return walkers.delete(id);
+  if (onMount(p)) {
+    w.off = 0;
+    return;
+  }
+  if (now < w.grace) return;
+  if (mountOf(p) && !ridingOn(p) && !drained(p) && alive(p) && now - w.back > 5) {
+    if (remount(p)) {
+      w.back = now;
+      pickNext(p);
+      return;
+    }
+    if (++w.off < 5) return;
+  }
+  walkers.delete(id);
+  endForm(p, "dismount");
+}
+
+system.runInterval(() => {
+  const now = system.currentTick;
+  for (const [id, w] of [...walkers]) saddle(id, w, now);
+}, 1);
+
 const walkForm = {
   label: "Walk Point",
   power: 1.3,
@@ -689,12 +717,13 @@ const walkForm = {
       p.addEffect("invisibility", 999999, { amplifier: 0, showParticles: false });
     } catch {}
     walkRise(d);
-    say(p, "§2Walk Point! §7Move to run · jump to leap · sneak to change back");
+    walkers.set(p.id, { off: 0, back: -99, grace: system.currentTick + 10 });
+    say(p, "§2Walk Point! §7Move to run · jump to leap · pick Walk Point to change back");
     return true;
   },
   tick(p, now) {
     const d = mountOf(p);
-    if (!d || !onMount(p)) {
+    if (!d) {
       endForm(p, "dismount");
       return;
     }
@@ -834,14 +863,14 @@ registerFruit({
     hito_rumble: { name: "§6Rumble Ball", lv: 50, cd: 90, run: rumbleBall, info: "For 40 seconds your skills recharge twice as fast and hit 15% harder. Monster Point needs one." },
     hito_walk: { name: "§2Walk Point", lv: 60, cd: 1, toggle: "walk", info: "Become a swift reindeer. Damage to the reindeer reaches you weakened." },
     hito_monster: { name: "§4Monster Point", lv: 85, cd: 1, toggle: "monster", info: "With a Rumble Ball in your system, grow into a giant raging monster for a short time: Resistance III, Strength II, Speed and higher jumps, and no fall damage. It uses up the Rumble Ball and leaves you exhausted." },
-    heavy_gong: { name: "§6Heavy Gong", lv: 40, cd: 7, form: "heavy", slotOf: "hito_cross", run: heavyGong, info: "A crushing hoof punch that rings like a gong and sends foes flying." },
-    heavy_roseo: { name: "§dKokutei Roseo", lv: 45, cd: 9, form: "heavy", slotOf: "hito_guard", run: kokuteiRoseo, info: "Rush in and strike twice, leaving blossom-shaped hoof marks that slow foes." },
-    heavy_palme: { name: "§bKokutei Palme", lv: 50, cd: 8, form: "heavy", slotOf: "hito_jump", run: kokuteiPalme, info: "A palm strike that blasts the air and pushes everything in front far away." },
-    walk_stampede: { name: "§2Stampede", lv: 60, cd: 8, form: "walk", slotOf: "hito_cross", run: stampede, info: "Charge for 2 seconds, trampling and tossing aside every foe in your way." },
-    walk_quake: { name: "§6Hoof Quake", lv: 70, cd: 10, form: "walk", slotOf: "hito_guard", run: hoofQuake, info: "Rear up and stamp down, shaking the ground all around you." },
-    walk_toss: { name: "§eAntler Toss", lv: 80, cd: 12, form: "walk", slotOf: "hito_jump", run: antlerToss, info: "Hook the nearest foe in front on your antlers and fling it over your back." },
-    monster_smash: { name: "§6Monster Smash", lv: 85, cd: 9, form: "monster", slotOf: "hito_cross", run: monsterSmash, info: "Raise both fists and slam the ground ahead, launching everything nearby." },
-    monster_roar: { name: "§cMonster Roar", lv: 90, cd: 14, form: "monster", slotOf: "hito_guard", run: monsterRoar, info: "A roar that blasts back every foe within 10 blocks and leaves them weak and slow." },
-    monster_rampage: { name: "§4Rampage", lv: 95, cd: 12, form: "monster", slotOf: "hito_jump", run: rampage, info: "Swing both arms wildly for 3 seconds, swatting aside everything in front." },
+    heavy_gong: { name: "§6Heavy Gong", lv: 40, cd: 7, form: "heavy", run: heavyGong, info: "A crushing hoof punch that rings like a gong and sends foes flying." },
+    heavy_roseo: { name: "§dKokutei Roseo", lv: 45, cd: 9, form: "heavy", run: kokuteiRoseo, info: "Rush in and strike twice, leaving blossom-shaped hoof marks that slow foes." },
+    heavy_palme: { name: "§bKokutei Palme", lv: 50, cd: 8, form: "heavy", run: kokuteiPalme, info: "A palm strike that blasts the air and pushes everything in front far away." },
+    walk_stampede: { name: "§2Stampede", lv: 60, cd: 8, form: "walk", run: stampede, info: "Charge for 2 seconds, trampling and tossing aside every foe in your way." },
+    walk_quake: { name: "§6Hoof Quake", lv: 70, cd: 10, form: "walk", run: hoofQuake, info: "Rear up and stamp down, shaking the ground all around you." },
+    walk_toss: { name: "§eAntler Toss", lv: 80, cd: 12, form: "walk", run: antlerToss, info: "Hook the nearest foe in front on your antlers and fling it over your back." },
+    monster_smash: { name: "§6Monster Smash", lv: 85, cd: 9, form: "monster", run: monsterSmash, info: "Raise both fists and slam the ground ahead, launching everything nearby." },
+    monster_roar: { name: "§cMonster Roar", lv: 90, cd: 14, form: "monster", run: monsterRoar, info: "A roar that blasts back every foe within 10 blocks and leaves them weak and slow." },
+    monster_rampage: { name: "§4Rampage", lv: 95, cd: 12, form: "monster", run: rampage, info: "Swing both arms wildly for 3 seconds, swatting aside everything in front." },
   },
 });

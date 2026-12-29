@@ -1,4 +1,4 @@
-import { H, boot, check, dmgFrom, done, eat, hold, items, join, kill, lastBar, look, mkPlayer, msgs, respawn, setBlock, slotOf, spawn, tick, hp } from "./harness.mjs";
+import { H, boot, check, done, eat, hold, hp, items, join, kill, lastBar, look, mkPlayer, msgs, offers, powerSlot, recharge, respawn, setBlock, spawn, tick } from "./harness.mjs";
 import { ItemStack, ItemLockMode } from "@minecraft/server";
 
 await boot();
@@ -60,11 +60,11 @@ check("the Nika fruit can be eaten", (await eat(p, "truepiece:fruit_nika")) === 
 check("its power is granted", F.fruitOf(p) === "nika" && F.levelOf(p) === 1 && F.formOf(p) === "");
 check("the fruit is named", /Hito Hito no Mi, Model: Nika/.test(msgs(p)) && /Mythical Zoan/.test(msgs(p)), msgs(p));
 check("the eater puffs into a cloud", fxSince("truepiece:cloud", f0).length === 1);
-check("level 1 skills are on the hotbar", slotOf(p, "nika_pistol") >= 0 && slotOf(p, "nika_gatling") >= 0, items(p));
-check("locked skills stay hidden",
-  ["nika_rocket", "nika_bazooka", "nika_gear2", "nika_elephant", "nika_gear4", "nika_gear5"].every((id) => slotOf(p, id) < 0), items(p));
+check("level 1 skills are in the skill menu", offers(p, "nika_pistol") && offers(p, "nika_gatling"), items(p));
+check("locked skills can't be used yet",
+  ["nika_rocket", "nika_bazooka", "nika_gear2", "nika_elephant", "nika_gear4", "nika_gear5"].every((id) => !offers(p, id)), items(p));
 check("locked skills say when they unlock", F.cast(p, "nika_gear5") === false && /Unlocks at mastery 75/.test(lastBar(p)), lastBar(p));
-check("skill items are locked to the inventory", p._inv.getItem(slotOf(p, "nika_pistol")).lockMode === ItemLockMode.inventory);
+check("the power item is locked to the inventory", p._inv.getItem(powerSlot(p)).lockMode === ItemLockMode.inventory);
 
 target(0, 9);
 let s0 = H.sounds.length;
@@ -75,7 +75,7 @@ check("your own arm stretches to the golem", stretched(p, "pistol").join() === "
   stretched(p, "pistol"));
 check("and in first person too, to the same spot", ctl(p, "pistol.fp8") === "truepiece_fp" && plays(p, "pistol.fp") === 0);
 check("no separate arm is spawned", fxCount() === e0);
-check("Pistol has a 4s cooldown", p._cds.truepiece_nika_pistol?.ticks === 80, p._cds.truepiece_nika_pistol);
+check("Pistol has a 4s cooldown", recharge(p, "nika_pistol") === 80, recharge(p, "nika_pistol"));
 await tick(5);
 check("the fist is still on its way", hitsOn(golem, p).length === 0);
 await tick(4);
@@ -143,8 +143,8 @@ check("your blood pumps", near(F.power(p), pow0 * 1.25) && p.getEffect("speed")?
 await tick(20);
 check("steam pours off you", fxSince("truepiece:steam", f0).length >= 2 && plays(p, "gear2") === 1);
 await tick(80);
-check("other skills recharge faster", F.cast(p, "nika_pistol") && p._cds.truepiece_nika_pistol?.ticks === 64, p._cds.truepiece_nika_pistol);
-check("Gear Second itself doesn't", p._cds.truepiece_nika_gear2?.ticks === 1800, p._cds.truepiece_nika_gear2);
+check("other skills recharge faster", F.cast(p, "nika_pistol") && recharge(p, "nika_pistol") === 64, recharge(p, "nika_pistol"));
+check("Gear Second itself doesn't", recharge(p, "nika_gear2") === 1800, recharge(p, "nika_gear2"));
 await tick(720);
 check("Gear Second wears off after 40s", near(F.power(p), pow0) && !p.getEffect("speed") && /Gear Second wears off/.test(p._bars.join("|")));
 
@@ -174,7 +174,6 @@ home(q, at(-200, -200));
 F.setLevel(p, 60);
 F.setCooldown(p, "nika_gear2", 0);
 await tick(2);
-const base = { pistol: slotOf(p, "nika_pistol"), gatling: slotOf(p, "nika_gatling"), rocket: slotOf(p, "nika_rocket") };
 const helmet = new ItemStack("minecraft:iron_helmet", 1);
 const boots = new ItemStack("minecraft:iron_boots", 1);
 p._equip.Head = helmet;
@@ -189,8 +188,8 @@ check("it ends Gear Second", !p.getEffect("speed") && near(F.power(p), (1 + 59 *
 check("you blow up with haki", plays(p, "gear4") === 1 && heard("mob.warden.heartbeat", s0) === 1);
 check("you bounce and toughen", p.getEffect("jump_boost")?.amplifier === 2 && p.getEffect("resistance")?.amplifier === 1);
 check("three skills take the first three slots",
-  slotOf(p, "bound_kong") === base.pistol && slotOf(p, "bound_culverin") === base.gatling && slotOf(p, "bound_leo") === base.rocket, items(p));
-check("base skills are put away", ["nika_pistol", "nika_gear2", "nika_elephant"].every((id) => slotOf(p, id) < 0) && F.cast(p, "nika_pistol") === false);
+  offers(p, "bound_kong") && offers(p, "bound_culverin") && offers(p, "bound_leo"), items(p));
+check("base skills are put away", ["nika_pistol", "nika_gear2", "nika_elephant"].every((id) => !offers(p, id)) && F.cast(p, "nika_pistol") === false);
 await tick(40);
 check("you settle into a bouncing stance", plays(p, "bound_stance") === 1, H.played.filter(([id]) => id === p.id).map(([, n]) => n));
 
@@ -238,9 +237,9 @@ await tick(1100);
 check("Gear Fourth runs out", F.formOf(p) === "" && /runs out/.test(p._bars.join("|")), p._bars.slice(-3));
 check("and leaves you exhausted", p.getEffect("weakness")?.amplifier === 1 && p.getEffect("slowness")?.amplifier === 1);
 check("your armour goes back on", p._equip.Head === helmet && p._equip.Feet === boots && !p._equip.Chest);
-check("the base skills are back", slotOf(p, "nika_pistol") === base.pistol && slotOf(p, "bound_kong") < 0, items(p));
+check("the base skills are back", offers(p, "nika_pistol") && !offers(p, "bound_kong"), items(p));
 check("the stance is cleared", plays(p, "clear") >= clears + 2);
-check("leaving starts a 30s cooldown", p._cds.truepiece_nika_gear4?.ticks === 600, p._cds.truepiece_nika_gear4);
+check("leaving starts a 30s cooldown", recharge(p, "nika_gear4") === 600, recharge(p, "nika_gear4"));
 
 F.setLevel(p, 85);
 await tick(2);
@@ -250,7 +249,7 @@ check("Gear Fifth starts", F.cast(p, "nika_gear5") && F.formOf(p) === "sun");
 await tick(20);
 check("the drums of liberation beat", heard("note.bd", s0) >= 5 && plays(p, "gear5") === 1, heard("note.bd", s0));
 check("the Sun God's head and coat are worn", p._equip.Head?.typeId === "truepiece:nika_sun_head" && p._equip.Chest?.typeId === "truepiece:nika_sun_body");
-check("the Gear Fourth toggle is hidden", slotOf(p, "nika_gear4") < 0 && F.cast(p, "nika_gear4") === false);
+check("the Gear Fourth toggle is hidden", !offers(p, "nika_gear4") && F.cast(p, "nika_gear4") === false);
 check("Gear Fifth is the strongest", near(F.power(p), (1 + 84 * 0.01) * 1.8) && p.getEffect("speed")?.amplifier === 1);
 await tick(30);
 check("you sway in a loose stance", plays(p, "sun_stance") === 1);
@@ -290,7 +289,7 @@ clear(z1, z2, far);
 
 check("Gear Fifth ends on the toggle", F.cast(p, "nika_gear5") && F.formOf(p) === "");
 check("you deflate, exhausted", p.getEffect("weakness")?.amplifier === 1 && /deflate/.test(p._bars.slice(-3).join("|")), p._bars.slice(-3));
-check("leaving starts a 60s cooldown", p._cds.truepiece_nika_gear5?.ticks === 1200);
+check("leaving starts a 60s cooldown", recharge(p, "nika_gear5") === 1200);
 
 await tick(1200);
 p._effects = {};
@@ -300,7 +299,7 @@ await kill(p);
 check("dying ends Gear Fifth without exhaustion", F.formOf(p) === "" && !p.getEffect("weakness"));
 await respawn(p);
 await tick(14);
-check("after respawning the base skills are back", slotOf(p, "nika_pistol") >= 0 && slotOf(p, "nika_bajrang") < 0, items(p));
+check("after respawning the base skills are back", offers(p, "nika_pistol") && !offers(p, "nika_bajrang"), items(p));
 check("still made of rubber", (p.applyDamage(5, { cause: "lightning" }), hp(p)) === p._max);
 
 done();

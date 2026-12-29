@@ -53,6 +53,7 @@ const EXHAUST_TICKS = 300;
 const FLIGHT = { speed: 1.05, form: 1.45, ease: 0.3, gap: 0.8, max: 20 * 120, ram: 1.9, gesture: 3 };
 const SWORD_CUTS = [[4, 9, 0.35], [14, 10, 0.35], [24, 15, 0.55]];
 const SUN = { show: 6, launch: 23, step: 1.3, range: 32, radius: 5.5 };
+const POWER = "truepiece:power_pika";
 const orbs = new Map();
 const started = new Map();
 const spaced = new Map();
@@ -431,6 +432,8 @@ function steer(p, st, t) {
   }
 }
 
+export const flying = (p) => orbs.has(p.id);
+
 function fly(p, id) {
   if (orbs.has(p.id)) return false;
   if (ridingOn(p)) {
@@ -460,7 +463,7 @@ function fly(p, id) {
       land(p, "tired");
       return false;
     }
-    if (p.selectedSlotIndex !== st.slot || heldId(p) !== `truepiece:${id}`) {
+    if (p.selectedSlotIndex !== st.slot || heldId(p) !== POWER) {
       land(p, "release");
       return false;
     }
@@ -582,7 +585,7 @@ const pureLight = {
 function stopped({ source: p, itemStack }) {
   const st = orbs.get(p?.id);
   if (!st) return;
-  if (itemStack && itemStack.typeId !== `truepiece:${st.id}`) return;
+  if (itemStack && itemStack.typeId !== POWER) return;
   land(p, "release");
 }
 
@@ -657,8 +660,8 @@ registerFruit({
     pika_jewels: { name: "§eYasakani no Magatama", lv: 10, cd: 14, run: jewels, info: "For 2 seconds both hands fire a storm of pearls of light that burst on whatever they hit." },
     pika_flash: { name: "§fBlinding Flash", lv: 20, cd: 16, run: flash, info: "A burst of light that hurts and blinds every foe within 12 blocks who can see you." },
     pika_light: { name: "§fPure Light", lv: 50, cd: 1, toggle: "light", info: "Become a being of pure light: faster, stronger, harder to hit, with three new skills. It wears you out." },
-    light_sword: { name: "§eAma no Murakumo", lv: 50, cd: 8, form: "light", slotOf: "pika_kick", run: sword, info: "Draw the sword of light and cut three times; the last cut sends a wave of light 10 blocks ahead." },
-    light_flight: { paid: true, name: "§6Speed of Light", lv: 55, cd: 2, form: "light", slotOf: "pika_mirror", run: (p) => fly(p, "light_flight"), info: "Hold to fly as light, faster than Yata no Kagami, ramming every foe in your path." },
-    light_sun: { name: "§6Amaterasu", lv: 60, cd: 18, form: "light", slotOf: "pika_flash", run: sun, info: "Gather a small sun above your head and hurl it: it explodes, burning and blinding foes within 5 blocks." },
+    light_sword: { name: "§eAma no Murakumo", lv: 50, cd: 8, form: "light", run: sword, info: "Draw the sword of light and cut three times; the last cut sends a wave of light 10 blocks ahead." },
+    light_flight: { paid: true, name: "§6Speed of Light", lv: 55, cd: 2, form: "light", run: (p) => fly(p, "light_flight"), info: "Hold to fly as light, faster than Yata no Kagami, ramming every foe in your path." },
+    light_sun: { name: "§6Amaterasu", lv: 60, cd: 18, form: "light", run: sun, info: "Gather a small sun above your head and hurl it: it explodes, burning and blinding foes within 5 blocks." },
   },
 });

@@ -15,7 +15,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§fWado Ichimonji§r\n§6Ō Wazamono §8· Great Grade\n§7A white katana with a pale silver blade\n§8Hit: slash · Three hits: a finishing cut"
+        "value": "§fWado Ichimonji§r\n§6Ō Wazamono §8· Great Grade\n§7A white katana with a pale silver blade\n§8Hit: slash · Crouch: next skill · Use: cast it"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": {
@@ -23,6 +23,10 @@
       },
       "minecraft:damage": {
         "value": 8
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
       },
       "minecraft:can_destroy_in_creative": false,
       "minecraft:tags": {

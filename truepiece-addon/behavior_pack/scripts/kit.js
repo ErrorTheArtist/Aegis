@@ -258,6 +258,14 @@ export function onMount(p) {
   return !!d && !!on && on.id === d.id;
 }
 
+export function remount(p) {
+  try {
+    return !!mountOf(p)?.getComponent("minecraft:rideable").addRider(p);
+  } catch {
+    return false;
+  }
+}
+
 export function dismiss(p) {
   const r = rides.get(p.id);
   rides.delete(p.id);
@@ -318,7 +326,8 @@ system.runInterval(() => {
         const mine = r?.id === d.id;
         if (mine && now - r.since < 40) continue;
         const riders = d.getComponent("minecraft:rideable")?.getRiders() ?? [];
-        if (!mine || !riders.length) d.remove();
+        if (mine) r.bare = riders.length ? 0 : (r.bare ?? 0) + 1;
+        if (!mine || r.bare > 1) d.remove();
       }
     }
   }

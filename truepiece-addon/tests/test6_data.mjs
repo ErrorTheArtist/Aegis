@@ -1,10 +1,12 @@
-import { H, ROOT, SOUNDS, EFFECTS, boot, check, done } from "./harness.mjs";
+import { H, EFFECTS, ROOT, SOUNDS, boot, check, done } from "./harness.mjs";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 await boot();
 const F = await import("./fruits.mjs");
 const S = await import("./stats.mjs");
+const D = await import("./skill_data.mjs");
+const SW = await import("./sword_data.mjs");
 const { DROP_KINDS } = await import("./drop_kinds.mjs");
 
 const BP = join(ROOT, "behavior_pack");
@@ -55,8 +57,10 @@ check("attachables and entities only use models, textures, animations and contro
 
 const atlas = json(join(RP, "textures", "item_texture.json")).texture_data;
 const items = {};
+const retired = new Set();
 for (const f of walk(join(BP, "items"))) {
   const d = json(f)["minecraft:item"];
+  if (/[\\/]retired[\\/]/.test(f)) retired.add(d.description.identifier);
   items[d.description.identifier] = d.components;
 }
 const icons = [];
@@ -64,30 +68,51 @@ for (const [id, c] of Object.entries(items)) {
   const key = c["minecraft:icon"]?.textures?.default;
   const tex = atlas[key]?.textures;
   if (!tex || !png(tex)) icons.push(id);
-  if (!attach[id]) icons.push(`${id} has no attachable`);
+  if (!attach[id] && !retired.has(id)) icons.push(`${id} has no attachable`);
 }
 check("every item has an icon and a held model", !icons.length, icons);
 
 const moveIssues = [];
+const menuIds = Object.values(D.MENUS).flatMap((m) => m.skills);
 for (const [id, m] of Object.entries(F.MOVES)) {
-  const c = items[`truepiece:${id}`];
-  if (!c) {
-    moveIssues.push(`${id}: no item`);
-    continue;
+  const old = items[`truepiece:${id}`];
+  if (!old || !retired.has(`truepiece:${id}`)) moveIssues.push(`${id}: worlds from older versions would show an unknown item`);
+  else if (!old["minecraft:tags"]?.tags.includes("truepiece:move")) moveIssues.push(`${id}: its old item is never swept`);
+  if (attach[`truepiece:${id}`]) moveIssues.push(`${id}: still has a held model`);
+  if (!D.CODES[id]) moveIssues.push(`${id}: no code`);
+  if (!menuIds.includes(id)) moveIssues.push(`${id}: in no list`);
+  for (const t of [`skill/${id}`, `skill/locked_${id}`]) if (!png(`textures/ui/truepiece/${t}`) && !(m.sword && t.includes("locked_"))) moveIssues.push(`${id}: no texture ${t}`);
+}
+for (const id of [...retired, ...menuIds.map((x) => `truepiece:${x}`)]) if (!F.MOVES[id.slice(10)]) moveIssues.push(`${id}: no such skill`);
+if (new Set(Object.values(D.CODES)).size !== Object.keys(D.CODES).length) moveIssues.push("two skills share a code");
+check("every skill is in the skill menu, with its pictures, and its old item is only there to be swept", !moveIssues.length, moveIssues);
+
+const listIssues = [];
+for (const [key, m] of Object.entries(D.MENUS)) {
+  const [who, form] = key.split(":");
+  const want = SW.SWORDS[who]
+    ? SW.SWORDS[who].skills
+    : Object.keys(F.FRUITS[who].moves).filter((id) => (form ? F.MOVES[id].form === form || F.MOVES[id].toggle === form : !F.MOVES[id].form));
+  if (JSON.stringify([...want].sort()) !== JSON.stringify([...m.skills].sort())) listIssues.push(`${key}: ${m.skills} instead of ${want}`);
+  if (m.skills.length > D.PLAN.slots) listIssues.push(`${key}: too long`);
+  if (form && !F.MOVES[m.skills.at(-1)].toggle) listIssues.push(`${key}: the way back isn't last`);
+}
+for (const f of Object.values(F.FRUITS)) for (const form of ["", ...Object.keys(f.forms ?? {})]) if (!D.MENUS[`${f.id}:${form}`]) listIssues.push(`${f.id}:${form} has no list`);
+for (const sid of Object.keys(SW.SWORDS)) if (!D.MENUS[`${sid}:`]) listIssues.push(`${sid} has no list`);
+check("every fruit, form and sword has its own list with exactly its skills", !listIssues.length, listIssues);
+
+const powerIssues = [];
+for (const f of Object.values(F.FRUITS)) {
+  const id = `truepiece:power_${f.id}`;
+  const c = items[id];
+  if (!c) powerIssues.push(`${id}: no item`);
+  else {
+    if (!c["minecraft:tags"]?.tags.includes("truepiece:move") || c["minecraft:max_stack_size"] !== 1) powerIssues.push(`${id}: tag or stack`);
+    if (c["minecraft:use_modifiers"]?.movement_modifier !== 1 || (c["minecraft:use_modifiers"].use_duration >= 600) !== Object.values(f.moves).some((m) => m.paid)) powerIssues.push(`${id}: use time`);
+    if (attach[id]?.geometry?.default !== "geometry.truepiece.empty") powerIssues.push(`${id}: the hand isn't empty`);
   }
-  if (!c["minecraft:tags"]?.tags.includes("truepiece:move")) moveIssues.push(`${id}: no move tag`);
-  if (c["minecraft:cooldown"]?.category !== `truepiece_${id}`) moveIssues.push(`${id}: cooldown category`);
-  if (!c["minecraft:use_modifiers"]) moveIssues.push(`${id}: not usable`);
-  if (!c["minecraft:display_name"].value.startsWith(m.name)) moveIssues.push(`${id}: name ${c["minecraft:display_name"].value} vs ${m.name}`);
-  const held = attach[`truepiece:${id}`]?.geometry?.default;
-  if (m.sword) {
-    if (held !== `geometry.truepiece.sword_${m.sword}`) moveIssues.push(`${id}: doesn't show its sword`);
-  } else if (held !== "geometry.truepiece.empty") moveIssues.push(`${id}: held model isn't empty`);
 }
-for (const [id, c] of Object.entries(items)) {
-  if (c["minecraft:tags"]?.tags.includes("truepiece:move") && !F.MOVES[id.slice(10)]) moveIssues.push(`${id}: item with no script move`);
-}
-check("every skill has a matching item, fruit skills with an empty hand and sword skills with their sword", !moveIssues.length, moveIssues);
+check("every fruit has one power item, held as an empty hand", !powerIssues.length, powerIssues);
 
 const fruitIssues = [];
 const dropRc = json(join(RP, "render_controllers", "drop.render_controllers.json")).render_controllers["controller.render.truepiece.drop"];
@@ -110,7 +135,6 @@ for (const f of Object.values(F.FRUITS)) {
     if (n < 3) fruitIssues.push(`${f.id}: ${form} has ${n} skills`);
     if (!moves.some((m) => m.toggle === form)) fruitIssues.push(`${f.id}: ${form} has no toggle`);
   }
-  for (const m of moves) if (m.slotOf && !f.moves[m.slotOf]) fruitIssues.push(`${f.id}: ${m.id} shares a slot with a missing skill`);
 }
 check("every fruit: edible, 3D in hand and on the ground, 5+ skills and 3+ per form", !fruitIssues.length, fruitIssues);
 const dropBp = json(join(BP, "entities", "drop.json"))["minecraft:entity"].description.properties["truepiece:kind"];
@@ -237,7 +261,6 @@ for (const [k, s] of Object.entries(C.SETTINGS)) {
   else if (typeof s.def === "number" && !r.includes(`${s.min} – ${s.max}`)) docIssues.push(`${k}: README range`);
 }
 for (const id of Object.keys(F.FRUITS)) if (!readme.some((l) => l.includes(`\`${id}\``))) docIssues.push(`${id}: fruit id not in README`);
-const SW = await import("./sword_data.mjs");
 for (const g of SW.GRADE_ORDER) {
   const { name, label, damage, power } = SW.GRADES[g];
   const r = row(name);

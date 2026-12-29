@@ -1,6 +1,7 @@
 import { world, system, MolangVariableMap, EntityDamageCause, GameMode } from "@minecraft/server";
 
 export const MOVE_TAG = "truepiece:move";
+export const TAP = 10;
 export const FORM_TAG = "truepiece:form";
 export const FRUIT_TAG = "truepiece:devil_fruit";
 export const SKIP_FAMILIES = ["inanimate", "truepiece_fx", "truepiece_drop", "truepiece_dragon", "truepiece_mount"];

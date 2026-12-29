@@ -1,4 +1,4 @@
-import { H, Ent, boot, check, done, flush, items, mkPlayer, spawn, tick } from "./harness.mjs";
+import { H, Ent, boot, check, done, flush, items, mkPlayer, tick } from "./harness.mjs";
 import { ItemStack, GameMode } from "@minecraft/server";
 
 await boot();

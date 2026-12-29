@@ -1,13 +1,14 @@
 import { world, system, GameMode } from "@minecraft/server";
-import { MOVE_TAG, gameMode, pget, setting, valid } from "./core.js";
+import { gameMode, pget, setting, valid } from "./core.js";
 import { MOVES, drained, formOf, fruitOf } from "./fruits.js";
 import { filmHooks, watching } from "./cinematic.js";
 import { HUD } from "./hud_layout.js";
+import { CLOSED, menuFields, pickOf } from "./skill_menu.js";
 import { MAX_PLV, energyOf, hpOf, levelUpAt, maxEnergy, needOf, plvOf, pxpNeeded, pxpOf } from "./stats.js";
 
 const NUMS = new Set(HUD.nums);
 const WIDE = Object.fromEntries(HUD.fields);
-const URGENT = ["show", "hp", "hpt", "hpc", "low", "abs", "en", "enb", "ent", "enk", "enc", "lvf", "lv"];
+const URGENT = ["show", "hp", "hpt", "hpc", "low", "abs", "en", "enb", "ent", "enk", "enc", "lvf", "lv", "mn", "mh", "mg", "mt", "me", ...HUD.fields.map(([k]) => k).filter((k) => /^[st]\d$/.test(k))];
 const HOLD = 10;
 const DECAY = 4;
 const GAP = 6;
@@ -73,12 +74,7 @@ function attr(p, id) {
 }
 
 function heldNeed(p) {
-  let it;
-  try {
-    it = p.getComponent("minecraft:inventory").container.getItem(p.selectedSlotIndex);
-  } catch {}
-  if (!it?.hasTag(MOVE_TAG)) return 0;
-  const m = MOVES[it.typeId.slice(10)];
+  const m = MOVES[pickOf(p)];
   if (!m || (m.toggle && formOf(p) === m.toggle)) return 0;
   return needOf(p, m);
 }
@@ -165,7 +161,7 @@ function send(p, s, str, now) {
 }
 
 function hide(p, s, now) {
-  if (send(p, s, encode({ v: HUD.version, show: "0" }), now)) {
+  if (send(p, s, encode({ ...CLOSED, v: HUD.version, show: "0" }), now)) {
     s.shown = false;
     s.v = {};
   }
@@ -175,11 +171,13 @@ function pass(p, now) {
   if (!valid(p) || watching(p)) return;
   const s = state(p);
   if (now < s.hold) return;
-  if (!hudOn(p)) {
+  const bars = hudOn(p);
+  const menu = menuFields(p, now);
+  if (!bars && !menu) {
     if (s.shown !== false) hide(p, s, now);
     return;
   }
-  const v = values(p, s, now);
+  const v = { ...(bars ? values(p, s, now) : { v: HUD.version, show: "0" }), ...(menu ?? CLOSED) };
   const str = encode(v);
   if (str === s.last) {
     if (now - s.at >= BEAT) send(p, s, str, now);

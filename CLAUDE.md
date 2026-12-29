@@ -1604,7 +1604,10 @@ technique. The first is the Gojo clan with Limitless. Until there are others, ev
     Check `e.isValid` after every `wound`: the blow may have killed them.
   - `quits` holds what to end when a caster dies, leaves, loses the technique or freezes.
 - **Shields:** `shields` in `core.js` are asked before any damage to a player (`(ev) => true` when they stopped it). `marked(e)` names the skill
-  that is hitting right now, so Infinity knows what cuts through it (`CUTS`). A blow that breaks Infinity is still stopped.
+  that is hitting right now, so Infinity knows what cuts through it (`CUTS`). The user's rule: "infinity is unlimited and nothing can bypass it only a certain few things can".
+  So it has no upkeep, no price per blow and no breaking, and it stops every cause of damage. Only `CUTS` (a domain, `severance`), Mahoraga's
+  `strain` share and `PASSES` (starving, `/kill`, the void) get through. `moors` in `arts.js` are asked before `drag` and `shove`, so skills can't move
+  someone behind Infinity. A new skill gets past it only if the user says so.
 - **Mahoraga** treats them as the kinds `sorcery` and `infinity`: `strain(boss, kind, amount, p)` counts what he learns and returns how much gets
   through, `hold(boss, ticks)` freezes him, `knows(boss, kind)` is his step.
 - **Effects** are in `limitless_vfx.js`. Nothing bright may appear right at the caster's eyes: put flashes at least 3 blocks ahead along the look.

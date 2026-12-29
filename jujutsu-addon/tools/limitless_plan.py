@@ -1,5 +1,5 @@
 SKILLS = {
-    "infinity": {"title": "Infinity", "kanji": "\u7121\u9650", "note": "Nothing reaches you while your energy lasts", "cost": 10, "cool": 2,
+    "infinity": {"title": "Infinity", "kanji": "\u7121\u9650", "note": "Nothing reaches you until you close it", "cost": 10, "cool": 2,
                  "long": 0.7, "beats": {"open": 0.25}},
     "blue_step": {"title": "Blue Step", "kanji": "\u77ac\u79fb", "note": "Step through space to where you look", "cost": 12, "cool": 3,
                   "long": 0.55, "beats": {"leave": 0.15}},
@@ -12,7 +12,6 @@ SKILLS = {
     "unlimited_void": {"title": "Unlimited Void", "kanji": "\u7121\u91cf\u7a7a\u51e6", "note": "Your domain. Everyone inside knows everything and can do nothing", "cost": 80, "cool": 90,
                        "long": 2.0, "beats": {"sign": 0.3, "open": 1.0}},
 }
-DRAIN, STOP, STOP_MOST = 4, 2, 25
 EYES = {"cost": 0.5, "pace": 1.25, "odds": 10}
 
 

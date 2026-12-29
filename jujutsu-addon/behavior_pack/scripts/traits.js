@@ -22,7 +22,7 @@ const DAWN = 23000;
 const INK = [0.03, 0.0, 0.03];
 export const CRIMSON = [1.0, 0.1, 0.14];
 const CLOSE = [EntityDamageCause.entityAttack, EntityDamageCause.maceSmash, EntityDamageCause.ramAttack];
-const LAWS = [EntityDamageCause.void, EntityDamageCause.override, EntityDamageCause.selfDestruct];
+const LAWS = ["void", EntityDamageCause.override, EntityDamageCause.selfDestruct];
 const PATH = "path";
 const DAY = "path_day";
 

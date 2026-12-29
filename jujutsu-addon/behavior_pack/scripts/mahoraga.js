@@ -99,7 +99,7 @@ function wound(s, e, name, amount, { from, push = 0, lift = 0, seen } = {}) {
   const k = DIFF[world.getDifficulty()] ?? 1;
   if (!k || !e.isValid) return;
   hit(e, name, amount * k, { cause: EntityDamageCause.entityAttack, damagingEntity: s.e });
-  if ((!push && !lift) || !e.isValid || stopped.get(e.id) === system.currentTick) return;
+  if ((!push && !lift) || !e.isValid || system.currentTick - (stopped.get(e.id) ?? -99) < 10) return;
   const d = sub(e.location, from ?? s.e.location);
   const n = Math.hypot(d.x, d.z) || 1;
   try {

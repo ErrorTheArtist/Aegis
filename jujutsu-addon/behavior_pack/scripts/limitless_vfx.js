@@ -20,17 +20,9 @@ export function opened(dim, p) {
   sound(dim, "open", at, 1.1, 1.1);
 }
 
-export function closed(dim, p, broken) {
-  const at = up(p.location, 1);
-  if (!broken) {
-    fx(dim, "ripple", up(p.location, 0.1), BLUE, { size: 1.8, life: 0.4 });
-    sound(dim, "close", at, 0.9, 1);
-    return;
-  }
-  fx(dim, "shard", at, WHITE, { count: 26, size: 1.3, speed: 6 }, true);
-  fx(dim, "halo", at, BLUE, { size: 3, life: 0.35 }, true);
-  sound(dim, "shatter", at, 1.4, 1.2);
-  shake(dim, at, 0.5, 0.25, 8);
+export function closed(dim, p) {
+  fx(dim, "ripple", up(p.location, 0.1), BLUE, { size: 1.8, life: 0.4 });
+  sound(dim, "close", up(p.location, 1), 0.9, 1);
 }
 
 export function touched(dim, mid, dir, size = 1, cracked = false) {

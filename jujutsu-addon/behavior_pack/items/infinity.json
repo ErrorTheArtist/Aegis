@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "§bInfinity§r\n§7Nothing reaches you while your energy lasts\n§94 cursed energy a second"
+        "value": "§bInfinity§r\n§7Nothing reaches you until you close it\n§910 cursed energy"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:use_modifiers": {

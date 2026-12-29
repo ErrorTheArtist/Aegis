@@ -1,4 +1,4 @@
-import { ItemStack, world } from "@minecraft/server";
+import { EntityDamageCause, ItemStack, world } from "@minecraft/server";
 import { H, POSES, TYPES, boot, damage, done, drop, fire, ok, player, reset, spawn, step, system } from "./harness.mjs";
 
 await boot({ paths: true });
@@ -8,8 +8,8 @@ const { watching, LONG } = await import("./awaken.mjs");
 const { CLANS, birth, clanOf, craftOf, disown, eyesOf, seeWith, thrift } = await import("./clans.mjs");
 const { ARTS, burn, burnOut, carried, carry, cast, isStill, known, price, waits } = await import("./arts.mjs");
 const { domainAt, guarded } = await import("./limitless.mjs");
-const { DRAIN, EYES, SKILLS } = await import("./limitless_data.mjs");
-const { energyOf, gain, paceOf } = await import("./energy.mjs");
+const { EYES, SKILLS } = await import("./limitless_data.mjs");
+const { energyOf, gain, paceOf, spend } = await import("./energy.mjs");
 const { cast: strikeOut, kinds, knows, stateOf } = await import("./mahoraga.mjs");
 const { rule, turnRule } = await import("./rules.mjs");
 const { wins } = await import("./deeds.mjs");
@@ -146,14 +146,35 @@ for (const id of IDS) {
     ok(!damage(p, n, cause, foe), `${cause} never arrives`);
   }
   ok(p.hp === 20 && orbs("veil").length >= 1, "space ripples where it stopped");
-  step(11);
-  const was = p.hp;
-  ok(damage(p, 3, "fall") && damage(p, 5, "drowning") && p.hp < was, "falls and water still hurt");
+  const slips = ["starve", "none", "override", "selfDestruct", "void"];
+  for (const cause of Object.values(EntityDamageCause).filter((c) => !slips.includes(c))) {
+    step(11);
+    ok(!damage(p, 7, cause) && !damage(p, 500, cause, foe) && !damage(p, 9, cause, p) && p.hp === 20, `${cause} can't get in`);
+  }
+  step(2);
+  ok(p.doused >= 1, "and fire goes out");
+  for (const cause of slips) {
+    step(11);
+    p.hp = 20;
+    ok(damage(p, 3, cause) && p.hp === 17, `${cause} is the world's own`);
+    p.hp = 20;
+    step(11);
+    ok(["starve", "none"].includes(cause) ? !damage(p, 3, cause, foe) : damage(p, 3, cause, p), `${cause} with someone behind it`);
+  }
   p.hp = 20;
-  heal(p);
+  step(11);
+  spend(p, 40);
   const e0 = energyOf(p);
-  step(100);
-  ok(near(e0 - energyOf(p), DRAIN * 5, 2.5), `it drinks ${DRAIN} energy a second and nothing comes back (${e0 - energyOf(p)})`);
+  for (let k = 0; k < 40; k++) {
+    step(11);
+    damage(p, 200, "entityAttack", foe);
+  }
+  ok(guarded(p) && p.hp === 20 && energyOf(p) > e0 + 10, `forty heavy blows cost nothing, and energy comes back (${e0} ${energyOf(p)})`);
+  spend(p, energyOf(p));
+  step(6);
+  ok(guarded(p) && !damage(p, 60, "entityAttack", foe), "without any energy it still stands");
+  step(6000);
+  ok(guarded(p) && orbs("shell").length <= 1 && !damage(p, 60, "sonicBoom", foe) && p.hp === 20, "five minutes later too");
   heal(p);
   const shot = spawn("minecraft:arrow", at(0, 6, 65));
   shot.vel = { x: 0, y: 0.08, z: -1.5 };
@@ -181,20 +202,23 @@ for (const id of IDS) {
 {
   reset();
   const p = heir();
-  const foe = mob(1, 0);
-  use(p, "infinity");
-  step(10);
-  let n = 0;
-  while (guarded(p) && n++ < 60) {
-    step(11);
-    if (guarded(p)) damage(p, 40, "entityAttack", foe);
+  const q = heir(0, 9);
+  const r = heir(3, 9);
+  use(q, "infinity");
+  step(50);
+  for (const id of ["lapse_blue", "reversal_red", "hollow_purple"]) {
+    q.location = at(0, 9);
+    r.location = at(3, 9);
+    q.vel = { x: 0, y: 0, z: 0 };
+    q.hp = r.hp = 20;
+    heal(p);
+    q.knocked = r.knocked = 0;
+    use(p, id);
+    step(90);
+    ok(guarded(q) && !lost(q) && q.hp === 20 && !q.knocked, `${id} can't hurt or move someone behind Infinity (${q.hp}, ${q.knocked})`);
+    ok(id === "hollow_purple" || r.knocked > 0, `though it moves whoever stands beside them (${r.knocked})`);
+    step(200);
   }
-  step(2);
-  ok(!guarded(p) && n < 10 && waits(p, "infinity") > 80, `heavy blows break it when the energy ends (${n}, ${guarded(p)}, ${waits(p, "infinity")})`);
-  ok(H.sounds.includes("jujutsu.fx.shatter") && H.bars.some((b) => b.includes("run out")), "loudly");
-  use(p, "infinity");
-  step(2);
-  ok(!guarded(p) && H.bars.some((b) => plain(b).startsWith("Infinity comes back in")), "it needs a moment");
 }
 {
   reset();

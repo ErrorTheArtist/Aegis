@@ -208,8 +208,10 @@ export function wound(p, e, name, amount) {
 
 export const heavy = (e) => HEAVY.includes(e.typeId);
 
+export const moors = [];
+
 export function drag(e, v) {
-  if (heavy(e)) return;
+  if (heavy(e) || moors.some((f) => f(e))) return;
   try {
     if (e.typeId === "minecraft:player") {
       e.applyKnockback({ x: v.x, z: v.z }, v.y);

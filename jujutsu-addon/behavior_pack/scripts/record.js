@@ -14,7 +14,7 @@ import { energyOf, mostOf } from "./energy.js";
 import { again, choose } from "./paths.js";
 import { CLANS, birth, bornOn, clanOf, craftOf, disown, eyesOf, seeWith } from "./clans.js";
 import { ARTS, burn, carried, carry, known, price, waits } from "./arts.js";
-import { DRAIN, EYES } from "./limitless_data.js";
+import { EYES } from "./limitless_data.js";
 
 const NAMES = { mahoraga: "Mahoraga", record: "My Record", seals: "Seals", sorcerers: "Sorcerers", guide: "Guide", settings: "Settings", operator: "Operator", credits: "Credits" };
 const NOTES = {
@@ -193,9 +193,9 @@ PAGES.path = (p) => {
 
 const ART_PAGES = {
   infinity: {
-    facts: [["While open", `${DRAIN} energy a second`]],
-    text: "The space between you and everything else never ends. Blows, arrows, explosions and lightning stop before they touch you, and monsters that come close slow down.\n\nEach thing it stops costs more energy, and none comes back while it is open. Use it again to close it. If your energy runs out, it breaks.",
-    tip: "Falls, fire, water and poison still hurt. So do a domain, the World-Severing Slash and a wheel that has turned for Infinity.",
+    facts: [["Lasts", "Until you close it"]],
+    text: "The space between you and everything else never ends. Blows, skills, arrows, explosions, falls, fire, water and poison all stop before they touch you, and monsters that come close slow down.\n\nIt never runs out and costs nothing more once it is open. Use it again to close it.",
+    tip: "Only three powers pass it: a domain, Mahoraga's World-Severing Slash, and Mahoraga once his wheel has turned for Infinity.",
   },
   blue_step: {
     facts: [["Reach", "Up to 24 blocks"]],

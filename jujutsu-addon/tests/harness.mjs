@@ -234,6 +234,12 @@ export class Entity {
     const e = this.effects[id];
     return e && e.until > system.currentTick ? { typeId: id, ...e } : undefined;
   }
+  extinguishFire(useEffects) {
+    this.check();
+    if (useEffects !== undefined && typeof useEffects !== "boolean") throw new Error("extinguishFire takes a boolean");
+    this.doused = (this.doused ?? 0) + 1;
+    return true;
+  }
   removeEffect(id) {
     delete this.effects[id];
   }

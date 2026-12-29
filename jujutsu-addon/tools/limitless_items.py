@@ -14,8 +14,7 @@ CATEGORY = {"infinity_open": "infinity"}
 def label(name):
     s = LP.SKILLS[CATEGORY.get(name, name)]
     lore = "Open. Use it again to let it close" if name in CATEGORY else s["note"]
-    price = f"{LP.DRAIN} cursed energy a second" if name == "infinity" else f"{s['cost']} cursed energy"
-    return f"{SECTION}b{s['title']}{SECTION}r\n{SECTION}7{lore}" + ("" if name in CATEGORY else f"\n{SECTION}9{price}")
+    return f"{SECTION}b{s['title']}{SECTION}r\n{SECTION}7{lore}" + ("" if name in CATEGORY else f"\n{SECTION}9{s['cost']} cursed energy")
 
 
 def item(name):
@@ -55,5 +54,5 @@ def write():
     Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(RP / "textures" / "entity" / NS / "empty.png")
     wjson(RP / "render_controllers" / "player_hand.render_controllers.json", hand())
     data = {n: {"title": s["title"], "note": s["note"], "cost": s["cost"], "cool": LP.ticks(s["cool"]), "long": LP.ticks(s["long"]), **{k: LP.ticks(v) for k, v in s["beats"].items()}} for n, s in LP.SKILLS.items()}
-    out = {"SKILLS": data, "DRAIN": LP.DRAIN, "STOP": LP.STOP, "STOP_MOST": LP.STOP_MOST, "EYES": LP.EYES}
+    out = {"SKILLS": data, "EYES": LP.EYES}
     (BP / "scripts" / "limitless_data.js").write_text("".join(f"export const {k} = {json.dumps(v, ensure_ascii=True)};\n" for k, v in out.items()))

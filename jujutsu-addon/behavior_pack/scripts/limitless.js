@@ -1,9 +1,7 @@
 import { EntityDamageCause as Cause, system, world } from "@minecraft/server";
-import { DRAIN, SKILLS, STOP, STOP_MOST } from "./limitless_data.js";
+import { SKILLS } from "./limitless_data.js";
 import { add, alive, beside, chest, clamp, dist, facing, ground, len, marked, mix, mul, players, shields, stopped, sub, task, unit, up, wallAhead } from "./core.js";
-import { around, along, burnOut, drag, free, going, heavy, holdStill, kit, letGo, owns, prey, quits, rest, root, shove, teach, wound, isStill } from "./arts.js";
-import { thrift } from "./clans.js";
-import { energyOf, pace, spend } from "./energy.js";
+import { around, along, burnOut, drag, free, going, heavy, holdStill, kit, letGo, owns, prey, quits, rest, root, shove, teach, wound, isStill, moors } from "./arts.js";
 import { rule } from "./rules.js";
 import { watching } from "./awaken.js";
 import { clearFog, fog, gone, model, prop, sound } from "./vfx.js";
@@ -19,28 +17,30 @@ const move = (e, at) => {
   } catch {}
 };
 
-const STOPS = [Cause.entityAttack, Cause.projectile, Cause.entityExplosion, Cause.blockExplosion, Cause.thorns, Cause.maceSmash, Cause.ramAttack, Cause.sonicBoom, Cause.lightning,
-  Cause.fireworks, Cause.fallingBlock, Cause.anvil, Cause.stalactite, Cause.charging, Cause.contact];
+const PASSES = [Cause.starve, Cause.none, Cause.override, Cause.selfDestruct, "void"];
+const CALM = [Cause.fire, Cause.fireTick, Cause.lava, Cause.magma, Cause.campfire, Cause.soulCampfire, Cause.temperature, Cause.freezing, Cause.drowning, Cause.suffocation, Cause.wither];
+const BURNS = [Cause.fire, Cause.fireTick, Cause.lava];
 const CUTS = ["severance", "unlimited_void"];
 const SHOTS = 4.5;
 const CLOSE = 3.4;
 const HANG = 14;
-const BROKEN = 100;
 const open = new Map();
 const hung = new Map();
 const soft = new Map();
 
 export const guarded = (p) => open.has(p.id);
 
-function shut(p, broken = false) {
+function shut(p) {
   if (!open.delete(p.id) || !p.isValid) return;
-  V.closed(p.dimension, p, broken);
-  rest(p, "infinity", broken ? BROKEN : SKILLS.infinity.cool);
-  if (broken) p.onScreenDisplay.setActionBar("\u00a7cYour Infinity has run out");
+  V.closed(p.dimension, p);
+  rest(p, "infinity", SKILLS.infinity.cool);
   kit(p);
 }
 
-const pay = (p, n) => free(p) || spend(p, n * thrift(p));
+function outside(p, cause, from) {
+  if (from && from.id !== p.id) return false;
+  return PASSES.includes(cause) || p.location.y < p.dimension.heightRange.min;
+}
 
 function reached(p, from, mid) {
   const to = from ? unit(sub(from, mid)) : { x: 0, y: 1, z: 0 };
@@ -60,19 +60,15 @@ shields.push((ev) => {
     return true;
   }
   const s = open.get(p.id);
-  if (!s || from?.id === p.id) return false;
-  if (!STOPS.includes(cause) && !(cause === Cause.magic && from)) return false;
-  if (CUTS.includes(marked(p))) return false;
+  if (!s || outside(p, cause, from) || CUTS.includes(marked(p))) return false;
   const through = from?.typeId === ID ? strain(from, "infinity", ev.damage, p) : 0;
-  if (!pay(p, clamp(STOP + ev.damage * 0.35, STOP, STOP_MOST))) {
-    if (!spend(p, energyOf(p)) || s.broken) return false;
-    s.broken = true;
-  }
   const mid = chest(p);
   const at = shot?.isValid ? shot.location : from?.isValid ? chest(from) : undefined;
-  if (system.currentTick - s.rippled > 3) {
+  if (BURNS.includes(cause)) s.douse = true;
+  const calm = !from && !shot && (cause === Cause.magic || CALM.includes(cause));
+  if (!calm && system.currentTick - s.rippled > 3) {
     s.rippled = system.currentTick;
-    s.wave = { mid, dir: reached(p, at, mid), size: clamp(0.8 + ev.damage * 0.03, 0.8, 1.7), cracked: through > 0 };
+    s.wave = { mid, dir: cause === Cause.fall ? { x: 0, y: -1, z: 0 } : reached(p, at, mid), size: clamp(0.8 + ev.damage * 0.03, 0.8, 1.7), cracked: through > 0 };
   }
   if (through > 0) {
     ev.damage *= through;
@@ -97,11 +93,9 @@ function halt(p) {
     const way = sub(mid, e.location);
     if (len(v) < 0.12 || v.x * way.x + v.y * way.y + v.z * way.z <= 0) continue;
     if (dist(e.location, mid) > 1.5 + len(v) * 1.6) continue;
-    if (!pay(p, STOP)) return false;
     hung.set(e.id, { e, at: { ...e.location }, until: system.currentTick + HANG });
     V.touched(p.dimension, mid, reached(p, e.location, mid), 0.8);
   }
-  return true;
 }
 
 function hang() {
@@ -152,16 +146,19 @@ system.runInterval(() => {
       shut(p);
       continue;
     }
-    if (s.broken || !halt(p) || (now % 10 === 0 && !pay(p, DRAIN / 2))) {
-      shut(p, true);
-      continue;
+    if (s.douse) {
+      s.douse = false;
+      try {
+        p.extinguishFire(false);
+      } catch {}
     }
+    halt(p);
     if (now % 10 === 0) slowed(p);
     if (now % 30 === 0) V.knowing(p.dimension, p.location, 0.9);
   }
 }, 1);
 
-pace.push((p) => (open.has(p.id) ? 0 : 1));
+moors.push(guarded);
 
 const infinity = {
   faces: ["infinity_open"],

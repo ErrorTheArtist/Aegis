@@ -5,7 +5,7 @@ An original Jujutsu add-on for Minecraft Bedrock, made by **errorlegend** (Disco
 It is a new add-on, built from nothing. It shares no models, textures, sounds, scripts or ids with Jujutsu Legacy, and
 both can be installed side by side. "True Jujutsu" is a working title.
 
-**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_0.mcaddon`, then turn on both packs in the world's
+**Needs Minecraft 1.26.70 or newer.** Open `dist/TrueJujutsu_v0_7_1.mcaddon`, then turn on both packs in the world's
 settings.
 
 ## The two paths (岐路)
@@ -50,16 +50,16 @@ stays empty while you hold a skill, and your arms and body play each one. Damage
 
 | Skill | What happens | Damage | Reach | Energy | Recharge |
 |---|---|---|---|---|---|
-| **Infinity** (無限) | A shell of space opens around you. Blows, arrows, explosions and lightning stop before they touch you, arrows hang in the air, and monsters close to you slow down. Use it again to close it | – | Yourself | 10, then 4 a second | 2 s |
+| **Infinity** (無限) | A shell of space opens around you. Nothing reaches you: blows, skills, explosions, falls, fire, water and poison all stop, arrows hang in the air, and monsters close to you slow down. It lasts until you use it again | – | Yourself | 10 | 2 s |
 | **Blue Step** (瞬移) | Space folds, and you stand where you were looking. You land softly | – | 24 blocks | 12 | 3 s |
 | **Lapse: Blue** (蒼) | A star that drags in everyone within 8 blocks, and what lies on the ground. It follows your eyes for 3 seconds, then collapses | 3 every half second, then 12 | 10 blocks | 30 | 10 s |
 | **Reversal: Red** (赫) | A bolt from your fingertip that bursts and throws everyone away | 22 in the middle, 11 at the edge | 34 blocks | 25 | 6 s |
 | **Hollow Purple** (茈) | Blue in one hand, Red in the other. Joined, they erase whatever stands in their way. It takes 2 seconds, and passes through walls | 44 | 42 blocks | 60 | 30 s |
 | **Unlimited Void** (無量空処) | Your domain: a black sphere closes, and inside is the void between the stars. Nobody in it can move, strike or use a skill for 8 seconds | 4 a second | 13 blocks around you | 80 | 90 s |
 
-- **Infinity** pays 2 energy and a third of the damage for each blow it stops (25 at most), and none comes back while it is open.
-  When you run out, it breaks and needs 5 seconds. Falls, fire, water, hunger and poison still hurt. So do a domain, the
-  World-Severing Slash, and Mahoraga once his wheel has turned for Infinity.
+- **Infinity** is unlimited. It never runs out, what it stops costs nothing, and your energy comes back while it is open. Nobody's
+  skills can push or pull you either. Only three powers pass it: **a domain**, Mahoraga's **World-Severing Slash**, and **Mahoraga once
+  his wheel has turned for Infinity**. The world itself has the last word: starving, falling out of the world and `/kill` still count.
 - **Unlimited Void** closes when you leave it or die. Afterwards your technique is burnt out: no skill of yours works for 15
   seconds. Two domains can't stand in the same place. Mahoraga turns his wheel inside it and breaks free.
 - Your skills hit monsters, animals, villagers and players who can be hurt. They leave your own tamed animals, and players when the world's

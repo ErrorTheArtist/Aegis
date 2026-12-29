@@ -85,6 +85,7 @@ check("the boss bar is left as the game draws it", !Object.keys(screen).some((k)
 const exprs = [...(JSON.stringify(ui) + JSON.stringify(screen)).matchAll(/"source_property_name":"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
 check("no binding compares against a number or chains more than one and/or", exprs.every((e) => !/= '\d/.test(e) && (e.match(/ (and|or) /g) ?? []).length <= 1),
   exprs.filter((e) => /= '\d/.test(e) || (e.match(/ (and|or) /g) ?? []).length > 1).slice(0, 3));
+check("every binding is plain ASCII, and the labels' invisible lead comes from the data control", exprs.every((e) => /^[\x20-\x7e]*$/.test(e)) && ui.data.property_bag["#tp_lead"] === "\u00a7r");
 const images = [ui.hud, ui.skills].flatMap((pn) => pn.controls.slice(1).map((c) => Object.values(c)[0])).filter((c) => c.type === "image");
 check("every changing image takes its texture from its binding", images.every((c) => (c.texture === "#texture") === (c.bindings ?? []).some((b) => b.target_property_name === "#texture")));
 check("the paper doll moves below it", ui.doll.offset[1] >= bottom + 10 && ["centered_gui_elements", "not_centered_gui_elements"].every((g) =>

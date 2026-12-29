@@ -1249,7 +1249,8 @@ capped at 1100. The Naruto and JJK packs write their bars as action-bar text; Tr
     N bytes and `-` removes every copy of a string. The slices count bytes, so the line must stay ASCII;
   - **the game's rules for a binding**, which `Eval` in `gen_hud.py` enforces (`Unsafe`): compare only text with text
     (letters) or a flag with a flag, at most one `and`/`or` in a binding and only between flags, no number literals,
-    and no step whose result starts with a digit. A label's text is `(('§r' + field) - '~')`;
+    and no step whose result starts with a digit. A label's text is `((#tp_lead + field) - '~')`: the data control's
+    `#tp_lead` is `§r`, so no label starts with a digit, and the bindings stay ASCII (vanilla never puts `§` in one);
   - there is no clipping. Each bar swaps its texture: the image has `"texture": "#texture"` (like vanilla's game
     tips) and a binding `('textures/ui/truepiece/hud/hp/_' + field)` that picks one of 100 white fills (`hp/_aa` to
     `hp/_jj`; also `en/`, `fd/`, `sat/` and `ring/`), tinted by the image's `color`. Every folder has a blank `_` for no

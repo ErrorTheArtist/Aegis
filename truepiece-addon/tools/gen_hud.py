@@ -82,6 +82,7 @@ STEPPED = ("hp", "hpt", "en", "enb", "ent", "fd", "sat", "xp", "mb")
 TEXTS = ("hpx", "enx", "fdx", "lv", "ar", "mm", "mq", "mc", *(f"c{k}" for k in range(plan.SLOTS)))
 REST = {"mn": "n", "mh": plan.EMPTY, "mt": "a", "me": "y", **{f"s{k}": plan.EMPTY for k in range(plan.SLOTS)}, **{f"t{k}": plan.STATES["ready"] for k in range(plan.SLOTS)}}
 SRC = "#preserved_text"
+LEAD_BAG = "#tp_lead"
 
 
 def step(n):
@@ -120,7 +121,7 @@ def step_tex(folder, name, base=TEX):
 
 
 def text_of(name):
-    return f"(('{LEAD}' + {fld(name)}) - '{PAD}')"
+    return f"(({LEAD_BAG} + {fld(name)}) - '{PAD}')"
 
 
 def textures():
@@ -330,7 +331,7 @@ def data_control():
     return {
         "type": "panel",
         "size": [0, 0],
-        "property_bag": {SRC: ""},
+        "property_bag": {SRC: "", LEAD_BAG: LEAD},
         "bindings": [
             {"binding_name": title},
             {"binding_name": title, "binding_name_override": SRC, "binding_condition": "visibility_changed"},
@@ -676,7 +677,7 @@ def bound(c, data, flags):
     out = {}
     for b in c.get("bindings", []):
         if b.get("binding_type") == "view":
-            v = evaluate(b["source_property_name"], {SRC: data} if b.get("source_control_name") else props)
+            v = evaluate(b["source_property_name"], {LEAD_BAG: LEAD, SRC: data} if b.get("source_control_name") else props)
             to = b["target_property_name"]
         else:
             v = props[b["binding_name"]]
@@ -973,6 +974,9 @@ def check():
     shown, off = sample(), sample(show="n")
     flags = {f: i == 0 for i, f in enumerate(FLAGS)}
     check_line()
+    for expr in re.findall(r'"source_property_name": "((?:[^"\\]|\\.)*)"', json.dumps(ui, ensure_ascii=False) + json.dumps(screen, ensure_ascii=False)):
+        if not expr.isascii():
+            fail(f"a binding holds a character the game may not read: {expr[:60]}")
     count = check_panel(ui, "hud", SIZE, flags, art.T)
     for entry in ui["hud"]["controls"][1:]:
         (name, c), = entry.items()

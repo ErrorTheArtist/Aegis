@@ -14,9 +14,6 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
-import cine_preview as CP
-import anim_preview as AP
 import fruit_model as FM
 import gen_menu as MN
 import gen_blades as GB
@@ -24,6 +21,10 @@ import gen_hito as GH
 import gen_seiryu as GS
 import gen_ship as SH
 import tp_kit as TK
+
+sys.path.insert(0, str(HERE.parent.parent / "shinobi-addon" / "tools"))
+import cine_preview as CP
+import anim_preview as AP
 
 RP = HERE.parent / "resource_pack"
 

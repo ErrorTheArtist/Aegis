@@ -1,0 +1,71 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.truepiece.reindeer_idle": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "graze": "v.calm && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "look": "v.calm && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "paw": "v.calm && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "shake": "v.calm && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            }
+          ]
+        },
+        "graze": {
+          "animations": [
+            "graze"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "look": {
+          "animations": [
+            "look"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "paw": {
+          "animations": [
+            "paw"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "shake": {
+          "animations": [
+            "shake"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

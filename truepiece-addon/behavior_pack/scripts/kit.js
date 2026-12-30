@@ -100,6 +100,12 @@ const STANCE = "truepiece_stance";
 const IDLE = "truepiece_idle";
 const REST = 100;
 const STILL = 0.02;
+const DRIFT = 0.1;
+const AFLOAT = new Set(["dragon"]);
+
+export function offChest(id) {
+  return `!q.is_item_name_any('slot.armor.chest', 0, '${id}')`;
+}
 
 function play(p, name, controller, options = {}) {
   try {
@@ -118,18 +124,19 @@ export function dropStance(p) {
   play(p, "clear", IDLE, { blendOutTime: 0.15 });
 }
 
-function resting(p) {
+function resting(p, afloat) {
   try {
     const v = p.getVelocity();
     const m = p.inputInfo.getMovementVector();
-    return p.isOnGround && !p.isSneaking && !ridingOn(p) && Math.hypot(v.x, v.z) < STILL && Math.hypot(m.x, m.y) < STILL;
+    return (afloat ? Math.abs(v.y) < DRIFT : p.isOnGround) && !p.isSneaking && !ridingOn(p) && Math.hypot(v.x, v.z) < STILL && Math.hypot(m.x, m.y) < STILL;
   } catch {
     return false;
   }
 }
 
-function fidget(p, s, near, stop, idles, now) {
-  if (!resting(p)) {
+function fidget(p, s, near, stop, kind, now) {
+  const idles = IDLES[kind];
+  if (!resting(p, AFLOAT.has(kind))) {
     s.next = now + REST;
     return;
   }
@@ -155,7 +162,7 @@ export function keepStance(p, name, stop, kind = "") {
   const fresh = near.filter((o) => !s.ids.has(o.id));
   if (fresh.length) play(p, name, STANCE, { blendOutTime: 0.3, stopExpression: stop, players: fresh });
   s.ids = new Set(near.map((o) => o.id));
-  if (IDLES[kind]) fidget(p, s, near, stop, IDLES[kind], now);
+  if (IDLES[kind]) fidget(p, s, near, stop, kind, now);
 }
 
 function forget(id) {

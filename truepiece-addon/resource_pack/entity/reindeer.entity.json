@@ -13,9 +13,18 @@
         "default": "geometry.truepiece.reindeer"
       },
       "animations": {
-        "move": "animation.truepiece.reindeer.move"
+        "move": "animation.truepiece.reindeer.move",
+        "stand": "animation.truepiece.reindeer.stand",
+        "graze": "animation.truepiece.reindeer.graze",
+        "look": "animation.truepiece.reindeer.look",
+        "paw": "animation.truepiece.reindeer.paw",
+        "shake": "animation.truepiece.reindeer.shake",
+        "idles": "controller.animation.truepiece.reindeer_idle"
       },
       "scripts": {
+        "initialize": [
+          "v.first = math.random_integer(0, 3);"
+        ],
         "pre_animation": [
           "v.grow = q.property('truepiece:grow');",
           "v.act = q.property('truepiece:act');",
@@ -24,11 +33,18 @@
           "v.charge = math.lerp(v.charge ?? 0, v.act == 3 ? 1 : 0, math.min(1, q.delta_time * 9));",
           "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2.4, 0, 1), math.min(1, q.delta_time * 6));",
           "v.air = math.lerp(v.air ?? 0, q.is_on_ground ? 0 : 1, math.min(1, q.delta_time * 10));",
-          "v.g = q.modified_distance_moved * 24;"
+          "v.g = q.modified_distance_moved * 24;",
+          "v.busy = math.clamp(v.rear + v.toss + v.charge, 0, 1);",
+          "v.calm = v.move < 0.05 && v.air < 0.05 && v.busy < 0.05 && v.grow > 0.99;",
+          "v.still = v.calm ? (v.still ?? 0) + q.delta_time : 0;",
+          "v.beat = math.mod(v.still, 12);",
+          "v.pick = math.mod(math.floor(v.still / 12) + v.first, 4);"
         ],
         "scale": "v.grow",
         "animate": [
-          "move"
+          "move",
+          "stand",
+          "idles"
         ]
       },
       "render_controllers": [

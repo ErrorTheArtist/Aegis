@@ -38,7 +38,7 @@ import {
   registerFruit,
   setCooldown,
 } from "./fruits.js";
-import { UP, aims, cone, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
+import { UP, aims, cone, hush, keepStance, killFx, offChest, pose, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { drain, flightDrain, needOf } from "./stats.js";
 import { vfx } from "./vfx.js";
 
@@ -49,6 +49,7 @@ const LOWER = [EquipmentSlot.Legs, EquipmentSlot.Feet];
 const ORB = "truepiece:pika_orb";
 const FORM = [[EquipmentSlot.Head, "truepiece:pika_light_head"], [EquipmentSlot.Chest, "truepiece:pika_light_body"],
   ...LOWER.map((s) => [s, null])];
+const LIGHT_STOP = offChest("truepiece:pika_light_body");
 const ORB_GEAR = [[EquipmentSlot.Head, null], [EquipmentSlot.Chest, ORB], ...LOWER.map((s) => [s, null])];
 const BUFFS = [["speed", 1], ["strength", 1], ["resistance", 0]];
 const EXHAUST_TICKS = 300;
@@ -70,16 +71,7 @@ function alive(e) {
   }
 }
 
-function play(p, name, controller, blendOutTime = 0.1) {
-  try {
-    p.playAnimation(`animation.truepiece.player.${name}`, { blendOutTime, controller });
-  } catch {}
-}
-
-export function act(p, name) {
-  play(p, name, "truepiece_form", 0.2);
-  play(p, `${name}.fp`, "truepiece_fp", 0.1);
-}
+export const act = pose;
 
 function after(p, delay, fn) {
   task((t) => {
@@ -576,11 +568,14 @@ const pureLight = {
       buffs(p);
       shed(p, LOWER, "§7Armour won't fit over a body of light.");
     }
-    if (!flying) fx(p.dimension, "truepiece:lightglint", add(p.location, MID), { size: 1 });
+    if (flying) return;
+    fx(p.dimension, "truepiece:lightglint", add(p.location, MID), { size: 1 });
+    keepStance(p, "light_stance", LIGHT_STOP, "light");
   },
   exit(p, why) {
     if (orbs.has(p.id)) land(p, why === "death" ? "death" : "form");
     started.delete(p.id);
+    hush(p, 0);
     unwear(p, why !== "death");
     for (const [id] of BUFFS) {
       try {

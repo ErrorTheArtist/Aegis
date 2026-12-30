@@ -229,30 +229,32 @@ POKE = 0.05
 
 
 def kizaru_states(P):
+    import kizaru_idle as KZ
     lib = json.loads((P.RP / "animations/truepiece_player.animation.json").read_text())["animations"]
-    out = [("standing", {"_lt": i * 0.8}) for i in range(8)]
-    out += [("walking", {"_v_move": 1.0, "_q_modified_distance_moved": i * 0.79, "_lt": i * 0.9}) for i in range(12)]
-    out += [("kicking", {"_v_attack_time": i / 8, "_v_move": float(m), "_q_modified_distance_moved": i * 1.1})
-            for i in range(1, 8) for m in (0, 1)]
+    out = [("standing", {"lt": i * 0.8, "t": i * 1.0}) for i in range(8)]
+    out += [("walking", {"move": 1.0, "dist": i * 0.79, "lt": i * 0.9}) for i in range(12)]
+    out += [(f"kicking{how}", {"attack": i / 8, "move": float(m), "dist": i * 1.1, **more}) for i in range(1, 8) for m in (0, 1)
+            for how, more in (("", {}), (" on guard", {"alert": 1.0}), (" as light", {"mode": 1, "alert": 1.0}))]
+    out += [("on guard", {"alert": 1.0, "move": float(m), "dist": i * 0.79, "lt": i * 0.9, "t": i * 0.27}) for i in range(8) for m in (0, 1)]
+    out += [("a hand coming out", {"alert": k, "hr": k, "t": 0.0}) for k in (0.25, 0.5, 0.75)]
+    out += [("shining", {"mode": 1, "move": float(m), "dist": i * 0.79, "lt": i * 0.9, "t": i * 0.47}) for i in range(8) for m in (0, 1)]
+    for n, (_, keys, _, side) in KZ.GESTURES.items():
+        end = keys[-1][0]
+        for i in range(25):
+            t = end * i / 24
+            k = max(0.0, min(1.0, t / 0.3, (end - t) / 0.35))
+            out.append((n, {"play": (n, t), "mode": 0 if side else 1, "t": t, "lt": t, **({f"h{side}": k} if side else {})}))
     for n in KZ_POSES:
         end = lib[f"animation.truepiece.player.{n}"]["animation_length"]
-        out += [(n, {"_v_cast": 1.0, "_lt": i * 0.45, "pose": (n, end * i / 16)}) for i in range(17)]
+        out += [(n, {"cast": 1.0, "lt": i * 0.45, "pose": (n, end * i / 16)}) for i in range(17)]
     return out
 
 
 def kizaru_pokes(job):
     import preview as P
     label, st = job
-    st = dict(st)
-    pose = st.pop("pose", None)
-    env = {"_v_cast": 0.0, "_v_move": 0.0, "_lt": 0.0, "_q_modified_distance_moved": 0.0, "_v_attack_time": 0.0,
-           "_tx": 0.0, "_ty": 0.0, **st}
     model = P.CP.load_geo(P.KZ_GEO, P.KZ_TEX)
-    own = json.loads((P.RP / "animations/kizaru.animation.json").read_text())["animations"]
-    anims = [(own[f"animation.truepiece.kizaru.{n}"], 0.0) for n in ("stance", "walk", "look", "kick", "coat", "light")]
-    if pose:
-        lib = json.loads((P.RP / "animations/truepiece_player.animation.json").read_text())["animations"]
-        anims.append((lib[f"animation.truepiece.player.{pose[0]}"], pose[1]))
+    anims, env = P.kizaru_layers(st)
     xf = P.bound_xforms(model, anims, 0.0, env=env)
     cubes = {b["name"]: b.get("cubes", []) for b in model.bones}
 
@@ -298,7 +300,7 @@ def check_kizaru():
     for (label, st), (_, pokes) in zip(states, found):
         for (limb, panel), d in pokes.items():
             if d > worst.get((label, limb, panel), (0, 0))[0]:
-                worst[(label, limb, panel)] = (d, st.get("pose", ("", 0))[1])
+                worst[(label, limb, panel)] = (d, st.get("pose", st.get("play", ("", st.get("t", 0))))[1])
     for (label, limb, panel), (d, t) in sorted(worst.items(), key=lambda z: -z[1][0]):
         print(f"kizaru {label} at {t:.2f} s: {limb} sticks {d} px out of {panel}")
     print(f"kizaru coat: {'nothing pokes through' if not worst else f'{len(worst)} pokes'} in {len(states)} poses")

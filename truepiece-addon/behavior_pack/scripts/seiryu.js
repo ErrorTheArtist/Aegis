@@ -38,6 +38,7 @@ import {
   keepStance,
   killFx,
   look,
+  offChest,
   pose,
   ridingOn,
   seenBy,
@@ -53,12 +54,12 @@ const clouds = new Map();
 const DRAGON_HEAD = "truepiece:seiryu_dragon_head";
 const DRAGON_ROAR = "truepiece:seiryu_dragon_roar";
 const DRAGON_BODY = "truepiece:seiryu_dragon_body";
-const DRAGON_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${DRAGON_BODY}')`;
+const DRAGON_STOP = offChest(DRAGON_BODY);
 const DRAGON = [[EquipmentSlot.Head, DRAGON_ROAR], [EquipmentSlot.Chest, DRAGON_BODY], [EquipmentSlot.Legs, null], [EquipmentSlot.Feet, null]];
 const DRAGON_BUFFS = [["resistance", 1], ["fire_resistance", 0], ["slow_falling", 0]];
 const DRAGON_RISE = 30;
 const HYBRID_BODY = "truepiece:seiryu_scales";
-const HYBRID_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${HYBRID_BODY}')`;
+const HYBRID_STOP = offChest(HYBRID_BODY);
 const HYBRID_RISE = 22;
 const FLIGHT = { cruise: 0.75, hover: 6, low: 4.6, climb: 0.6, sink: 0.55, ease: 0.2, lift: 0.3, level: 0.25, look: 16 };
 const NECK = 1.406;
@@ -752,7 +753,10 @@ const dragonForm = {
       dragonBuffs(p);
       shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit the dragon.");
     }
-    if (age * 20 >= DRAGON_RISE) keepGiant(p, "dragon", DRAGON_STOP);
+    if (age * 20 >= DRAGON_RISE) {
+      keepGiant(p, "dragon", DRAGON_STOP);
+      keepStance(p, "dragon_stance", DRAGON_STOP, "dragon");
+    }
     if (Math.random() < 0.35) fx(p.dimension, "truepiece:cloud", add(p.location, { x: 0, y: -1.5, z: 0 }), { size: 2.2 });
   },
   exit(p, why) {

@@ -31,11 +31,14 @@ import {
   giant,
   grow,
   holdProp,
+  hush,
   keepGiant,
+  keepStance,
   killFx,
   mount,
   mountOf,
   mountType,
+  offChest,
   onMount,
   pose,
   remount,
@@ -62,7 +65,8 @@ const MONSTER_HEAD = "truepiece:hito_monster_head";
 const MONSTER_SNARL = "truepiece:hito_monster_roar";
 const MONSTER_CHEST = "truepiece:hito_monster_body";
 const MONSTER = [[EquipmentSlot.Head, MONSTER_HEAD], [EquipmentSlot.Chest, MONSTER_CHEST], ...LOWER.map((s) => [s, null])];
-const MONSTER_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${MONSTER_CHEST}')`;
+const MONSTER_STOP = offChest(MONSTER_CHEST);
+const HEAVY_STOP = offChest("truepiece:hito_fur");
 const MONSTER_BUFFS = [["resistance", 2], ["strength", 1], ["speed", 0], ["jump_boost", 1]];
 const MONSTER_RISE = 30;
 const MOUTH = 4.2;
@@ -659,8 +663,10 @@ const heavyForm = {
       heavyBuffs(p);
       shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit over Heavy Point fur.");
     }
+    keepStance(p, "heavy_stance", HEAVY_STOP, "heavy");
   },
   exit(p, why) {
+    hush(p, 0);
     unwear(p, why !== "death");
     for (const e of ["strength", "resistance"]) {
       try {
@@ -799,7 +805,10 @@ const monsterForm = {
       monsterBuffs(p);
       shed(p, LOWER, "§7Armour won't fit the monster.");
     }
-    if (age * 20 >= MONSTER_RISE) keepGiant(p, "monster", MONSTER_STOP);
+    if (age * 20 >= MONSTER_RISE) {
+      keepGiant(p, "monster", MONSTER_STOP);
+      keepStance(p, "monster_stance", MONSTER_STOP, "monster");
+    }
     let speed = 0;
     try {
       const v = p.getVelocity();

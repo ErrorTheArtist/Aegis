@@ -4,6 +4,8 @@ import random
 
 from PIL import Image
 
+import idle_kit as IK
+import kizaru_idle as KZ
 from tp_kit import BP, ENTITY_FORMAT, RP, Atlas, Geo, fixed_flip, jitter, mirror, mix, save, shade, smooth, wjson
 
 ID = "truepiece:kizaru"
@@ -82,6 +84,7 @@ WING_TILT = 8.5
 LOW_TILT = 2.0
 SLEEVE_TILT = 3.0
 BILLOW = (21, 8)
+FLOAT = (12, 7)
 OPEN = 45
 SOFT = 0.16
 HINGE = (8.4, 2.95)
@@ -749,15 +752,15 @@ def animations():
     ax, ay, az = POCKET["arm"]
     fx_, fy, fz = POCKET["fore"]
     breathe = "math.sin(q.life_time * 70)"
-    A["animation.truepiece.kizaru.stance"] = {"loop": True, "blend_weight": "1 - v.cast", "bones": {
-        "rightArm": {"rotation": [f"{ax} + {breathe} * 1.2", ay, az]},
-        "leftArm": {"rotation": [f"{ax} + {breathe} * 1.2", -ay, -az]},
-        "rFore": {"rotation": [fx_, fy, fz]},
-        "lFore": {"rotation": [fx_, -fy, -fz]},
-        "rHand": {"scale": POCKET["hand"]},
-        "lHand": {"scale": POCKET["hand"]},
-        "body": {"rotation": [f"-2.5 + {breathe} * 0.6", 0, 0]},
-        "head": {"rotation": [-4, 0, 3]}}}
+    A["animation.truepiece.kizaru.stance"] = {"loop": True, "bones": {
+        "rightArm": {"rotation": [f"({ax} + {breathe} * 1.2) * v.pr", ay, f"{az} * v.pr"]},
+        "leftArm": {"rotation": [f"({ax} + {breathe} * 1.2) * v.pl", -ay, f"{-az} * v.pl"]},
+        "rFore": {"rotation": [f"{fx_} * v.pr", fy, f"{fz} * v.pr"]},
+        "lFore": {"rotation": [f"{fx_} * v.pl", -fy, f"{-fz} * v.pl"]},
+        "rHand": {"scale": f"1 - {round(1 - POCKET['hand'], 3)} * v.pr"},
+        "lHand": {"scale": f"1 - {round(1 - POCKET['hand'], 3)} * v.pl"},
+        "body": {"rotation": [f"{breathe} * 0.6 * (1 - v.cast)", 0, 0]}}}
+    A.update(KZ.animations())
     A["animation.truepiece.kizaru.walk"] = {"loop": True, "bones": {
         "rightLeg": {"rotation": [f"{STEP} * 34 * v.move", 0, 0]},
         "leftLeg": {"rotation": [f"-{STEP} * 34 * v.move", 0, 0]},
@@ -772,18 +775,18 @@ def animations():
         "body": {"rotation": [f"{KICK} * 12", 0, 0]},
         "root": {"position": [0, f"{KICK} * 1.2", 0]}}}
     sway = "math.sin(q.life_time * 70)"
-    low = f"3 + math.max(v.move * 12, v.cast * {BILLOW[1]}) + math.sin(q.life_time * 70 - 50) * 2"
+    low = f"3 + math.max(math.max(v.move * 12, v.cast * {BILLOW[1]}), v.lit * {FLOAT[1]}) + math.sin(q.life_time * 70 - 50) * 2"
     wings = {}
     for side, k, at in (("r", 1, 0), ("l", -1, 40)):
         breeze = f"math.sin(q.life_time * 60 + {at})"
         wings["coat_" + side] = {"rotation": [0, 0, f"{k} * ({WING_TILT} + v.move * 2 + {breeze} * 1.2)"]}
         wings["coat_" + side + "2"] = {"rotation": [low, 0, f"{k} * ({LOW_TILT} + v.move * 2 + {breeze} * 1.5)"]}
         for part in ("", "2"):
-            wings["wing_" + side + part] = {"rotation": [0, f"{k * OPEN} * v.cast", 0]}
+            wings["wing_" + side + part] = {"rotation": [0, f"{k * OPEN} * math.max(v.cast, v.h{side})", 0]}
         wings["sleeve_" + side] = {"rotation": [f"v.move * 5 + math.sin(q.life_time * 80 + {at}) * 2", 0,
                                                 f"{k} * ({SLEEVE_TILT} + v.move * 2)"]}
     A["animation.truepiece.kizaru.coat"] = {"loop": True, "bones": {
-        "coat": {"rotation": [f"3 + math.max(v.move * 8, v.cast * {BILLOW[0]}) + {sway} * 1.2", 0, 0]},
+        "coat": {"rotation": [f"3 + math.max(math.max(v.move * 8, v.cast * {BILLOW[0]}), v.lit * {FLOAT[0]}) + {sway} * 1.2", 0, 0]},
         "coat_low": {"rotation": [low, 0, 0]}, **wings}}
     A["animation.truepiece.kizaru.light"] = {"loop": True, "bones": {
         **{f"lt_aura_{p}": {"scale": f"1 + math.sin(q.life_time * {420 + 37 * i} + {i * 60}) * 0.025"}
@@ -796,21 +799,43 @@ def animations():
     return {"format_version": "1.10.0", "animations": A}
 
 
+LAYERS = ["stance", *KZ.LOOPS, "walk", "look", "kick", "coat", "light"]
+IDLE_AC = "controller.animation.truepiece.kizaru_idle"
+MODE = "q.property('truepiece:mode')"
+
+
+def eased(name, to, pace):
+    return f"v.{name} = math.lerp(v.{name} ?? 0, {to}, math.min(1, q.delta_time * {pace}));"
+
+
+def pre_animation():
+    calm = f"v.alert < 0.05 && v.move < 0.1 && v.cast < 0.05 && (v.attack_time ?? 0) <= 0 && {MODE} != 2 && (v.lit < 0.05 || v.lit > 0.95)"
+    return ["v.is_first_person = 0.0;",
+            eased("cast", "q.property('truepiece:cast') ? 1 : 0", 10),
+            eased("move", "math.clamp(q.modified_move_speed * 2, 0, 1)", 6),
+            "v.rest = 1 - v.move;",
+            eased("alert", "q.property('truepiece:alert') ? 1 : 0", 5),
+            eased("lit", f"{MODE} == 1 ? 1 : 0", 5),
+            *IK.clock(calm),
+            eased("hr", f"(v.alert > 0.5 || v.lit > 0.5 || {KZ.out_of_pocket('r')}) ? 1 : 0", 7),
+            eased("hl", f"(v.lit > 0.5 || {KZ.out_of_pocket('l')}) ? 1 : 0", 7),
+            "v.pr = (1 - v.cast) * (1 - v.hr);",
+            "v.pl = (1 - v.cast) * (1 - v.hl);"]
+
+
+def controllers():
+    return {"format_version": "1.10.0", "animation_controllers": {IDLE_AC: IK.controller([("v.lit < 0.5 && ", KZ.HUMAN), ("v.lit > 0.5 && ", KZ.LIGHT)])}}
+
+
 def client_entity():
-    names = ["stance", "walk", "look", "kick", "coat", "light"]
+    names = [*LAYERS, *KZ.GESTURES]
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": ID,
         "materials": {"default": "entity_alphatest", "glow": "entity_alphablend"},
         "textures": {"default": TEX},
         "geometry": {"default": GEO},
-        "animations": {n: f"animation.truepiece.kizaru.{n}" for n in names},
-        "scripts": {
-            "pre_animation": [
-                "v.is_first_person = 0.0;",
-                "v.cast = math.lerp(v.cast ?? 0, q.property('truepiece:cast') ? 1 : 0, math.min(1, q.delta_time * 10));",
-                "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2, 0, 1), math.min(1, q.delta_time * 6));",
-            ],
-            "animate": names},
+        "animations": {**{n: f"animation.truepiece.kizaru.{n}" for n in names}, "idles": IDLE_AC},
+        "scripts": {"initialize": [IK.FIRST], "pre_animation": pre_animation(), "animate": [*LAYERS, "idles"]},
         "render_controllers": [RC_MAIN, RC_GLOW],
         "spawn_egg": {"base_color": "#F2C230", "overlay_color": "#F5F7FB"},
         "enable_attachables": False}}}
@@ -831,6 +856,7 @@ def behavior():
     props = {"truepiece:mode": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True},
              "truepiece:blade": {"type": "bool", "default": False, "client_sync": True},
              "truepiece:cast": {"type": "bool", "default": False, "client_sync": True},
+             "truepiece:alert": {"type": "bool", "default": False, "client_sync": True},
              "truepiece:natural": {"type": "bool", "default": False}}
     comps = {
         "minecraft:type_family": {"family": ["kizaru", "admiral", "marine", "truepiece_boss", "monster", "mob"]},
@@ -908,6 +934,7 @@ def main():
     save(a.img, RP / f"{TEX}.png")
     wjson(RP / "models" / "entity" / "kizaru.geo.json", g.json())
     wjson(RP / "animations" / "kizaru.animation.json", animations())
+    wjson(RP / "animation_controllers" / "kizaru.animation_controllers.json", controllers())
     wjson(RP / "entity" / "kizaru.entity.json", client_entity())
     wjson(RP / "render_controllers" / "kizaru.render_controllers.json", render_controllers())
     wjson(BP / "entities" / "kizaru.json", behavior())

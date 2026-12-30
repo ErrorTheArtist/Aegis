@@ -26,8 +26,11 @@ import {
   feet,
   forgetGiant,
   giant,
+  hush,
   keepGiant,
+  keepStance,
   killFx,
+  offChest,
   pose,
   ridingOn,
   seenBy,
@@ -46,7 +49,8 @@ const GOLDEN = [[EquipmentSlot.Head, "truepiece:daibutsu_head"], [EquipmentSlot.
   ...LOWER.map((s) => [s, null])];
 const GREAT_CHEST = "truepiece:daibutsu_great";
 const GREAT = [[EquipmentSlot.Head, "truepiece:daibutsu_head"], [EquipmentSlot.Chest, GREAT_CHEST], ...LOWER.map((s) => [s, null])];
-const GIANT_STOP = `!q.is_item_name_any('slot.armor.chest', 0, '${GREAT_CHEST}')`;
+const GIANT_STOP = offChest(GREAT_CHEST);
+const GOLDEN_STOP = offChest("truepiece:daibutsu_body");
 const GREAT_BUFFS = [["resistance", 2], ["strength", 1]];
 const CHEST = 3.6;
 const RISE_TICKS = 30;
@@ -492,8 +496,10 @@ const goldenForm = {
       shed(p, LOWER, "§7Armour won't fit under the robe.");
     }
     if (now % 30 < 10) fx(p.dimension, "truepiece:pulse", feet(p), { size: 0.5 });
+    keepStance(p, "golden_stance", GOLDEN_STOP, "golden");
   },
   exit(p, why) {
+    hush(p, 0);
     unwear(p, why !== "death");
     for (const [id, amp] of [["resistance", 1], ["strength", 0]]) {
       try {
@@ -544,7 +550,10 @@ const greatForm = {
       greatBuffs(p);
       shed(p, LOWER, "§7Armour won't fit the Great Buddha.");
     }
-    if (age * 20 >= RISE_TICKS) keepGiant(p, "great", GIANT_STOP);
+    if (age * 20 >= RISE_TICKS) {
+      keepGiant(p, "great", GIANT_STOP);
+      keepStance(p, "great_stance", GIANT_STOP, "great");
+    }
     let speed = 0;
     try {
       const v = p.getVelocity();

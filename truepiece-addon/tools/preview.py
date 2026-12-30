@@ -778,11 +778,16 @@ BEAST_STATES = {"idle": {}, "walk 0": {"move": 1, "g": 0}, "walk 90": {"move": 1
 def beast_job(job):
     label, state, cam, size = job
     m = CP.load_geo(RP / "models/entity/reindeer.geo.json", RP / "textures/entity/truepiece/reindeer.png")
-    env = {f"_v_{k}": 0.0 for k in ("g", "move", "rear", "toss", "charge", "air")}
+    env = {f"_v_{k}": 0.0 for k in ("g", "move", "rear", "toss", "charge", "air", "busy")}
     env["_lt"] = 1.3
-    env.update({f"_v_{k}": float(v) for k, v in BEAST_STATES[state].items()})
-    anim = {"bones": eval_bones(GH.walk_bones(), env)}
-    fs = zfaces(m, bound_xforms(m, anim, 0), place())
+    name, _, at = state.partition("@")
+    env.update({f"_v_{k}": float(v) for k, v in BEAST_STATES.get(state, {}).items()})
+    env["_v_busy"] = max(env["_v_rear"], env["_v_toss"], env["_v_charge"])
+    poses = GH.BI.animations()
+    anims = [({"loop": True, "bones": GH.walk_bones()}, 0.0), (poses["animation.truepiece.reindeer.stand"], 0.0)]
+    if at:
+        anims.append((poses[f"animation.truepiece.reindeer.{name}"], float(at)))
+    fs = zfaces(m, bound_xforms(m, anims, 0, env=env), place())
     fs += zfaces(rider_model(SKIN_REF), bound_xforms(rider_model(SKIN_REF), None, 0), place((2.2, 0, 0))) if label.startswith("next to") else []
     c = CP.Camera(cam[0], cam[1], size[0], size[1], 50)
     return zrender(c, fs), label
@@ -808,6 +813,8 @@ def beast_sheet(path):
             ("face", "idle", ((-1.2, 2.0, -3.2), (0, 1.7, -1.1))), ("walk 0", "walk 0", side), ("walk 90", "walk 90", side),
             ("walk 180", "walk 180", side), ("walk 270", "walk 270", side), ("rear (Hoof Quake)", "rear", side),
             ("toss (Antler Toss)", "toss", side), ("charge (Stampede)", "charge", front), ("jump", "jump", side),
+            ("idle graze", "graze@1.3", side), ("idle graze, up", "graze@4.0", side), ("idle look", "look@1.0", front), ("idle look back", "look@3.0", front),
+            ("idle paw, lift", "paw@0.4", side), ("idle paw, drag", "paw@0.85", side), ("idle shake", "shake@0.75", front), ("idle shake 2", "shake@0.9", front),
             ("from above", "idle", ((1.0, 5.4, -1.6), (0, 0.8, -0.2))), ("next to a player", "idle", ((1.2, 1.8, -5.6), (1.1, 1.2, 0)))]
     jobs = [j + ((320, 300),) for j in jobs]
     with Pool(min(4, cpu_count())) as pool:
@@ -1229,6 +1236,61 @@ def giant_job(job):
     return zrender(c, fs), label
 
 
+IDLE_GEAR = {"heavy": "hito", "bound": "bound", "sun": "sun", "golden": "daibutsu", "light": "light", "monster": "monster", "great": "great", "hybrid": "seiryu"}
+IDLE_BUILD = {"monster": "monster", "great": "great", "hybrid": "hybrid"}
+IDLE_CAMS = {"monster": (((-7.6, 4.4, -11.6), (0, 3.0, 0)), 50), "great": (((-7.8, 4.6, -12.0), (0, 3.3, 0)), 50), "hybrid": (((-4.0, 2.3, -5.6), (0, 1.7, 0)), 50)}
+
+
+def idle_job(job):
+    label, kind, name, t, cam, size = job
+    lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+    env = {"_v_gliding_speed_value": 1.0, "_q_modified_move_speed": 0.0, "_q_modified_distance_moved": 0.0, "_lt": 1.3, "_v_tcos0": 0.0}
+    names = ([(IDLE_BUILD[kind], 0)] if kind in IDLE_BUILD else []) + ([(f"{kind}_stance", 0)] if name != "stance" else []) + [(f"{kind}_{name}", t)]
+    anims = [(lib[f"animation.truepiece.player.{n}"], at) for n, at in names]
+    body = rider_model(SKIN_REF)
+    xf = bound_xforms(body, anims, 0, None, env)
+    fs = zfaces(body, xf, place())
+    for g in gear_models(IDLE_GEAR[kind]):
+        g.scale = body.scale
+        shown = ("laugh",) if name in ("laugh", "dance") else ()
+        g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in shown else b for b in g.bones]
+        fs += zfaces(g, bound_xforms(g, anims, 0, xf, env, own=[]), place())
+    c = CP.Camera(cam[0][0], cam[0][1], size[0], size[1], cam[1])
+    return zrender(c, fs), label
+
+
+def idle_moments(kind):
+    GA = __import__("gen_anims")
+    if kind == "hybrid":
+        sets = {n: (ks, ln) for n, (ks, ln, _) in GA.HYBRID_IDLES.items()}
+        rows = [("stance", 0.0), ("stance", 1.7)]
+    elif kind == "dragon":
+        sets = {n: (ks, ln) for n, (ks, ln, _) in GA.FI.DRAGON_GESTURES.items()}
+        rows = [("stance", t) for t in (0.0, 1.5, 3.0, 4.5)]
+    else:
+        sets = {n: (g["keys"], g["length"]) for n, g in GA.FI.GESTURES[kind].items()}
+        rows = [("stance", 0.0), ("stance", GA.FI.STANCES[kind][0][1][0] if kind in GA.FI.STANCES else 0.4)]
+    for n, (ks, ln) in sets.items():
+        last = None
+        for t, _, p in ks[1:-1]:
+            if p != last:
+                rows.append((n, t))
+            last = p
+    return rows
+
+
+def idle_sheet(path, kind, only=""):
+    cam = IDLE_CAMS.get(kind, (((-2.5, 1.7, -3.0), (0, 1.05, 0)), 55))
+    rows = [(n, t) for n, t in idle_moments(kind) if not only or n in only.split(",")]
+    with Pool(min(4, cpu_count())) as pool:
+        if kind == "dragon":
+            side = ((-34, 14, 6), (0, 6, 9), 60)
+            frames = pool.map(dragon_job, [(f"{n} {t} s", side, {"skill": f"dragon_{n}", "at": t, "fast": 0}, SKIN_REF, (420, 280)) for n, t in rows])
+        else:
+            frames = pool.map(idle_job, [(f"{n} {t} s", kind, n, t, cam, (230, 250)) for n, t in rows])
+    sheet(frames, 4 if kind == "dragon" else 7).save(path)
+
+
 def buddha_sheet(path):
     front = ((0.0, 4.0, -15.0), (0, 3.4, 0))
     three = ((-8.0, 4.6, -12.5), (0, 3.4, 0))
@@ -1473,6 +1535,23 @@ KZ_SHOTS = [
     ("walk b, back", {"move": 1, "dist": 2.36}, ((0.4, 1.9, 5.6), (0, 1.5, 0))),
     ("kick", {"attack": 0.3}, ((-5.0, 1.6, -2.2), (0, 1.35, 0))),
     ("looks up 30", {"tx": -30}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("ready", {"alert": 1}, KZ_FRONT),
+    ("ready 3/4", {"alert": 1}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("ready, walking", {"alert": 1, "move": 1, "dist": 2.36}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("ready, back", {"alert": 1}, ((3.8, 2.2, 4.2), (0, 1.5, 0))),
+    ("idle glance", {"t": 6.0}, KZ_FRONT),
+    ("idle glasses 1.2", {"play": ("glasses", 1.2)}, KZ_FRONT),
+    ("idle glasses, side", {"play": ("glasses", 1.2)}, ((-5.0, 2.0, -2.2), (0, 1.6, 0))),
+    ("idle goatee 0.65", {"play": ("goatee", 0.65)}, ((3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("idle goatee 1.1", {"play": ("goatee", 1.1)}, KZ_FRONT),
+    ("idle glint 1.0", {"play": ("glint", 1.0)}, KZ_FRONT),
+    ("idle glint 1.9", {"play": ("glint", 1.9)}, ((3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("idle glint 3.0", {"play": ("glint", 3.0)}, ((3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("idle yawn 1.9", {"play": ("yawn", 1.9)}, KZ_FRONT),
+    ("idle yawn 3.1", {"play": ("yawn", 3.1)}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("Pure Light, palm 1.0", {"mode": 1, "play": ("palm", 1.0)}, KZ_FRONT),
+    ("Pure Light, palm 2.8", {"mode": 1, "play": ("palm", 2.8)}, ((3.6, 2.0, -4.3), (0, 1.45, 0))),
+    ("Pure Light, ascend 2.0", {"mode": 1, "play": ("ascend", 2.0)}, KZ_FRONT),
     ("Pure Light", {"mode": 1}, ((-3.6, 2.0, -4.3), (0, 1.45, 0))),
     ("Pure Light, back", {"mode": 1}, ((3.8, 2.2, 4.2), (0, 1.5, 0))),
     ("orb", {"mode": 2}, ((-3.0, 1.8, -3.6), (0, 1.3, 0))),
@@ -1496,18 +1575,30 @@ def kizaru_parts(model, keep):
     return m
 
 
+def kizaru_layers(st):
+    import gen_kizaru as GKZ
+    own = json.loads((RP / "animations/kizaru.animation.json").read_text())["animations"]
+    cast, move, alert = float(st.get("cast", 0)), float(st.get("move", 0)), float(st.get("alert", 0))
+    lit = 1.0 if st.get("mode") == 1 else 0.0
+    side = GKZ.KZ.GESTURES[st["play"][0]][3] if "play" in st else ""
+    hr, hl = float(st.get("hr", max(alert, lit, side == "r"))), float(st.get("hl", max(lit, side == "l")))
+    env = {"_v_cast": cast, "_v_move": move, "_v_rest": 1 - move, "_v_alert": alert, "_v_lit": lit, "_v_hr": hr, "_v_hl": hl,
+           "_v_pr": (1 - cast) * (1 - hr), "_v_pl": (1 - cast) * (1 - hl), "_lt": st.get("lt", 1.3),
+           "_q_modified_distance_moved": st.get("dist", 0.0), "_v_attack_time": st.get("attack", 0.0),
+           "_tx": float(st.get("tx", 0)), "_ty": float(st.get("ty", 0))}
+    anims = [(own[f"animation.truepiece.kizaru.{n}"], st.get("t", 0.0) if n in GKZ.KZ.LOOPS else 0.0) for n in GKZ.LAYERS]
+    if "play" in st:
+        anims.append((own[f"animation.truepiece.kizaru.{st['play'][0]}"], st["play"][1]))
+    if "pose" in st:
+        lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
+        anims.append((lib[f"animation.truepiece.player.{st['pose'][0]}"], st["pose"][1]))
+    return anims, env
+
+
 def kizaru_job(job):
     label, st, cam = job
     full = CP.load_geo(KZ_GEO, KZ_TEX)
-    own = json.loads((RP / "animations/kizaru.animation.json").read_text())["animations"]
-    env = {"_v_cast": float(st.get("cast", 0)), "_v_move": float(st.get("move", 0)), "_lt": 1.3,
-           "_q_modified_distance_moved": st.get("dist", 0.0), "_v_attack_time": st.get("attack", 0.0),
-           "_tx": float(st.get("tx", 0)), "_ty": float(st.get("ty", 0))}
-    anims = [(own[f"animation.truepiece.kizaru.{n}"], 0.0) for n in ("stance", "walk", "look", "kick", "coat", "light")]
-    if "pose" in st:
-        name, t = st["pose"]
-        lib = json.loads((RP / "animations/truepiece_player.animation.json").read_text())["animations"]
-        anims.append((lib[f"animation.truepiece.player.{name}"], t))
+    anims, env = kizaru_layers(st)
     mode, blade = st.get("mode", 0), st.get("blade", 0)
     solid = kizaru_parts(full, lambda n: not n.startswith("lt_") and mode != 2)
     glow = kizaru_parts(full, lambda n: (n.startswith("lt_aura") and mode == 1) or (n.startswith("lt_blade") and blade)
@@ -1522,9 +1613,11 @@ def kizaru_job(job):
     return zglow(img, zb, c, zfaces(glow, xf, place())), label
 
 
-def kizaru_sheet(path):
+def kizaru_sheet(path, only=""):
+    names = [n for n in only.split(",") if n]
+    jobs = [j for j in KZ_SHOTS if not names or any(n in j[0] for n in names)]
     with Pool(min(4, cpu_count())) as pool:
-        frames = pool.map(kizaru_job, KZ_SHOTS)
+        frames = pool.map(kizaru_job, jobs)
     sheet(frames, 4).save(path)
 
 
@@ -1559,6 +1652,8 @@ KD_SHOTS = [
     ("kamaitachi 0.3", {"form": 1, "cast": 1, "pose": ("kamaitachi", 0.3)}, KD_34),
     ("tail_spin 0.4", {"form": 1, "cast": 1, "pose": ("tail_spin", 0.4)}, KD_34),
     ("dragon, side", {"form": 2, "at": KD_SKY}, KD_DSIDE), ("dragon, front 3/4", {"form": 2, "at": KD_SKY}, KD_D34),
+    ("dragon idle rear", {"form": 2, "at": KD_SKY, "play": [("player.dragon_rear", 2.0)]}, KD_DSIDE),
+    ("dragon idle gaze", {"form": 2, "at": KD_SKY, "play": [("player.dragon_gaze", 1.4)]}, KD_D34),
     ("dragon roar", {"form": 2, "jaw": 1, "at": KD_SKY}, ((-10, 8.5, -11), (0, 7.4, 0))),
     ("dragon rise 0.3", {"form": 2, "rise": 0.3, "at": KD_SKY}, KD_D34),
     ("dragon next to a player", {"form": 2, "at": KD_SKY, "next": (6, 0, -6)}, ((-6, 7, -26), (2, 4, 0))),
@@ -1811,12 +1906,12 @@ def spoil_sheet(path, only=""):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "kaido", "ship", "spoils"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "kaido", "ship", "spoils", "idles"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
     ap.add_argument("--only", default="")
-    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy"], default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy", "golden"], default="seiryu")
     ap.add_argument("--sword", choices=list(GB.SWORDS), default="wado_ichimonji")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()
@@ -1853,13 +1948,15 @@ def main():
     elif a.what == "swords":
         sword_sheet(a.out, a.sword)
     elif a.what == "kizaru":
-        kizaru_sheet(a.out)
+        kizaru_sheet(a.out, a.only)
     elif a.what == "kaido":
         kaido_sheet(a.out, a.only)
     elif a.what == "ship":
         ship_sheet(a.out, a.only)
     elif a.what == "spoils":
         spoil_sheet(a.out, a.only)
+    elif a.what == "idles":
+        idle_sheet(a.out, a.fruit, a.only)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

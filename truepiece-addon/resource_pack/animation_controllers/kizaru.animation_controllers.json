@@ -1,0 +1,105 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.truepiece.kizaru_idle": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "glasses": "v.calm && v.lit < 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "goatee": "v.calm && v.lit < 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "glint": "v.calm && v.lit < 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "yawn": "v.calm && v.lit < 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            },
+            {
+              "palm": "v.calm && v.lit > 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "ascend": "v.calm && v.lit > 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "palm": "v.calm && v.lit > 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "ascend": "v.calm && v.lit > 0.5 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            }
+          ]
+        },
+        "glasses": {
+          "animations": [
+            "glasses"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "goatee": {
+          "animations": [
+            "goatee"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "glint": {
+          "animations": [
+            "glint"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "yawn": {
+          "animations": [
+            "yawn"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "palm": {
+          "animations": [
+            "palm"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "ascend": {
+          "animations": [
+            "ascend"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -131,6 +131,7 @@ function stateOf(k) {
     prop(k, "truepiece:mode", 0);
     prop(k, "truepiece:cast", false);
     prop(k, "truepiece:blade", false);
+    prop(k, "truepiece:alert", false);
   }
   st.k = k;
   try {
@@ -450,6 +451,7 @@ function think(st, now) {
   const k = st.k;
   if (st.light && now >= st.light) unlight(st);
   const t = targetOf(st, now);
+  prop(k, "truepiece:alert", !!t);
   if (!t) return;
   if (isPlayer(t) && !st.seen.has(t.id)) {
     st.seen.add(t.id);

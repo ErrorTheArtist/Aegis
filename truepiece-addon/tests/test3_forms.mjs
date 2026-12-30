@@ -288,7 +288,7 @@ check("using the toggle again changes you back", F.cast(d, "seiryu_dragon") && F
 await tick(2);
 check("you are yourself again", d._equip.Head === cap && d._equip.Chest === shirt, [head(d), d._equip.Chest?.typeId]);
 check("the camera comes back", camsOf(d).at(-1)?.clear === true, camsOf(d).at(-1));
-check("the stance is cleared", H.played.slice(-4).some(([id, n, , k]) => id === d.id && k === GIANT && n === "animation.truepiece.player.clear"));
+check("the stance is cleared", H.played.slice(-8).some(([id, n, , k]) => id === d.id && k === GIANT && n === "animation.truepiece.player.clear"));
 check("you float down safely", !!d.getEffect("slow_falling"));
 check("dragon skills are put away", !offers(d, "dragon_bolo") && offers(d, "seiryu_bolo"), items(d));
 check("leaving starts the dragon cooldown", recharge(d, "seiryu_dragon") === 400);

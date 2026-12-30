@@ -2,6 +2,7 @@
 import json
 import math
 
+import form_idles as FI
 from tp_kit import BP, RP, apply, rot_matrix, wjson
 
 BONES = ("root", "waist", "body", "head", "rightArm", "leftArm", "rightLeg", "leftLeg")
@@ -470,7 +471,7 @@ def walked(fwd):
     return [f"{-fwd:.2f}*math.sin(q.target_y_rotation)", f"{fwd:.2f}*math.cos(q.target_y_rotation)"]
 
 
-def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM, cine=False):
+def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM, cine=False, drift=False):
     keys = resolve(keys, m)
     frames = [round(i / FPS, 3) for i in range(int(round(length * FPS)) + 1)]
     bones = {}
@@ -484,7 +485,7 @@ def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=()
         for bone in BONES:
             follow = pose.get(bone + "_f", (0, 0))
             bones.setdefault(bone, {}).setdefault("rotation", {})[str(t)] = rot_keys(pose[bone], follow, solid and bone in SOLID)
-        x, z = walked(pose["fwd"]) if cine else (0, 0)
+        x, z = walked(pose["fwd"]) if cine else (0, round(-pose["fwd"], 2) if drift else 0)
         bones["root"].setdefault("position", {})[str(t)] = [x, round(pose["drop"], 2), z]
         if cine:
             entity_head(bones, str(t))
@@ -1164,6 +1165,44 @@ def unspin(anim, cut):
     return anim
 
 
+GIANT_IDLE = IDLE_BLEND.replace("(v.is_first_person", "(v.is_first_person || (v.is_paperdoll ?? 0.0)")
+GIANT_SET = {"monster": (MON_BASE, MON), "great": ({bone: (x, 0, z) for bone, (x, z) in GIANT_BASE.items()}, GIANT)}
+
+
+def scaled(kind, pose, base=False):
+    if kind not in GIANT_SET:
+        return pose
+    stand, k = GIANT_SET[kind]
+    out = dict(pose)
+    for bone, b in stand.items() if base else ():
+        if bone in out:
+            out[bone] = tuple(v - w for v, w in zip(out[bone], b))
+    if "drop" in out:
+        out["drop"] = out["drop"] * k
+    return out
+
+
+def stance_animations():
+    out = {}
+    for kind, (keys, length) in FI.STANCES.items():
+        out[f"{kind}_stance"] = build([(t, e, scaled(kind, p, True)) for t, e, p in keys], length, loop=True, blend=GIANT_IDLE if kind in GIANT_SET else IDLE_BLEND)
+    for kind, set_ in FI.GESTURES.items():
+        for name, g in set_.items():
+            a = build([(t, e, scaled(kind, p)) for t, e, p in g["keys"]], g["length"], g["tremble"], blend=GIANT_IDLE if kind in GIANT_SET else IDLE_BLEND, drift=True)
+            out[f"{kind}_{name}"] = unspin(a, g["spin"]) if g["spin"] else a
+    keys, length = FI.DRAGON_STANCE
+    out["dragon_stance"] = {"loop": True, **wyrm(keys, length), "blend_weight": GIANT_IDLE}
+    for name, (keys, length, tremble) in FI.DRAGON_GESTURES.items():
+        out[f"dragon_{name}"] = {**wyrm(keys, length, tremble), "blend_weight": GIANT_IDLE}
+    return {f"animation.truepiece.player.{k}": v for k, v in out.items()}
+
+
+def idle_lengths():
+    sets = {"hybrid": {n: ln for n, (_, ln, _) in HYBRID_IDLES.items()}, **{k: {n: g["length"] for n, g in s.items()} for k, s in FI.GESTURES.items()},
+            "dragon": {n: ln for n, (_, ln, _) in FI.DRAGON_GESTURES.items()}}
+    return {k: {f"{k}_{n}": math.ceil(ln * 20) for n, ln in s.items()} for k, s in sets.items()}
+
+
 def skill_animations():
     solid = {"bolo": (BOLO_KEYS, 1.5, BOLO_TREMBLE, False), "kaifu": (KAIFU_KEYS, 0.68, None, False),
              "clouds": (CLOUDS_KEYS, 1.2, None, False), "bagua": (BAGUA_KEYS, 1.05, None, False),
@@ -1638,9 +1677,8 @@ def pose_data(anims):
         short = name.removeprefix(pre)
         if "." not in short and f"{name}.fp" in anims:
             lasts[short] = 0 if a.get("loop") else math.ceil(a["animation_length"] * 20)
-    idles = {"hybrid": {f"hybrid_{n}": math.ceil(ln * 20) for n, (_, ln, _) in HYBRID_IDLES.items()}}
     return (f"export const LASTS = {json.dumps(lasts, separators=(',', ':'))};\n"
-            f"export const IDLES = {json.dumps(idles, separators=(',', ':'))};\n")
+            f"export const IDLES = {json.dumps(idle_lengths(), separators=(',', ':'))};\n")
 
 
 def main():
@@ -1673,6 +1711,7 @@ def player_animations():
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.hybrid_stance": build(HYBRID_STANCE_KEYS, 3.8, loop=True, blend=IDLE_BLEND),
         **{f"animation.truepiece.player.hybrid_{n}": build(k, ln, tr, blend=IDLE_BLEND) for n, (k, ln, tr) in HYBRID_IDLES.items()},
+        **stance_animations(),
         **cine_animations(),
         "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {"root": {"position": [0, 0, 0]}}}}
 

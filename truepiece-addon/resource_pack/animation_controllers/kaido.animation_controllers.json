@@ -62,6 +62,9 @@
         "dragon": {
           "animations": [
             "rise",
+            {
+              "dr_stance": "v.hold"
+            },
             "gaze",
             {
               "fly": "1 - v.jaw"
@@ -112,6 +115,18 @@
             },
             {
               "hy_flare": "v.calm && v.form == 1 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            },
+            {
+              "dr_gaze": "v.calm && v.form == 2 && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "dr_rear": "v.calm && v.form == 2 && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "dr_coil": "v.calm && v.form == 2 && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "dr_dip": "v.calm && v.form == 2 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
             }
           ]
         },
@@ -195,6 +210,50 @@
         "hy_flare": {
           "animations": [
             "hy_flare"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "dr_gaze": {
+          "animations": [
+            "dr_gaze"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "dr_rear": {
+          "animations": [
+            "dr_rear"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "dr_coil": {
+          "animations": [
+            "dr_coil"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "dr_dip": {
+          "animations": [
+            "dr_dip"
           ],
           "blend_transition": 0.35,
           "transitions": [

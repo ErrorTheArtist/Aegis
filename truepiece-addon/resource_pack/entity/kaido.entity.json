@@ -44,7 +44,12 @@
         "hy_neck": "animation.truepiece.player.hybrid_neck",
         "hy_claw": "animation.truepiece.player.hybrid_claw",
         "hy_loom": "animation.truepiece.player.hybrid_loom",
-        "hy_flare": "animation.truepiece.player.hybrid_flare"
+        "hy_flare": "animation.truepiece.player.hybrid_flare",
+        "dr_stance": "animation.truepiece.player.dragon_stance",
+        "dr_gaze": "animation.truepiece.player.dragon_gaze",
+        "dr_rear": "animation.truepiece.player.dragon_rear",
+        "dr_coil": "animation.truepiece.player.dragon_coil",
+        "dr_dip": "animation.truepiece.player.dragon_dip"
       },
       "scripts": {
         "initialize": [

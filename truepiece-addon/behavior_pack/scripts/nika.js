@@ -21,7 +21,7 @@ import {
 } from "./core.js";
 import { awaken, awoken, cutscenesFor, quietRise, whyNot } from "./awakening.js";
 import { cooldownMods, endForm, formOf, fruitOf, powerMods, registerFruit } from "./fruits.js";
-import { UP, cone, feet, hush, keepStance, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
+import { UP, cone, feet, hush, keepStance, killFx, offChest, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { REACH } from "./nika_reach.js";
 import { vfx } from "./vfx.js";
 
@@ -585,7 +585,7 @@ function gearForm(form, label, power, exitCooldown, rise, hello) {
         shed(p, LOWER, "§7Armour won't fit over the gear.");
       }
       aura(p, form, now);
-      keepStance(p, `${form}_stance`, `!q.is_item_name_any('slot.armor.chest', 0, '${CHEST[form]}')`);
+      keepStance(p, `${form}_stance`, offChest(CHEST[form]), form);
     },
     exit(p, why) {
       started.delete(p.id);

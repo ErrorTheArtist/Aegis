@@ -15,25 +15,55 @@
       },
       "animations": {
         "stance": "animation.truepiece.kizaru.stance",
+        "stand": "animation.truepiece.kizaru.stand",
+        "ready": "animation.truepiece.kizaru.ready",
+        "brace": "animation.truepiece.kizaru.brace",
+        "lit": "animation.truepiece.kizaru.lit",
         "walk": "animation.truepiece.kizaru.walk",
         "look": "animation.truepiece.kizaru.look",
         "kick": "animation.truepiece.kizaru.kick",
         "coat": "animation.truepiece.kizaru.coat",
-        "light": "animation.truepiece.kizaru.light"
+        "light": "animation.truepiece.kizaru.light",
+        "glasses": "animation.truepiece.kizaru.glasses",
+        "goatee": "animation.truepiece.kizaru.goatee",
+        "glint": "animation.truepiece.kizaru.glint",
+        "yawn": "animation.truepiece.kizaru.yawn",
+        "palm": "animation.truepiece.kizaru.palm",
+        "ascend": "animation.truepiece.kizaru.ascend",
+        "idles": "controller.animation.truepiece.kizaru_idle"
       },
       "scripts": {
+        "initialize": [
+          "v.first = math.random_integer(0, 3);"
+        ],
         "pre_animation": [
           "v.is_first_person = 0.0;",
           "v.cast = math.lerp(v.cast ?? 0, q.property('truepiece:cast') ? 1 : 0, math.min(1, q.delta_time * 10));",
-          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2, 0, 1), math.min(1, q.delta_time * 6));"
+          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2, 0, 1), math.min(1, q.delta_time * 6));",
+          "v.rest = 1 - v.move;",
+          "v.alert = math.lerp(v.alert ?? 0, q.property('truepiece:alert') ? 1 : 0, math.min(1, q.delta_time * 5));",
+          "v.lit = math.lerp(v.lit ?? 0, q.property('truepiece:mode') == 1 ? 1 : 0, math.min(1, q.delta_time * 5));",
+          "v.calm = v.alert < 0.05 && v.move < 0.1 && v.cast < 0.05 && (v.attack_time ?? 0) <= 0 && q.property('truepiece:mode') != 2 && (v.lit < 0.05 || v.lit > 0.95);",
+          "v.still = v.calm ? (v.still ?? 0) + q.delta_time : 0;",
+          "v.beat = math.mod(v.still, 12);",
+          "v.pick = math.mod(math.floor(v.still / 12) + v.first, 4);",
+          "v.hr = math.lerp(v.hr ?? 0, (v.alert > 0.5 || v.lit > 0.5 || (v.calm && ((v.pick == 0 && v.beat > 5.05 && v.beat < 7.85) || (v.pick == 3 && v.beat > 5.05 && v.beat < 8.65)))) ? 1 : 0, math.min(1, q.delta_time * 7));",
+          "v.hl = math.lerp(v.hl ?? 0, (v.lit > 0.5 || (v.calm && ((v.pick == 1 && v.beat > 5.05 && v.beat < 8.25) || (v.pick == 2 && v.beat > 5.05 && v.beat < 8.75)))) ? 1 : 0, math.min(1, q.delta_time * 7));",
+          "v.pr = (1 - v.cast) * (1 - v.hr);",
+          "v.pl = (1 - v.cast) * (1 - v.hl);"
         ],
         "animate": [
           "stance",
+          "stand",
+          "ready",
+          "brace",
+          "lit",
           "walk",
           "look",
           "kick",
           "coat",
-          "light"
+          "light",
+          "idles"
         ]
       },
       "render_controllers": [

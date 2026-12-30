@@ -1,7 +1,5 @@
-import math
-
-from gen_anims import EASE, FPS, euler_of
-from gen_blades import mat_of, qslerp, quat_of
+from gen_anims import euler_of
+from idle_kit import bake
 from tp_kit import rot_matrix
 
 BONES = ("root", "waist", "body", "head", "rightArm", "rFore", "rHand", "leftArm", "lFore", "lHand", "rightLeg", "leftLeg", "coat")
@@ -67,75 +65,14 @@ GESTURES = {"tap": (TAP_KEYS, 2.3, None), "plant": (PLANT_KEYS, 5.5, None), "bea
 NAMES = tuple(GESTURES)
 
 
-def near(r, last):
-    x, y, z = r
-    best = None
-    for c in ((x, y, z), (x + 180, 180 - y, z + 180)):
-        c = tuple(v + 360 * round((w - v) / 360) for v, w in zip(c, last))
-        d = sum(abs(v - w) for v, w in zip(c, last))
-        if best is None or d < best[0]:
-            best = (d, c)
-    return best[1]
-
-
-def turned(a, b, u, last):
-    return near(euler_of(mat_of(qslerp(quat_of(mat(a)), quat_of(mat(b)), u))), last)
-
-
-def full(pose, base):
-    return {**base, **pose}
-
-
-def bake(keys, length, base, minus=None, shake=None):
-    minus = minus or {}
-    keys = [(t, e, full(p, base)) for t, e, p in keys]
-    bones = {}
-    last = keys[0][2].get("rHand", (0, 0, 0))
-    for i in range(int(round(length * FPS)) + 1):
-        t = round(i / FPS, 3)
-        for (t0, _, a), (t1, ease, b) in zip(keys, keys[1:]):
-            if t0 <= t <= t1:
-                u = EASE[ease]((t - t0) / (t1 - t0)) if t1 > t0 else 1.0
-                break
-        else:
-            a = b = keys[-1][2]
-            u = 1.0
-        jolt = 0.0
-        if shake and shake[0] <= t <= shake[1]:
-            jolt = math.sin((t - shake[0]) * shake[2] * 2 * math.pi) * shake[3]
-        for bone in BONES:
-            v0, v1, m = a.get(bone, (0, 0, 0)), b.get(bone, (0, 0, 0)), minus.get(bone, (0, 0, 0))
-            r = [v0[k] + (v1[k] - v0[k]) * u - m[k] for k in range(3)]
-            if bone == "rHand" and v0 != v1:
-                last = turned(v0, v1, u, last)
-                r = [last[k] - m[k] for k in range(3)]
-            if bone == "body":
-                r[0] += jolt
-            if bone == "head":
-                r[0] -= jolt * 0.5
-            bones.setdefault(bone, {}).setdefault("rotation", {})[str(t)] = [round(x, 2) for x in r]
-        y = a.get("drop", 0) + (b.get("drop", 0) - a.get("drop", 0)) * u - minus.get("drop", 0)
-        bones["root"].setdefault("position", {})[str(t)] = [0, round(y, 3), 0]
-    for bone in list(bones):
-        for ch in list(bones[bone]):
-            vals = list(bones[bone][ch].values())
-            if all(abs(x) < 0.005 for v in vals for x in v):
-                del bones[bone][ch]
-            elif all(v == vals[0] for v in vals):
-                bones[bone][ch] = vals[0]
-        if not bones[bone]:
-            del bones[bone]
-    return bones
-
-
 WEIGHT = {"stand": "v.hold * v.rest * (1 - v.alert)", "ready": "v.hold * v.alert", "brace": "v.hold * v.rest * v.alert"}
 
 
 def animations():
     out = {}
     for name, (keys, length) in LOOPS.items():
-        out[f"animation.truepiece.kaido.{name}"] = {"loop": True, "blend_weight": WEIGHT[name], "animation_length": length, "bones": bake(keys, length, BASE[name])}
+        out[f"animation.truepiece.kaido.{name}"] = {"loop": True, "blend_weight": WEIGHT[name], "animation_length": length, "bones": bake(BONES, keys, length, BASE[name], arcs=("rHand",))}
     rest = {**STAND, **CARRY}
     for name, (keys, length, shake) in GESTURES.items():
-        out[f"animation.truepiece.kaido.{name}"] = {"animation_length": length, "bones": bake(keys, length, rest, rest, shake)}
+        out[f"animation.truepiece.kaido.{name}"] = {"animation_length": length, "bones": bake(BONES, keys, length, rest, rest, shake, ("rHand",))}
     return out

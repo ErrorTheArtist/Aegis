@@ -157,7 +157,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You walk with a slow, heavy stride. The tail sways as you walk, lifts when you run and tucks in when you sneak.
 - You stand like a dragon too: feet planted wide, chest out, clawed arms hanging ready, breathing slowly. Stay still for a
   few seconds and you move on your own: you crack your neck, look over your claws, loom forward to search for prey, or
-  spread your arms with a snarl. Moving, sneaking or using a skill ends it at once.
+  spread your arms with a snarl. Moving, sneaking or using a skill ends it at once. Every other form has a stance and
+  four gestures of its own too; others see them, and you see them in third person.
 - Only your look grows. Your hitbox stays the size of a player, and in first person only your scaled arms show.
 - The horns and scales take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
@@ -180,7 +181,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   - your movement keys fly you forward, back and sideways, the way you look;
   - flying forward while looking up or down climbs or dives;
   - hold jump to climb, and hold sneak to sink lower (a quick crouch picks the next skill);
-  - let go and you hover where you are, about 6 blocks above the ground or the water.
+  - let go and you hover where you are, about 6 blocks above the ground or the water. Hovering, you drift from side to
+    side, and now and then you gaze around, rear up, roll over or dip like a wave.
 - Your scales give you Resistance II and Fire Resistance, you take no fall damage, and your skills hit 35% harder.
 - The form lasts 120 seconds by default, with a countdown on screen. Use Dragon Form again to change back.
 - When it ends you float down safely. Getting on a mount or a boat ends it too.
@@ -230,6 +232,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - You swell into a huge, muscular reindeer-man: brown fur with a cream chest, big antlers, a blue nose, hooves and
   red shorts. You gain Strength II and Resistance I.
 - The ears flick, and the tail wags when you move.
+- You stand with your fists up and your weight on your back leg. Left alone, you knock your hooves together, sniff the
+  air, scratch your head or flex your arms.
 - The antlers and fur take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
   goes to your inventory too.
@@ -252,6 +256,7 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   - the dismount button (crouch) picks the next skill instead of getting off.
 - Use **Walk Point**, the last row of the list, to change back.
 - Damage that hits the reindeer reaches you at 75%. There's no time limit.
+- Standing still, you rest a hind leg. Now and then you graze, look around, paw the ground or shake out your fur.
 - Your armour waits in your inventory and goes back on when you change back.
 - In this form, your skill menu holds the form's three skills:
 
@@ -269,6 +274,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   shorts. You burst out of your body with a roar, and you bare your fangs whenever you strike.
 - You walk, jump and fight as yourself, with long, heavy strides. Walking into foes tramples them (2 damage, pushed
   aside).
+- You stand like an ape, your knuckles near the ground and your chest heaving. Left alone, you sniff the ground, drum it
+  with your hooves, rake it, or stretch out your arms with a yawn.
 - You gain Resistance III, Strength II, Speed I and Jump Boost II, you take no fall damage, and your skills hit 60%
   harder.
 - It lasts 45 seconds (an admin can change this), and a countdown shows the time left. Use Monster Point again to
@@ -328,7 +335,8 @@ Both Gears work the same way:
 ### Gear Fourth: Boundman
 
 - You blow up into Boundman: your arms and legs swell and harden with black haki laced with red flames, steam rises off
-  your shoulders and you grit your teeth in a fierce grin. You bounce on the spot as you stand.
+  your shoulders and you grit your teeth in a fierce grin. You bounce on the spot as you stand, and now and then you
+  shadow-box, fold your huge arms, roll your neck or puff out steam.
 - You gain Jump Boost III, Resistance II and Strength II.
 - In this form, your skill menu holds the form's three skills:
 
@@ -342,7 +350,8 @@ Both Gears work the same way:
 
 - The drums of liberation beat and the Sun God awakens: white hair that flickers like flames, a ring of white cloud
   behind your head, an open white coat with a purple sash, and a wide grin. You throw your head back and laugh as you
-  change, then sway loosely to the beat.
+  change, then sway loosely to the beat. Left alone, you laugh until you slap your knee, dance to the drums, lie back in
+  the air with your hands behind your head, or jump into a twirl.
 - You gain Speed II, Jump Boost II, Resistance II and Strength II.
 - In this form, your skill menu holds the form's three skills:
 
@@ -392,6 +401,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - Your skin turns to gold with dark cel shading: a ring of curls around your hair, long earlobes, fierce brows and
   gritted teeth. You wear a rope sash, dark trousers and a coat over your shoulders whose sleeves rise behind them. You
   join your hands in prayer as you change.
+- You stand upright with one hand raised in half a prayer. Left alone, you bow, flow through a slow palm form, sit down in
+  the air to meditate, or give a blessing.
 - You gain Resistance II and Strength I, and your skills hit 25% harder.
 - The head and body take your helmet and chestplate slots, and they cover your legs and feet too. Your own armour waits
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form goes
@@ -411,6 +422,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   5.5 blocks tall, with a huge round belly and shoulders, a rope sash and a coat that sweeps out into two blades, its
   empty sleeves rising behind your shoulders. You join your hands in prayer as you grow.
 - You walk, jump and fight as yourself, with long, slow strides that shake the ground.
+- You stand with one great palm held out. Left alone, you laugh and pat your belly, bow, sweep your hand across the
+  horizon, or drive your fist into your palm.
 - You gain Resistance III and Strength II, and your skills hit 60% harder. They strike from the giant's chest.
 - It lasts 60 seconds (an admin can change this), and a countdown shows the time left. Use Great Buddha again to
   shrink back.
@@ -468,6 +481,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 - Your body turns to pure light: glowing gold with flame-like hair of light, a sun disc turning slowly behind your
   head, a sash with a sun emblem, and a long sword of light in your right hand.
+- You float just off the ground, your sword held low. Left alone, you salute with it, spin it, look at the light in your
+  palm, or rise with your arms spread wide.
 - You gain Speed II, Strength II and Resistance I, and your skills hit 60% harder. You take no fall damage.
 - About one blow or arrow in two passes through you.
 - It lasts 90 seconds (an admin can change this), and a countdown shows the time left. Use Pure Light again to return
@@ -567,6 +582,9 @@ the Pika Pika no Mi**, and he hunts players.
 - **He appears by himself** on the surface, by day or night, on Easy difficulty or harder, in most biomes: never in the
   Nether, the End, oceans or mushroom fields. He's rare, and he never appears within 128 blocks of another boss. A
   pillar of light marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kizaru` works too.
+- **At ease** he slouches with his hands in his pockets. Now and then he pushes up his glasses, strokes his goatee, looks
+  at the light on his fingertip or yawns. **When he sees someone to fight** he takes one hand out and points a finger at
+  them. As Pure Light he floats just off the ground, both hands open.
 - **He's a boss** with 600 health and a boss bar. When he's close he kicks for 6 damage. Falls, lightning and freezing
   don't hurt him.
 - **His body is light:** about one blow or arrow in three passes straight through him, one in two in Pure Light, and all
@@ -612,7 +630,7 @@ his hybrid and his Azure Dragon are the same forms the fruit gives players.
   storm marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kaido` works too.
 - **At ease** he stands with his club on his shoulder and a fist on his hip. Now and then he taps the club, plants it in
   the ground and looks around, strokes his beard or throws his head back and laughs. **When he sees someone to fight** he
-  takes his fighting stance, the club held low behind him. His hybrid stands and moves like the fruit's.
+  takes his fighting stance, the club held low behind him. His hybrid and his dragon stand and move like the fruit's.
 - **He's a boss** with 900 health and a boss bar. When he's close he swings his club for 9 damage. Falls, lightning,
   freezing and fire don't hurt him.
 - **Below 70% health he takes his hybrid form** for the rest of the fight: horns, blue scales and a dragon's tail. He

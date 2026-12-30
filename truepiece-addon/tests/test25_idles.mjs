@@ -94,12 +94,13 @@ const human = ac["controller.animation.truepiece.kaido"].states.human.animations
 check("he has a relaxed stance, a fighting stance and his club on the shoulder", ["stand", "ready", "brace", "carry"].every((a) => human.includes(a)), human);
 const waits = ac["controller.animation.truepiece.kaido_idle"].states;
 const gestures = Object.keys(waits).filter((s) => s !== "default");
-check("four gestures as a human, four as a hybrid", gestures.filter((g) => g.startsWith("hy_")).length === 4 && gestures.length === 8, gestures);
+check("four gestures in every form", ["hy_", "dr_"].every((f) => gestures.filter((g) => g.startsWith(f)).length === 4) && gestures.length === 12, gestures);
 check("every gesture can start and ends by itself or when he moves", gestures.every((g) => waits.default.transitions.some((t) => t[g]) &&
   waits[g].transitions.some((t) => /!v\.calm/.test(t.default) && /all_animations_finished/.test(t.default)) && !anims[client.animations[g]].loop));
 check("his hybrid stands and stretches like the fruit's", NAMES.every((k) => Object.values(client.animations).includes(`animation.truepiece.player.${k}`)) &&
   client.animations.hy_stance === "animation.truepiece.player.hybrid_stance");
-check("the dragon keeps its own way of floating", !JSON.stringify(ac["controller.animation.truepiece.kaido"].states.dragon).match(/stand|stance|ready/));
+check("and his dragon floats like the fruit's", Object.keys(P.IDLES.dragon).every((k) => Object.values(client.animations).includes(`animation.truepiece.player.${k}`)) &&
+  ac["controller.animation.truepiece.kaido"].states.dragon.animations.some((a) => a.dr_stance) && client.animations.dr_stance === "animation.truepiece.player.dragon_stance");
 
 const O = { x: 5000.5, y: 64, z: 5000.5 };
 const momo = mkPlayer("Momo", { ...O });

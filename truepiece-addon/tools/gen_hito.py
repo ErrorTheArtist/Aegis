@@ -3,6 +3,8 @@ import math
 
 from PIL import Image
 
+import beast_idle as BI
+import idle_kit as IK
 from tp_kit import (BP, RP, ENTITY_FORMAT, FACES6, Atlas, Geo, blend, bx, fixed_flip, jitter, mirror, mix, put, save,
                     shade, smooth, solid, turned, wjson)
 
@@ -614,7 +616,10 @@ WALK_PRE = [
     "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2.4, 0, 1), math.min(1, q.delta_time * 6));",
     "v.air = math.lerp(v.air ?? 0, q.is_on_ground ? 0 : 1, math.min(1, q.delta_time * 10));",
     "v.g = q.modified_distance_moved * 24;",
+    "v.busy = math.clamp(v.rear + v.toss + v.charge, 0, 1);",
+    *IK.clock("v.move < 0.05 && v.air < 0.05 && v.busy < 0.05 && v.grow > 0.99"),
 ]
+IDLE_AC = "controller.animation.truepiece.reindeer_idle"
 BALL_BONES = {"ball": {"scale": ["1 + math.sin(q.life_time * 420) * 0.035", "1 - math.sin(q.life_time * 420) * 0.035",
                                  "1 + math.sin(q.life_time * 420) * 0.035"]}}
 
@@ -629,10 +634,12 @@ def walk_files():
         "materials": {"default": "entity_alphatest"},
         "textures": {"default": "textures/entity/truepiece/reindeer"},
         "geometry": {"default": "geometry.truepiece.reindeer"},
-        "animations": {"move": "animation.truepiece.reindeer.move"},
-        "scripts": {"pre_animation": WALK_PRE, "scale": "v.grow", "animate": ["move"]},
+        "animations": {**{n: f"animation.truepiece.reindeer.{n}" for n in ("move", "stand", *BI.GESTURES)}, "idles": IDLE_AC},
+        "scripts": {"initialize": [IK.FIRST], "pre_animation": WALK_PRE, "scale": "v.grow", "animate": ["move", "stand", "idles"]},
         "render_controllers": ["controller.render.truepiece.default"],
         "enable_attachables": False}}})
+    wjson(RP / "animation_controllers" / "reindeer.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {
+        IDLE_AC: IK.controller([("", list(BI.GESTURES))])}})
     wjson(RP / "entity" / "furball.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": "truepiece:furball",
         "materials": {"default": "entity_alphatest"},
@@ -688,7 +695,7 @@ def walk_files():
             "minecraft:knockback_resistance": {"value": 1.0},
             "minecraft:breathable": {"breathes_air": True, "breathes_water": True, "suffocate_time": 0},
         }}})
-    return {"animation.truepiece.reindeer.move": {"loop": True, "bones": walk_bones()},
+    return {"animation.truepiece.reindeer.move": {"loop": True, "bones": walk_bones()}, **BI.animations(),
             "animation.truepiece.furball.wobble": {"loop": True, "bones": BALL_BONES}}
 
 

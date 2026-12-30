@@ -898,8 +898,8 @@ def loot():
         if player:
             p["conditions"] = [{"condition": "killed_by_player_or_pets"}]
         return p
-    return {"pools": [pool("minecraft:emerald", 6, 14), pool("minecraft:gold_ingot", 2, 6),
-                      pool("minecraft:glowstone_dust", 3, 8, False)]}
+    return {"pools": [pool("minecraft:emerald", 8, 16), pool("minecraft:gold_ingot", 4, 8), pool("minecraft:diamond", 1, 3),
+                      pool("minecraft:golden_apple", 1, 2), pool("minecraft:glowstone_dust", 4, 10, False)]}
 
 
 def main():

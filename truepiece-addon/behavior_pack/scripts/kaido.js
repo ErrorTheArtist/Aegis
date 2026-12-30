@@ -1,4 +1,4 @@
-import { world, system, EntityDamageCause, EntityInitializationCause, ItemStack } from "@minecraft/server";
+import { world, system, EntityDamageCause, EntityInitializationCause } from "@minecraft/server";
 import { add, canHit, dist, flat, fx, hitFilters, hitHooks, isPlayer, len, mul, norm, rayBlock, setting, sound, sub, valid } from "./core.js";
 import { UP, aims, pose, shake, yawOf } from "./kit.js";
 import {
@@ -19,8 +19,8 @@ import {
   thunderBagua,
   twister,
 } from "./seiryu.js";
-import { bump } from "./records.js";
-import { addPxp, mobScales, scaleOf } from "./stats.js";
+import { registerBoss, reward } from "./spoils.js";
+import { mobScales, scaleOf } from "./stats.js";
 import { vfx } from "./vfx.js";
 
 export const KAIDO = "truepiece:kaido";
@@ -39,14 +39,12 @@ const DRAGON_AGAIN = 1200;
 const SHIFT = 24;
 const RISE = 30;
 const BUFFS = { hybrid: [["strength", 0], ["speed", 0]], dragon: [["resistance", 1]] };
-const BONUS_XP = 250;
 const FOUGHT = 1200;
 const FORGET = 600;
 const TALK = 240;
 const HEAR = 40;
 const GAP = [20, 24];
 const DIFF = { Peaceful: [0.5, 1.4], Easy: [0.75, 1.25], Normal: [1, 1], Hard: [1.25, 0.8] };
-const SEIRYU = "truepiece:fruit_seiryu";
 const FLY = { height: 8, ring: 15, over: 7, hover: 5, speed: 0.6, slow: 0.22, ease: 0.14, orbit: 1.4, turn: 12, look: 24, stuck: 30, room: 6 };
 
 export const KAIDO_SKILLS = {
@@ -694,6 +692,16 @@ world.afterEvents.entityHurt.subscribe(({ hurtEntity: e, damageSource: src }) =>
   sound(e.dimension, "mob.irongolem.hit", at, 0.8, st?.form === "hybrid" ? 1.1 : 0.7);
 });
 
+registerBoss(KAIDO, {
+  name: "§5Kaido",
+  fruit: "truepiece:fruit_seiryu",
+  fruitName: "Uo Uo no Mi, Model: Seiryu",
+  chance: "kaido_fruit",
+  coat: "truepiece:kaido_coat",
+  record: "emperors",
+  xp: 250,
+});
+
 function defeated(st) {
   st.dead = true;
   forget(st);
@@ -709,37 +717,7 @@ function defeated(st) {
   sound(dim, "item.trident.thunder", mid, 1, 0.7);
   shake(dim, at, 0.5, 0.8, 24);
   line(st, "down", true);
-  const fighters = [];
-  for (const [id, tick] of st.hitters) {
-    if (now - tick > FOUGHT) continue;
-    const p = world.getEntity(id);
-    if (p && valid(p) && isPlayer(p)) fighters.push(p);
-  }
-  if (!fighters.length) return;
-  for (const p of fighters) {
-    addPxp(p, BONUS_XP);
-    bump(p, "emperors");
-  }
-  const names = fighters.map((p) => p.name).join("§7, §f");
-  let dropped = false;
-  if (Math.random() * 100 < setting("kaido_fruit")) {
-    try {
-      dim.spawnItem(new ItemStack(SEIRYU, 1), add(at, { x: 0, y: 0.6, z: 0 }));
-      dropped = true;
-    } catch {}
-  }
-  let near = [];
-  try {
-    near = dim.getPlayers({ location: at, maxDistance: 64 });
-  } catch {}
-  const told = new Set([...fighters, ...near].map((p) => p.id));
-  for (const id of told) {
-    const p = world.getEntity(id);
-    try {
-      p?.sendMessage(`§5Kaido§7 was defeated by §f${names}§7!`);
-      if (dropped) p?.sendMessage("§bHe dropped the Uo Uo no Mi, Model: Seiryu!");
-    } catch {}
-  }
+  reward(KAIDO, st, FOUGHT);
 }
 
 world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource: src }) => {

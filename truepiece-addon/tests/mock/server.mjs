@@ -121,6 +121,21 @@ export const InputPermissionCategory = {
 };
 export const CameraShakeType = { Positional: "Positional", Rotational: "Rotational" };
 
+const ENCHANTMENTS = { protection: 4, unbreaking: 3, thorns: 3 };
+
+export class EnchantmentType {
+  constructor(id) {
+    const name = id.replace("minecraft:", "");
+    if (!(name in ENCHANTMENTS)) throw new Error(`unknown enchantment ${id}`);
+    this.id = name;
+    this.maxLevel = ENCHANTMENTS[name];
+  }
+}
+
+export const EnchantmentTypes = {
+  get: (id) => (id.replace("minecraft:", "") in ENCHANTMENTS ? new EnchantmentType(id) : undefined),
+};
+
 export class ItemStack {
   constructor(typeId, amount = 1) {
     const id = typeId.includes(":") ? typeId : `minecraft:${typeId}`;
@@ -144,8 +159,25 @@ export class ItemStack {
   isStackableWith(o) {
     return !!o && o.typeId === this.typeId && this.maxAmount > 1;
   }
+  getComponent(name) {
+    if (name !== "minecraft:enchantable" || !globalThis.H?.items?.[this.typeId]?.enchantable) return undefined;
+    const list = (this._magic ??= []);
+    return {
+      getEnchantments: () => list.map((e) => ({ ...e })),
+      addEnchantment({ type, level }) {
+        guard("addEnchantment");
+        if (!(type instanceof EnchantmentType)) throw new Error("addEnchantment needs an EnchantmentType");
+        if (level < 1 || level > type.maxLevel) throw new Error(`bad enchantment level ${level}`);
+        const old = list.find((e) => e.type.id === type.id);
+        if (old) old.level = level;
+        else list.push({ type, level });
+      },
+    };
+  }
   clone() {
     const c = new ItemStack(this.typeId, this.amount);
+    c.nameTag = this.nameTag;
+    if (this._magic) c._magic = this._magic.map((e) => ({ ...e }));
     c.lockMode = this.lockMode;
     c.keepOnDeath = this.keepOnDeath;
     return c;

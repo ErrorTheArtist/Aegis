@@ -1735,10 +1735,74 @@ def ship_sheet(path, only=""):
     sheet(frames, 2 if names else 4).save(path)
 
 
+SPOIL_CAMS = {"front": ((0.5, 1.4, -3.5), (0, 1.0, 0)), "back": ((-0.5, 1.5, 3.5), (0, 0.95, 0)), "side": ((-3.4, 1.3, 0.5), (0, 0.95, 0.2)),
+              "front 3/4": ((-2.3, 1.6, -2.5), (0, 0.95, 0)), "back 3/4": ((2.3, 1.7, 2.5), (0, 0.9, 0.1)), "above": ((0.6, 3.6, 1.8), (0, 1.0, 0)),
+              "hand": ((-1.9, 1.2, -1.9), (-0.35, 0.55, -0.1))}
+SPOIL_SHOTS = [("front", "", {}), ("back", "", {}), ("side", "", {}), ("front 3/4", "", {}), ("back 3/4", "", {}), ("above", "", {}),
+               ("side", "walk", {"move": 0.5, "g": 0}), ("back 3/4", "run", {"move": 1.0, "g": 0}), ("side", "run", {"move": 1.0, "g": 90}),
+               ("back 3/4", "attack", {}), ("side", "sneak", {}), ("front", "arms up", {}), ("hand", "held", {}), ("side", "held", {}),
+               ("fp", "held", {}), ("fp", "worn", {})]
+
+
+def spoil_job(job):
+    sid, view, state, st, t = job
+    lib = json.loads((RP / "animations/spoils.animation.json").read_text())["animations"]
+    own = lambda *names: [(lib[f"animation.truepiece.spoil.{n}"], t) for n in names]
+    env = {"_q_modified_move_speed": st.get("move", 0.0), "_q_modified_distance_moved": st.get("g", 0) / 38.17, "_lt": t}
+    body = rider_model(SKIN_REF)
+    body = CP.Model([b for b in body.bones if b["name"] != "rightItem"] + [{"name": "rightItem", "parent": "rightArm", "pivot": list(ITEM_PIVOT), "cubes": []}],
+                    body.tex, scale=body.scale)
+    held, fp = state == "held", view == "fp"
+    if state in ("walk", "run"):
+        k = st["move"] * 57.3 * math.cos(math.radians(st["g"]))
+        pose = {"rightArm": {"rotation": [-k, 0, 0]}, "leftArm": {"rotation": [k, 0, 0]}, "rightLeg": {"rotation": [k * 1.4, 0, 0]},
+                "leftLeg": {"rotation": [-k * 1.4, 0, 0]}}
+    else:
+        pose = {"rightArm": {"rotation": [-18, 0, 0]}} if held else POSES.get(state, {})
+    stance = [(FP_VANILLA, 0)] if fp else [({"bones": pose}, 0)]
+    xf = bound_xforms(body, stance, 0)
+    if fp:
+        body.bones = [b if b["name"] == "rightArm" and not held else dict(b, cubes=[]) for b in body.bones]
+    anims = own("worn", "plumes", *(("stow", "first" if fp else "swing") if held else ("empty",) + (("body_fp",) if fp else ())))
+    g = CP.load_geo(RP / f"models/entity/spoil_{sid}.geo.json", RP / f"textures/models/armor/truepiece/{sid}.png")
+    g.scale = body.scale
+    pl = place()
+    fs = zfaces(body, xf, pl) + zfaces(g, bound_xforms(g, anims, 0, xf, env=env, own=[]), pl)
+    if fp:
+        return zrender(CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 200, 70), fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), f"first person, {state}"
+    cam = SPOIL_CAMS[view]
+    return zrender(CP.Camera(cam[0], cam[1], 320, 300, 50), fs), f"{state or 'worn'}, {view}"
+
+
+def spoil_drop(sid):
+    from gen_spoils import DROP_SCALE, icon
+    g = CP.load_geo(RP / f"models/entity/drop_{sid}.geo.json", RP / f"textures/models/armor/truepiece/{sid}.png")
+    g.scale = DROP_SCALE
+    frames = []
+    for turn in (0, 160):
+        fs = zfaces(g, bound_xforms(g, {"bones": {"obj": {"rotation": [0, turn, 0]}}}, 0), place())
+        frames.append((zrender(CP.Camera((0.9, 1.1, -1.7), (0, 0.5, 0), 320, 300, 50), fs), f"dropped, {turn} degrees"))
+    pic = Image.new("RGBA", (320, 300), (139, 139, 139, 255))
+    im = icon(sid)
+    pic.alpha_composite(im.resize((im.width * 8, im.height * 8), Image.NEAREST), (20, 10))
+    return frames + [(pic.convert("RGB"), "icon")]
+
+
+def spoil_sheet(path, only=""):
+    from gen_spoils import SPOILS
+    ids = [s for s in SPOILS if not only or s in only.split(",")]
+    with Pool(min(4, cpu_count())) as pool:
+        shots = pool.map(spoil_job, [(sid, v, s, st, 0.8) for sid in ids for v, s, st in SPOIL_SHOTS], chunksize=2)
+    n = len(SPOIL_SHOTS)
+    for i, sid in enumerate(ids):
+        out = Path(path)
+        sheet(shots[i * n:(i + 1) * n] + spoil_drop(sid), 5).save(out.with_name(f"{out.stem}_{sid}{out.suffix}"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "kaido", "ship"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "kaido", "ship", "spoils"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
@@ -1785,6 +1849,8 @@ def main():
         kaido_sheet(a.out, a.only)
     elif a.what == "ship":
         ship_sheet(a.out, a.only)
+    elif a.what == "spoils":
+        spoil_sheet(a.out, a.only)
     elif a.what == "fruit":
         fruit_sheet(a.out, a.skin, "logbook" if a.fruit == "logbook" else f"fruit_{FRUIT_OF.get(a.fruit, a.fruit)}")
     else:

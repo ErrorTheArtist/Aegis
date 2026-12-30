@@ -109,6 +109,12 @@
     },
     "truepiece_copper_narwhal": {
       "textures": "textures/items/truepiece/copper_narwhal"
+    },
+    "truepiece_kizaru_coat": {
+      "textures": "textures/items/truepiece/kizaru_coat"
+    },
+    "truepiece_kaido_coat": {
+      "textures": "textures/items/truepiece/kaido_coat"
     }
   }
 }

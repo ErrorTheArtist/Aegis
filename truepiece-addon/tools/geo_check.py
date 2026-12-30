@@ -356,9 +356,22 @@ def check_kaido():
     return not any(hits for _, _, hits in results)
 
 
+def check_spoils():
+    import gen_spoils as GSP
+    found = 0
+    for sid in GSP.SPOILS:
+        for kind in ("spoil", "drop"):
+            bones = json.loads((TK.RP / "models" / "entity" / f"{kind}_{sid}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+            fs, solids = faces([b for b in bones if not b["name"].startswith("h_")], sid)
+            hits = zfight(fs, solids)
+            found += len(hits)
+            print(f"{kind}_{sid}: {len(fs)} faces, coplanar pairs {len(hits)} {hits[:8]}")
+    return not found
+
+
 def main():
-    names = sys.argv[1:] or list(GEARS) + ["kizaru", "kaido", "ship"]
-    checks = {"kizaru": check_kizaru, "kaido": check_kaido, "ship": check_ship}
+    names = sys.argv[1:] or list(GEARS) + ["kizaru", "kaido", "ship", "spoils"]
+    checks = {"kizaru": check_kizaru, "kaido": check_kaido, "ship": check_ship, "spoils": check_spoils}
     results = [checks[n]() if n in checks else check(n) for n in names]
     return 0 if all(results) else 1
 

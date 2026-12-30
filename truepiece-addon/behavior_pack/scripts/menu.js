@@ -26,8 +26,9 @@ import { adminHub, playerPage } from "./admin.js";
 import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, regenOf, scaleOf, statMax } from "./stats.js";
 import { hudOn, refreshHud } from "./hud.js";
 import { howTo, isPicked, pickSkill } from "./skill_menu.js";
-import { BOSS_LEVEL } from "./kizaru.js";
-import { KAIDO_LEVEL } from "./kaido.js";
+import { BOSS_LEVEL, KIZARU } from "./kizaru.js";
+import { KAIDO, KAIDO_LEVEL } from "./kaido.js";
+import { spoilsText } from "./spoils.js";
 import { chooseView } from "./seiryu.js";
 import { VIEWS, viewOf } from "./wide.js";
 import { SHIPS, fleet, giveShip, packUp } from "./ships.js";
@@ -679,7 +680,6 @@ function topicText(p, key) {
   if (key === "ships") return shipLines();
   if (key === "kizaru") {
     const spawn = setting("kizaru_spawn");
-    const fruit = setting("kizaru_fruit");
     return [
       "§fAdmiral Kizaru roams this world.",
       "",
@@ -689,14 +689,13 @@ function topicText(p, key) {
       "",
       `§7He fights as a level ${BOSS_LEVEL}: below that level he hurts you as if you were his equal.`,
       "",
-      `§7Beat him for treasure, and everyone who fought him gets level XP${fruit > 0 ? `. He drops the Pika Pika no Mi §b${fruit}%§7 of the time` : ""}.`,
+      spoilsText(KIZARU),
       "",
       spawn > 0 ? `§7Chance of a natural spawn in this world: §b${spawn}%` : "§7He doesn't appear on his own in this world.",
     ];
   }
   if (key === "kaido") {
     const spawn = setting("kaido_spawn");
-    const fruit = setting("kaido_fruit");
     return [
       "§fKaido of the Beasts roams this world.",
       "",
@@ -708,7 +707,7 @@ function topicText(p, key) {
       "",
       `§7He fights as a level ${KAIDO_LEVEL}: below that level he hurts you as if you were his equal.`,
       "",
-      `§7Beat him for treasure, and everyone who fought him gets level XP${fruit > 0 ? `. He drops the Uo Uo no Mi, Model: Seiryu §b${fruit}%§7 of the time` : ""}.`,
+      spoilsText(KAIDO),
       "",
       spawn > 0 ? `§7Chance of a natural spawn in this world: §b${spawn}%` : "§7He doesn't appear on his own in this world.",
     ];

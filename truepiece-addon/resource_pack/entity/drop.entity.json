@@ -13,6 +13,8 @@
         "fruit_daibutsu": "textures/models/truepiece/fruit_daibutsu",
         "fruit_pika": "textures/models/truepiece/fruit_pika",
         "wado_ichimonji": "textures/models/truepiece/sword_wado_ichimonji",
+        "kizaru_coat": "textures/models/armor/truepiece/kizaru_coat",
+        "kaido_coat": "textures/models/armor/truepiece/kaido_coat",
         "copper_narwhal": "textures/models/truepiece/copper_narwhal"
       },
       "geometry": {
@@ -22,6 +24,8 @@
         "fruit_daibutsu": "geometry.truepiece.drop_fruit_daibutsu",
         "fruit_pika": "geometry.truepiece.drop_fruit_pika",
         "wado_ichimonji": "geometry.truepiece.drop_wado_ichimonji",
+        "kizaru_coat": "geometry.truepiece.drop_kizaru_coat",
+        "kaido_coat": "geometry.truepiece.drop_kaido_coat",
         "copper_narwhal": "geometry.truepiece.drop_copper_narwhal"
       },
       "animations": {
@@ -29,7 +33,7 @@
         "stem": "animation.truepiece.fruit.stem"
       },
       "scripts": {
-        "scale": "q.property('truepiece:kind') < 32 ? 1.4 : (q.property('truepiece:kind') >= 96 ? 0.9 : 0.75)",
+        "scale": "q.property('truepiece:kind') < 32 ? 1.4 : (q.property('truepiece:kind') >= 96 ? 0.9 : (q.property('truepiece:kind') >= 64 && q.property('truepiece:kind') < 96 ? 1.0 : 0.75))",
         "animate": [
           "float",
           {
@@ -42,7 +46,10 @@
           "controller.render.truepiece.drop": "q.property('truepiece:kind') < 32"
         },
         {
-          "controller.render.truepiece.drop_sword": "q.property('truepiece:kind') >= 32 && q.property('truepiece:kind') < 96"
+          "controller.render.truepiece.drop_sword": "q.property('truepiece:kind') >= 32 && q.property('truepiece:kind') < 64"
+        },
+        {
+          "controller.render.truepiece.drop_coat": "q.property('truepiece:kind') >= 64 && q.property('truepiece:kind') < 96"
         },
         {
           "controller.render.truepiece.drop_ship": "q.property('truepiece:kind') >= 96"

@@ -12,6 +12,7 @@ import "./pika.js";
 import "./swords.js";
 import "./stats.js";
 import "./skill_menu.js";
+import "./spoils.js";
 import "./kizaru.js";
 import "./kaido.js";
 import "./ships.js";

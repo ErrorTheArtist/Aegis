@@ -1,0 +1,52 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:kaido_coat",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "textures": {
+        "default": "textures/models/armor/truepiece/kaido_coat",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.spoil_kaido_coat"
+      },
+      "animations": {
+        "worn": "animation.truepiece.spoil.worn",
+        "stow": "animation.truepiece.spoil.stow",
+        "empty": "animation.truepiece.spoil.empty",
+        "first": "animation.truepiece.spoil.first",
+        "swing": "animation.truepiece.spoil.swing",
+        "fp": "animation.truepiece.spoil.body_fp",
+        "plumes": "animation.truepiece.spoil.plumes"
+      },
+      "scripts": {
+        "animate": [
+          "worn",
+          "plumes",
+          {
+            "stow": "c.item_slot == 'main_hand'"
+          },
+          {
+            "empty": "!(c.item_slot == 'main_hand')"
+          },
+          {
+            "swing": "c.item_slot == 'main_hand' && !c.is_first_person"
+          },
+          {
+            "first": "c.item_slot == 'main_hand' && c.is_first_person"
+          },
+          {
+            "fp": "!(c.item_slot == 'main_hand') && c.is_first_person"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
+    }
+  }
+}

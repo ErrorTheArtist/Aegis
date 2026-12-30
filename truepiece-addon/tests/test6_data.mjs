@@ -7,7 +7,8 @@ const F = await import("./fruits.mjs");
 const S = await import("./stats.mjs");
 const D = await import("./skill_data.mjs");
 const SW = await import("./sword_data.mjs");
-const { DROP_KINDS } = await import("./drop_kinds.mjs");
+const { COAT_BASE, COAT_KINDS, DROP_KINDS, SHIP_BASE, SWORD_BASE, SWORD_KINDS } = await import("./drop_kinds.mjs");
+const { BOSSES } = await import("./spoils.mjs");
 
 const BP = join(ROOT, "behavior_pack");
 const RP = join(ROOT, "resource_pack");
@@ -147,6 +148,35 @@ for (const f of Object.values(F.FRUITS)) {
 check("every fruit: edible, 3D in hand and on the ground, 5+ skills and 3+ per form", !fruitIssues.length, fruitIssues);
 const dropBp = json(join(BP, "entities", "drop.json"))["minecraft:entity"].description.properties["truepiece:kind"];
 check("the drop kind property covers every fruit", dropBp.range[1] >= DROP_KINDS.length - 1);
+
+check("drop kinds never run into the next group", DROP_KINDS.length <= SWORD_BASE && SWORD_BASE + SWORD_KINDS.length <= COAT_BASE && COAT_BASE + COAT_KINDS.length <= SHIP_BASE);
+
+const bossIssues = [];
+const coatRc = json(join(RP, "render_controllers", "drop.render_controllers.json")).render_controllers["controller.render.truepiece.drop_coat"];
+let bossCount = 0;
+for (const f of walk(join(BP, "entities"))) {
+  const e = json(f)["minecraft:entity"];
+  if (!e.components?.["minecraft:type_family"]?.family.includes("truepiece_boss")) continue;
+  bossCount++;
+  const id = e.description.identifier;
+  const b = BOSSES[id];
+  if (!b) {
+    bossIssues.push(`${id}: no spoils`);
+    continue;
+  }
+  if (!Object.values(F.FRUITS).some((x) => x.item === b.fruit)) bossIssues.push(`${id}: no such fruit ${b.fruit}`);
+  if (!(b.xp > 0)) bossIssues.push(`${id}: no level XP`);
+  const key = b.coat.slice(10);
+  const it = items[b.coat];
+  if (it?.["minecraft:wearable"]?.slot !== "slot.armor.chest" || !(it["minecraft:wearable"].protection > 0)) bossIssues.push(`${id}: its coat can't be worn`);
+  if (it?.["minecraft:max_stack_size"] !== 1) bossIssues.push(`${id}: its coat stacks`);
+  if (!attach[b.coat]) bossIssues.push(`${id}: its coat has no 3D model`);
+  const at = COAT_KINDS.indexOf(b.coat);
+  if (at < 0 || coatRc.arrays.geometries["Array.geo"][at] !== `Geometry.${key}` || coatRc.arrays.textures["Array.tex"][at] !== `Texture.${key}`) bossIssues.push(`${id}: its coat's 3D drop`);
+  const loot = json(join(BP, e.components["minecraft:loot"].table));
+  if (loot.pools.length < 4) bossIssues.push(`${id}: poor treasure`);
+}
+check("every boss drops a Devil Fruit, a coat to wear and treasure", bossCount >= 2 && bossCount === Object.keys(BOSSES).length && !bossIssues.length, bossIssues);
 
 const schemaBad = [];
 const scan = (o, path, file) => {

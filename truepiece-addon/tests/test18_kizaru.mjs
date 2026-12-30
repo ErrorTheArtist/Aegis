@@ -50,7 +50,7 @@ check("he is a boss with a health bar", ent.components["minecraft:health"].max =
 check("which carries his name, not Unknown", ent.components["minecraft:boss"].name === "Admiral Kizaru", ent.components["minecraft:boss"]);
 const loot = readJson("behavior_pack", "loot_tables", "entities", "kizaru.json");
 check("he drops treasure", JSON.stringify(loot).includes("minecraft:emerald") && JSON.stringify(loot).includes("minecraft:gold_ingot"));
-check("his spawn settings are world settings", C.setting("kizaru_spawn") === 100 && C.setting("kizaru_fruit") === 10);
+check("his spawn settings are world settings", C.setting("kizaru_spawn") === 100 && C.setting("kizaru_fruit") === 100);
 const body = JSON.parse(readFileSync(pjoin(ROOT, "resource_pack/models/entity/kizaru.geo.json"), "utf8"))["minecraft:geometry"][0].bones;
 const panel = (name) => body.find((b) => b.name === name).cubes.find((c) => c.uv.south.uv_size[0] === 128);
 const [sei, gi] = [panel("coat"), panel("coat_low")];
@@ -334,7 +334,6 @@ k.remove();
 await tick(50);
 
 C.setSetting("level_xp", 1);
-C.setSetting("kizaru_fruit", 100);
 const q = mkPlayer("Nami", { x: O.x + 4, y: 64, z: O.z });
 await join(q);
 await tick(12);
@@ -364,11 +363,25 @@ await flush();
 check("he falls", !k._valid);
 check("everyone who fought him gets level XP", total(p) - t0[0] >= 150 && total(q) - t0[1] >= 150, [total(p) - t0[0], total(q) - t0[1], xp0, lv0]);
 check("the record counts admirals", R.records(p).admirals === 1 && R.records(q).admirals === 1);
-check("he drops the Pika Pika no Mi in 3D", live("truepiece:drop").length === drops0 + 1 && live("minecraft:item").length === items0 &&
-  live("truepiece:drop").at(-1).getDynamicProperty("tp:item") === "truepiece:fruit_pika", live("minecraft:item").length);
-check("the news names the fighters", /was defeated by/.test(msgs(p)) && /dropped the Pika Pika no Mi/.test(msgs(q)));
+const left = live("truepiece:drop").slice(drops0);
+const kinds = left.map((e) => e.getDynamicProperty("tp:item"));
+check("he always drops the Pika Pika no Mi and his coat, in 3D", live("minecraft:item").length === items0 && kinds.length === 2 &&
+  kinds.includes("truepiece:fruit_pika") && kinds.includes("truepiece:kizaru_coat"), kinds);
+check("side by side, not one inside the other", Math.abs(left[0]._loc.x - left[1]._loc.x) > 1, left.map((e) => e._loc));
+check("each drop shows its name", left.some((e) => /Coat/.test(e.nameTag)) && left.some((e) => /no Mi/.test(e.nameTag)), left.map((e) => e.nameTag));
+check("the news names the fighters", /was defeated by/.test(msgs(p)) && /He dropped the Pika Pika no Mi and his coat!/.test(msgs(q)));
 
 C.setSetting("kizaru_fruit", 0);
+k = p.dimension.spawnEntity(ID, { x: O.x, y: 64, z: O.z + 8 });
+await tick(3);
+K.admiralOf(k).free = 1e9;
+const d0 = live("truepiece:drop").length;
+k._lastHurt = -99;
+C.hurt(p, k, 5000);
+await tick(4);
+await flush();
+const only = live("truepiece:drop").slice(d0).map((e) => e.getDynamicProperty("tp:item"));
+check("with the fruit switched off he still leaves his coat", only.length === 1 && only[0] === "truepiece:kizaru_coat", only);
 k = p.dimension.spawnEntity(ID, { x: O.x, y: 64, z: O.z + 8 });
 await tick(3);
 K.admiralOf(k).free = 1e9;
@@ -405,5 +418,5 @@ check("the Guide explains him and his settings", /Pure Light/.test(page) && /spa
 choose(/^Records/, "Usopp");
 await M.openHub(p);
 await tick(2);
-check("the Records count admirals", /Admirals defeated: §b1/.test(lastForm("Usopp", /^Records$/)?._body ?? ""), lastForm("Usopp", /^Records$/)?._body);
+check("the Records count admirals", /Admirals defeated: §b2/.test(lastForm("Usopp", /^Records$/)?._body ?? ""), lastForm("Usopp", /^Records$/)?._body);
 done();

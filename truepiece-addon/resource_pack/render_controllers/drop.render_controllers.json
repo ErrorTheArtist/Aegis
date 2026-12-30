@@ -55,6 +55,31 @@
         "Array.tex[q.property('truepiece:kind') - 32]"
       ]
     },
+    "controller.render.truepiece.drop_coat": {
+      "arrays": {
+        "geometries": {
+          "Array.geo": [
+            "Geometry.kizaru_coat",
+            "Geometry.kaido_coat"
+          ]
+        },
+        "textures": {
+          "Array.tex": [
+            "Texture.kizaru_coat",
+            "Texture.kaido_coat"
+          ]
+        }
+      },
+      "geometry": "Array.geo[q.property('truepiece:kind') - 64]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[q.property('truepiece:kind') - 64]"
+      ]
+    },
     "controller.render.truepiece.drop_ship": {
       "arrays": {
         "geometries": {

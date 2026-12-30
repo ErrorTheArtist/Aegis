@@ -2,17 +2,20 @@
 import fruit_model as FM
 import gen_blades as GB
 import gen_ship as GSH
+import gen_spoils as GSP
 from gen_items import FRUITS
 from tp_kit import BP, ENTITY_FORMAT, RP, wjson
 
 DROPS = list(FRUITS)
 SWORDS = list(GB.SWORDS)
 SHIPS = [GSH.ITEM]
-SWORD_BASE, SHIP_BASE = 32, 96
+COATS = list(GSP.SPOILS)
+SWORD_BASE, COAT_BASE, SHIP_BASE = 32, 64, 96
 SCALE = 1.4
 KIND = "q.property('truepiece:kind')"
 IS_FRUIT = f"{KIND} < {SWORD_BASE}"
-IS_SWORD = f"{KIND} >= {SWORD_BASE} && {KIND} < {SHIP_BASE}"
+IS_SWORD = f"{KIND} >= {SWORD_BASE} && {KIND} < {COAT_BASE}"
+IS_COAT = f"{KIND} >= {COAT_BASE} && {KIND} < {SHIP_BASE}"
 IS_SHIP = f"{KIND} >= {SHIP_BASE}"
 
 
@@ -34,18 +37,21 @@ def main():
         "materials": {"default": "entity_alphatest"},
         "textures": {**{fid: f"textures/models/truepiece/{fid}" for fid in DROPS},
                      **{sid: f"textures/models/truepiece/sword_{sid}" for sid in SWORDS},
+                     **{sid: f"textures/models/armor/truepiece/{sid}" for sid in COATS},
                      **{sid: f"textures/models/truepiece/{sid}" for sid in SHIPS}},
         "geometry": {**{fid: f"geometry.truepiece.drop_{fid}" for fid in DROPS},
-                     **{sid: f"geometry.truepiece.drop_{sid}" for sid in SWORDS + SHIPS}},
+                     **{sid: f"geometry.truepiece.drop_{sid}" for sid in SWORDS + COATS + SHIPS}},
         "animations": {"float": "animation.truepiece.drop.float", "stem": "animation.truepiece.fruit.stem"},
-        "scripts": {"scale": f"{IS_FRUIT} ? {SCALE} : ({IS_SHIP} ? {GSH.DROP_SCALE} : {GB.DROP_SCALE})",
+        "scripts": {"scale": f"{IS_FRUIT} ? {SCALE} : ({IS_SHIP} ? {GSH.DROP_SCALE} : ({IS_COAT} ? {GSP.DROP_SCALE} : {GB.DROP_SCALE}))",
                     "animate": ["float", {"stem": IS_FRUIT}]},
         "render_controllers": [{"controller.render.truepiece.drop": IS_FRUIT},
                                {"controller.render.truepiece.drop_sword": IS_SWORD},
+                               {"controller.render.truepiece.drop_coat": IS_COAT},
                                {"controller.render.truepiece.drop_ship": IS_SHIP}]}}})
     wjson(RP / "render_controllers" / "drop.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {
         "controller.render.truepiece.drop": controller(DROPS, 0),
         "controller.render.truepiece.drop_sword": controller(SWORDS, SWORD_BASE),
+        "controller.render.truepiece.drop_coat": controller(COATS, COAT_BASE),
         "controller.render.truepiece.drop_ship": controller(SHIPS, SHIP_BASE)}})
     wjson(BP / "entities" / "drop.json", {"format_version": ENTITY_FORMAT, "minecraft:entity": {
         "description": {"identifier": "truepiece:drop", "is_spawnable": False, "is_summonable": True,
@@ -70,6 +76,8 @@ def main():
     js = ("export const DROP_KINDS = [" + ", ".join(f'"truepiece:{fid}"' for fid in DROPS) + "];\n"
           + f"export const SWORD_BASE = {SWORD_BASE};\n"
           + "export const SWORD_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in SWORDS) + "];\n"
+          + f"export const COAT_BASE = {COAT_BASE};\n"
+          + "export const COAT_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in COATS) + "];\n"
           + f"export const SHIP_BASE = {SHIP_BASE};\n"
           + "export const SHIP_KINDS = [" + ", ".join(f'"truepiece:{sid}"' for sid in SHIPS) + "];\n")
     (BP / "scripts" / "drop_kinds.js").write_text(js)

@@ -48,7 +48,7 @@ check("he has a body for each form", ["human", "hybrid", "dragon"].every((f) => 
   ent.component_groups["truepiece:dragon"]["minecraft:physics"].has_gravity === false);
 const loot = readJson("behavior_pack", "loot_tables", "entities", "kaido.json");
 check("he drops treasure", JSON.stringify(loot).includes("minecraft:emerald") && JSON.stringify(loot).includes("minecraft:gold_ingot"));
-check("his spawn settings are world settings", C.setting("kaido_spawn") === 100 && C.setting("kaido_fruit") === 10);
+check("his spawn settings are world settings", C.setting("kaido_spawn") === 100 && C.setting("kaido_fruit") === 100);
 
 const client = readJson("resource_pack", "entity", "kaido.entity.json")["minecraft:client_entity"].description;
 const bonesOf = (f) => Object.fromEntries(readJson("resource_pack", "models", "entity", `${f}.geo.json`)["minecraft:geometry"][0].bones.map((b) => [b.name, b]));
@@ -389,7 +389,6 @@ k.remove();
 await tick(50);
 
 C.setSetting("level_xp", 1);
-C.setSetting("kaido_fruit", 100);
 const q = mkPlayer("Luffy", { x: O.x + 4, y: 64, z: O.z });
 await join(q);
 await tick(12);
@@ -417,11 +416,25 @@ await flush();
 check("he falls", !k._valid);
 check("everyone who fought him gets level XP", total(p) - t0[0] >= 250 && total(q) - t0[1] >= 250, [total(p) - t0[0], total(q) - t0[1]]);
 check("the record counts emperors", R.records(p).emperors === 1 && R.records(q).emperors === 1);
-check("he drops the Uo Uo no Mi, Model: Seiryu in 3D", live("truepiece:drop").length === drops0 + 1 && live("minecraft:item").length === items0 &&
-  live("truepiece:drop").at(-1).getDynamicProperty("tp:item") === "truepiece:fruit_seiryu", live("minecraft:item").length);
-check("the news names the fighters", /Kaido§7 was defeated by/.test(msgs(p)) && /dropped the Uo Uo no Mi, Model: Seiryu/.test(msgs(q)));
+const left = live("truepiece:drop").slice(drops0);
+const kinds = left.map((e) => e.getDynamicProperty("tp:item"));
+check("he always drops the Uo Uo no Mi, Model: Seiryu and his coat, in 3D", live("minecraft:item").length === items0 && kinds.length === 2 &&
+  kinds.includes("truepiece:fruit_seiryu") && kinds.includes("truepiece:kaido_coat"), kinds);
+check("side by side, not one inside the other", Math.abs(left[0]._loc.x - left[1]._loc.x) > 1, left.map((e) => e._loc));
+check("each drop shows its name", left.some((e) => /Coat/.test(e.nameTag)) && left.some((e) => /no Mi/.test(e.nameTag)), left.map((e) => e.nameTag));
+check("the news names the fighters", /Kaido§7 was defeated by/.test(msgs(p)) && /He dropped the Uo Uo no Mi, Model: Seiryu and his coat!/.test(msgs(q)));
 
 C.setSetting("kaido_fruit", 0);
+k = p.dimension.spawnEntity(ID, { x: O.x, y: 64, z: O.z + 8 });
+await tick(3);
+K.emperorOf(k).free = 1e9;
+const d0 = live("truepiece:drop").length;
+k._lastHurt = -99;
+C.hurt(p, k, 50000);
+await tick(4);
+await flush();
+const only = live("truepiece:drop").slice(d0).map((e) => e.getDynamicProperty("tp:item"));
+check("with the fruit switched off he still leaves his coat", only.length === 1 && only[0] === "truepiece:kaido_coat", only);
 k = p.dimension.spawnEntity(ID, { x: O.x, y: 64, z: O.z + 8 });
 await tick(3);
 K.emperorOf(k).free = 1e9;
@@ -458,5 +471,5 @@ check("the Guide explains him and his settings", /Azure Dragon/.test(page) && /s
 choose(/^Records/, "Momo");
 await M.openHub(p);
 await tick(2);
-check("the Records count emperors", /Emperors defeated: §b1/.test(lastForm("Momo", /^Records$/)?._body ?? ""), lastForm("Momo", /^Records$/)?._body);
+check("the Records count emperors", /Emperors defeated: §b2/.test(lastForm("Momo", /^Records$/)?._body ?? ""), lastForm("Momo", /^Records$/)?._body);
 done();

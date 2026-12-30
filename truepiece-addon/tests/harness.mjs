@@ -55,6 +55,7 @@ for (const f of readdirSync(pjoin(BP, "items"), { recursive: true }).filter((x) 
     cooldown: c["minecraft:cooldown"]?.category,
     wearable: c["minecraft:wearable"]?.slot,
     food: !!c["minecraft:food"],
+    enchantable: !!c["minecraft:enchantable"],
   };
   if (c["minecraft:cooldown"]) H.cooldownCats.add(c["minecraft:cooldown"].category);
 }

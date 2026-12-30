@@ -15,6 +15,7 @@ import gen_nika as GN
 import gen_pika as GP
 import gen_seiryu as GS
 import gen_ship as GSH
+import gen_spoils as GSP
 import gen_vfx as GV
 import skill_paint as K
 import skill_plan as P
@@ -661,6 +662,7 @@ DRAW = {
     "logbook": icon_logbook,
     **SWORD_ICONS,
     GSH.ITEM: GSH.icon,
+    **{sid: (lambda sid=sid: inked(GSP.icon(sid))) for sid in GSP.SPOILS},
 }
 
 

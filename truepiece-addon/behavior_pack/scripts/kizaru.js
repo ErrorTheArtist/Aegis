@@ -1,4 +1,4 @@
-import { world, system, EntityDamageCause, EntityInitializationCause, ItemStack } from "@minecraft/server";
+import { world, system, EntityDamageCause, EntityInitializationCause } from "@minecraft/server";
 import {
   add,
   around,
@@ -22,8 +22,8 @@ import {
 } from "./core.js";
 import { act, aims, beam, flash, jewels, kick, once, sun, sword } from "./pika.js";
 import { UP, shake, yawOf } from "./kit.js";
-import { bump } from "./records.js";
-import { addPxp, mobScales, scaleOf } from "./stats.js";
+import { registerBoss, reward } from "./spoils.js";
+import { mobScales, scaleOf } from "./stats.js";
 import { vfx } from "./vfx.js";
 
 export const KIZARU = "truepiece:kizaru";
@@ -40,7 +40,6 @@ const LIGHT_TICKS = 800;
 const LIGHT_AGAIN = 1200;
 const GLOW_TICKS = 26;
 const LIGHT_BUFFS = [["speed", 1], ["resistance", 0]];
-const BONUS_XP = 150;
 const FOUGHT = 1200;
 const FORGET = 600;
 const TALK = 240;
@@ -49,7 +48,6 @@ const DODGE = { human: 0.35, light: 0.55 };
 const FLIGHT = { mirror: 1.05, light: 1.45, max: 70, near: 3.5, ram: 2.2, past: 4, gesture: 3 };
 const GAP = [24, 24];
 const DIFF = { Peaceful: [0.5, 1.4], Easy: [0.75, 1.25], Normal: [1, 1], Hard: [1.25, 0.8] };
-const PIKA = "truepiece:fruit_pika";
 
 export const KIZARU_SKILLS = {
   pika_beam: { min: 3, max: 36, cd: 100, busy: 17, w: 3, run: beam },
@@ -630,6 +628,16 @@ world.beforeEvents.entityHurt.subscribe(
   { allowedDamageCauses: [EntityDamageCause.entityAttack, EntityDamageCause.projectile], entityFilter: { type: KIZARU } },
 );
 
+registerBoss(KIZARU, {
+  name: "§eAdmiral Kizaru",
+  fruit: "truepiece:fruit_pika",
+  fruitName: "Pika Pika no Mi",
+  chance: "kizaru_fruit",
+  coat: "truepiece:kizaru_coat",
+  record: "admirals",
+  xp: 150,
+});
+
 function defeated(st) {
   st.dead = true;
   forget(st);
@@ -643,37 +651,7 @@ function defeated(st) {
   vfx(dim, "flash", mid, { theme: "light", size: 1.3 });
   sound(dim, "random.explode", mid, 0.8, 1.6);
   line(st, "down", true);
-  const fighters = [];
-  for (const [id, tick] of st.hitters) {
-    if (now - tick > FOUGHT) continue;
-    const p = world.getEntity(id);
-    if (p && valid(p) && isPlayer(p)) fighters.push(p);
-  }
-  if (!fighters.length) return;
-  for (const p of fighters) {
-    addPxp(p, BONUS_XP);
-    bump(p, "admirals");
-  }
-  const names = fighters.map((p) => p.name).join("§7, §f");
-  let dropped = false;
-  if (Math.random() * 100 < setting("kizaru_fruit")) {
-    try {
-      dim.spawnItem(new ItemStack(PIKA, 1), add(at, { x: 0, y: 0.6, z: 0 }));
-      dropped = true;
-    } catch {}
-  }
-  let near = [];
-  try {
-    near = dim.getPlayers({ location: at, maxDistance: 64 });
-  } catch {}
-  const told = new Set([...fighters, ...near].map((p) => p.id));
-  for (const id of told) {
-    const p = world.getEntity(id);
-    try {
-      p?.sendMessage(`§eAdmiral Kizaru§7 was defeated by §f${names}§7!`);
-      if (dropped) p?.sendMessage("§eHe dropped the Pika Pika no Mi!");
-    } catch {}
-  }
+  reward(KIZARU, st, FOUGHT);
 }
 
 world.afterEvents.entityDie.subscribe(({ deadEntity: e, damageSource: src }) => {

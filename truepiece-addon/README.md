@@ -28,8 +28,9 @@ More fruits will follow on the same system.
 
 ## Devil Fruits
 
-- An admin hands out fruits (see [Admin](#admin)), [Admiral Kizaru](#admiral-kizaru) may drop the Pika Pika no Mi and
-  [Kaido](#kaido-of-the-beasts) the Uo Uo no Mi, Model: Seiryu. A fruit is a 3D model in your hand and on the ground.
+- An admin hands out fruits (see [Admin](#admin)), and every boss drops his own when you beat him:
+  [Admiral Kizaru](#admiral-kizaru) the Pika Pika no Mi and [Kaido](#kaido-of-the-beasts) the Uo Uo no Mi, Model:
+  Seiryu. A fruit is a 3D model in your hand and on the ground.
 - **Eat** it by holding use, like food. You can only carry one fruit's power. A second fruit is refused before you
   take a bite.
 - Eating it puts **one item** in your inventory: the fruit's power, a gold medallion. It goes straight into your hand,
@@ -589,9 +590,9 @@ the Pika Pika no Mi**, and he hunts players.
 In Pure Light his Pika Beam hits for 10.1 and each pearl for 4.2. On Easy his skills hit 25% softer and recharge
 slower; on Hard they hit 25% harder and recharge faster.
 
-**Beat him** and he drops 6 to 14 emeralds, 2 to 6 gold ingots and some glowstone dust. Everyone who hurt him in the
-last minute gets **150 level XP** (times the world's level XP setting) and an admiral in their Logbook's Records. One time
-in ten he drops the **Pika Pika no Mi**.
+**Beat him** and he leaves [his spoils](#what-bosses-drop): the **Pika Pika no Mi**, **Admiral Kizaru's Coat** and
+treasure. Everyone who hurt him in the last minute gets **150 level XP** (times the world's level XP setting) and an
+admiral in their Logbook's Records.
 
 An admin can change how often he appears, or stop him completely, and how often he drops his fruit (Admin Panel →
 World settings).
@@ -637,12 +638,29 @@ his hybrid and his Azure Dragon are the same forms the fruit gives players.
 In his hybrid form he also breathes Bolo Breath (3.9 a hit) and strikes with Thunder Bagua (9.4). On Easy his skills hit
 25% softer and recharge slower; on Hard they hit 25% harder and recharge faster.
 
-**Beat him** and he drops 10 to 20 emeralds, 4 to 9 gold ingots, 1 to 3 diamonds and 2 to 5 blaze rods. Everyone who
-hurt him in the last minute gets **250 level XP** (times the world's level XP setting) and an emperor in their Logbook's
-Records. One time in ten he drops the **Uo Uo no Mi, Model: Seiryu**.
+**Beat him** and he leaves [his spoils](#what-bosses-drop): the **Uo Uo no Mi, Model: Seiryu**, **Kaido's Coat** and
+treasure. Everyone who hurt him in the last minute gets **250 level XP** (times the world's level XP setting) and an
+emperor in their Logbook's Records.
 
 An admin can change how often he appears, or stop him completely, and how often he drops his fruit (Admin Panel →
 World settings).
+
+## What bosses drop
+
+Every boss drops his Devil Fruit, his coat and treasure when a player beats him.
+
+| Boss | Devil Fruit | Coat | Treasure |
+|---|---|---|---|
+| Admiral Kizaru | Pika Pika no Mi | Admiral Kizaru's Coat | 8 to 16 emeralds, 4 to 8 gold ingots, 1 to 3 diamonds, 1 or 2 golden apples, 4 to 10 glowstone dust |
+| Kaido | Uo Uo no Mi, Model: Seiryu | Kaido's Coat | 14 to 26 emeralds, 6 to 12 gold ingots, 3 to 6 diamonds, 1 or 2 netherite scrap, 1 to 3 golden apples, 3 to 6 blaze rods |
+
+- The fruit always drops. An admin can make it rarer, or stop it, with a world setting for each boss.
+- **The coats are clothes you wear** in the chestplate slot. They give 8 armour, never break and
+  can be enchanted. Admiral Kizaru's is white with gold cuffs and 正義 down the back; Kaido's is purple with a white
+  fur collar.
+- A coat is a 3D model when you wear it, hold it or drop it. Its sleeves follow your arms and its tails fly out behind
+  you when you run. A transformation puts it in your inventory and gives it back when it ends.
+- Dropped coats, swords and fruits keep their enchantments and the names you gave them.
 
 ## Heavy effects
 
@@ -751,9 +769,9 @@ Settings (Admin Panel → World settings, saved with the world):
 | Level XP multiplier (0 = levels never change) | 1 | 0 – 10 |
 | Ship speed | 1 | 0.5 – 2 |
 | Admiral Kizaru's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
-| Chance Admiral Kizaru drops the Pika Pika no Mi, in percent | 10 | 0 – 100 |
+| Chance Admiral Kizaru drops the Pika Pika no Mi, in percent | 100 | 0 – 100 |
 | Kaido's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
-| Chance Kaido drops the Uo Uo no Mi, Model: Seiryu, in percent | 10 | 0 – 100 |
+| Chance Kaido drops the Uo Uo no Mi, Model: Seiryu, in percent | 100 | 0 – 100 |
 
 ## Playing with other add-ons
 
@@ -771,8 +789,7 @@ Settings (Admin Panel → World settings, saved with the world):
 ## Coming later
 
 - More Devil Fruits and more swords of every grade.
-- More fruits and swords to find in the world (for now, admins hand them out, Admiral Kizaru may drop the Pika
-  Pika no Mi and Kaido the Uo Uo no Mi, Model: Seiryu).
+- More fruits and swords to find in the world (for now, admins hand them out and bosses drop their own fruit).
 - More enemies to fight.
 
 ## For developers

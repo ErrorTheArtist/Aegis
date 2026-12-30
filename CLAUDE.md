@@ -516,8 +516,10 @@ the `truepiece:` namespace. Its `README.md` is the player and admin guide.
 Pillow and numpy; `gen_sounds.py` also needs ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
-`gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`, `gen_items.py`,
-`gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's name from `gen_kizaru.LANG` to the lang file.)
+`gen_kaido.py`, `gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`,
+`gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
+`gen_kizaru.LANG` and `gen_kaido.LANG` to the lang file. `gen_kaido.py` reads the Seiryu gear's shipped geometry, so run it after
+`gen_seiryu.py`.)
 
 | File | Makes |
 |---|---|
@@ -530,6 +532,8 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
 | `gen_pika.py` | The Pika Pika no Mi: the Pure Light gear (a head and a body attachable), the orb of light worn while flying, the effect entities `laser` and `sun`, `animations/pika.animation.json` and the glow layer's `render_controllers/light.render_controllers.json` |
 | `gen_kizaru.py` | Admiral Kizaru (see Admiral Kizaru below): his model, texture, animations, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
+| `gen_kaido.py` | Kaido of the Beasts (see Kaido below): his three geometries (the human sculpt, and the hybrid and dragon merged from the Seiryu gear), his texture, animations, animation controller, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
+| `kaido_human.py` | Not a generator: the sculpt of Kaido's human form (`built()`: the body, coat, mane, beard, horns and club, with its paint), imported by `gen_kaido.py` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_vfx.py` | The heavy effects (see Heavy effects below): 25 `truepiece:` particles, their textures in `textures/particle/truepiece/` (lightning, ground cracks, a vortex, shockwave rings, a flame flipbook, smoke, rubble, a cartoon fist…) and `scripts/vfx_data.js` (`THEMES`, `PRESETS`, `DARK`, `CALM`, `LIFT`, `READS`). It imports `gen_particles.py`'s helpers, so run it after |
 | `vfx_sim.py` | Not a generator (needs numpy). A particle simulator: it reads the shipped particle JSON, evaluates its Molang and renders the particles over a daytime scene. `python3 vfx_sim.py sheet -o out.png [--only impact,slam] [--night]` renders every preset at 0.05 to 1.4 s (`SHOW` lists the rows), `python3 vfx_sim.py gif --preset impact --theme azure -o out.gif` animates one |
@@ -547,11 +551,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `skill_plan.py`, `skill_paint.py`, `skill_stage.py`, `skill_shots.py` | Not generators: the menu's measures, lists and codes; its painting and lettering (`fonts/sancreek/`, SIL Open Font License); the renderer that films a skill from the shipped models, poses and particles; and one shot per skill (`SHOTS`) |
 | `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run checks that every binding keeps to what the game really follows (`simple`, `check_shape`…), evaluates it with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, `<out>_skills.png` the skill menu in five states, and `<out>_screens.png` shows both on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
 | `hud_art.py` | Not a generator: the HUD's drawings, imported by `gen_hud.py` (see The HUD's look below) |
-| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru,ship} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `ship [--only <labels>]` renders the Copper Narwhal from its shipped files with five riders: every side, the captain's and the crew's views, the engravings, at night, the sails opening, the toy in hand, the drop and the icon (`SHIP_SHOTS`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
+| `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru,kaido,ship} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`; `kaido` renders Kaido's three forms from their shipped files with each form's own animations, his club swings, and every Seiryu skill pose on the form that casts it, `KD_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, and the fur ball. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `ship [--only <labels>]` renders the Copper Narwhal from its shipped files with five riders: every side, the captain's and the crew's views, the engravings, at night, the sails opening, the toy in hand, the drop and the icon (`SHIP_SHOTS`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [ship]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [kaido] [ship]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `kaido` proves none of Kaido's three geometries has coplanar faces. `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -1110,14 +1114,16 @@ in his pockets. **The coat's writing runs top to bottom: 正 above 義, never si
 - **Spawning** (`spawn_rules/kizaru.json`): like Asa's — `monster` population, surface, brightness 0–15, Easy to Hard,
   weight 1, herd 1, density 1 — in biomes tagged `monster`, not the Nether, the End, oceans or mushroom fields. Its
   `minecraft:spawn_event` fires `truepiece:natural`, which sets the property of that name. The script checks natural
-  spawns two ticks later: the world setting `kizaru_spawn` (percent) and no other admiral within `ALONE` (128) blocks.
+  spawns two ticks later: the world setting `kizaru_spawn` (percent) and no other boss (family `truepiece_boss`) within
+  `ALONE` (128) blocks.
   Spawn eggs and `/summon` skip that check.
   - `entitySpawn` also fires when a saved mob loads (cause `Loaded`): those never roll or arrive again. Entity
     properties are saved too, so a new state resets his look (`truepiece:mode`, `cast`, `blade`). The next enemy needs
     both.
 - **The script (`kizaru.js`)** casts the players' own skill functions from `pika.js`:
-  - Pika's skills aim with `look(p)` and measure with `sizeOf(p)`, which read the exported map `aims` (entity id →
-    `{ dir, size }`). Kizaru sets his aim every tick of a cast; players have none and use their view. `beam`, `kick`,
+  - Pika's skills aim with `look(p)` and measure with `sizeOf(p)`, which read the map `aims` (entity id →
+    `{ dir, size }`, in `kit.js`, so the Seiryu skills read it too; `pika.js` re-exports it). Kizaru sets his aim every
+    tick of a cast; players have none and use their view. `beam`, `kick`,
     `jewels`, `flash`, `sword`, `sun`, `act`, `along` and `once` are exported for him.
   - `KIZARU_SKILLS` holds each skill's distance range, cooldown (ticks), cast length and weight; `KIZARU_SETS` the
     human and Pure Light sets. Every 5 ticks `think()` picks a target (the nearest player he sees within `SIGHT`, or
@@ -1147,6 +1153,64 @@ in his pockets. **The coat's writing runs top to bottom: 正 above 義, never si
 - **Check:** `python3 geo_check.py kizaru`, `python3 preview.py kizaru -o k.png`, and `tests/test18_kizaru.mjs` (spawn control, every skill and its
   pose, the aim, Pure Light, the dodge, level matching, difficulty, targets, water, the AI left alone, rewards, the
   Guide and Records pages).
+
+## Kaido of the Beasts (`gen_kaido.py`, `kaido_human.py`, `kaido.js`)
+
+The second enemy: a boss that spawns in the world and fights with every skill of the Uo Uo no Mi, Model: Seiryu, in
+three forms. **The user's rule: "Just use the same hybrid and dragon form of kaido you just have ro make human".** So
+only the human form is his own sculpt. His hybrid and his dragon are the Seiryu gear players wear, unchanged.
+
+- **The human form** (`kaido_human.py`, sculpted with `tp_sculpt.py` like the Seiryu hybrid, `geometry.truepiece.kaido`,
+  a 1024 texture, about 1000 cubes, `minecraft:scale` 1.1): a wild black mane on hair cards (`MANE`, `SIDE_LOCKS`), two
+  great horns, a long beard (`BEARD_ROOTS`), a bare muscled chest, a purple coat with a white fur collar (`PLUME_CARDS`)
+  hanging from the shoulders, an orange scale tattoo down one arm (`tattoo`), pale baggy trousers tied with a white rope
+  and paper streamers (`shide_paint`), ankle wraps, sandals and a spiked iron club (`club`, `CLUB_LEN`, `CLUB_ROWS`)
+  held in the right fist (`GRIP`). Our own design from public descriptions of the character, never copied art.
+  - Bones have the player's names (`root` → `waist` → `body`, `head`, `rightArm`/`leftArm` → `rFore`/`lFore` →
+    `rHand`/`lHand`, legs), so the player's Seiryu poses play on him unchanged. The club is on `rHand`.
+  - Loft phases are in `PHASE`; the left and right ankle wraps and feet have their own, or their faces meet in one plane.
+    The club's turned boxes are inset (`cut`) from the shaft's ends, and its widths keep growing past the head (`club_width`).
+- **The hybrid and the dragon** (`merged(form)` in `gen_kaido.py`) are the shipped geometries `hybrid_scales` +
+  `hybrid_horns` and `dragon_body` + `dragon_head` in one geometry each, with `root` and `waist` added and the gear's
+  top bones parented like the player's. The dragon drops the cubes that enclose a player's body (`COVERS`). Their
+  textures are the gear's own (`seiryu_hybrid`, `seiryu_dragon`). Re-run `gen_kaido.py` after changing that gear.
+- **One entity, three forms:** int property `truepiece:form` (0 human, 1 hybrid, 2 dragon), and the events
+  `truepiece:as_human`, `as_hybrid`, `as_dragon`, which swap the component groups (`group(form)`: scale, collision box,
+  speed, melee damage `HIT`; the dragon has no gravity and no walking AI). Each form has its render controller, chosen
+  by the property, and the animation controller `controller.animation.truepiece.kaido` plays its states (`STATES`).
+  - The human form's animations: `build`, `carry` (the club on the shoulder, weighted by `v.hold`), `look`, `smash`
+    (the melee swing from `v.attack_time`) and `sway`. The hybrid replays the player's `animation.truepiece.player.hybrid`
+    build and the gear's tail and head animations. The dragon replays `dragon_rise`, the gear's `dragon.head`,
+    `dragon.roar` (by the bool property `truepiece:jaw`) and `dragon.body`, with the Seiryu `BODY_PRE` in his
+    `pre_animation` (`RAGE` is `v.jaw`).
+  - Bool `truepiece:cast` fades the carry pose so a skill pose shows whole, like Kizaru's.
+- **Spawning** works like Kizaru's (`truepiece:natural`, the setting `kaido_spawn`, no other boss within 128 blocks).
+- **The script (`kaido.js`)** casts the players' own skill functions from `seiryu.js`:
+  - `seiryu.js` exports its skills and `beasts` (entity type → `{ form(e), jaw(e, open) }`). `formNow(p)` asks it for a
+    mob's form, so `dragonNow` works on him, and `roar()` opens his jaw through the property instead of swapping a
+    worn head. Moves that push the caster go through `leap()` (knockback for players, an impulse for mobs). `aimOut()`
+    aims the dragon's breath and blades at `aims[...].at`, and Tatsumaki rises there. Flame Clouds are three cloud
+    steps toward his target for a mob (`cloudSteps`). `hybridRise` and `riseFx` are the transformations' effects;
+    the player-only giant animations stay off mobs.
+  - `KAIDO_SKILLS` (distance range, cooldown, cast length, weight; `free` lets him move while he casts, `lag` slows his
+    aim so a breath sweeps, `over` keeps the dragon above the target) and `KAIDO_SETS` per form. The skills' damage is
+    `POW` (0.65) × `DIFF` × `FORM_POW` (1, 1.2, 1.35).
+  - Forms: the hybrid below `HYBRID_AT` (70%) for good, with Strength I and Speed I; the dragon below `DRAGON_AT` (40%)
+    for `DRAGON_TICKS`, again `DRAGON_AGAIN` after it ends, with Resistance II, only with open sky above (`room`).
+    A saved dragon loads as the hybrid.
+  - **The dragon flies by impulses** (`flyTick`): every tick `clearVelocity()` and `applyImpulse()` ease him toward a
+    point on a ring around the target (`FLY.ring`, `FLY.height`), starting from his own bearing so he never cuts over
+    the target, or straight above it during the Dragon Twister. He keeps `FLY.hover` over the ground, climbs over
+    walls, unsticks himself and turns toward where he flies, or toward his aim while he casts. When it ends
+    (`descend`) he falls back to the ground as the hybrid; the damage sensor cancels the fall.
+  - The rest is Kizaru's pattern: `targetOf`, `think` every 5 ticks, `castAs`, `hitFilters` (players, tamed pets, his
+    foes, never another Kaido), `mobScales` (`KAIDO_LEVEL` 70), rewards (250 level XP, the `emperors` record, the
+    Seiryu fruit `kaido_fruit` percent of the time) and lines from `SAY` (never quotes from the show).
+- **Check:** `python3 geo_check.py kaido`, `python3 preview.py kaido -o k.png`, and `tests/test22_kaido.mjs` (spawning,
+  the reused gear, every skill in every form with its pose and damage, both transformations, the dragon's flight and
+  landing, targets, damage he ignores, level matching, difficulty, water, Peaceful, creative players, the AI left
+  alone through every form, rewards, the Guide and Records pages). The harness applies component groups from events
+  and normalises damage-sensor causes (`fire_tick` = `fireTick`).
 
 ## Heavy effects (`gen_vfx.py`, `vfx.js`)
 
@@ -1448,7 +1512,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.

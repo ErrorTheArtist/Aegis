@@ -1,0 +1,102 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:kaido",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/truepiece/kaido",
+        "hybrid": "textures/models/armor/truepiece/seiryu_hybrid",
+        "dragon": "textures/models/armor/truepiece/seiryu_dragon"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.kaido",
+        "hybrid": "geometry.truepiece.kaido_hybrid",
+        "dragon": "geometry.truepiece.kaido_dragon"
+      },
+      "animations": {
+        "build": "animation.truepiece.kaido.build",
+        "carry": "animation.truepiece.kaido.carry",
+        "look": "animation.truepiece.kaido.look",
+        "gaze": "animation.truepiece.kaido.gaze",
+        "smash": "animation.truepiece.kaido.smash",
+        "claw": "animation.truepiece.kaido.claw",
+        "sway": "animation.truepiece.kaido.sway",
+        "brute": "animation.truepiece.player.hybrid",
+        "tail": "animation.truepiece.hybrid.tail",
+        "mane": "animation.truepiece.hybrid.head",
+        "rise": "animation.truepiece.player.dragon_rise",
+        "fly": "animation.truepiece.dragon.head",
+        "roar": "animation.truepiece.dragon.roar",
+        "trail": "animation.truepiece.dragon.body",
+        "forms": "controller.animation.truepiece.kaido"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.form = q.property('truepiece:form');",
+          "v.is_first_person = 0.0;",
+          "v.is_paperdoll = 0.0;",
+          "v.gliding_speed_value = 1.0;",
+          "v.tcos0 = 0.0;",
+          "v.jaw = q.property('truepiece:jaw') ? 1 : 0;",
+          "v.open = v.jaw ? math.min(1, (v.open ?? 0) + q.delta_time * 7) : 0;",
+          "v.cast = math.lerp(v.cast ?? 0, q.property('truepiece:cast') ? 1 : 0, math.min(1, q.delta_time * 10));",
+          "v.move = math.lerp(v.move ?? 0, math.clamp(q.modified_move_speed * 2, 0, 1), math.min(1, q.delta_time * 6));",
+          "v.at = math.clamp(v.attack_time ?? 0, 0, 1);",
+          "v.swing = math.lerp(v.swing ?? 0, v.at > 0 ? 1 : 0, math.min(1, q.delta_time * 14));",
+          "v.hold = (1 - v.cast) * (1 - v.swing);",
+          "v.spd = math.lerp(v.spd ?? 1, 1 + math.min(q.ground_speed, 24) * 0.06, math.min(1, q.delta_time * 3));",
+          "v.ph = math.mod((v.ph ?? 0) + q.delta_time * 130 * v.spd, 7200);",
+          "v.fast = math.lerp(v.fast ?? 0, math.clamp((q.ground_speed + math.abs(q.vertical_speed) - 1.5) / 8, 0, 1), math.min(1, q.delta_time * 1.6));",
+          "v.rage = math.lerp(v.rage ?? 0, v.jaw, math.min(1, q.delta_time * 4));",
+          "v.ay = 90 - v.fast * 30 + v.rage * 8;",
+          "v.ax = 17 - v.fast * 6 + v.rage * 5;",
+          "v.yaw = q.body_y_rotation;",
+          "v.dy = v.yaw - (v.lyaw ?? v.yaw);",
+          "v.dy = v.dy > 180 ? v.dy - 360 : (v.dy < -180 ? v.dy + 360 : v.dy);",
+          "v.lyaw = v.yaw;",
+          "v.rate = q.delta_time > 0 ? v.dy / q.delta_time : 0;",
+          "v.bend = math.lerp(v.bend ?? 0, math.clamp(v.rate * 0.05, -8, 8), math.min(1, q.delta_time * 3));",
+          "v.pitch = math.lerp(v.pitch ?? 0, math.clamp(-q.vertical_speed * 2.2, -32, 32), math.min(1, q.delta_time * 3));",
+          "v.f0 = math.lerp(v.f0 ?? 0, v.pitch, math.min(1, q.delta_time * 7));",
+          "v.f1 = math.lerp(v.f1 ?? 0, v.f0, math.min(1, q.delta_time * 7));",
+          "v.f2 = math.lerp(v.f2 ?? 0, v.f1, math.min(1, q.delta_time * 7));",
+          "v.f3 = math.lerp(v.f3 ?? 0, v.f2, math.min(1, q.delta_time * 7));",
+          "v.f4 = math.lerp(v.f4 ?? 0, v.f3, math.min(1, q.delta_time * 7));",
+          "v.f5 = math.lerp(v.f5 ?? 0, v.f4, math.min(1, q.delta_time * 7));",
+          "v.f6 = math.lerp(v.f6 ?? 0, v.f5, math.min(1, q.delta_time * 7));",
+          "v.f7 = math.lerp(v.f7 ?? 0, v.f6, math.min(1, q.delta_time * 7));",
+          "v.f8 = math.lerp(v.f8 ?? 0, v.f7, math.min(1, q.delta_time * 7));",
+          "v.f9 = math.lerp(v.f9 ?? 0, v.f8, math.min(1, q.delta_time * 7));",
+          "v.f10 = math.lerp(v.f10 ?? 0, v.f9, math.min(1, q.delta_time * 7));",
+          "v.f11 = math.lerp(v.f11 ?? 0, v.f10, math.min(1, q.delta_time * 7));",
+          "v.f12 = math.lerp(v.f12 ?? 0, v.f11, math.min(1, q.delta_time * 7));",
+          "v.f13 = math.lerp(v.f13 ?? 0, v.f12, math.min(1, q.delta_time * 7));",
+          "v.f14 = math.lerp(v.f14 ?? 0, v.f13, math.min(1, q.delta_time * 7));",
+          "v.f15 = math.lerp(v.f15 ?? 0, v.f14, math.min(1, q.delta_time * 7));"
+        ],
+        "animate": [
+          "forms"
+        ]
+      },
+      "render_controllers": [
+        {
+          "controller.render.truepiece.kaido_human": "q.property('truepiece:form') == 0"
+        },
+        {
+          "controller.render.truepiece.kaido_hybrid": "q.property('truepiece:form') == 1"
+        },
+        {
+          "controller.render.truepiece.kaido_dragon": "q.property('truepiece:form') == 2"
+        }
+      ],
+      "spawn_egg": {
+        "base_color": "#3A2C6E",
+        "overlay_color": "#E6DCC4"
+      },
+      "enable_attachables": false
+    }
+  }
+}

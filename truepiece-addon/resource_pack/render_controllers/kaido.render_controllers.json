@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.kaido_human": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.truepiece.kaido_hybrid": {
+      "geometry": "Geometry.hybrid",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.hybrid"
+      ]
+    },
+    "controller.render.truepiece.kaido_dragon": {
+      "geometry": "Geometry.dragon",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.dragon"
+      ]
+    }
+  }
+}

@@ -520,7 +520,7 @@ function arrived(k) {
   if (natural) {
     let crowd = false;
     try {
-      crowd = k.dimension.getEntities({ type: KIZARU, location: k.location, maxDistance: ALONE }).some((o) => o.id !== k.id);
+      crowd = k.dimension.getEntities({ families: ["truepiece_boss"], location: k.location, maxDistance: ALONE }).some((o) => o.id !== k.id);
     } catch {}
     if (crowd || Math.random() * 100 >= setting("kizaru_spawn")) {
       try {

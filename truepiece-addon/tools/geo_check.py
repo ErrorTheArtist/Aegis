@@ -339,9 +339,27 @@ def check_ship():
     return not fights and not clash
 
 
+KAIDO = ("kaido", "kaido_hybrid", "kaido_dragon")
+
+
+def kaido_fights(name):
+    bones = json.loads((TK.RP / "models" / "entity" / f"{name}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
+    fs, solids = faces(bones, name)
+    return name, len(fs), zfight(fs, solids)
+
+
+def check_kaido():
+    with Pool(min(3, cpu_count())) as pool:
+        results = pool.map(kaido_fights, KAIDO)
+    for name, n, hits in results:
+        print(f"{name}: {n} faces, coplanar pairs {len(hits)} {hits[:6]}")
+    return not any(hits for _, _, hits in results)
+
+
 def main():
-    names = sys.argv[1:] or list(GEARS) + ["kizaru", "ship"]
-    results = [check_kizaru() if n == "kizaru" else check_ship() if n == "ship" else check(n) for n in names]
+    names = sys.argv[1:] or list(GEARS) + ["kizaru", "kaido", "ship"]
+    checks = {"kizaru": check_kizaru, "kaido": check_kaido, "ship": check_ship}
+    results = [checks[n]() if n in checks else check(n) for n in names]
     return 0 if all(results) else 1
 
 

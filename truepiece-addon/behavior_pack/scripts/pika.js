@@ -37,7 +37,7 @@ import {
   registerFruit,
   setCooldown,
 } from "./fruits.js";
-import { UP, cone, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
+import { UP, aims, cone, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { drain, flightDrain, needOf } from "./stats.js";
 import { vfx } from "./vfx.js";
 
@@ -57,7 +57,7 @@ const POWER = "truepiece:power_pika";
 const orbs = new Map();
 const started = new Map();
 const spaced = new Map();
-export const aims = new Map();
+export { aims };
 
 function alive(e) {
   try {

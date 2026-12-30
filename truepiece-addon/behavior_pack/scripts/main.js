@@ -13,6 +13,7 @@ import "./swords.js";
 import "./stats.js";
 import "./skill_menu.js";
 import "./kizaru.js";
+import "./kaido.js";
 import "./ships.js";
 import "./hud.js";
 import "./admin.js";

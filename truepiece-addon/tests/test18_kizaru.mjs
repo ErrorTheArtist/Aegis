@@ -57,7 +57,7 @@ const [sei, gi] = [panel("coat"), panel("coat_low")];
 check("Justice is written down his coat, one character above the other",
   sei && gi && sei.origin[0] === gi.origin[0] && sei.size[0] === gi.size[0] && sei.origin[1] > gi.origin[1] + 9 && sei.uv.south.uv[0] !== gi.uv.south.uv[0], [sei, gi]);
 const readme = readFileSync(pjoin(ROOT, "README.md"), "utf8");
-const about = readme.slice(readme.indexOf("\n## Admiral Kizaru\n"), readme.indexOf("\n## Heavy effects\n"));
+const about = readme.slice(readme.indexOf("\n## Admiral Kizaru\n"), readme.indexOf("\n## ", readme.indexOf("\n## Admiral Kizaru\n") + 5));
 const F = await import("./fruits.mjs");
 const named = Object.keys(K.KIZARU_SKILLS).filter((id) => !about.includes(`\n| ${F.MOVES[id].name.replace(/§./g, "")} |`));
 check("the README tells how he fights, skill by skill", about.length > 1000 && !named.length, named);

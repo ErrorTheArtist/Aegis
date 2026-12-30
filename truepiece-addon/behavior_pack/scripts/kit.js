@@ -11,6 +11,8 @@ const held = new Map();
 
 export const yawOf = (dir) => (Math.atan2(-dir.x, dir.z) * 180) / Math.PI;
 export const feet = (e) => add(e.location, { x: 0, y: 0.1, z: 0 });
+export const aims = new Map();
+export const look = (e) => aims.get(e.id)?.dir ?? e.getViewDirection();
 
 export function spawnFx(dim, id, loc, size = 1) {
   let e;

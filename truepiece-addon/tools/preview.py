@@ -1527,6 +1527,90 @@ def kizaru_sheet(path):
     sheet(frames, 4).save(path)
 
 
+KD_FORMS = (("kaido", "textures/entity/truepiece/kaido.png"), ("kaido_hybrid", "textures/models/armor/truepiece/seiryu_hybrid.png"),
+            ("kaido_dragon", "textures/models/armor/truepiece/seiryu_dragon.png"))
+KD_FRONT = ((0.6, 2.3, -7.4), (0, 1.95, 0))
+KD_34 = ((-4.8, 2.6, -5.6), (0, 1.95, 0))
+KD_SIDE = ((-7.4, 2.1, -0.2), (0, 1.95, 0))
+KD_BACK = ((0.5, 2.5, 7.4), (0, 1.95, 0))
+KD_NEXT = ((1.3, 2.1, -8.6), (1.1, 1.7, 0))
+KD_SKY = (0, 6.0, 0)
+KD_DSIDE = ((-30, 9, 2), (0, 5.5, 7))
+KD_D34 = ((-17, 10, -17), (0, 6, 3))
+KD_SHOTS = [
+    ("front", {}, KD_FRONT), ("front 3/4", {}, KD_34), ("right side", {}, KD_SIDE), ("back", {}, KD_BACK),
+    ("face", {}, ((-0.9, 3.45, -2.3), (0, 3.3, 0))), ("walk a", {"move": 1, "dist": 0.0}, KD_34),
+    ("walk b, side", {"move": 1, "dist": 2.36}, KD_SIDE), ("club raised", {"attack": 0.38}, KD_SIDE),
+    ("club slam", {"attack": 0.6}, KD_34), ("looks down 30", {"tx": 30}, KD_34), ("next to a player", {}, KD_NEXT),
+    ("bolo 0.6", {"cast": 1, "pose": ("bolo", 0.6)}, KD_34), ("kaifu 0.2", {"cast": 1, "pose": ("kaifu", 0.2)}, KD_34),
+    ("clouds 0.5", {"cast": 1, "pose": ("clouds", 0.5)}, KD_34), ("bagua 0.45", {"cast": 1, "pose": ("bagua", 0.45)}, KD_SIDE),
+    ("tatsumaki 0.6", {"cast": 1, "pose": ("tatsumaki", 0.6)}, KD_34),
+    ("hybrid", {"form": 1}, KD_FRONT), ("hybrid 3/4", {"form": 1}, KD_34), ("hybrid side", {"form": 1}, KD_SIDE),
+    ("hybrid back", {"form": 1}, KD_BACK), ("hybrid walk", {"form": 1, "move": 1, "dist": 1.18}, KD_34),
+    ("hybrid claw", {"form": 1, "attack": 0.55}, KD_34), ("hybrid next to a player", {"form": 1}, KD_NEXT),
+    ("ragna_slam 0.4", {"form": 1, "cast": 1, "pose": ("ragna_slam", 0.4)}, KD_34),
+    ("kamaitachi 0.3", {"form": 1, "cast": 1, "pose": ("kamaitachi", 0.3)}, KD_34),
+    ("tail_spin 0.4", {"form": 1, "cast": 1, "pose": ("tail_spin", 0.4)}, KD_34),
+    ("dragon, side", {"form": 2, "at": KD_SKY}, KD_DSIDE), ("dragon, front 3/4", {"form": 2, "at": KD_SKY}, KD_D34),
+    ("dragon roar", {"form": 2, "jaw": 1, "at": KD_SKY}, ((-10, 8.5, -11), (0, 7.4, 0))),
+    ("dragon rise 0.3", {"form": 2, "rise": 0.3, "at": KD_SKY}, KD_D34),
+    ("dragon next to a player", {"form": 2, "at": KD_SKY, "next": (6, 0, -6)}, ((-6, 7, -26), (2, 4, 0))),
+    ("dragon_breath 0.5", {"form": 2, "cast": 1, "jaw": 1, "pose": ("dragon_breath", 0.5), "at": KD_SKY}, KD_D34),
+]
+
+
+@lru_cache(maxsize=None)
+def kaido_lib():
+    lib = {}
+    for f in ("kaido", "truepiece_player", "hybrid", "seiryu_dragon"):
+        lib.update(json.loads((RP / f"animations/{f}.animation.json").read_text())["animations"])
+    return lib
+
+
+def kaido_job(job):
+    import gen_kaido as GKD
+    label, st, cam = job
+    form = st.get("form", 0)
+    geo, tex = KD_FORMS[form]
+    full = CP.load_geo(RP / f"models/entity/{geo}.geo.json", RP / tex)
+    m = CP.Model(full.bones, full.tex, scale=GKD.SIZE[GKD.FORMS[form]])
+    lib = kaido_lib()
+    move, cast, jaw = float(st.get("move", 0)), float(st.get("cast", 0)), float(st.get("jaw", 0))
+    at = float(st.get("attack", 0.0))
+    swing = 1.0 if at > 0 else 0.0
+    env = {"_v_cast": cast, "_v_move": move, "_v_at": at, "_v_swing": swing, "_v_hold": (1 - cast) * (1 - swing), "_v_jaw": jaw,
+           "_v_form": float(form), "_v_gliding_speed_value": 1.0, "_v_tcos0": 0.0, "_lt": 1.3,
+           "_q_modified_distance_moved": st.get("dist", 0.0), "_q_modified_move_speed": 0.6 * move,
+           "_tx": float(st.get("tx", 0)), "_ty": float(st.get("ty", 0))}
+    if form == 2:
+        env.update(dragon_env(dict(st, roar=jaw)))
+    anims = []
+    for entry in GKD.STATES[GKD.FORMS[form]]:
+        short, w = (entry, None) if isinstance(entry, str) else next(iter(entry.items()))
+        a = lib[GKD.ANIMS[short]]
+        if w:
+            a = dict(a, blend_weight=f"({a.get('blend_weight', 1)}) * ({w})")
+        anims.append((a, st.get("rise", 9.0) if short == "rise" else 0.0))
+    if "pose" in st:
+        name, t = st["pose"]
+        anims.append((lib[f"animation.truepiece.player.{name}"], t))
+    xf = bound_xforms(m, anims, 0.0, env=env)
+    fs = zfaces(m, xf, place(st.get("at", (0, 0, 0))))
+    if "next to" in label:
+        body = rider_model(SKIN_REF)
+        fs += zfaces(body, bound_xforms(body, None, 0), place(st.get("next", (2.0, 0, 0))))
+    c = CP.Camera(cam[0], cam[1], 320, 360, 50)
+    return zrender(c, fs, clip=form == 2), label
+
+
+def kaido_sheet(path, only=""):
+    names = [n for n in only.split(",") if n]
+    jobs = [j for j in KD_SHOTS if not names or any(n in j[0] for n in names)]
+    with Pool(min(4, cpu_count())) as pool:
+        frames = pool.map(kaido_job, jobs, chunksize=1)
+    sheet(frames, 4).save(path)
+
+
 SEA = (38, 96, 132)
 SHIP_RIDE = {"bones": {"rightArm": {"rotation": [-36, 0, 0]}, "leftArm": {"rotation": [-36, 0, 0]},
                        "rightLeg": {"rotation": [-81, 18, 0]}, "leftLeg": {"rotation": [-81, -18, 0]}}}
@@ -1654,7 +1738,7 @@ def ship_sheet(path, only=""):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["dragon", "hybrid", "leaks", "fx", "fruit", "drops", "beast", "monster", "anims", "reach", "cine",
-                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "ship"])
+                                    "buddha", "daifx", "pikafx", "fp", "swords", "kizaru", "kaido", "ship"])
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
@@ -1697,6 +1781,8 @@ def main():
         sword_sheet(a.out, a.sword)
     elif a.what == "kizaru":
         kizaru_sheet(a.out)
+    elif a.what == "kaido":
+        kaido_sheet(a.out, a.only)
     elif a.what == "ship":
         ship_sheet(a.out, a.only)
     elif a.what == "fruit":

@@ -27,6 +27,7 @@ import { MAX_PLV, STAT_CAP, costOf, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded,
 import { hudOn, refreshHud } from "./hud.js";
 import { howTo, isPicked, pickSkill } from "./skill_menu.js";
 import { BOSS_LEVEL } from "./kizaru.js";
+import { KAIDO_LEVEL } from "./kaido.js";
 import { chooseView } from "./seiryu.js";
 import { VIEWS, viewOf } from "./wide.js";
 import { SHIPS, fleet, giveShip, packUp } from "./ships.js";
@@ -470,6 +471,7 @@ function recordsPage(p) {
       `§7Foes defeated: §b${num(r.foes)}`,
       `§7Players defeated: §b${num(r.players)}`,
       `§7Admirals defeated: §b${num(r.admirals)}`,
+      `§7Emperors defeated: §b${num(r.emperors)}`,
       `§7Transformations: §b${num(r.forms)}`,
       `§7Time transformed: §b${clock(r.ftime)}`,
       `§7Highest mastery: §b${r.best || "-"}`,
@@ -519,7 +521,7 @@ function card(p, q, back) {
   if (f) lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL}`, `§7Form: §3${formLabel(fid, formOf(q))}`);
   const blades = carried(q);
   if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
-  lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Admirals defeated: §b${num(r.admirals)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
+  lines.push("", `§7Foes defeated: §b${num(r.foes)}`, `§7Players defeated: §b${num(r.players)}`, `§7Admirals defeated: §b${num(r.admirals)}`, `§7Emperors defeated: §b${num(r.emperors)}`, `§7Highest mastery: §b${r.best || "-"}`, `§7Time played: §b${clock(r.play)}`);
   const page = new Page(`${q.name}'s card`, lines.join("\n"));
   if (isAdmin(p)) page.add("Manage this player\n§8Admin tools", ICON("admin"), () => playerPage(p, q));
   if (back) page.add("Back", ICON("back"), back);
@@ -570,6 +572,7 @@ const TOPICS = {
   swords: ["Swords and grades", "grades"],
   ships: ["Ships", "ships"],
   kizaru: ["Admiral Kizaru", "kizaru"],
+  kaido: ["Kaido of the Beasts", "kaido"],
   sea: ["The sea", "sea"],
   pvp: ["Fighting players", "pvp"],
   commands: ["Commands", "commands"],
@@ -687,6 +690,25 @@ function topicText(p, key) {
       `§7He fights as a level ${BOSS_LEVEL}: below that level he hurts you as if you were his equal.`,
       "",
       `§7Beat him for treasure, and everyone who fought him gets level XP${fruit > 0 ? `. He drops the Pika Pika no Mi §b${fruit}%§7 of the time` : ""}.`,
+      "",
+      spawn > 0 ? `§7Chance of a natural spawn in this world: §b${spawn}%` : "§7He doesn't appear on his own in this world.",
+    ];
+  }
+  if (key === "kaido") {
+    const spawn = setting("kaido_spawn");
+    const fruit = setting("kaido_fruit");
+    return [
+      "§fKaido of the Beasts roams this world.",
+      "",
+      "§7He appears on the surface at any hour, never close to another boss, and hunts the players he sees. He fights with every skill of the Uo Uo no Mi, Model: Seiryu: Bolo Breath, Kaifu, Flame Clouds, Thunder Bagua with his great club and Tatsumaki.",
+      "",
+      "§7Hurt him and he takes his hybrid form, with horns, scales and a tail: Ragnaraku, Kamaitachi and Dragon Tail. Hurt him badly and he becomes the Azure Dragon and takes to the sky, with Bolo Breath at full power, Kamaitachi Rajin and the Dragon Twister. The dragon comes back down after a while.",
+      "",
+      "§7He can't use his skills in water.",
+      "",
+      `§7He fights as a level ${KAIDO_LEVEL}: below that level he hurts you as if you were his equal.`,
+      "",
+      `§7Beat him for treasure, and everyone who fought him gets level XP${fruit > 0 ? `. He drops the Uo Uo no Mi, Model: Seiryu §b${fruit}%§7 of the time` : ""}.`,
       "",
       spawn > 0 ? `§7Chance of a natural spawn in this world: §b${spawn}%` : "§7He doesn't appear on his own in this world.",
     ];

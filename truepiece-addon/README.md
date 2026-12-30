@@ -12,7 +12,8 @@ system and five fruits:
 - the **Pika Pika no Mi** (Light-Light Fruit).
 
 Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD. And
-out in the wild, [**Admiral Kizaru**](#admiral-kizaru) hunts players with the power of light.
+out in the wild, [**Admiral Kizaru**](#admiral-kizaru) hunts players with the power of light, and
+[**Kaido of the Beasts**](#kaido-of-the-beasts) with the power of the Azure Dragon.
 
 The sea is yours to sail, too: the [**Copper Narwhal**](#ships) is a pirate ship with seats for a crew of five.
 
@@ -27,8 +28,8 @@ More fruits will follow on the same system.
 
 ## Devil Fruits
 
-- An admin hands out fruits (see [Admin](#admin)), and [Admiral Kizaru](#admiral-kizaru) may drop the Pika Pika no
-  Mi. A fruit is a 3D model in your hand and on the ground.
+- An admin hands out fruits (see [Admin](#admin)), [Admiral Kizaru](#admiral-kizaru) may drop the Pika Pika no Mi and
+  [Kaido](#kaido-of-the-beasts) the Uo Uo no Mi, Model: Seiryu. A fruit is a 3D model in your hand and on the ground.
 - **Eat** it by holding use, like food. You can only carry one fruit's power. A second fruit is refused before you
   take a bite.
 - Eating it puts **one item** in your inventory: the fruit's power, a gold medallion. It goes straight into your hand,
@@ -560,8 +561,8 @@ shoulders with 正義, "Justice", written down the back. It blows open when he a
 the Pika Pika no Mi**, and he hunts players.
 
 - **He appears by himself** on the surface, by day or night, on Easy difficulty or harder, in most biomes: never in the
-  Nether, the End, oceans or mushroom fields. He's rare, and two never appear within 128 blocks of each other. A pillar
-  of light marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kizaru` works too.
+  Nether, the End, oceans or mushroom fields. He's rare, and he never appears within 128 blocks of another boss. A
+  pillar of light marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kizaru` works too.
 - **He's a boss** with 600 health and a boss bar. When he's close he kicks for 6 damage. Falls, lightning and freezing
   don't hurt him.
 - **His body is light:** about one blow or arrow in three passes straight through him, one in two in Pure Light, and all
@@ -591,6 +592,54 @@ slower; on Hard they hit 25% harder and recharge faster.
 **Beat him** and he drops 6 to 14 emeralds, 2 to 6 gold ingots and some glowstone dust. Everyone who hurt him in the
 last minute gets **150 level XP** (times the world's level XP setting) and an admiral in their Logbook's Records. One time
 in ten he drops the **Pika Pika no Mi**.
+
+An admin can change how often he appears, or stop him completely, and how often he drops his fruit (Admin Panel →
+World settings).
+
+## Kaido of the Beasts
+
+The Emperor of the Beasts: a towering pirate with a wild black mane, two great horns and a long beard, bare-chested
+under a purple coat with a white fur collar, a dragon-scale tattoo down one arm, pale baggy trousers tied with a white
+rope, and a spiked iron club over his shoulder. He fights with **every skill of the Uo Uo no Mi, Model: Seiryu**, and
+his hybrid and his Azure Dragon are the same forms the fruit gives players.
+
+- **He appears by himself** on the surface, by day or night, on Easy difficulty or harder, in most biomes: never in the
+  Nether, the End, oceans or mushroom fields. He's rare, and he never appears within 128 blocks of another boss. A
+  storm marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kaido` works too.
+- **He's a boss** with 900 health and a boss bar. When he's close he swings his club for 9 damage. Falls, lightning,
+  freezing and fire don't hurt him.
+- **Below 70% health he takes his hybrid form** for the rest of the fight: horns, blue scales and a dragon's tail. He
+  grows stronger and faster, his blows hit for 11, his skills 20% harder, and he swaps to the hybrid's skills.
+- **Below 40% health he becomes the Azure Dragon** for 40 seconds. He rises roaring into a storm, circles high above
+  you and swoops over you for the Dragon Twister. His scales take the edge off every blow, and his skills hit 35%
+  harder. Then he comes back down as the hybrid, and he can take to the sky again a minute after he lands. He needs
+  open sky above him to transform.
+- **On foot he can't use his skills in water.** Lead him into it for a chance to breathe.
+- He goes after players and whoever hurts him, and his skills can catch players' pets too. He leaves villagers, animals
+  and creative players alone.
+- **He fights as a level 70.** Below that level he hurts you as if you were his equal, so a new player can stand up to
+  him. Above it, your level protects you as usual.
+
+| Skill | When he uses it | Damage on Normal |
+|---|---|---|
+| Bolo Breath | Within 7 blocks: a torrent of dragon fire. | 3.25 three times in a second, and you burn |
+| Kaifu | From 4 to 24 blocks away: three crescent blades of wind. | 4.55 for each blade that hits |
+| Flame Clouds | From 9 to 24 blocks away: he strides through the air on burning clouds, up to you. | None |
+| Thunder Bagua | From 3 to 10 blocks away: he dashes in and smashes the ground with his club. | 7.8 within 4 blocks, and you're thrown back |
+| Tatsumaki | From 6 to 22 blocks away: a tornado where you stand. | 1.95 every half second for 5 seconds, then 3.9 when it flings you |
+| Ragnaraku | Hybrid, from 2 to 10 blocks away: he leaps high and crashes down. | 10.9 around where he lands, and you're thrown |
+| Kamaitachi | Hybrid, from 4 to 22 blocks away: a wide fan of seven wind scythes. | 4.7 for each scythe that hits |
+| Dragon Tail | Hybrid, within 4.5 blocks: he sweeps his tail around him. | 7, and you're knocked away |
+| Bolo Breath: Full Power | Dragon, from 6 to 40 blocks away: a beam of dragon fire from the sky. | 8.8 every half second for 2 seconds, and you burn |
+| Kamaitachi Rajin | Dragon, from 6 to 36 blocks away: five giant wind scythes charged with thunder. | 12.3 for each scythe that hits |
+| Dragon Twister | Dragon, within 30 blocks: he flies over you and spins into a storm. | 4.4 every half second for 6 seconds, then 8.8 when it flings you |
+
+In his hybrid form he also breathes Bolo Breath (3.9 a hit) and strikes with Thunder Bagua (9.4). On Easy his skills hit
+25% softer and recharge slower; on Hard they hit 25% harder and recharge faster.
+
+**Beat him** and he drops 10 to 20 emeralds, 4 to 9 gold ingots, 1 to 3 diamonds and 2 to 5 blaze rods. Everyone who
+hurt him in the last minute gets **250 level XP** (times the world's level XP setting) and an emperor in their Logbook's
+Records. One time in ten he drops the **Uo Uo no Mi, Model: Seiryu**.
 
 An admin can change how often he appears, or stop him completely, and how often he drops his fruit (Admin Panel →
 World settings).
@@ -628,9 +677,9 @@ Its pages:
 | Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; open a skill to read it and pick it in the skill menu |
 | Ships | How ships work, every ship with its recipe, where each of yours lies, and a button to pack up one that's near |
 | Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
-| Records | Skills used, skill damage dealt, foes and players defeated with your skills, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
+| Records | Skills used, skill damage dealt, foes and players defeated with your skills, admirals and emperors defeated, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
 | Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
-| Guide | How the skill menu, fruits, levels and energy, mastery, forms, swords and their grades, ships, the sea and fighting players work, with this world's own settings, and the commands you can use |
+| Guide | How the skill menu, fruits, levels and energy, mastery, forms, swords and their grades, ships, Admiral Kizaru and Kaido, the sea and fighting players work, with this world's own settings, and the commands you can use |
 | Settings | Carry a Logbook, play awakening cutscenes, show the TruePiece HUD, choose the camera of the Dragon Form |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
@@ -703,6 +752,8 @@ Settings (Admin Panel → World settings, saved with the world):
 | Ship speed | 1 | 0.5 – 2 |
 | Admiral Kizaru's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
 | Chance Admiral Kizaru drops the Pika Pika no Mi, in percent | 10 | 0 – 100 |
+| Kaido's natural spawn chance in percent (0 = never) | 100 | 0 – 100. A share of the times he would appear |
+| Chance Kaido drops the Uo Uo no Mi, Model: Seiryu, in percent | 10 | 0 – 100 |
 
 ## Playing with other add-ons
 
@@ -720,8 +771,8 @@ Settings (Admin Panel → World settings, saved with the world):
 ## Coming later
 
 - More Devil Fruits and more swords of every grade.
-- More fruits and swords to find in the world (for now, admins hand them out, and Admiral Kizaru may drop the Pika
-  Pika no Mi).
+- More fruits and swords to find in the world (for now, admins hand them out, Admiral Kizaru may drop the Pika
+  Pika no Mi and Kaido the Uo Uo no Mi, Model: Seiryu).
 - More enemies to fight.
 
 ## For developers

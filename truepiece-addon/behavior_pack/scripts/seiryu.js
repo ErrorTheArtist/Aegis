@@ -6,6 +6,7 @@ import {
   fx,
   groundBelow,
   hurt,
+  isPlayer,
   knock,
   len,
   mul,
@@ -27,12 +28,14 @@ import { groundAt, vfx } from "./vfx.js";
 import { aimFrom, closeWide, openWide, setView, viewOf, wideNow } from "./wide.js";
 import {
   UP,
+  aims,
   cone,
   feet,
   forgetGiant,
   giant,
   keepGiant,
   killFx,
+  look,
   pose,
   ridingOn,
   seenBy,
@@ -62,6 +65,30 @@ const JAW_DROP = 0.75;
 const dragons = new Map();
 const hybrids = new Map();
 const jaws = new Map();
+export const beasts = new Map();
+
+function formNow(p) {
+  try {
+    const b = beasts.get(p.typeId);
+    return b ? b.form(p) : formOf(p);
+  } catch {
+    return undefined;
+  }
+}
+
+function leap(e, dir, h, v) {
+  if (isPlayer(e)) return knock(e, dir, h, v);
+  try {
+    e.clearVelocity();
+    e.applyImpulse({ x: dir.x * h, y: v, z: dir.z * h });
+  } catch {}
+}
+
+function aimOut(p, from) {
+  const a = aims.get(p.id);
+  if (a?.at) return norm(sub(a.at, from));
+  return a ? a.dir : aimFrom(p, from);
+}
 
 function blades(p, c, o) {
   const aim = o.dir ?? c.dir;
@@ -177,14 +204,14 @@ function whirl(p, c, o) {
   }, o.ticks + 2);
 }
 
-function boloBreath(p, c) {
+export function boloBreath(p, c) {
   pose(p, "bolo");
   sound(c.dim, "mob.blaze.shoot", c.eye, 1, 0.6);
   sound(c.dim, "mob.enderdragon.growl", c.eye, 0.5, 1.5);
   task((t) => {
     if (!valid(p) || drained(p)) return false;
     const eye = p.getHeadLocation();
-    const dir = p.getViewDirection();
+    const dir = look(p);
     const mouth = add(eye, mul(dir, 0.7));
     if (t % 2 === 0) fx(p.dimension, "truepiece:breath", mouth, { size: 1, dx: dir.x, dy: dir.y, dz: dir.z });
     if (t % 4 === 0) vfx(p.dimension, "blaze", mouth, { theme: "flame", dir, len: 6, size: 0.9 });
@@ -200,7 +227,7 @@ function boloBreath(p, c) {
   }, 26);
 }
 
-function kaifu(p, c) {
+export function kaifu(p, c) {
   pose(p, "kaifu");
   sound(c.dim, "breeze_wind_charge.burst", c.eye, 1, 1.2);
   sound(c.dim, "mob.breeze.shoot", c.eye, 1, 0.9);
@@ -213,8 +240,9 @@ function cloudPuff(p, size) {
   vfx(p.dimension, "blaze", feet(p), { theme: "flame", dir: { x: 0, y: -1, z: 0 }, len: 0.6, size: size * 0.5 });
 }
 
-function flameClouds(p, c) {
+export function flameClouds(p, c) {
   pose(p, "clouds");
+  if (!isPlayer(p)) return cloudSteps(p, c);
   clouds.set(p.id, { until: system.currentTick + 160, steps: 6 });
   try {
     p.addEffect("slow_falling", 160, { amplifier: 0, showParticles: false });
@@ -236,6 +264,24 @@ function flameClouds(p, c) {
   }, 170);
 }
 
+function cloudSteps(p, c) {
+  leap(p, { x: 0, z: 0 }, 0, 0.75);
+  cloudPuff(p, 1.3);
+  sound(c.dim, "fire.fire", c.eye, 1, 0.8);
+  sound(c.dim, "breeze_wind_charge.burst", c.eye, 0.8, 1.4);
+  task((t) => {
+    if (!valid(p)) return false;
+    if (t % 4 === 0 && !p.isOnGround) fx(p.dimension, "truepiece:cloud", feet(p), { size: 0.7 });
+    if (t === 10 || t === 20 || t === 30) {
+      const to = aims.get(p.id)?.at;
+      leap(p, flat(to ? sub(to, p.location) : look(p)), 0.7, 0.55);
+      cloudPuff(p, 1.1);
+      sound(p.dimension, "breeze_wind_charge.burst", p.location, 0.6, 1.6);
+    }
+    return t < 40;
+  }, 42);
+}
+
 world.afterEvents.playerButtonInput.subscribe(
   ({ player: p }) => {
     const s = clouds.get(p.id);
@@ -251,10 +297,10 @@ world.afterEvents.playerButtonInput.subscribe(
   { buttons: [InputButton.Jump], state: ButtonState.Pressed },
 );
 
-function thunderBagua(p, c) {
+export function thunderBagua(p, c) {
   pose(p, "bagua");
   const dir = flat(c.dir);
-  knock(p, dir, 2.4, 0.3);
+  leap(p, dir, 2.4, 0.3);
   noFall(p, 60);
   sound(c.dim, "item.trident.riptide_3", c.eye, 1, 1.1);
   task((t) => {
@@ -263,29 +309,34 @@ function thunderBagua(p, c) {
     const ahead = add(p.location, mul(dir, 1.5));
     if (t >= 9 || around(p, ahead, 2).length) {
       smash(p, ahead, c.pow, 4.2, 12);
+      if (!isPlayer(p)) {
+        try {
+          p.clearVelocity();
+        } catch {}
+      }
       return false;
     }
   }, 12);
 }
 
-function tatsumaki(p, c) {
+export function tatsumaki(p, c) {
   pose(p, "tatsumaki");
   const hit = rayBlock(c.dim, c.eye, c.dir, 22);
-  let at = hit ? hit.at : add(c.eye, mul(c.dir, 22));
+  let at = aims.get(p.id)?.at ?? (hit ? hit.at : add(c.eye, mul(c.dir, 22)));
   at = groundBelow(c.dim, at, 30) ?? at;
   whirl(p, c, { centre: () => at, alive: () => true, size: 1, radius: 6, height: 7, ticks: 100, dmg: 3, pitch: 1 });
 }
 
-function ragnaraku(p, c) {
+export function ragnaraku(p, c) {
   pose(p, "ragna_rise");
   const dir = flat(c.dir);
-  knock(p, dir, 0.45, 1.2);
+  leap(p, dir, 0.45, 1.2);
   noFall(p, 100);
   sound(c.dim, "mob.ravager.roar", c.eye, 0.8, 1.3);
   task((t) => {
     if (!valid(p)) return false;
     if (t > 4 && t % 2 === 0) fx(p.dimension, "truepiece:ember", add(p.location, UP), { size: 0.8 });
-    if (t === 12) knock(p, dir, 0.25, -1.6);
+    if (t === 12) leap(p, dir, 0.25, -1.6);
     if (t > 8 && (p.isOnGround || t >= 50)) {
       pose(p, "ragna_slam");
       const at = p.location;
@@ -308,14 +359,14 @@ function ragnaraku(p, c) {
   }, 60);
 }
 
-function kamaitachi(p, c) {
+export function kamaitachi(p, c) {
   pose(p, "kamaitachi");
   sound(c.dim, "breeze_wind_charge.burst", c.eye, 1.2, 0.9);
   sound(c.dim, "mob.phantom.swoop", c.eye, 1, 1.3);
   blades(p, c, { count: 7, spread: 12, speed: 1.4, range: 24, dmg: 6, size: 0.8 });
 }
 
-function dragonTail(p, c) {
+export function dragonTail(p, c) {
   pose(p, "tail_spin");
   const at = add(p.location, { x: 0, y: 0.8, z: 0 });
   sound(c.dim, "mob.phantom.swoop", at, 1, 0.7);
@@ -332,8 +383,8 @@ function dragonTail(p, c) {
   }
 }
 
-function mouthOf(p) {
-  const v = p.getViewDirection();
+export function mouthOf(p) {
+  const v = look(p);
   const h = Math.hypot(v.x, v.z);
   const fx = h > 1e-6 ? v.x / h : 0;
   const fz = h > 1e-6 ? v.z / h : 0;
@@ -344,8 +395,9 @@ function mouthOf(p) {
   return add(add(p.location, { x: 0, y: NECK, z: 0 }), add(mul(f, SNOUT), mul(u, -JAW_DROP)));
 }
 
-function hybridRise(p) {
+export function hybridRise(p) {
   pose(p, "roar");
+  const grow = isPlayer(p);
   const dim = p.dimension;
   const at = add(p.location, UP);
   fx(dim, "truepiece:storm", feet(p), { radius: 1.3, height: 2.8 }, true);
@@ -353,14 +405,16 @@ function hybridRise(p) {
   sound(dim, "mob.enderdragon.growl", at, 0.8, 1.6);
   sound(dim, "mob.evocation_illager.cast_spell", at, 0.8, 1.2);
   task((t) => {
-    if (!valid(p) || formOf(p) !== "hybrid") return false;
-    if (t === 2) {
+    if (!valid(p) || formNow(p) !== "hybrid") return false;
+    if (grow && t === 2) {
       giant(p, "hybrid_rise", HYBRID_STOP);
       seenBy(p);
     }
     if (t === HYBRID_RISE + 2) {
-      giant(p, "hybrid", HYBRID_STOP);
-      seenBy(p);
+      if (grow) {
+        giant(p, "hybrid", HYBRID_STOP);
+        seenBy(p);
+      }
       return false;
     }
     const here = feet(p);
@@ -381,20 +435,26 @@ function hybridRise(p) {
   }, HYBRID_RISE + 4);
 }
 
-const dragonNow = (p) => valid(p) && formOf(p) === "dragon";
+const dragonNow = (p) => valid(p) && formNow(p) === "dragon";
 
-function roar(p, ticks, worn = false) {
+function jaw(p, open) {
+  const b = beasts.get(p.typeId);
+  if (b) b.jaw(p, open);
+  else wear(p, [[EquipmentSlot.Head, open ? DRAGON_ROAR : DRAGON_HEAD]]);
+}
+
+export function roar(p, ticks, worn = false) {
   if (!worn && !dragonNow(p)) return;
   const now = system.currentTick;
   const was = jaws.get(p.id) ?? 0;
   jaws.set(p.id, Math.max(was, now + ticks));
-  if (was <= now && !worn) wear(p, [[EquipmentSlot.Head, DRAGON_ROAR]]);
+  if (was <= now && !worn) jaw(p, true);
   task(() => {
     const until = jaws.get(p.id);
     if (until === undefined || !dragonNow(p)) return false;
     if (system.currentTick < until) return;
     jaws.delete(p.id);
-    wear(p, [[EquipmentSlot.Head, DRAGON_HEAD]]);
+    jaw(p, false);
     return false;
   }, ticks + 80);
 }
@@ -408,12 +468,19 @@ function dragonBuffs(p) {
 }
 
 function dragonRise(p) {
-  const dim = p.dimension;
-  const l = p.location;
   giant(p, "dragon_rise", "0");
   seenBy(p);
   roar(p, 34, true);
   pose(p, "dragon_roar");
+  riseFx(p, () => {
+    giant(p, "dragon", DRAGON_STOP);
+    seenBy(p);
+  });
+}
+
+export function riseFx(p, done) {
+  const dim = p.dimension;
+  const l = p.location;
   fx(dim, "truepiece:storm", l, { radius: 6, height: 11 }, true);
   fx(dim, "truepiece:cloud", l, { size: 5.5 }, true);
   fx(dim, "truepiece:smoke", l, { size: 4.5 }, true);
@@ -444,8 +511,7 @@ function dragonRise(p) {
       sound(p.dimension, "mob.enderdragon.growl", at, 2.5, 0.9);
     }
     if (t >= DRAGON_RISE) {
-      giant(p, "dragon", DRAGON_STOP);
-      seenBy(p);
+      done?.();
       return false;
     }
   }, DRAGON_RISE + 2);
@@ -540,7 +606,7 @@ function startFlight(p) {
   }, 20 * 3600);
 }
 
-function fullBreath(p, c) {
+export function fullBreath(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 44);
   pose(p, "dragon_breath");
@@ -550,7 +616,7 @@ function fullBreath(p, c) {
     if (!dragonNow(p)) return false;
     const dim = p.dimension;
     const mouth = mouthOf(p);
-    const dir = aimFrom(p, mouth);
+    const dir = aimOut(p, mouth);
     const hit = rayBlock(dim, mouth, dir, 48);
     const reach = hit ? hit.dist : 48;
     if (t % 2 === 0) fx(dim, "truepiece:beam", mouth, { dx: dir.x, dy: dir.y, dz: dir.z, len: reach, size: 2.2 });
@@ -573,7 +639,7 @@ function fullBreath(p, c) {
   }, 42);
 }
 
-function rajin(p, c) {
+export function rajin(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 12);
   pose(p, "dragon_rake");
@@ -581,10 +647,10 @@ function rajin(p, c) {
   sound(c.dim, "item.trident.thunder", mouth, 1.2, 1.1);
   sound(c.dim, "breeze_wind_charge.burst", mouth, 1.5, 0.7);
   fx(c.dim, "truepiece:bolt", add(mouth, { x: 0, y: 2.6, z: 0 }), { size: 1 });
-  blades(p, c, { from: mouth, dir: aimFrom(p, mouth), count: 5, spread: 14, speed: 1.8, range: 40, dmg: 14, size: 2.2, bolt: true, kb: 1.2 });
+  blades(p, c, { from: mouth, dir: aimOut(p, mouth), count: 5, spread: 14, speed: 1.8, range: 40, dmg: 14, size: 2.2, bolt: true, kb: 1.2 });
 }
 
-function twister(p, c) {
+export function twister(p, c) {
   if (!dragonNow(p)) return false;
   roar(p, 20);
   pose(p, "dragon_whirl");

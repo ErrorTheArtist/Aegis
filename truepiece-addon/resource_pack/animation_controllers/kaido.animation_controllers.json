@@ -1,0 +1,81 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.truepiece.kaido": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "human": "v.form == 0"
+            },
+            {
+              "hybrid": "v.form == 1"
+            },
+            {
+              "dragon": "v.form == 2"
+            }
+          ]
+        },
+        "human": {
+          "animations": [
+            "build",
+            "carry",
+            "look",
+            "smash",
+            "sway"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "hybrid": "v.form == 1"
+            },
+            {
+              "dragon": "v.form == 2"
+            }
+          ]
+        },
+        "hybrid": {
+          "animations": [
+            "brute",
+            "tail",
+            "mane",
+            "look",
+            "claw"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "human": "v.form == 0"
+            },
+            {
+              "dragon": "v.form == 2"
+            }
+          ]
+        },
+        "dragon": {
+          "animations": [
+            "rise",
+            "gaze",
+            {
+              "fly": "1 - v.jaw"
+            },
+            {
+              "roar": "v.jaw"
+            },
+            "trail"
+          ],
+          "blend_transition": 0.15,
+          "transitions": [
+            {
+              "human": "v.form == 0"
+            },
+            {
+              "hybrid": "v.form == 1"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

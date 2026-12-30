@@ -448,6 +448,60 @@ def m_kizaru():
     return img
 
 
+def m_kaido():
+    img, d = plaque(core=(70, 56, 134), deep=(20, 14, 42))
+    bolt = (226, 232, 255)
+    for pts in (((30, 24), (38, 36), (33, 38), (42, 52)), ((98, 22), (90, 34), (96, 36), (86, 50))):
+        d.line(pts, fill=rgba(bolt, 190), width=3, joint="curve")
+    jet, jetl = (30, 30, 44), (64, 66, 96)
+    mane = [(64, 22), (72, 30), (82, 24), (86, 34), (98, 32), (96, 44), (106, 50), (98, 58), (106, 70), (96, 74), (102, 88),
+            (88, 86), (40, 86), (26, 88), (32, 74), (22, 70), (30, 58), (22, 50), (32, 44), (30, 32), (42, 34), (46, 24), (56, 30)]
+    d.polygon(mane, fill=rgba(jet))
+    for x0, y0, x1, y1 in ((34, 48, 42, 60), (94, 48, 86, 60), (30, 66, 40, 76), (98, 66, 88, 76)):
+        d.line((x0, y0, x1, y1), fill=rgba(jetl), width=2)
+    coat, coatd, plume, plumed = (88, 68, 156), (52, 38, 104), (232, 226, 246), (176, 164, 214)
+    d.polygon([(20, 107), (26, 88), (44, 80), (84, 80), (102, 88), (108, 107)], fill=rgba(coat))
+    d.polygon([(20, 107), (26, 88), (38, 84), (36, 107)], fill=rgba(coatd))
+    d.polygon([(108, 107), (102, 88), (90, 84), (92, 107)], fill=rgba(coatd))
+    for i, cx in enumerate(range(36, 96, 8)):
+        cy = 84 + (2 if i % 2 else 0)
+        d.ellipse((cx - 7, cy - 6, cx + 7, cy + 6), fill=rgba(plumed))
+        d.ellipse((cx - 6, cy - 6, cx + 5, cy + 4), fill=rgba(plume))
+    skin, skins, skind = (218, 166, 120), (184, 130, 92), (120, 78, 54)
+    d.rectangle((56, 68, 72, 82), fill=rgba(skins))
+    d.rounded_rectangle((45, 36, 83, 76), 12, fill=rgba(skin))
+    d.rounded_rectangle((45, 36, 51, 72), 4, fill=rgba(skins))
+    d.rounded_rectangle((77, 36, 83, 72), 4, fill=rgba(skins))
+    d.polygon([(46, 38), (56, 30), (64, 34), (72, 30), (82, 38), (82, 44), (72, 40), (64, 44), (56, 40), (46, 44)], fill=rgba(jet))
+    horn, hornd = (236, 230, 214), (150, 140, 122)
+    spine = ((16, 47), (21, 38), (26, 31), (30, 26), (33, 23))
+    for sx in (-1, 1):
+        for col, grow in ((hornd, 1.2), (horn, 0.0)):
+            left, right = [], []
+            for i, (x, y) in enumerate(spine):
+                nx, ny = spine[min(i + 1, len(spine) - 1)]
+                px, py = spine[max(i - 1, 0)]
+                tx, ty = nx - px, ny - py
+                n = math.hypot(tx, ty) or 1.0
+                w = 3.6 * (1 - i / (len(spine) - 1)) + 0.6 + grow
+                left.append((64 + sx * (x - ty / n * w), y + tx / n * w))
+                right.append((64 + sx * (x + ty / n * w), y - tx / n * w))
+            d.polygon(left + right[::-1], fill=rgba(col))
+    d.line((49, 47, 61, 52), fill=rgba(EDGE), width=4)
+    d.line((67, 52, 79, 47), fill=rgba(EDGE), width=4)
+    for cx in (55, 73):
+        d.ellipse((cx - 5, 53, cx + 5, 59), fill=rgba((222, 208, 182)))
+        d.ellipse((cx - 2, 54, cx + 2, 58), fill=rgba((58, 34, 22)))
+    d.line((64, 54, 63, 62), fill=rgba(skind), width=2)
+    d.line((60, 63, 67, 63), fill=rgba(skind), width=2)
+    d.polygon([(64, 64), (54, 66), (46, 72), (52, 74), (58, 69), (64, 68), (70, 69), (76, 74), (82, 72), (74, 66)], fill=rgba(jet))
+    d.line((58, 71, 70, 71), fill=rgba((96, 40, 36)), width=2)
+    d.polygon([(56, 73), (72, 73), (70, 86), (64, 100), (58, 86)], fill=rgba(jet))
+    d.line((64, 76, 64, 96), fill=rgba(jetl), width=1)
+    sparkle(d, 100, 100, 7, (226, 232, 255))
+    return img
+
+
 MENU = {
     "profile": m_profile, "players": m_players, "skills": m_skills, "dex": m_dex, "hotbar": m_hotbar,
     "records": m_records, "guide": m_guide, "settings": m_settings, "admin": m_admin, "back": m_back,
@@ -455,6 +509,7 @@ MENU = {
     "mastery": m_mastery, "hourglass": m_hourglass, "film": m_film, "on": m_switch(True), "off": m_switch(False),
     "sea": m_sea, "pvp": m_pvp, "forms": m_forms, "commands": m_commands, "logbook": m_logbook, "fruits": m_fruit_book,
     "swords": m_swords, "ships": m_ships, "grades": m_grades, "stats": m_stats, "kizaru": m_kizaru,
+    "kaido": m_kaido,
 }
 
 

@@ -121,6 +121,8 @@ const settings = {
   ship_speed: { label: "Ship speed", def: 1, min: 0.5, max: 2, step: 0.1 },
   kizaru_spawn: { label: "Admiral Kizaru's natural spawn chance in percent (0 = never)", def: 100, min: 0, max: 100, step: 10 },
   kizaru_fruit: { label: "Chance Admiral Kizaru drops the Pika Pika no Mi, in percent", def: 10, min: 0, max: 100, step: 5 },
+  kaido_spawn: { label: "Kaido's natural spawn chance in percent (0 = never)", def: 100, min: 0, max: 100, step: 10 },
+  kaido_fruit: { label: "Chance Kaido drops the Uo Uo no Mi, Model: Seiryu, in percent", def: 10, min: 0, max: 100, step: 5 },
 };
 
 export const SETTINGS = settings;

@@ -68,6 +68,7 @@ for (const f of readdirSync(pjoin(BP, "entities"))) {
     events: d.events ?? {},
     families: d.components["minecraft:type_family"]?.family ?? [],
     comps: d.components,
+    groups: d.component_groups ?? {},
   };
 }
 for (const f of readdirSync(pjoin(RP, "particles"))) {
@@ -128,10 +129,17 @@ const DIM_IDS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"]
 const now = () => system.currentTick;
 const vlen = (a) => Math.hypot(a.x, a.y, a.z);
 const vdist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-function bossHead(def) {
+function compsOf(e) {
+  const def = H.defs[e.typeId];
+  if (!def) return {};
+  const out = { ...def.comps };
+  for (const g of e._groups ?? []) Object.assign(out, def.groups[g] ?? {});
+  return out;
+}
+function bossHead(def, comps) {
   if (!def?.families.includes("truepiece_boss")) return undefined;
-  const box = def.comps["minecraft:collision_box"];
-  return box ? box.height * (def.comps["minecraft:scale"]?.value ?? 1) * 0.9 : undefined;
+  const box = comps["minecraft:collision_box"];
+  return box ? box.height * (comps["minecraft:scale"]?.value ?? 1) * 0.9 : undefined;
 }
 const finite = (v) => v && Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 let nid = 0;
@@ -179,19 +187,25 @@ export class Ent {
     this._lastDmg = 0;
     this._riders = [];
     this._ridingOn = undefined;
-    this._head = v?.head ?? bossHead(def) ?? 0.9;
+    this._groups = [];
     this._sneak = false;
     this._ground = true;
     this._water = false;
     this._peak = loc.y;
-    this._physics = !def || (!!def.comps["minecraft:physics"] && def.comps["minecraft:physics"].has_gravity !== false);
-    this._floats = def?.comps["minecraft:physics"]?.has_gravity === false;
+    this._sync();
     this._comps = {};
     if (def?.comps["minecraft:flying_speed"]) this._comps.flying = { value: def.comps["minecraft:flying_speed"].value };
     this.nameTag = "";
   }
   _alive(what) {
     if (!this._valid) throw new Error(`InvalidEntityError: ${what} on removed ${this.typeId}`);
+  }
+  _sync() {
+    const def = H.defs[this.typeId];
+    const c = compsOf(this);
+    this._head = VANILLA[this.typeId]?.head ?? bossHead(def, c) ?? 0.9;
+    this._physics = !def || (!!c["minecraft:physics"] && c["minecraft:physics"].has_gravity !== false);
+    this._floats = c["minecraft:physics"]?.has_gravity === false;
   }
   get isValid() {
     return this._valid;
@@ -319,6 +333,14 @@ export class Ent {
     if (H.defs[this.typeId] && !H.defs[this.typeId].events[x]) fail(`${this.typeId} has no event ${x}`);
     this._events.push(x);
     for (const [k, v] of Object.entries(H.defs[this.typeId]?.events[x]?.set_property ?? {})) this._eprops[k] = v;
+    const ev = H.defs[this.typeId]?.events[x];
+    if (!ev) return;
+    for (const g of ev.remove?.component_groups ?? []) this._groups = this._groups.filter((n) => n !== g);
+    for (const g of ev.add?.component_groups ?? []) {
+      if (!H.defs[this.typeId].groups[g]) fail(`${this.typeId} has no component group ${g}`);
+      if (!this._groups.includes(g)) this._groups.push(g);
+    }
+    this._sync();
   }
   addEffect(id, duration, o = {}) {
     this._alive("addEffect");
@@ -356,7 +378,7 @@ export class Ent {
   }
   _immune(cause) {
     const t = H.defs[this.typeId]?.comps["minecraft:damage_sensor"]?.triggers ?? [];
-    return [t].flat().some((x) => x.cause && x.cause === cause && x.deals_damage === "no");
+    return [t].flat().some((x) => x.cause && x.cause.replace(/_([a-z])/g, (m, c) => c.toUpperCase()) === cause && x.deals_damage === "no");
   }
   setRotation(r) {
     this._alive("setRotation");
@@ -816,6 +838,7 @@ class Dim {
       e._rot = { x: 0, y: o.initialRotation };
     }
     if (o.spawnEvent) e.triggerEvent(o.spawnEvent);
+    else if (H.defs[id]?.events["minecraft:entity_spawned"]) e.triggerEvent("minecraft:entity_spawned");
     H.entities.push(e);
     H.queue.push(["w.entitySpawn", { entity: e, cause: "Spawned" }]);
     return e;
@@ -896,7 +919,7 @@ function floorBetween(e, fromY, toY) {
 const PASSABLE = /vine|sign|torch|seagrass|kelp|bubble_column|light_block|reeds|coral$/;
 
 function boxed(e, l) {
-  const box = H.defs[e.typeId]?.comps["minecraft:collision_box"] ?? { width: 0.6, height: 1.8 };
+  const box = compsOf(e)["minecraft:collision_box"] ?? { width: 0.6, height: 1.8 };
   const d = H.dim(e._dim);
   const h = box.width / 2 - 1e-6;
   for (let x = Math.floor(l.x - h); x <= Math.floor(l.x + h); x++) {

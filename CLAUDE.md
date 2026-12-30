@@ -534,6 +534,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_kizaru.py` | Admiral Kizaru (see Admiral Kizaru below): his model, texture, animations, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
 | `gen_kaido.py` | Kaido of the Beasts (see Kaido below): his three geometries (the human sculpt, and the hybrid and dragon merged from the Seiryu gear), his texture, animations, animation controller, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
 | `kaido_human.py` | Not a generator: the sculpt of Kaido's human form (`built()`: the body, coat, mane, beard, horns and club, with its paint), imported by `gen_kaido.py` |
+| `kaido_face.py` | Not a generator: the front of Kaido's human head (skull, face relief and paint, ears, brows, moustache, beard, swept-back hair), imported by `kaido_human.py` |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_vfx.py` | The heavy effects (see Heavy effects below): 25 `truepiece:` particles, their textures in `textures/particle/truepiece/` (lightning, ground cracks, a vortex, shockwave rings, a flame flipbook, smoke, rubble, a cartoon fist…) and `scripts/vfx_data.js` (`THEMES`, `PRESETS`, `DARK`, `CALM`, `LIFT`, `READS`). It imports `gen_particles.py`'s helpers, so run it after |
 | `vfx_sim.py` | Not a generator (needs numpy). A particle simulator: it reads the shipped particle JSON, evaluates its Molang and renders the particles over a daytime scene. `python3 vfx_sim.py sheet -o out.png [--only impact,slam] [--night]` renders every preset at 0.05 to 1.4 s (`SHOW` lists the rows), `python3 vfx_sim.py gif --preset impact --theme azure -o out.gif` animates one |
@@ -1161,13 +1162,22 @@ three forms. **The user's rule: "Just use the same hybrid and dragon form of kai
 only the human form is his own sculpt. His hybrid and his dragon are the Seiryu gear players wear, unchanged.
 
 - **The human form** (`kaido_human.py`, sculpted with `tp_sculpt.py` like the Seiryu hybrid, `geometry.truepiece.kaido`,
-  a 1024 texture, about 1000 cubes, `minecraft:scale` 1.1): a wild black mane on hair cards (`MANE`, `SIDE_LOCKS`), two
-  great horns, a long beard (`BEARD_ROOTS`), a bare muscled chest, a purple coat with a white fur collar (`PLUME_CARDS`)
+  a 1024 texture, about 1300 cubes, `minecraft:scale` 1.1): a wild black mane on hair cards (`MANE`, `SIDE_LOCKS`), two
+  great horns, a glaring face with a long moustache and beard (`kaido_face.py`), a bare muscled chest, a purple coat with a white fur collar (`PLUME_CARDS`)
   hanging from the shoulders, an orange scale tattoo down one arm (`tattoo`), pale baggy trousers tied with a white rope
   and paper streamers (`shide_paint`), ankle wraps, sandals and a spiked iron club (`club`, `CLUB_LEN`, `CLUB_ROWS`)
   held in the right fist (`GRIP`). Our own design from public descriptions of the character, never copied art.
   - Bones have the player's names (`root` → `waist` → `body`, `head`, `rightArm`/`leftArm` → `rFore`/`lFore` →
     `rHand`/`lHand`, legs), so the player's Seiryu poses play on him unchanged. The club is on `rHand`.
+  - **The face** is one height map, `height(x, y)` (brow ridge, eye pockets, bags, cheekbones, nose, lips, chin), which
+    `relief()` cuts into boxes. `visage()` paints it as one front view: the step faces sample just inside the next
+    box, so the paint runs across the steps. The eye lies in one flat pocket: a step through it smears the iris.
+    - The brows (`BROW`), the moustache (`STACHE`) and the loose fringe (`BANGS`) are tufts drawn on hair cards by
+      `comb()`, painted on the skin behind them too, so no gap shows from the side. The beard hangs from `BEARD_ROOTS`,
+      the hair is swept back from `CREST_ROWS`. The fur collar dips in front (`RUFF_ARC`) so the jaw shows.
+    - `OFF` keeps the face's boxes off the collar's and torso's planes (`geo_check.py kaido`).
+    - His model sets `g.probe = 0.06`. `Model.cull()` drops the faces it finds buried, testing points `probe` / 15 in
+      front of them; the default (0.3) is too coarse for a relief this fine and left holes in the face.
   - Loft phases are in `PHASE`; the left and right ankle wraps and feet have their own, or their faces meet in one plane.
     The club's turned boxes are inset (`cut`) from the shaft's ends, and its widths keep growing past the head (`club_width`).
 - **The hybrid and the dragon** (`merged(form)` in `gen_kaido.py`) are the shipped geometries `hybrid_scales` +

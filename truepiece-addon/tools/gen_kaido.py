@@ -80,6 +80,9 @@ def brute(form):
 def sway():
     bones = {"coat": {"rotation": ["3 + v.move * 16 + v.cast * 8 + math.sin(q.life_time * 70) * 1.5", 0, 0]},
              "beard": {"rotation": ["math.clamp(-q.target_x_rotation * 0.7, -30, 30) + math.sin(q.life_time * 90) * 1.5", 0, 0]}}
+    for k in range(2):
+        bones[f"stache{k}"] = {"rotation": [f"math.clamp(-q.target_x_rotation * 0.7, -30, 30) + math.sin(q.life_time * 90 + {k * 60 + 30}) * 2", 0,
+                                            f"math.sin(q.life_time * 70 + {k * 140}) * 1.5"]}
     for k in range(len(KH.MANE)):
         bones[f"mane{k}"] = {"rotation": [f"v.move * 10 + math.sin(q.life_time * 80 + {k * 37}) * 3", 0, 0]}
         bones[f"mane{k}t"] = {"rotation": [f"v.move * 8 + math.sin(q.life_time * 80 + {k * 37 - 50}) * 3", 0, 0]}

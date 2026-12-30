@@ -3,18 +3,18 @@ from functools import lru_cache
 
 import numpy as np
 
+import kaido_face as KF
 import seiryu_dragon as SD
 import seiryu_hybrid as SH
-from tp_sculpt import INDEX, Blob, Model, Sheet, both, col, ease, grain, hair, hash1, lerp, noise, plain, rot_matrix, scale_field, tones, toon
+from tp_sculpt import INDEX, Blob, Model, Sheet, both, col, ease, grain, hair, lerp, noise, plain, rot_matrix, scale_field, tones, toon
 
 U = SH.U
 FINE = SH.FINE
 HEAD_DENS = 2.4
 PHASE = {"torso": 0.0, "belt": 0.25, "ruff": 0.333, "cap": 0.166, "coat": 0.416, "upper": 0.416, "fore": 0.333, "band": 0.166,
          "fist": 0.0, "leg-1": 0.083, "leg1": 0.166, "wrap-1": 0.416, "wrap1": 0.0, "foot-1": 0.083, "foot1": 0.333,
-         "face": 0.083, "mop": 0.25, "crown": 0.416}
+         "mop": 0.25, "crown": 0.416, "beard": 0.083}
 SKIN = {"light": (244, 204, 160), "base": (218, 166, 120), "shade": (184, 130, 92), "deep": (140, 92, 64), "line": (76, 46, 36)}
-INK = (16, 11, 12)
 JET = {"light": (78, 82, 112), "base": (34, 34, 48), "shade": (22, 22, 33), "deep": (13, 13, 21), "line": (5, 5, 10)}
 COAT = {"light": (132, 110, 204), "base": (88, 68, 156), "shade": (62, 46, 118), "deep": (42, 30, 84), "line": (20, 14, 46)}
 LINING = {"light": (104, 80, 160), "base": (66, 46, 118), "shade": (48, 32, 88), "deep": (32, 20, 62), "line": (16, 8, 34)}
@@ -28,13 +28,10 @@ IRON = {"light": (110, 116, 132), "base": (58, 62, 74), "shade": (38, 40, 50), "
 STEEL = {"light": (238, 242, 248), "base": (188, 194, 206), "shade": (140, 146, 160), "deep": (96, 100, 114), "line": (50, 52, 62)}
 HORN = {"light": (252, 248, 236), "base": (226, 220, 204), "shade": (186, 178, 160), "deep": (138, 128, 112), "line": (80, 72, 62)}
 HORN_TIP = {"light": (246, 244, 240), "base": (206, 204, 200), "shade": (162, 160, 156), "deep": (112, 110, 108), "line": (62, 60, 60)}
-EYE_WHITE = (222, 208, 182)
-IRIS = (58, 34, 22)
 
 ELBOW = 67.0
 WRIST = 51.0
 GRIP = (25.0, 42.6, -0.6)
-NECK = (0.0, 6.4, -5.6)
 
 
 def skin(blobs, extra=None, line=0.42, soft=2.6, contour=0.75):
@@ -93,8 +90,9 @@ def plume_paint(blobs):
 
 
 CAPS = both([Blob((23.5, 100.6, 1.5), (15.6, 7.2, 18.0), (0, 0, -16), tag="cap")])
-RUFF = [Blob((18.0 * math.sin(math.radians(a)), 103.5 - 3.5 * math.cos(math.radians(a)), 4.0 + 15.5 * math.cos(math.radians(a))),
-             (10.5, 7.2, 8.6), (0, a, 0), tag=f"ruff{k}") for k, a in enumerate(range(-140, 141, 35))]
+RUFF_ARC = {0: 102.0, 35: 102.4, 70: 103.2, 105: 103.8, 140: 100.6}
+RUFF = [Blob((18.8 * math.sin(math.radians(a)), RUFF_ARC[abs(a)], 4.0 + 15.5 * math.cos(math.radians(a))),
+             (10.5, 5.6 if abs(a) == 140 else 7.2, 8.6), (0, a, 0), tag=f"ruff{k}") for k, a in enumerate(range(-140, 141, 35))]
 PANEL = [Blob((0, 80, 22.6), (24.0, 25, 5.2), tag="panel"), Blob((0, 30, 25.8), (26.0, 40, 5.6), tag="panel_low")]
 PANEL += both([Blob((22.0, 82, 20.4), (12.5, 24, 4.8), (0, 24, 0), tag="side"), Blob((24.5, 32, 23.0), (14.0, 39, 5.2), (0, 26, 0), tag="side_low")])
 HEM = -8.0
@@ -159,7 +157,7 @@ def body_parts(g):
     g.loft("coat", PANEL, HEM, 103, coat_paint(), step=3.4, cost=6.0, most=7, least=1.0, phase=PHASE["coat"], **FINE)
     for k, a in enumerate((-125, -105, -85, -65, 65, 85, 105, 125)):
         r = math.radians(a)
-        at = (24.0 * math.sin(r), 104.0 - 4.0 * math.cos(r), 5.0 + 21.0 * math.cos(r))
+        at = (24.0 * math.sin(r), float(np.interp(abs(a), list(RUFF_ARC), list(RUFF_ARC.values()))) + 1.2, 5.0 + 21.0 * math.cos(r))
         name = f"plume{k}"
         g.bone(name, "body", at, (-40 + 10 * math.cos(r), a, 0))
         SD.card(g, name, at, 13, 0, 17, PLUME_CARDS[k % 2], ("plume", k % 2), dens=1.6)
@@ -332,6 +330,7 @@ def legs(g):
 
 def body_model():
     g = Model("geometry.truepiece.kaido", 1.25, (7, 7), (0, 2.5, 0))
+    g.probe = 0.06
     body_parts(g)
     arms(g)
     legs(g)
@@ -339,78 +338,14 @@ def body_model():
     return g.shrunk(U)
 
 
-SKULL_C = (0.0, 108.6, 0.6)
-FACE = [Blob(SKULL_C, (12.4, 12.6, 12.8), tag="skull"), Blob((0, 115.2, 0), (9.6, 6.2, 10.4), tag="skull"),
-        Blob((0, 108.4, -11.6), (2.0, 4.0, 2.4), (-14, 0, 0), tag="bridge"), Blob((0, 105.2, -13.4), (2.6, 2.1, 2.5), tag="nose"),
-        Blob((0, 101.6, -10.2), (5.8, 3.2, 3.8), tag="muzzle"), Blob((0, 99.6, -5.6), (10.2, 4.8, 8.6), tag="jaw"),
-        Blob((0, 98.2, -9.4), (4.8, 3.4, 3.6), tag="chin")]
-FACE += both([Blob((5.0, 111.0, -10.4), (5.4, 2.3, 3.0), (0, 0, -14), tag="brow"), Blob((2.2, 104.8, -12.0), (1.6, 1.5, 1.8), tag="wing"),
-              Blob((7.0, 106.4, -8.6), (4.2, 3.4, 4.0), tag="cheek"), Blob((12.2, 107, 1.5), (1.7, 3.4, 2.7), tag="ear")])
-EYE = (4.7, 108.0, -12.1)
-MOUTH = 101.0
-
-
-def face_paint():
-    def extra(t, n, c, gap, who, tags):
-        P = t.P
-        x, y, z = P[:, 0], P[:, 1], P[:, 2]
-        brow = np.isin(who, [tags[k] for k in tags if k in ("brow", ("m", "brow"))])
-        arch = 110.3 + 0.20 * np.maximum(np.abs(x) - 1.2, 0) - 0.012 * (np.abs(x) - 5.5) ** 2
-        bushy = brow & (z < -9.0) & (y > arch) & (np.abs(x) > 1.0) & (grain(P, 0.4, 11) > 0.10)
-        c = np.where(bushy[:, None], tones(JET, 0.42 + 0.3 * n[:, 1] + (grain(P, 0.3, 12) - 0.5) * 0.3), c)
-        socket = ((np.abs(x) - EYE[0]) / 3.4) ** 2 + ((y - EYE[1] + 0.2) / 2.4) ** 2 < 1.0
-        c = np.where((socket & (z < -9))[:, None], c * 0.82, c)
-        crease = (np.abs(x) < 1.8) & (y > 108.8) & (y < 111.6) & (np.abs(np.mod(x + 0.9, 1.8) - 0.9) < 0.22) & (z < -10)
-        c = np.where(crease[:, None], lerp(c, col(SKIN["line"]), 0.6), c)
-        front = z < -12.2
-        lip = (np.abs(y - MOUTH + 0.05 * x * x) < 0.95) & front & (np.abs(x) < 4.4)
-        c = np.where(lip[:, None], lerp(c, col((150, 74, 62)), 0.5), c)
-        mouth = (np.abs(y - MOUTH + 0.05 * x * x) < 0.3) & front & (np.abs(x) < 4.2)
-        c = np.where(mouth[:, None], col(INK), c)
-        wing = np.isin(who, [tags[k] for k in tags if k in ("wing", ("m", "wing"))])
-        nostril = wing & (n[:, 1] < -0.4)
-        c = np.where(nostril[:, None], col(SKIN["line"]), c)
-        return c
-    return skin(FACE, extra, line=0.32, soft=1.6, contour=0.8)
-
-
-def eye_paint(sx):
-    def f(t):
-        u = sx * (t.P[:, 0] - sx * EYE[0]) / 2.5
-        v = (t.P[:, 1] - EYE[1]) / 1.6
-        top = 0.16 + 0.40 * u - 0.30 * u * u
-        low = -0.44 + 0.26 * u * u
-        c = np.zeros((len(u), 4))
-        rim = (v < top + 0.26) & (v > low - 0.1) & (np.abs(u) < 1.0) & (v > low - 0.1 + 0.25 * np.abs(u) ** 3)
-        inside = (v < top) & (v > low) & (np.abs(u) < 0.92)
-        c[:, :3] = INK
-        c[rim, 3] = 255
-        white = lerp(col(EYE_WHITE), col(EYE_WHITE) * 0.7, np.clip((v - top + 0.4) / 0.4, 0, 1))
-        r = np.sqrt(((u + 0.04) * 1.15) ** 2 + (v + 0.10) ** 2)
-        iris = np.where((r < 0.2)[:, None], col(INK), col(IRIS))
-        eye = np.where((r < 0.36)[:, None], iris, white)
-        glint = ((u + 0.14) * 1.15) ** 2 + (v - 0.0) ** 2 < 0.01
-        eye = np.where(glint[:, None], 255.0, eye)
-        c[inside, :3] = eye[inside]
-        return c
-    return f
-
-
 HORN_SEGS = [(5.6, 6.0, (-6, 0, 58)), (5.2, 5.6, (-4, 0, -12)), (4.7, 5.4, (-6, 0, -14)), (4.1, 5.2, (-7, 0, -13)), (3.4, 5.0, (-7, 0, -10)),
              (2.6, 4.6, (-6, 0, -7)), (1.6, 4.2, (-4, 0, -3))]
 HORN_BASE = (9.4, 113.6, -2.2)
-MOUSTACHE = [hair((0, 1, 0), (0, -1, 0), (1, 0, 0), 13, 5.4, JET, seed=600 + v, gap=1.3, wide=2.6, sway=1.2, short=0.7, taper=0.9, dense=3,
-                  full=8, crown=0.3, ink=0.35, bias=0.06) for v in range(2)]
-BEARD = [hair((0, 2, 0), (0, -1, 0), (1, 0, 0), 30, 11, JET, seed=620 + v, gap=1.6, wide=3.4, sway=2.6, short=0.62, taper=0.92, dense=3, full=16,
-              crown=0.4, ink=0.35, bias=0.08) for v in range(2)]
-BEARD_ROOTS = ((0.0, 97.6, -10.6, -16, 0, 15), (-4.8, 98.4, -8.8, -14, 22, 13), (4.8, 98.4, -8.8, -14, -22, 13), (-8.6, 100.6, -5.0, -8, 46, 11),
-               (8.6, 100.6, -5.0, -8, -46, 11))
 LOCKS = [hair((0, 2, 0), (0, -1, 0), (1, 0, 0), 22, 8, JET, seed=640 + v, gap=1.9, wide=3.8, sway=2.4, short=0.6, taper=0.9, dense=3, full=10,
               crown=0.4, ink=0.4, bias=0.08) for v in range(2)]
-CREST = [hair((0, 0, -1), (0, 0, 1), (1, 0, 0), 34, 7.6, JET, seed=660 + v, gap=1.7, wide=3.6, sway=2.2, short=0.66, taper=0.9, dense=3,
-              full=18, crown=0.35, ink=0.4, bias=0.1) for v in range(2)]
-CROWN = ((-10.0, -40, 26), (-6.6, -26, 32), (-3.2, -12, 36), (0.0, 0, 38), (3.2, 12, 36), (6.6, 26, 32), (10.0, 40, 26))
-SIDE_LOCKS = ((-11.0, 109.0, -3.6, 8, 12), (11.0, 109.0, -3.6, 8, -12), (-11.6, 111.0, 2.0, 12, 22), (11.6, 111.0, 2.0, 12, -22))
+SIDE_LOCKS = ((-12.8, 110.0, 1.6, 6, 6), (12.8, 110.0, 1.6, 6, -6), (-13.2, 112.0, 5.4, 10, 14), (13.2, 112.0, 5.4, 10, -14))
+MOP = [Blob((0, 109.6, 2.6), (14.2, 14.6, 14.4), tag="mop")]
+CAP = [Blob((0, 116.4, 1.0), (12.2, 7.8, 11.8), tag="cap")]
 
 
 def mop_paint(t):
@@ -422,33 +357,17 @@ def mop_paint(t):
 
 def head(g):
     g.bone("head", "body", (0, 96, 0))
-    g.loft("head", FACE, -17, 14, face_paint(), step=1.6, cost=3.0, axis=2, most=5, least=0.5, phase=PHASE["face"], dens=HEAD_DENS, **FINE)
-    mop = [Blob((0, 109.6, 2.6), (14.2, 14.6, 14.4), tag="mop")]
-    g.loft("head", mop, 96.5, 124, mop_paint, step=2.4, cost=4.0, most=4, least=0.75, phase=PHASE["mop"], clip=(-7.4, 99), dens=HEAD_DENS, **FINE)
-    crown = [Blob((0, 117.0, -3.0), (11.2, 6.8, 11.6), tag="crown")]
-    g.loft("head", crown, 115.5, 124.5, mop_paint, step=2.2, cost=4.0, most=4, least=0.75, phase=PHASE["crown"], clip=(-11.0, 99), dens=HEAD_DENS,
-           **FINE)
+    KF.skull(g)
+    KF.relief(g)
+    KF.ears(g)
+    KF.whiskers(g)
+    KF.beard(g, HEAD_DENS, FINE, PHASE["beard"])
+    KF.crest(g, HEAD_DENS)
+    for lo, hi, near in ((96.5, 111.5, 1.4), (111.5, 122.5, -7.6)):
+        g.loft("head", MOP, lo, hi, mop_paint, step=2.4, cost=4.0, most=4, least=0.75, phase=PHASE["mop"], clip=(near, 99), dens=HEAD_DENS, **FINE)
+    g.loft("head", CAP, 118.6, 124.6, mop_paint, step=1.6, cost=3.0, most=5, least=0.75, phase=PHASE["crown"], dens=HEAD_DENS, **FINE)
     for sx in (1, -1):
-        x, y, z = sx * EYE[0], EYE[1], EYE[2]
-        g.box("head", (x - 2.6, y - 1.6, z), (5.2, 3.2, 0.5), eye_paint(sx), rot=(0, sx * 12, 0), pivot=(x, y, z), only=("north",), dens=7.0,
-              keep=True)
         SD.horn(g, "horn_" + ("l" if sx > 0 else "r"), "head", HORN_BASE, HORN_SEGS, sx, 0.62, pals=(HORN, HORN_TIP), dens=HEAD_DENS, gap=0.4)
-    for k, sx in enumerate((-1, 1)):
-        at = (sx * 1.6, 103.8, -13.5)
-        g.bone(f"stache{k}", "head", at, (-8, -sx * 26, -sx * 30))
-        SD.card(g, f"stache{k}", at, 7.4, -12.5, 1.0, MOUSTACHE[k], ("stache", k), dens=HEAD_DENS, axis="y")
-    g.bone("beard", "head", (0, 99, -8))
-    for k, (x, y, z, rx, ry, ln) in enumerate(BEARD_ROOTS):
-        at = (x, y, z)
-        g.bone(f"beard{k}", "beard", at, (rx, ry, 0))
-        SD.card(g, f"beard{k}", at, 15, -30, 2, BEARD[k % 2], ("beard", k % 2), dens=HEAD_DENS, axis="y")
-    for k, (x, yaw, lift) in enumerate(CROWN):
-        at = (x, 121.4 - 0.05 * x * x, -8.6 + 0.03 * x * x)
-        name, v = f"crest{k}", k % 2
-        g.bone(name, "head", at, (lift, yaw, -yaw * 0.3))
-        SD.card(g, name, at, 10, -1, 15, CREST[v], ("crest", v, 0), dens=HEAD_DENS)
-        g.bone(name + "t", name, (at[0], at[1], at[2] + 15), (-58, 0, 0))
-        SD.card(g, name + "t", at, 10, 15, 33, CREST[v], ("crest", v, 1), dens=HEAD_DENS)
     for k, (x, y, z, rx, rz) in enumerate(SIDE_LOCKS):
         at = (x, y, z)
         g.bone(f"lock{k}", "head", at, (rx, 0, rz))

@@ -158,6 +158,7 @@ class Model:
     def __init__(self, ident, dens=2, bounds=(4, 4), offset=(0, 1, 0)):
         self.ident, self.dens, self.bounds, self.offset = ident, dens, bounds, offset
         self.bones, self.by, self.items = [], {}, []
+        self.probe = 0.3
 
     def bone(self, name, parent=None, pivot=(0, 0, 0), rot=None):
         b = {"name": name, "pivot": [num(p) for p in pivot]}
@@ -227,6 +228,7 @@ class Model:
 
     def shrunk(self, k):
         out = Model(self.ident, self.dens, self.bounds, self.offset)
+        out.probe = self.probe
         for b in self.bones:
             out.bone(b["name"], b.get("parent"), [v * k for v in b["pivot"]], b.get("rotation"))
         out.stamp(self, (0, 0, 0), k)
@@ -252,10 +254,10 @@ class Model:
                 n = NORMAL[f]
                 ax = next(i for i in range(3) if n[i])
                 u, v = [i for i in range(3) if i != ax]
-                nu, nv = max(2, int(it["s"][u] / 0.3)), max(2, int(it["s"][v] / 0.3))
+                nu, nv = max(2, int(it["s"][u] / self.probe)), max(2, int(it["s"][v] / self.probe))
                 gu, gv = np.meshgrid(it["o"][u] + it["s"][u] * (np.arange(nu) + 0.5) / nu, it["o"][v] + it["s"][v] * (np.arange(nv) + 0.5) / nv)
                 q = np.zeros((gu.size, 3))
-                q[:, ax] = it["o"][ax] + (it["s"][ax] if n[ax] > 0 else 0) + 0.02 * n[ax]
+                q[:, ax] = it["o"][ax] + (it["s"][ax] if n[ax] > 0 else 0) + self.probe / 15 * n[ax]
                 q[:, u], q[:, v] = gu.ravel(), gv.ravel()
                 inside = np.all((q[:, None, :] >= lo[None]) & (q[:, None, :] <= hi[None]), axis=2).any(axis=1)
                 if not inside.all():

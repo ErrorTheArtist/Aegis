@@ -672,7 +672,7 @@ function topicText(p, key) {
       "",
       "§7Hold a sword and its three skills open in the skill menu, just like a fruit's. A form puts them away until you change back.",
       "",
-      "§7Hold the sword to take its stance and hit to slash. Three hits in a row end in a finishing cut. Sword hits don't count toward your fruit's mastery.",
+      "§7Hold the sword to take its stance and hit to slash. Hits in a row end in a finishing cut. Sword hits don't count toward your fruit's mastery.",
       "",
       "§7Dropped swords float over the ground in 3D, like fruits.",
     ];

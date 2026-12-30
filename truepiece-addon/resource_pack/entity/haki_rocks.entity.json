@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:haki_rocks",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/truepiece/haki/rocks_0"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.haki_rocks"
+      },
+      "animations": {
+        "move": "animation.truepiece.haki_rocks"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.haki_rocks"
+      ]
+    }
+  }
+}

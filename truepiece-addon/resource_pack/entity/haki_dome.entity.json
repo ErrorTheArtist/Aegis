@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:haki_dome",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/truepiece/haki/dome_0",
+        "f1": "textures/entity/truepiece/haki/dome_1",
+        "f2": "textures/entity/truepiece/haki/dome_2",
+        "f3": "textures/entity/truepiece/haki/dome_3",
+        "f4": "textures/entity/truepiece/haki/dome_4",
+        "f5": "textures/entity/truepiece/haki/dome_5",
+        "f6": "textures/entity/truepiece/haki/dome_6",
+        "f7": "textures/entity/truepiece/haki/dome_7"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.haki_dome"
+      },
+      "animations": {
+        "move": "animation.truepiece.haki_dome"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.haki_dome_glow"
+      ]
+    }
+  }
+}

@@ -124,7 +124,7 @@ export function dropStance(p) {
   play(p, "clear", IDLE, { blendOutTime: 0.15 });
 }
 
-function resting(p, afloat) {
+export function resting(p, afloat = false) {
   try {
     const v = p.getVelocity();
     const m = p.inputInfo.getMovementVector();

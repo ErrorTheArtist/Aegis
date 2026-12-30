@@ -10,6 +10,7 @@ import "./nika.js";
 import "./daibutsu.js";
 import "./pika.js";
 import "./swords.js";
+import "./gryphon.js";
 import "./stats.js";
 import "./skill_menu.js";
 import "./spoils.js";

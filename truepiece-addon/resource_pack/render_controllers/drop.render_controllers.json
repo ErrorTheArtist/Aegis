@@ -36,12 +36,14 @@
       "arrays": {
         "geometries": {
           "Array.geo": [
-            "Geometry.wado_ichimonji"
+            "Geometry.wado_ichimonji",
+            "Geometry.gryphon"
           ]
         },
         "textures": {
           "Array.tex": [
-            "Texture.wado_ichimonji"
+            "Texture.wado_ichimonji",
+            "Texture.gryphon"
           ]
         }
       },

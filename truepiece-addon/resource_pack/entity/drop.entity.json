@@ -13,6 +13,7 @@
         "fruit_daibutsu": "textures/models/truepiece/fruit_daibutsu",
         "fruit_pika": "textures/models/truepiece/fruit_pika",
         "wado_ichimonji": "textures/models/truepiece/sword_wado_ichimonji",
+        "gryphon": "textures/models/truepiece/sword_gryphon",
         "kizaru_coat": "textures/models/armor/truepiece/kizaru_coat",
         "kaido_coat": "textures/models/armor/truepiece/kaido_coat",
         "copper_narwhal": "textures/models/truepiece/copper_narwhal"
@@ -24,6 +25,7 @@
         "fruit_daibutsu": "geometry.truepiece.drop_fruit_daibutsu",
         "fruit_pika": "geometry.truepiece.drop_fruit_pika",
         "wado_ichimonji": "geometry.truepiece.drop_wado_ichimonji",
+        "gryphon": "geometry.truepiece.drop_gryphon",
         "kizaru_coat": "geometry.truepiece.drop_kizaru_coat",
         "kaido_coat": "geometry.truepiece.drop_kaido_coat",
         "copper_narwhal": "geometry.truepiece.drop_copper_narwhal"

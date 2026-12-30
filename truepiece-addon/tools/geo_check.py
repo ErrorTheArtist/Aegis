@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 import json
-import math
 import sys
 from multiprocessing import Pool, cpu_count
 
 import numpy as np
+from PIL import Image
 
 import gen_daibutsu as GD
 import gen_hito as GH
@@ -12,6 +12,7 @@ import gen_nika as GN
 import gen_pika as GP
 import gen_seiryu as GS
 import tp_kit as TK
+from coplanar import faces, shared, zfight
 
 SKIN = {
     "head": ((-4.5, 23.5, -4.5), (9.0, 9.0, 9.0)),
@@ -21,6 +22,15 @@ SKIN = {
     "rightLeg": ((-4.15, -0.25, -2.25), (4.5, 12.5, 4.5)),
     "leftLeg": ((-0.35, -0.25, -2.25), (4.5, 12.5, 4.5)),
 }
+
+
+def inside(p, solid, eps=1e-4):
+    _, o, axes = solid
+    for e in axes:
+        t = sum((p[k] - o[k]) * e[k] for k in range(3)) / sum(x * x for x in e)
+        if not eps < t < 1 - eps:
+            return False
+    return True
 
 
 def bone_boxes(bones, name):
@@ -48,111 +58,6 @@ def uncovered(part, boxes, step=0.125, margin=0.02):
                 if not any(all(lo[a] + margin <= p[a] <= hi[a] - margin for a in range(3)) for lo, hi in boxes):
                     bad += 1
     return bad
-
-
-def faces(bones, tag):
-    xf = TK.bone_transforms(bones)
-    out, solids = [], []
-    for b in bones:
-        f = xf[b["name"]]
-        for i, c in enumerate(b.get("cubes", [])):
-            pts = TK.cube_face_points(c)
-            o = f(pts["north"](0, 1))
-            axes = [[f(pts["north"](1, 1))[k] - o[k] for k in range(3)], [f(pts["north"](0, 0))[k] - o[k] for k in range(3)],
-                    [f(pts["west"](0, 1))[k] - o[k] for k in range(3)]]
-            key = (tag, b["name"], i)
-            solids.append((key, o, axes))
-            cen = [o[k] + sum(ax[k] for ax in axes) / 2 for k in range(3)]
-            for face in c["uv"]:
-                q = [f(pts[face](a, bb)) for a, bb in ((0, 0), (1, 0), (1, 1), (0, 1))]
-                n = TK._cross([q[1][k] - q[0][k] for k in range(3)], [q[3][k] - q[0][k] for k in range(3)])
-                ln = math.sqrt(sum(x * x for x in n))
-                if ln < 1e-9:
-                    continue
-                n = [x / ln for x in n]
-                mid = [sum(p[k] for p in q) / 4 for k in range(3)]
-                if sum(n[k] * (mid[k] - cen[k]) for k in range(3)) < 0:
-                    n = [-x for x in n]
-                out.append((f"{tag}:{b['name']}#{i}:{face}", key, n, sum(n[k] * q[0][k] for k in range(3)), q))
-    return out, solids
-
-
-def inside(p, solid, eps=1e-4):
-    _, o, axes = solid
-    for e in axes:
-        t = sum((p[k] - o[k]) * e[k] for k in range(3)) / sum(x * x for x in e)
-        if not eps < t < 1 - eps:
-            return False
-    return True
-
-
-def clip(poly, a, b):
-    out = []
-    side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-    for i in range(len(poly)):
-        p, q = poly[i], poly[(i + 1) % len(poly)]
-        sp, sq = side(p), side(q)
-        if sp >= 0:
-            out.append(p)
-        if (sp >= 0) != (sq >= 0):
-            t = sp / (sp - sq)
-            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
-    return out
-
-
-def ccw(poly):
-    s = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))
-    return poly if s > 0 else poly[::-1]
-
-
-def shared(fa, fb):
-    n = fa[2]
-    u = TK._norm(TK._cross(n, (1, 0, 0) if abs(n[0]) < 0.9 else (0, 1, 0)))
-    v = TK._cross(n, u)
-    flat = lambda q: ccw([(TK._dot(p, u), TK._dot(p, v)) for p in q])
-    poly, other = flat(fa[4]), flat(fb[4])
-    for i in range(len(other)):
-        if not poly:
-            break
-        poly = clip(poly, other[i], other[(i + 1) % len(other)])
-    if len(poly) < 3:
-        return 0.0, [], u, v
-    area = abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
-                   for i in range(len(poly)))) / 2
-    return area, poly, u, v
-
-
-def pairs(all_faces, tol):
-    n = np.array([f[2] for f in all_faces])
-    d = np.array([f[3] for f in all_faces])
-    q = np.array([f[4] for f in all_faces])
-    lo, hi = q.min(1), q.max(1)
-    for i in range(len(all_faces) - 1):
-        k = slice(i + 1, None)
-        near = (np.abs(d[k] - d[i]) <= tol) & (n[k] @ n[i] >= 0.9995) & np.all((lo[k] <= hi[i] + 0.05) & (hi[k] >= lo[i] - 0.05), axis=1)
-        for j in np.nonzero(near)[0]:
-            yield all_faces[i], all_faces[i + 1 + j]
-
-
-def zfight(all_faces, solids, tol=0.02, min_area=0.02):
-    hits = []
-    keys = [s[0] for s in solids]
-    base = np.array([s[1] for s in solids])
-    axes = np.array([s[2] for s in solids])
-    size = (axes ** 2).sum(2)
-    for a, b in pairs(all_faces, tol):
-        area, poly, u, v = shared(a, b)
-        if area <= min_area:
-            continue
-        pts = np.array(poly + [(sum(p[0] for p in poly) / len(poly), sum(p[1] for p in poly) / len(poly))])
-        at = (a[3] + 0.03) * np.array(a[2]) + pts[:, :1] * np.array(u) + pts[:, 1:] * np.array(v)
-        t = np.einsum("psk,sak->psa", at[:, None] - base[None], axes) / size
-        within = np.all((t > 1e-4) & (t < 1 - 1e-4), axis=2)
-        for s in (a[1], b[1]):
-            within[:, keys.index(s)] = False
-        if not within.any(1).all():
-            hits.append((round(area, 3), a[0], b[0]))
-    return hits
 
 
 def seiryu_gear():
@@ -377,9 +282,59 @@ def check_spoils():
     return not found
 
 
+SEEN = 60
+SOLIDS = {f"{kind}_{sid}": (f"{kind}_{sid}", f"models/truepiece/sword_{sid}.png") for sid in ("wado_ichimonji", "gryphon") for kind in ("sword", "drop")}
+SOLIDS |= {f"haki_{x}": (f"haki_{x}", f"entity/truepiece/haki/{x}_{k}.png") for x, k in (("slash", 1), ("rend", 3), ("rocks", 0), ("sky", 3))}
+
+
+def texel(face, uv, img, tw, p):
+    q = face[4]
+    ex, ey = ([q[k][i] - q[0][i] for i in range(3)] for k in (1, 3))
+    d = [p[i] - q[0][i] for i in range(3)]
+    fa, fb = TK._dot(d, ex) / TK._dot(ex, ex), TK._dot(d, ey) / TK._dot(ey, ey)
+    (u, v), (w, h) = uv["uv"], uv["uv_size"]
+    k = img.width / tw
+    x, y = (u + min(0.999, max(0.001, fa)) * w) * k, (v + min(0.999, max(0.001, fb)) * h) * k
+    return np.array(img.getpixel((min(img.width - 1, max(0, int(x))), min(img.height - 1, max(0, int(y))))), dtype=float)
+
+
+def differs(fa, fb, bones, img, tw):
+    area, poly, u, v = shared(fa, fb)
+    mid = [sum(p[k] for p in poly) / len(poly) for k in (0, 1)]
+    cubes = {b["name"]: b.get("cubes", []) for b in bones}
+    worst = 0.0
+    for t in (0.0, 0.45, 0.85):
+        for c in poly:
+            x, y = (mid[k] + (c[k] - mid[k]) * t for k in (0, 1))
+            p = [fa[3] * fa[2][k] + x * u[k] + y * v[k] for k in range(3)]
+            one, two = (texel(f, cubes[f[1][1]][f[1][2]]["uv"][f[0].rsplit(":", 1)[1]], img, tw, p) for f in (fa, fb))
+            if min(one[3], two[3]) > 25:
+                worst = max(worst, float(np.abs(one[:3] - two[:3]).max()))
+    return worst
+
+
+def solid_fights(name):
+    model, png = SOLIDS[name]
+    geo = json.loads((TK.RP / "models" / "entity" / f"{model}.geo.json").read_text())["minecraft:geometry"][0]
+    bones = [dict(b, cubes=[]) if b["name"].startswith("lt_") else b for b in geo["bones"]]
+    img = Image.open(TK.RP / "textures" / png).convert("RGBA")
+    fs, solids = faces(bones, name)
+    named = {f[0]: f for f in fs}
+    hits = [(area, a, b, round(differs(named[a], named[b], bones, img, geo["description"]["texture_width"]))) for area, a, b in zfight(fs, solids)]
+    return name, len(fs), sorted((h for h in hits if h[3] > SEEN), key=lambda h: -h[0] * h[3])
+
+
+def check_swords():
+    with Pool(min(4, cpu_count())) as pool:
+        results = pool.map(solid_fights, SOLIDS)
+    for name, n, hits in results:
+        print(f"{name}: {n} faces, coplanar pairs {len(hits)} {hits[:6]}")
+    return not any(hits for _, _, hits in results)
+
+
 def main():
-    names = sys.argv[1:] or list(GEARS) + ["kizaru", "kaido", "ship", "spoils"]
-    checks = {"kizaru": check_kizaru, "kaido": check_kaido, "ship": check_ship, "spoils": check_spoils}
+    names = sys.argv[1:] or list(GEARS) + ["kizaru", "kaido", "ship", "spoils", "swords"]
+    checks = {"kizaru": check_kizaru, "kaido": check_kaido, "ship": check_ship, "spoils": check_spoils, "swords": check_swords}
     results = [checks[n]() if n in checks else check(n) for n in names]
     return 0 if all(results) else 1
 

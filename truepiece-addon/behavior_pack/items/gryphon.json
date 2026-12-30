@@ -1,0 +1,41 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "truepiece:gryphon",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.sword"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "truepiece_gryphon"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§cGryphon§r\n§6Saijō Ō Wazamono §8· Supreme Grade\n§7Red-Haired Shanks's saber, winged in gold\n§8Hit: slash · Crouch: next skill · Use: cast it"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": {
+        "value": true
+      },
+      "minecraft:damage": {
+        "value": 9
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 0.25,
+        "movement_modifier": 1.0
+      },
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:tags": {
+        "tags": [
+          "truepiece:sword",
+          "truepiece:blade",
+          "truepiece:sword_gryphon"
+        ]
+      }
+    }
+  }
+}

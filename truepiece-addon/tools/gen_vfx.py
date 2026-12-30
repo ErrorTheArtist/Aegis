@@ -6,6 +6,7 @@ import re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import haki_art as HA
 from gen_particles import AGE, OUT, SIZE, TEX, bill, effect
 from tp_kit import BP, save
 
@@ -650,6 +651,76 @@ def particles():
         **themed(f"math.min(1, {AGE} * 6) * (1 - {AGE})", hot=0.4)})
 
 
+def haki_particles():
+    tint = {"minecraft:particle_appearance_tinting": {"color": [1, 1, 1, f"math.pow(1 - {AGE}, 0.5) * {FLICKER}"]}}
+    reach = f"(0.6 + v.particle_random_3 * 0.4) * 2.4 * {SIZE}"
+    effect("hakiarcs", "hakiarcs", "particles_blend", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(8)} * 12", "max_particles": cnt(8)},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.4)},
+        "minecraft:emitter_shape_point": {},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.12, 0.26)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_motion_parametric": {"relative_position": [f"{NX} * {reach}", f"{NY} * {reach}", f"{NZ} * {reach}"]},
+        **board([reach, f"{reach} * 0.25"], variant(256, 256, 256, 64, 1, 4), "lookat_direction",
+                {"direction": {"mode": "custom", "custom_direction": [NX, NY, NZ]}}), **tint})
+    effect("gloom", "billow", "particles_blend", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(16)} * 4", "max_particles": f"math.clamp({cnt(16)}, 2, 36)"},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.5)},
+        "minecraft:emitter_shape_disc": {"radius": f"2.2 * {SIZE}", "offset": [0, f"0.85 * {SIZE}", 0], "plane_normal": "y", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(1.0, 1.9)"},
+        "minecraft:particle_initial_speed": f"math.random(0.2, 1.2) * {SIZE}",
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-40, 40)"},
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, 0.9, 0], "linear_drag_coefficient": 0.8},
+        **board([f"(0.5 + {EASE} * 0.7) * {SIZE} * (0.7 + v.particle_random_3 * 0.6)"] * 2, variant(128, 128, 64, 64, 2, 2)),
+        "minecraft:particle_appearance_tinting": {"color": [f"math.lerp({DEEP[i]} * 0.55, 0.04, v.particle_random_1)" for i in range(3)]
+                                                  + [f"0.62 * math.min(1, {AGE} * 5) * math.pow(1 - {AGE}, 1.2)"]}})
+    plain = lambda a: {"minecraft:particle_appearance_tinting": {"color": [1, 1, 1, a]}}
+    effect("hakicrack", "hakicrack", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(2.6)},
+        "minecraft:particle_initial_spin": {"rotation": "variable.spin"},
+        **bill([f"2.8 * {SIZE} * (0.6 + 0.4 * math.min(1, {AGE} * 14))"] * 2, 512, 512, "emitter_transform_xz"),
+        **plain(f"math.min(1, {AGE} * 20) * math.pow(1 - {AGE}, 0.7) * (0.92 + 0.08 * math.sin(v.particle_age * 1100))")})
+    effect("hakiring", "hakiring", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(0.7)},
+        **bill([f"(0.4 + {EASE} * 3.8) * {SIZE}"] * 2, 512, 512, "emitter_transform_xz"), **plain(f"math.pow(1 - {AGE}, 1.1)")})
+    effect("hakiswirl", "vortex", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(0.9)},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": -620},
+        **bill([f"(0.9 + {EASE} * 1.9) * {SIZE}"] * 2, 256, 256, "emitter_transform_xz"),
+        "minecraft:particle_appearance_tinting": {"color": [0.82, 0.03, 0.06, f"0.9 * math.min(1, {AGE} * 7) * math.pow(1 - {AGE}, 1.1)"]}})
+    effect("motes", "bloom", "particles_add", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(24)} * 2.5", "max_particles": f"math.clamp({cnt(24)}, 4, 60)"},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.8)},
+        "minecraft:emitter_shape_disc": {"radius": f"2.6 * {SIZE}", "plane_normal": "y", "direction": ["math.random(-0.3, 0.3)", 1, "math.random(-0.3, 0.3)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.7)"},
+        "minecraft:particle_initial_speed": f"math.random(1.2, 4.2) * math.sqrt({SIZE})",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": ["math.random(-2, 2)", 1.6, "math.random(-2, 2)"], "linear_drag_coefficient": 0.6},
+        **bill([f"(0.05 + v.particle_random_3 * 0.1) * math.sqrt({SIZE}) * (1 - {AGE} * 0.6)"] * 2, 128, 128),
+        **themed(f"math.min(1, {AGE} * 8) * (1 - {AGE})", hot=0.35)})
+    effect("pebbles", "rubble", "particles_alpha", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(18)} * 3", "max_particles": f"math.clamp({cnt(18)}, 4, 44)"},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.6)},
+        "minecraft:emitter_shape_disc": {"radius": f"2.8 * {SIZE}", "plane_normal": "y", "direction": [0, 1, 0]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(1.2, 2.0)"},
+        "minecraft:particle_initial_speed": 0,
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-200, 200)"},
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, f"{AGE} < 0.6 ? 3.4 : -26", 0], "linear_drag_coefficient": 0.5},
+        "minecraft:particle_motion_collision": {"collision_radius": 0.05, "coefficient_of_restitution": 0.2, "collision_drag": 4},
+        "minecraft:particle_appearance_lighting": {},
+        **board([f"(0.05 + v.particle_random_3 * 0.12) * math.sqrt({SIZE})"] * 2, variant(64, 64, 32, 32, 2, 2)),
+        "minecraft:particle_appearance_tinting": {"color": ["0.42 + v.particle_random_1 * 0.16", "0.36 + v.particle_random_1 * 0.14",
+                                                            "0.36 + v.particle_random_1 * 0.12", f"{AGE} < 0.92 ? 1 : 0"]}})
+
+
+def haki_texture():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    for k in range(4):
+        img.paste(HA.strip(256, 64, 900 + k, 5.2, 7, 0.05, 90, halo=7.0, rim=1.1), (0, k * 64))
+    save(img, TEX / "hakiarcs.png")
+    save(HA.shatter(512, 33), TEX / "hakicrack.png")
+    save(HA.ring(512, 12), TEX / "hakiring.png")
+
+
 THEMES = {
     "azure": {"c": (0.45, 0.82, 1.0), "d": (0.12, 0.38, 0.95)},
     "storm": {"c": (0.74, 0.86, 1.0), "d": (0.42, 0.45, 1.0)},
@@ -702,11 +773,27 @@ PRESETS = {
     "flash": [("flare", C, 3.2, {"life": 0.6}, 1), ("rays", C, 3.0, {"life": 0.8}, 1), ("burstring", C, 2.6, {}, 0), ("vortex", C, 1.0, {}, 0)],
     "blaze": [("blaze", D, 1.0, {"count": 18, "speed": 14}, 1), ("flare", C, 0.5, {}, 0), ("cinders", C, 0.8, {"count": 10}, 0)],
 }
+PRESETS.update({
+    "hakihit": [("flare", C, 0.7, {}, 1), ("hakiarcs", C, 0.8, {"count": 7, "time": 0.25}, 1), ("cinders", C, 0.7, {"count": 10}, 0)],
+    "hakicharge": [("gather", C, 1.6, {"count": 26}, 1), ("hakiarcs", C, 0.8, {"count": 9, "time": 0.6}, 1), ("gloom", G, 1.0, {"count": 14}, 0),
+                   ("motes", G, 1.0, {"count": 26}, 0), ("pebbles", G, 1.0, {"count": 18}, 0), ("hakiswirl", G, 1.6, {"life": 0.9}, 0)],
+    "hakiburst": [("flare", C, 3.2, {"life": 0.4}, 1), ("rays", C, 3.0, {"life": 0.6}, 1), ("hakiarcs", C, 3.0, {"count": 18, "time": 0.7}, 1),
+                  ("hakicrack", G, 3.2, {"life": 3.8}, 1), ("scorch", G, 3.2, {"life": 3.0}, 0), ("hakiring", G, 4.6, {"life": 0.9}, 1),
+                  ("dustwave", G, 4.4, {"life": 1.2}, 0), ("cinders", C, 2.4, {"count": 36}, 0), ("motes", G, 3.0, {"count": 44, "time": 1.4}, 0),
+                  ("pebbles", G, 2.6, {"count": 40, "time": 0.8}, 0), ("gloom", G, 2.6, {"count": 16}, 0)],
+    "hakibolt": [("flare", U, 1.7, {}, 1), ("hakiarcs", U, 1.3, {"count": 9, "spread": 28, "time": 0.35}, 1), ("hakicrack", G, 1.5, {}, 1),
+                 ("scorch", G, 1.6, {}, 0), ("hakiring", G, 1.7, {}, 0), ("rubble", G, 1.0, {"count": 12}, 0), ("billow", G, 1.0, {"count": 6}, 0)],
+    "hakiwake": [("hakicrack", G, 1.15, {"life": 2.0}, 1), ("hakiarcs", C, 1.2, {"count": 5, "time": 0.2}, 1), ("billow", G, 0.9, {"count": 5}, 0),
+                 ("rubble", G, 0.9, {"count": 7}, 0), ("cinders", C, 1.0, {"count": 8}, 0)],
+    "hakiend": [("flare", C, 2.8, {"life": 0.55}, 1), ("rays", C, 2.6, {}, 1), ("hakiarcs", C, 2.6, {"count": 18, "time": 0.6}, 1), ("hakicrack", G, 3.0, {"life": 3.4}, 1),
+                ("scorch", G, 2.9, {}, 0), ("hakiring", G, 3.4, {}, 1), ("cinders", C, 2.4, {"count": 36}, 0), ("dustwave", G, 3.0, {}, 0),
+                ("rubble", G, 2.2, {"count": 28}, 0), ("billow", G, 2.2, {"count": 18}, 0)],
+})
 DARK = {"arcs": "darkarcs", "blastwave": "darkwave"}
 CALM = ["arcs", "darkarcs", "skybolt"]
-LIFT = {"scorch": 0.02, "scar": 0.03, "crack": 0.05, "vortexflat": 0.06, "darkwave": 0.06, "blastwave": 0.07, "dustwave": 0.08}
+LIFT = {"scorch": 0.02, "scar": 0.03, "crack": 0.05, "vortexflat": 0.06, "darkwave": 0.06, "blastwave": 0.07, "dustwave": 0.08, "hakiswirl": 0.06, "hakicrack": 0.05, "hakiring": 0.07}
 HEAVY = ["flare", "rays", "arcs", "darkarcs", "skybolt", "crack", "scar", "scorch", "vortex", "vortexflat", "blastwave", "darkwave", "dustwave", "airring",
-         "burstring", "rubble", "billow", "blaze", "gather", "cinders", "fists", "rush", "pillar", "halo", "spiral"]
+         "burstring", "rubble", "billow", "blaze", "gather", "cinders", "fists", "rush", "pillar", "halo", "spiral", "hakiarcs", "gloom", "motes", "pebbles", "hakicrack", "hakiring", "hakiswirl"]
 
 
 def reads(pid):
@@ -723,7 +810,9 @@ def data():
 
 def main():
     textures()
+    haki_texture()
     particles()
+    haki_particles()
     data()
     print("heavy effects written")
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json
 import shutil
+import sys
 from multiprocessing import Pool, cpu_count
 
 from PIL import Image
@@ -85,9 +86,13 @@ def data_js():
 
 
 def main():
-    for folder in (OUT, BOOK):
-        shutil.rmtree(folder, ignore_errors=True)
+    only = sys.argv[1:]
+    if not only:
+        for folder in (OUT, BOOK):
+            shutil.rmtree(folder, ignore_errors=True)
     tasks = [("extras", 0)] + [("head", k) for k in P.MENU] + [("skill", s) for s in P.ORDER]
+    if only:
+        tasks = [t for t in tasks if any(str(t[1]).startswith(o) for o in only)]
     with Pool(min(4, cpu_count())) as pool:
         pool.map(job, tasks, 1)
     data_js()

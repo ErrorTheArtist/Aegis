@@ -51,6 +51,8 @@ MENU = {
         "light_sword": 50, "light_flight": 55, "light_sun": 60, "pika_light": 50}),
     "wado_ichimonji:": dict(title="Wado Ichimonji", sub="Ō Wazamono · Great Grade", theme="blade", skills={
         "wado_lion": 0, "wado_phoenix": 0, "wado_blaze": 0}),
+    "gryphon:": dict(title="Gryphon", sub="Saijō Ō Wazamono", theme="haki", skills={
+        "gryphon_kamusari": 0, "gryphon_haoshoku": 0, "gryphon_heaven": 0}),
 }
 
 ORDER = list(dict.fromkeys(s for m in MENU.values() for s in m["skills"]))

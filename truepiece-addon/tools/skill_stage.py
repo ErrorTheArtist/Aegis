@@ -14,6 +14,8 @@ LIGHT = np.array([-0.42, 0.78, -0.46])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 INK = np.array([0.07, 0.05, 0.09])
 CACHE = {}
+LIBRARY = {}
+CONTROLLERS = {}
 
 
 def files(path):
@@ -97,7 +99,7 @@ def backdrop(cam, theme, seed, scene="sky", focus=(0.5, 0.45), night=0.0):
     return img.astype(np.float64), depth
 
 
-def raster(cam, faces, img, depth, glow=False, tint=None):
+def raster(cam, faces, img, depth, glow=False, tint=None, flat=False):
     w, h = cam.w, cam.h
     mask = np.zeros((h, w), bool)
     if not faces:
@@ -121,7 +123,9 @@ def raster(cam, faces, img, depth, glow=False, tint=None):
         s = float(nn @ LIGHT)
         shade = np.ones(3) if s > 0.45 else np.array([0.86, 0.86, 0.9]) if s > 0.0 else np.array([0.62, 0.6, 0.72]) if s > -0.6 else np.array([0.46, 0.44, 0.6])
         edge = float(nn @ -cen) / max(1e-9, np.linalg.norm(cen))
-        lift = rim * 0.34 * max(0.0, 0.42 - edge) if not glow else 0
+        lift = rim * 0.34 * max(0.0, 0.42 - edge) if not glow and not flat else 0
+        if flat:
+            shade = np.ones(3)
         for a, b, c in ((0, 1, 2), (0, 2, 3)):
             xs, ys, zs = px[i][[a, b, c]], py[i][[a, b, c]], z[i][[a, b, c]]
             x0, x1 = max(0, int(xs.min())), min(w - 1, int(xs.max()) + 1)
@@ -236,6 +240,53 @@ def prop(name, at=(0, 0, 0), yaw=0.0, pitch=0.0, size=1.0, t=0.3, props=None):
     return PV.zfaces(m, PV.bound_xforms(m, poses, 0), turn(yaw, pitch, at, size))
 
 
+def anims():
+    if not LIBRARY:
+        for f in (RP / "animations").glob("*.json"):
+            LIBRARY.update(json.loads(f.read_text())["animations"])
+    return LIBRARY
+
+
+def controllers():
+    if not CONTROLLERS:
+        for f in (RP / "render_controllers").glob("*.json"):
+            CONTROLLERS.update(json.loads(f.read_text())["render_controllers"])
+    return CONTROLLERS
+
+
+def ghost(name, at=(0, 0, 0), yaw=0.0, t=0.3, props=None):
+    d = files(f"entity/{name}.entity.json")["minecraft:client_entity"]["description"]
+    props = {"size": 1.0, "pitch": 0.0, "roll": 0.0, "len": 8.0, "span": 2.0, **(props or {})}
+
+    def value(text):
+        return VS.M(PV.with_props(text, props))({"life_time": t})
+    poses = [({"bones": {b: {k: [value(x) for x in PV.vec3(v)] for k, v in ch.items() if k in ("rotation", "position", "scale")}
+                         for b, ch in anims()[a].get("bones", {}).items()}}, 0) for a in d.get("animations", {}).values()]
+    solid, glow = [], []
+    for rc in d["render_controllers"]:
+        r = controllers().get(rc, {})
+        names = d["textures"]
+        tex = names.get("default") or names["f0"]
+        frames = r.get("arrays", {}).get("textures", {}).get("Array.frames")
+        if frames:
+            k = int(value(r["textures"][0].split("[", 1)[1].rsplit("]", 1)[0]))
+            tex = names[frames[max(0, min(len(frames) - 1, k))].split(".")[1]]
+        mat = d["materials"][list(r.get("materials", [{"*": "Material.default"}])[0].values())[0].split(".")[1]]
+        rule = {}
+        for part in r.get("part_visibility", []):
+            rule.update(part)
+        m = model(name, tex)
+        xf = PV.bound_xforms(m, poses, 0)
+        m.bones = [dict(b, cubes=b.get("cubes", []) if rule.get(b["name"], rule.get("*", True)) else []) for b in m.bones]
+        (glow if "blend" in mat else solid).append((PV.zfaces(m, xf, turn(yaw, 0, at, props["size"])), r.get("ignore_lighting", False)))
+    return solid, glow
+
+
+def aura(name, at=(0, 0, 0), yaw=0.0, t=0.3, **props):
+    solid, glow = ghost(name, at, yaw, t, props)
+    return [f for faces, _ in solid + glow for f in faces]
+
+
 def held(pose, sid="wado_ichimonji", skin=None):
     bones, tex, anims = PV.sword_files(sid)
     body = PV.rider_model(skin)
@@ -247,14 +298,15 @@ def held(pose, sid="wado_ichimonji", skin=None):
     return body, xf, PV.zfaces(sword, PV.sword_xforms(sword.bones, xf, PV.GB.THIRD_HOLD), PV.place())
 
 
+SWORDS = {sw["anim"]: sid for sid, sw in PV.GB.SWORDS.items()}
 STANCE = {"hybrid": ("seiryu", "hybrid"), "monster": ("monster", "monster"), "great": ("great", "great")}
 
 
 def cast(gear, pose, skin, faces=(), up=0.0, jaw=0.0, env=None, sway=1.3):
     lib = player_anims()
     env = {"_v_gliding_speed_value": 1.0, "_q_modified_move_speed": 0.0, "_q_modified_distance_moved": 0.0, "_lt": sway, "_v_tcos0": 0.0, **(env or {})}
-    if gear == "wado":
-        body, xf, blade = held(pose, skin=skin)
+    if gear in SWORDS:
+        body, xf, blade = held(pose, SWORDS[gear], skin)
         return PV.zfaces(body, xf, PV.place((0, up, 0))) + [([(p[0], p[1] + up, p[2]) for p in f[0]], *f[1:]) for f in blade]
     if gear == "dragon":
         st = {"up": up, "fast": env.get("fast", 0.4), **{k: v for k, v in env.items() if not k.startswith("_") and k != "fast"}}

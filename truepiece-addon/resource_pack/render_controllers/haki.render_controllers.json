@@ -1,0 +1,419 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.haki_slash": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 15), 4)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "lt_sheet0": false
+        },
+        {
+          "lt_sheet1": false
+        },
+        {
+          "lt_sheet2": false
+        },
+        {
+          "lt_bolt0": false
+        },
+        {
+          "lt_bolt1": false
+        },
+        {
+          "lt_bolt2": false
+        },
+        {
+          "lt_bolt3": false
+        },
+        {
+          "lt_bolt4": false
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_slash_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 15), 4)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_sheet0": true
+        },
+        {
+          "lt_sheet1": true
+        },
+        {
+          "lt_sheet2": true
+        },
+        {
+          "lt_bolt0": true
+        },
+        {
+          "lt_bolt1": true
+        },
+        {
+          "lt_bolt2": true
+        },
+        {
+          "lt_bolt3": true
+        },
+        {
+          "lt_bolt4": true
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_dome_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.min(7, math.floor(q.life_time * 6.1538))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.haki_wave_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.min(7, math.floor(q.life_time * 6.9565))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.haki_bolt_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.min(7, math.floor(q.life_time * 12.9032))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.haki_aura_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 12), 6)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.haki_rend": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.life_time < 2.5 ? math.mod(math.floor(q.life_time * 11), 4) : math.min(6, 4 + math.floor((q.life_time - 2.5) * 5))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": false,
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "lt_floor": false
+        },
+        {
+          "lt_wall0": false
+        },
+        {
+          "lt_wall1": false
+        },
+        {
+          "lt_wall2": false
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_rend_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.life_time < 2.5 ? math.mod(math.floor(q.life_time * 11), 4) : math.min(6, 4 + math.floor((q.life_time - 2.5) * 5))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_floor": true
+        },
+        {
+          "lt_wall0": true
+        },
+        {
+          "lt_wall1": true
+        },
+        {
+          "lt_wall2": true
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_rocks": {
+      "textures": [
+        "Texture.f0"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": false
+    },
+    "controller.render.truepiece.haki_sky": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.life_time < 0.95 ? (math.mod(math.floor(q.life_time * 11), 6) == 2 ? 1 : 0) : (q.life_time < 3.1 ? 2 : math.min(6, 3 + math.floor((q.life_time - 3.1) * 4.444)))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "lt_ray0": false
+        },
+        {
+          "lt_ray1": false
+        },
+        {
+          "lt_beam0": false
+        },
+        {
+          "lt_beam1": false
+        },
+        {
+          "lt_beam2": false
+        },
+        {
+          "lt_beam3": false
+        },
+        {
+          "lt_beam4": false
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_sky_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.life_time < 0.95 ? (math.mod(math.floor(q.life_time * 11), 6) == 2 ? 1 : 0) : (q.life_time < 3.1 ? 2 : math.min(6, 3 + math.floor((q.life_time - 3.1) * 4.444)))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_ray0": true
+        },
+        {
+          "lt_ray1": true
+        },
+        {
+          "lt_beam0": true
+        },
+        {
+          "lt_beam1": true
+        },
+        {
+          "lt_beam2": true
+        },
+        {
+          "lt_beam3": true
+        },
+        {
+          "lt_beam4": true
+        }
+      ]
+    },
+    "controller.render.truepiece.haki_edge": {
+      "geometry": "Geometry.haki",
+      "materials": [
+        {
+          "*": "Material.haki"
+        }
+      ],
+      "textures": [
+        "Texture.haki"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

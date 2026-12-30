@@ -1,0 +1,44 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "truepiece:gryphon",
+      "materials": {
+        "default": "entity_alphatest",
+        "haki": "entity_alphablend"
+      },
+      "textures": {
+        "default": "textures/models/truepiece/sword_gryphon",
+        "haki": "textures/models/truepiece/gryphon_haki"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.sword_gryphon",
+        "haki": "geometry.truepiece.gryphon_haki"
+      },
+      "animations": {
+        "third": "animation.truepiece.sword.gryphon.third",
+        "first": "animation.truepiece.sword.gryphon.first",
+        "saya": "animation.truepiece.sword.saya_hide",
+        "haki": "animation.truepiece.sword.gryphon.haki"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "third": "!c.is_first_person"
+          },
+          {
+            "first": "c.is_first_person"
+          },
+          {
+            "saya": "c.is_first_person || c.item_slot != 'main_hand'"
+          },
+          "haki"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.default",
+        "controller.render.truepiece.haki_edge"
+      ]
+    }
+  }
+}

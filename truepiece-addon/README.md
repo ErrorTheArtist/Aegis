@@ -516,7 +516,8 @@ the grade, the harder it cuts and the stronger its skills.
 - **Hold it** and its three skills open in the [skill menu](#the-skill-menu), just like a fruit's: crouch for the next
   one, use the sword to cast it. A transformation puts them away until you change back.
 - You take its stance, which others see in third person; in first person you see the blade in your hand.
-- **Hit to slash.** Every hit swings a slash of its own, and three hits in a row end in a **finishing cut**. Each slash
+- **Hit to slash.** Every hit swings a slash of its own, and hits in a row (three, or four with Gryphon) end in a
+  **finishing cut**. Each slash
   also cuts the foes just in front of you for 60% of the sword's damage. The finishing cut hits 130% of it in a wider
   arc, so it reaches the foes beside your target too, and throws them back.
 - Sword skills follow the same rules against players as fruit skills. Sword hits don't count toward your fruit's
@@ -538,6 +539,29 @@ Damage values are for its grade.
 | Shishi Sonson | 10 s | 40 | Iai, Lion's Song: draw and dash up to 9 blocks in a single cut. A wall stops you short. A moment later every foe you passed takes 16 damage. |
 | Sanjūroku Pondo Hō | 8 s | 35 | 36 Pound Phoenix: swing so hard that a crescent of cutting air flies 28 blocks where you look, cutting every foe on its way for 12 damage. Walls stop it. |
 | Hiryū Kaen | 14 s | 50 | Flying Dragon Blaze: leap forward, then drive the blade down in a blazing arc. Every foe within 3.5 blocks of where you land takes 18 damage, is thrown back and burns for 5 seconds. No fall damage. |
+
+### Gryphon
+
+Red-Haired Shanks's saber (sword id `gryphon`): a long curved blade with a dark fuller and a crimson line, a guard of two
+golden wings around a ruby, a knuckle bow and a black grip. Black and red haki crackles along the blade while you hold
+it. Grade: **Saijō Ō Wazamono**, the finest.
+
+One Piece has never given Gryphon a grade. This one, the details of the guard and the scabbard, and the Heaven Splitter are
+TruePiece's own choices.
+
+- You hold it low in one hand, at ease, the point toward the ground and its black and gold scabbard at your hip.
+- **Stand still for 5 seconds** and you rest the blade on your shoulder, salute, lean on it with its point in the ground or
+  spin it in your hand.
+- Its slashes: a level cut, a rising backhand, a straight cut from above, then a full turn into a wide finishing cut. Each
+  leaves a black and red crescent of haki.
+
+Damage values are for its grade.
+
+| Skill | Cooldown | Energy | What it does |
+|---|---|---|---|
+| Kamusari | 16 s | 60 | Divine Departure: gather haki in the blade and let it go in one swing. A black and red crescent about 12 blocks wide flies 40 blocks where you look and cuts every foe on its way for 27.5 damage. Where it stops it bursts: 15 damage within 6 blocks, under black lightning. |
+| Haoshoku Haki | 24 s | 80 | Conqueror's Haki: the sky turns dark red, and half a second later your will bursts out 20 blocks around you in a dome of black lightning. Every foe takes 10 damage. Creatures with 40 health or less collapse for 8 seconds; stronger ones, and players of a lower level than yours, are slowed and weakened for 5. Players of your level or higher stand firm. |
+| Heaven Splitter | 32 s | 105 | Raise Gryphon until a storm gathers above you, then split it. The cut runs 34 blocks ahead, 9 blocks high, for 22.5 damage, tears the ground open and parts the clouds, and black lightning strikes along it for 10 damage each. The ground heals: no block is changed. |
 
 ## Ships
 

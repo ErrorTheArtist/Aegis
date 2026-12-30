@@ -74,8 +74,8 @@ def brute(form):
         swing = f"{-k * 0.8} * {GA.HEAVY}"
         if arm == "rightArm":
             swing = f"({swing}) * (1 - v.hold)"
-        out[arm] = {"scale": list(b["arm"]), "position": [k * b["out"][0], 0, 0], "rotation": [swing, 0, k * b["tilt"][0]]}
-        out[leg] = {"scale": list(b["leg"]), "position": [k * b["out"][1], 0, 0],
+        out[arm] = {"scale": list(b["arm"]), "position": [-k * b["out"][0], 0, 0], "rotation": [swing, 0, k * b["tilt"][0]]}
+        out[leg] = {"scale": list(b["leg"]), "position": [-k * b["out"][1], 0, 0],
                     "rotation": [f"{k * 1.1} * {GA.HEAVY}", 0, k * b["tilt"][1]]}
     out["lFore"] = {"rotation": [LEFT_BEND, 0, 0]}
     return out

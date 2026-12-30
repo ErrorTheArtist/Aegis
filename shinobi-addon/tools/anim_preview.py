@@ -69,7 +69,7 @@ def pose(anim, t):
         r = sample(ch.get("rotation"), t)
         p = sample(ch.get("position"), t)
         M = rot_matrix(*r)
-        off = (-p[0], p[1], p[2])
+        off = tuple(p)
 
         def f(q, M=M, piv=piv, off=off, par=xf.get(parent)):
             local = apply(M, (q[0] - piv[0], q[1] - piv[1], q[2] - piv[2]))

@@ -91,12 +91,12 @@ def bound_xforms(model, anim, t, bound=None, env=None, own=None):
         psc = getattr(par0, "scale", (1, 1, 1))
         tot = tuple(psc[i] * sc[i] for i in range(3))
 
-        def f(q, M=M, piv=piv, sc=sc, off=(-p[0], p[1], p[2]), par=par0):
+        def f(q, M=M, piv=piv, sc=sc, off=tuple(p), par=par0):
             loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             q2 = (loc[0] + piv[0] + off[0], loc[1] + piv[1] + off[1], loc[2] + piv[2] + off[2])
             return par(q2) if par else q2
 
-        def g(q, M=M, piv=piv, sc=tot, off=(-p[0], p[1], p[2]), par=par0):
+        def g(q, M=M, piv=piv, sc=tot, off=tuple(p), par=par0):
             loc = AP.apply(M, ((q[0] - piv[0]) * sc[0], (q[1] - piv[1]) * sc[1], (q[2] - piv[2]) * sc[2]))
             base = (piv[0] + off[0], piv[1] + off[1], piv[2] + off[2])
             base = par(base) if par else base
@@ -690,7 +690,8 @@ def drops_sheet(path):
 
 MOLANG = {"max": max, "min": min, "abs": abs, "_sin": lambda d: math.sin(math.radians(d)),
           "_cos": lambda d: math.cos(math.radians(d)), "_clamp": lambda x, a, b: max(a, min(b, x)),
-          "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b), "_sqrt": lambda x: math.sqrt(max(0.0, x))}
+          "_pow": lambda a, b: math.pow(a, b), "_mod": lambda a, b: math.fmod(a, b), "_sqrt": lambda x: math.sqrt(max(0.0, x)),
+          "_floor": math.floor, "_exp": math.exp}
 
 
 class Env(dict):
@@ -704,7 +705,7 @@ def molang(expr, env):
     py = str(expr)
     for k, v in (("math.sin(", "_sin("), ("math.cos(", "_cos("), ("math.max(", "max("), ("math.min(", "min("),
                  ("math.abs(", "abs("), ("math.clamp(", "_clamp("), ("math.pow(", "_pow("), ("math.mod(", "_mod("),
-                 ("math.sqrt(", "_sqrt("), ("q.life_time", "_lt"),
+                 ("math.sqrt(", "_sqrt("), ("math.floor(", "_floor("), ("math.exp(", "_exp("), ("q.life_time", "_lt"),
                  ("q.anim_time", "_at"), ("q.target_x_rotation", "_tx"), ("q.target_y_rotation", "_ty")):
         py = py.replace(k, v)
     py = py.replace("??", " or ")
@@ -861,7 +862,7 @@ def fp_job(job):
         gx = bound_xforms(g, anims + extra, 0, xf, env, own=extra)
         fs += zfaces(g, gx, pl)
     c = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), size[0], size[1], 70)
-    return zrender(c, fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), label
+    return zrender(c, fs, clip=True), label
 
 
 FP_SETS = {
@@ -1431,13 +1432,24 @@ def sword_files(sid):
     return bones, tex, anims
 
 
+def sword_glow(sid, t):
+    path = SWORD_RP / "models/entity" / f"{sid}_haki.geo.json"
+    if not path.exists():
+        return None
+    arcs = [b for b in json.loads(path.read_text())["minecraft:geometry"][0]["bones"]]
+    on = {f"lt_arc{(int(t * 14) + k) % 4}" for k in (0, 1)}
+    m = CP.Model([b if b["name"] in on else dict(b, cubes=[]) for b in arcs], Image.open(SWORD_RP / "textures/models/truepiece" / f"{sid}_haki.png").convert("RGBA"))
+    m.scale = 0.9375
+    return m
+
+
 def sword_xforms(bones, body_xf, hold):
     rot, pos = hold
     m = AP.rot_matrix(*rot)
 
     def root(q):
         r = AP.apply(m, (q[0], q[1] - 24, q[2]))
-        return body_xf["rightItem"]((r[0] - pos[0] + ITEM_PIVOT[0], r[1] + pos[1] + ITEM_PIVOT[1], r[2] + pos[2] + ITEM_PIVOT[2]))
+        return body_xf["rightItem"]((r[0] + pos[0] + ITEM_PIVOT[0], r[1] + pos[1] + ITEM_PIVOT[1], r[2] + pos[2] + ITEM_PIVOT[2]))
 
     xf = {}
     for b in bones:
@@ -1472,26 +1484,33 @@ def sword_job(job):
         xf = bound_xforms(body, [(anims[f"animation.truepiece.player.{key}"], t)], 0)
     sword = CP.Model([dict(b, cubes=[]) if b["name"] == "saya" and fp else b for b in bones], tex)
     sword.scale = 0.9375
-    faces = zfaces(body, xf, pl) + zfaces(sword, sword_xforms(sword.bones, xf, GB.FP_HOLD if fp else GB.THIRD_HOLD), pl)
+    faces = zfaces(body, xf, pl) + zfaces(sword, sword_xforms(sword.bones, xf, GB.FP_HOLDS[sid] if fp else GB.THIRD_HOLD), pl)
+    glow = sword_glow(sid, t)
+
+    def shot(cam, **o):
+        if not glow:
+            return zrender(cam, faces, **o)
+        img, zb = zrender(cam, faces, depth=True, **o)
+        return zglow(img, zb, cam, zfaces(glow, sword_xforms(glow.bones, xf, GB.FP_HOLDS[sid] if fp else GB.THIRD_HOLD), pl))
+
     if fp:
-        cam = CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 180, 70)
-        return zrender(cam, faces, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), f"{key}.fp {t:.2f}"
+        return shot(CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 180, 70), clip=True), f"{key}.fp {t:.2f}"
     pos, at = dict(SWORD_CAMS)[view]
-    return zrender(CP.Camera(pos, at, 260, 260, 50), faces), f"{key} {t:.2f} {view}"
+    return shot(CP.Camera(pos, at, 260, 260, 50)), f"{key} {t:.2f} {view}"
 
 
-def sword_times(sid):
+def sword_times(sid, only=None):
     sw = GB.SWORDS[sid]
-    rows = [(f"{sw['anim']}_stance", 0.0)]
-    for name, val in GB.ANIMS[sid].items():
-        if name == "stance":
+    rows = [(f"{sw['anim']}_stance", 0.0)] if not only or "stance" in only else []
+    for name, val in {**GB.ANIMS[sid], **GB.IDLES.get(sid, {})}.items():
+        if name == "stance" or (only and name not in only):
             continue
         keys, _, length = val
         key = name if name.startswith(sw["anim"] + "_") else f"{sw['anim']}_{name}"
         for (t0, _, _), (t1, ease, _) in zip(keys, keys[1:]):
             if ease in ("out", "in"):
                 rows.append((key, round((t0 + t1) / 2, 3)))
-            if 0 < t1 < length:
+            if 0 < t1 < length and (ease != "lin" or t1 - t0 > 0.07):
                 rows.append((key, t1))
     return rows
 
@@ -1510,8 +1529,8 @@ def sword_drop(sid):
     return frames
 
 
-def sword_sheet(path, sid):
-    rows = sword_times(sid)
+def sword_sheet(path, sid, only=None):
+    rows = sword_times(sid, only)
     with Pool(min(4, cpu_count())) as pool:
         third = pool.map(sword_job, [(sid, k, t, v) for k, t in rows for v, _ in SWORD_CAMS])
         first = pool.map(sword_job, [(sid, k, t, "fp") for k, t in rows])
@@ -1813,13 +1832,13 @@ def ship_toy():
 
         def root(q, m=m, at=at, xf=xf):
             r = AP.apply(m, (q[0], q[1] - 24, q[2]))
-            return xf["rightItem"]((r[0] - at[0] + ITEM_PIVOT[0], r[1] + at[1] + ITEM_PIVOT[1], r[2] + at[2] + ITEM_PIVOT[2]))
+            return xf["rightItem"]((r[0] + at[0] + ITEM_PIVOT[0], r[1] + at[1] + ITEM_PIVOT[1], r[2] + at[2] + ITEM_PIVOT[2]))
         if fp:
             body.bones = [b if b["name"] == "rightArm" else dict(b, cubes=[]) for b in body.bones]
         fs = zfaces(body, xf, place()) + zfaces(toy, bound_xforms(toy, own, 0, {"item": root}, env), place())
         for i, (pos, look, fov) in enumerate(cams):
             img = zrender(CP.Camera(pos, look, *SHIP_BIG, fov), fs, clip=True)
-            out.append((img.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if fp else img, label + ("" if not i else ", side")))
+            out.append((img, label + ("" if not i else ", side")))
     bones = json.loads((RP / f"models/entity/drop_{SH.ITEM}.geo.json").read_text())["minecraft:geometry"][0]["bones"]
     drop = CP.Model(bones, big)
     fs = zfaces(drop, bound_xforms(drop, [(anims["animation.truepiece.ship.toy"], 0)], 0, env=env), place())
@@ -1877,7 +1896,7 @@ def spoil_job(job):
     pl = place()
     fs = zfaces(body, xf, pl) + zfaces(g, bound_xforms(g, anims, 0, xf, env=env, own=[]), pl)
     if fp:
-        return zrender(CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 200, 70), fs, clip=True).transpose(Image.Transpose.FLIP_LEFT_RIGHT), f"first person, {state}"
+        return zrender(CP.Camera((0, FP_EYE, 0), (0, FP_EYE, 1), 320, 200, 70), fs, clip=True), f"first person, {state}"
     cam = SPOIL_CAMS[view]
     return zrender(CP.Camera(cam[0], cam[1], 320, 300, 50), fs), f"{state or 'worn'}, {view}"
 
@@ -1950,7 +1969,7 @@ def main():
     elif a.what == "drops":
         drops_sheet(a.out)
     elif a.what == "swords":
-        sword_sheet(a.out, a.sword)
+        sword_sheet(a.out, a.sword, a.only.split(",") if a.only else None)
     elif a.what == "kizaru":
         kizaru_sheet(a.out, a.only)
     elif a.what == "kaido":

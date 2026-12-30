@@ -440,7 +440,7 @@ def comp(rot, follow, ox, oy):
     sx, cx = trig(rx, follow[0], "x")
     sy, cy = trig(ry, follow[1], "y")
     cz, sz = math.cos(math.radians(rz)), math.sin(math.radians(rz))
-    return [total([prod(-ox * cz, cy), prod(oy * cz, sx, sy), prod(-oy * sz, cx)]),
+    return [total([prod(ox * cz, cy), prod(-oy * cz, sx, sy), prod(oy * sz, cx)]),
             total([prod(-ox * sz, cy), prod(oy * sz, sx, sy), prod(oy * cz, cx)]),
             total([prod(-ox, sy), prod(-oy, sx, cy)])]
 
@@ -468,7 +468,7 @@ def entity_head(bones, t):
 def walked(fwd):
     if abs(fwd) < 0.005:
         return [0, 0]
-    return [f"{-fwd:.2f}*math.sin(q.target_y_rotation)", f"{fwd:.2f}*math.cos(q.target_y_rotation)"]
+    return [f"{fwd:.2f}*math.sin(q.target_y_rotation)", f"{fwd:.2f}*math.cos(q.target_y_rotation)"]
 
 
 def build(keys, length, tremble=None, loop=False, blend=TP, solid=False, mods=(), m=BASE_ARM, cine=False, drift=False):
@@ -772,9 +772,9 @@ def monster_stance(k):
             "head": {"scale": [h, h, h], "rotation": [f(str(-MON_HUNCH)), 0, 0],
                      "position": [0, f(str(MON_NECK[0])), f(str(MON_NECK[1]))]},
             "rightArm": {"rotation": [f(f"{MON_REACH} + v.tcos0 - 0.5 * {SLOW}"), 0, f(str(MON_ARM))],
-                         "position": [f(str(MON_OUT)), 0, 0]},
+                         "position": [f(str(-MON_OUT)), 0, 0]},
             "leftArm": {"rotation": [f(f"{MON_REACH} + 0.5 * {SLOW} - v.tcos0"), 0, f(str(-MON_ARM))],
-                        "position": [f(str(-MON_OUT)), 0, 0]},
+                        "position": [f(str(MON_OUT)), 0, 0]},
             "rightLeg": {"rotation": [f(f"1.4 * {SLOW} - 1.4 * v.tcos0"), 0, f(str(MON_LEG))]},
             "leftLeg": {"rotation": [f(f"1.4 * v.tcos0 - 1.4 * {SLOW}"), 0, f(str(-MON_LEG))]}}
 
@@ -792,10 +792,11 @@ def brute_bones(k):
            "head": {"scale": size((b["head"],) * 3), "position": [0, f(str(b["neck"][0])), f(str(b["neck"][1]))]}}
     for side, arm, leg in ((-1, "rightArm", "rightLeg"), (1, "leftArm", "leftLeg")):
         sign = "-" if side > 0 else ""
+        out_x = "-" if side < 0 else ""
         turn = "+" if side < 0 else "-"
-        out[arm] = {"scale": size(b["arm"]), "position": [f(f"{sign}{b['out'][0]}"), 0, 0],
+        out[arm] = {"scale": size(b["arm"]), "position": [f(f"{out_x}{b['out'][0]}"), 0, 0],
                     "rotation": [f(f"0 {turn} (v.tcos0 - 0.8 * {HEAVY})"), 0, f(f"{sign}{b['tilt'][0]}")]}
-        out[leg] = {"scale": size(b["leg"]), "position": [f(f"{sign}{b['out'][1]}"), 0, 0],
+        out[leg] = {"scale": size(b["leg"]), "position": [f(f"{out_x}{b['out'][1]}"), 0, 0],
                     "rotation": [f(f"0 {turn} (1.1 * {HEAVY} - 1.4 * v.tcos0)"), 0, f(f"{sign}{b['tilt'][1]}")]}
     return out
 
@@ -842,17 +843,16 @@ def euler_of(m):
 
 
 def fp_pose(arm, at, to, up=(0, 1, 0)):
-    g = lambda v: (-v[0], FP_EYE + v[1], v[2])
+    g = lambda v: (v[0], FP_EYE + v[1], v[2])
     p, t = g(at), g(to)
     d = _norm(tuple(t[i] - p[i] for i in range(3)))
-    u = (-up[0], up[1], up[2])
-    k = sum(u[i] * d[i] for i in range(3))
-    f = _norm(tuple(u[i] - k * d[i] for i in range(3)))
+    k = sum(up[i] * d[i] for i in range(3))
+    f = _norm(tuple(up[i] - k * d[i] for i in range(3)))
     x = _cross(d, f)
     m = tuple(tuple((x, (-d[0], -d[1], -d[2]), (-f[0], -f[1], -f[2]))[j][i] for j in range(3)) for i in range(3))
     e = euler_of(m)
     piv = PIVOT[arm]
-    pos = (-(p[0] - piv[0]), p[1] - piv[1], p[2] - piv[2])
+    pos = tuple(p[i] - piv[i] for i in range(3))
     br, bp = FP_REST[arm]
     return tuple(e[i] - br[i] for i in range(3)), tuple(pos[i] - bp[i] for i in range(3))
 
@@ -1118,7 +1118,7 @@ def wyrm(keys, length, tremble=None):
         if not spun and abs(turn[2]) >= 360 and turn[2] == b.get("turn", zero)[2]:
             spun = True
             turns[str(t)] = {"pre": turns[str(t)], "post": [round(turn[0], 2), round(turn[1], 2), round(turn[2] % 360, 2)]}
-        spots[str(t)] = [round(at[0] - off[0], 3), round(at[1] + off[1], 3), round(at[2] + off[2], 3)]
+        spots[str(t)] = [round(off[0] - at[0], 3), round(at[1] + off[1], 3), round(at[2] + off[2], 3)]
         heads[str(t)] = [round(v, 2) for v in head]
     bones = {"waist": {"rotation": turns, "position": spots}}
     if not flat(heads, 0):

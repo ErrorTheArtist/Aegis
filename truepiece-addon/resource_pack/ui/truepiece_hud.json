@@ -4838,6 +4838,34 @@
               }
             },
             {
+              "list_gryphon": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  0
+                ],
+                "size": [
+                  114,
+                  85
+                ],
+                "layer": 1,
+                "type": "image",
+                "texture": "textures/ui/truepiece/skills/list/gryphon",
+                "bilinear": true,
+                "keep_ratio": false,
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "tp_data",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "(('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))) = 'aq')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
               "mastery_fill": {
                 "type": "stack_panel",
                 "orientation": "horizontal",
@@ -8788,6 +8816,90 @@
                                 "source_control_name": "tp_data",
                                 "resolve_sibling_scope": true,
                                 "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cr')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gryphon_kamusari": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gryphon_kamusari",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cs')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gryphon_haoshoku": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gryphon_haoshoku",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'ct')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gryphon_heaven": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gryphon_heaven",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cu')",
                                 "target_property_name": "#visible"
                               }
                             ]

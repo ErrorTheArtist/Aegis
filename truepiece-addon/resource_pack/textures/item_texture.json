@@ -107,6 +107,9 @@
     "truepiece_wado_ichimonji": {
       "textures": "textures/items/truepiece/wado_ichimonji"
     },
+    "truepiece_gryphon": {
+      "textures": "textures/items/truepiece/gryphon"
+    },
     "truepiece_copper_narwhal": {
       "textures": "textures/items/truepiece/copper_narwhal"
     },

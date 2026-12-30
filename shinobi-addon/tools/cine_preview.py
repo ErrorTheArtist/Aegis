@@ -50,7 +50,7 @@ def bone_xforms(model, anim, t):
         bind = b.get("rotation", [0, 0, 0])
         M = AP.rot_matrix(r[0] + bind[0], r[1] + bind[1], r[2] + bind[2])
         piv = b.get("pivot", [0, 0, 0])
-        off = (-p[0], p[1], p[2])
+        off = tuple(p)
 
         def f(q, M=M, piv=piv, off=off, s=s, par=xf.get(b.get("parent"))):
             local = AP.apply(M, ((q[0] - piv[0]) * s[0], (q[1] - piv[1]) * s[1], (q[2] - piv[2]) * s[2]))

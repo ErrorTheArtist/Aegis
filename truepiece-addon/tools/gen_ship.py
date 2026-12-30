@@ -825,19 +825,16 @@ def first_hold():
     turn = lambda m: tuple(zip(*m))
     arm_rot, p = FP_REST["rightArm"]
     arm, piv = rot_matrix(*arm_rot), PIVOT["rightArm"]
-    see = lambda v: (-v[0], v[1], v[2])
-    aft = tuple(-v for v in norm(see(FIRST_BOW)))
-    up = see(FIRST_UP)
-    up = norm(tuple(u - a * dot(up, aft) for u, a in zip(up, aft)))
+    aft = tuple(-v for v in norm(FIRST_BOW))
+    up = norm(tuple(u - a * dot(FIRST_UP, aft) for u, a in zip(FIRST_UP, aft)))
     world = turn((cross(up, aft), up, aft))
     back = turn(arm)
     m = tuple(tuple(sum(back[i][k] * world[k][j] for k in range(3)) for j in range(3)) for i in range(3))
-    want = (-FIRST_AT[0], FP_EYE + FIRST_AT[1], FIRST_AT[2])
-    shift = (-p[0], p[1], p[2])
-    q = apply(back, tuple(want[i] - piv[i] - shift[i] for i in range(3)))
+    want = (FIRST_AT[0], FP_EYE + FIRST_AT[1], FIRST_AT[2])
+    q = apply(back, tuple(want[i] - piv[i] - p[i] for i in range(3)))
     r = apply(m, (HAND[0], HAND[1] - 24, HAND[2]))
     at = tuple(q[i] + piv[i] - r[i] - ITEM_AT[i] for i in range(3))
-    return [round(v, 2) for v in euler_of(m)], [round(-at[0], 2), round(at[1], 2), round(at[2], 2)]
+    return [round(v, 2) for v in euler_of(m)], [round(v, 2) for v in at]
 
 
 def toy_animations():

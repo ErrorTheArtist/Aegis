@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import fruit_model as FM
 import gen_blades as GB
 import gen_daibutsu as GD
+import gen_haki as GHK
 import gen_hito as GH
 import gen_kizaru as GK
 import gen_kaido as GKD
@@ -591,6 +592,53 @@ def sword_pixels(pal, p0=(3.5, 28.5), p1=(28.6, 3.4), sori=1.1, grip=8.2, guard=
     return img
 
 
+GRYPHON_ART = [
+    "...............................h",
+    "..............................hs",
+    ".............................hse",
+    "............................hse.",
+    "..........................hsre..",
+    ".........................hsre...",
+    "......................hsrse.....",
+    ".....................hsrse......",
+    "....................hsrse.......",
+    "...................hsrse........",
+    "..................hsrse.........",
+    ".................hsrse..........",
+    "................hsrse...........",
+    "...............hsrse............",
+    "....f.f.......hsrse.............",
+    "....yfyf.f...hsrse..............",
+    ".....yyfyfy.hsrse...............",
+    "......dyyfyygsre................",
+    ".......ddyyyyye.................",
+    ".........dyrRyy.................",
+    "........wkyRryyy................",
+    ".......wkw.yyyyfy...............",
+    "......wkw..gdyyyfy..............",
+    ".....wkw..gg.dyfyff.............",
+    "....wkw..gg...yyfyy.............",
+    "...wkw..gg....dyyff.............",
+    "..wkw..gg......dyy..............",
+    ".gyw.ggg........d...............",
+    "gyyyggg.........................",
+    "bygyy...........................",
+    "b.gy............................",
+    "................................",
+]
+
+
+def gryphon_pixels():
+    pal = {"h": (250, 252, 255), "s": (186, 194, 212), "e": (120, 128, 152), "r": (196, 24, 44), "R": (255, 96, 104), "f": (255, 240, 176), "y": (240, 190, 70),
+           "g": (198, 142, 42), "d": (134, 86, 26), "w": (44, 36, 46), "k": (92, 76, 88), "b": (28, 22, 28)}
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    for y, row in enumerate(GRYPHON_ART):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), pal[c] + (255,))
+    return img
+
+
 def katana(d, x0, y0, x1, y1, w=7, blade=(222, 228, 240), edge=(255, 255, 255), wrap=(240, 240, 236), guard=(232, 186, 70)):
     L = math.hypot(x1 - x0, y1 - y0)
     ux, uy = (x1 - x0) / L, (y1 - y0) / L
@@ -620,6 +668,7 @@ def katana(d, x0, y0, x1, y1, w=7, blade=(222, 228, 240), edge=(255, 255, 255), 
 
 SWORD_ICONS = {
     "wado_ichimonji": lambda: sword_pixels(GB.SWORDS["wado_ichimonji"]["icon"]),
+    "gryphon": gryphon_pixels,
 }
 
 
@@ -779,7 +828,7 @@ def main():
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
-            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG, *GKD.LANG, *GSH.LANG]
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG, *GKD.LANG, *GSH.LANG, *GHK.LANG]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

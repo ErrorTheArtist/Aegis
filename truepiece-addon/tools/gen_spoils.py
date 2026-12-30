@@ -23,7 +23,7 @@ HELD = 0.46
 DROP = 0.6
 DROP_SCALE = 1.0
 DROP_LOW = 2.2
-FP_SPOT, FP_TURN = (8.6, -1.0, 17.0), (0.0, 205.0, 0.0)
+FP_SPOT, FP_TURN = (8.6, -1.0, 17.0), (0.0, 155.0, 0.0)
 PROTECTION = 8
 ENCHANT = 10
 WHITE = GK.COAT
@@ -258,12 +258,12 @@ HAND = "c.item_slot == 'main_hand'"
 def first_person():
     arm = rot_matrix(*FP_ARM_REST)
     back = transpose(arm)
-    pivot, shift = (-5.0, 22.0, 0.0), (-FP_POS_REST[0], FP_POS_REST[1], FP_POS_REST[2])
+    pivot = (-5.0, 22.0, 0.0)
     want = view_point(FP_SPOT)
-    d = [want[i] - pivot[i] - shift[i] for i in range(3)]
+    d = [want[i] - pivot[i] - FP_POS_REST[i] for i in range(3)]
     at = [sum(back[i][j] * d[j] for j in range(3)) + pivot[i] for i in range(3)]
     off = [at[i] - GRIP_AT[i] for i in range(3)]
-    return {"rotation": [round(v, 2) for v in euler_of(mmul(back, rot_matrix(*FP_TURN)))], "position": [round(-off[0], 2), round(off[1], 2), round(off[2], 2)]}
+    return {"rotation": [round(v, 2) for v in euler_of(mmul(back, rot_matrix(*FP_TURN)))], "position": [round(v, 2) for v in off]}
 
 
 def animations():

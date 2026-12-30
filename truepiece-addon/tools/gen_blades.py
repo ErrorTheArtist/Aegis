@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
+import copy
 import math
 import random
+from functools import lru_cache
 
 from PIL import Image, ImageDraw
 
+import gryphon_anims as GA
+import gryphon_sculpt as GY
+from coplanar import settle
 from fruit_model import GRIP_Y, HOLD_POS, HOLD_ROT
-from gen_anims import EASE, FIRST, FP_EYE, FP_REST, FPS, PIVOT, TP, euler_of, rot_keys, unwrap
+from gen_anims import EASE, FIRST, FP_EYE, FP_REST, FPS, PIVOT, TP, euler_of, rot_keys, unspin, unwrap
 from tp_kit import BP, ENTITY_FORMAT, ITEM_FORMAT, RP, Atlas, Geo, apply, clamp, mix, rot_matrix, save, shade, wjson
 
 GRADES = {
@@ -23,14 +28,29 @@ SWORDS = {
         "grade": "o",
         "lore": "A white katana with a pale silver blade",
         "anim": "wado",
+        "look": {"theme": "blade", "crescent": "truepiece:slash", "k": 1.0, "hit": "hit", "end": "punch"},
         "icon": {"edge": (246, 249, 255), "body": (196, 204, 220), "spine": (128, 138, 158), "guard": (226, 182, 66),
                  "guard_hi": (255, 226, 130), "guard_dark": (138, 96, 30), "wrap": (242, 242, 238),
                  "pattern": (70, 74, 92), "cap": (200, 156, 58), "habaki": (255, 214, 96)},
-        "slashes": [{"len": 0.46, "hit": 3}, {"len": 0.46, "hit": 3}, {"len": 0.62, "hit": 4}],
+        "slashes": [{"len": 0.46, "hit": 3, "roll": 38}, {"len": 0.46, "hit": 3, "roll": 26}, {"len": 0.62, "hit": 4, "roll": 0}],
         "skills": {
             "wado_lion": ("§fShishi Sonson", "Iai · Lion's Song: dash through foes in one drawn cut"),
             "wado_phoenix": ("§bSanjūroku Pondo Hō", "36 Pound Phoenix: a flying slash that tears ahead"),
             "wado_blaze": ("§6Hiryū Kaen", "Flying Dragon Blaze: leap and cut down in a blazing arc"),
+        },
+    },
+    "gryphon": {
+        "name": "Gryphon",
+        "color": "§c",
+        "grade": "saijo",
+        "lore": "Red-Haired Shanks's saber, winged in gold",
+        "anim": "gryphon",
+        "look": {"theme": "haki", "crescent": "truepiece:haki_slash", "k": 0.66, "hit": "hakihit", "end": "hakihit"},
+        "slashes": [{"len": 0.5, "hit": 3, "roll": 6}, {"len": 0.5, "hit": 3, "roll": -34}, {"len": 0.55, "hit": 4, "roll": 78}, {"len": 0.8, "hit": 5, "roll": -4}],
+        "skills": {
+            "gryphon_kamusari": ("§cKamusari", "Divine Departure: a colossal wave of haki cut from the blade"),
+            "gryphon_haoshoku": ("§4Haoshoku Haki", "Conqueror's Haki: your will bursts out and the weak collapse"),
+            "gryphon_heaven": ("§6Heaven Splitter", "Raise the blade, then part the sky itself with one cut"),
         },
     },
 }
@@ -496,6 +516,21 @@ def wado_saya(g, bone):
           {f: a.window("cord", 5, 5) for f in ("east", "west", "north", "south", "up", "down")})
 
 
+@lru_cache(maxsize=None)
+def gryphon():
+    sheet, g = GY.built()
+    geo = sheet.json(g)
+    settle(geo["minecraft:geometry"][0]["bones"])
+    return geo, sheet.img
+
+
+def sword_model(sid):
+    if sid == "gryphon":
+        return gryphon()
+    g, a = sword_geometry(sid)
+    return g.json(), a.img
+
+
 def sword_geometry(sid="wado_ichimonji", saya=True):
     a, _ = wado_atlas(WADO["L"])
     g = Geo(f"geometry.truepiece.sword_{sid}", a, bounds=(5, 5), offset=(0, 1, 0))
@@ -507,6 +542,7 @@ def sword_geometry(sid="wado_ichimonji", saya=True):
         g.bone("body", None, (0, 24, 0))
         g.bone("saya", "body", SAYA_AT, rotation=(SAYA_TILT, 0, 0))
         wado_saya(g, "saya")
+        settle(g.bones)
     return g, a
 
 
@@ -558,13 +594,13 @@ THIRD_HOLD = ((HOLD_ROT, 0.0, 0.0), tuple(HOLD_POS))
 def hold_local(q, hold):
     rot, pos = hold
     r = apply(rot_matrix(*rot), (q[0], q[1] - 24, q[2]))
-    return (r[0] - pos[0] + IP[0], r[1] + pos[1] + IP[1], r[2] + pos[2] + IP[2])
+    return (r[0] + pos[0] + IP[0], r[1] + pos[1] + IP[1], r[2] + pos[2] + IP[2])
 
 
 def hold_for(m, g):
     r = apply(m, (0, GRIP_Y - 24, 0))
     rot = tuple(round(v, 3) for v in euler_of(m))
-    return rot, (round(r[0] + IP[0] - g[0], 3), round(g[1] - r[1] - IP[1], 3), round(g[2] - r[2] - IP[2], 3))
+    return rot, tuple(round(g[i] - r[i] - IP[i], 3) for i in range(3))
 
 
 class Grip:
@@ -586,8 +622,7 @@ class Grip:
 
     def offset(self, ri_m):
         g = vsub(self.G, IP)
-        t = vsub(g, apply(ri_m, g))
-        return (-t[0], t[1], t[2])
+        return vsub(g, apply(ri_m, g))
 
     def grip_at(self, arm_m, pivot=P_RA, pos=(0, 0, 0)):
         return vadd(vadd(apply(arm_m, vsub(self.G, P_RA)), pivot), pos)
@@ -873,25 +908,20 @@ FP_ARM_REST, FP_POS_REST = FP_REST["rightArm"]
 
 
 def view_point(v):
-    return (-v[0], FP_EYE + v[1], v[2])
-
-
-def view_dir(v):
-    return (-v[0], v[1], v[2])
+    return (v[0], FP_EYE + v[1], v[2])
 
 
 def fp_frame(at, to, up=(0, 1, 0)):
     p, t = view_point(at), view_point(to)
     d = norm(vsub(t, p))
-    u = view_dir(up)
-    f = norm(vsub(u, vmul(d, dot(u, d))))
+    f = norm(vsub(up, vmul(d, dot(up, d))))
     return columns(cross(d, f), vmul(d, -1), vmul(f, -1)), p
 
 
 def first_hold(blade, edge):
     arm = rot_matrix(*FP_ARM_REST)
-    d = apply(transpose(arm), norm(view_dir(blade)))
-    e = apply(transpose(arm), norm(view_dir(edge)))
+    d = apply(transpose(arm), norm(blade))
+    e = apply(transpose(arm), norm(edge))
     e = norm(vsub(e, vmul(d, dot(e, d))))
     pole = columns((1, 0, 0), (0, 1, 0), (0, 0, 1))
     want = columns(cross(e, d) if EDGE < 0 else cross(d, e), d, vmul(e, EDGE))
@@ -904,7 +934,7 @@ def fp_channels(m, p, arm, rest_rot, rest_pos, prev=None):
     if prev is not None:
         e = unwrap(prev, e)
     piv = PIVOT[arm]
-    pos = (-(p[0] - piv[0]), p[1] - piv[1], p[2] - piv[2])
+    pos = tuple(p[i] - piv[i] for i in range(3))
     return e, tuple(e[i] - rest_rot[i] for i in range(3)), tuple(pos[i] - rest_pos[i] for i in range(3))
 
 
@@ -963,7 +993,7 @@ def sword_fp(keys, length, grip, loop=False):
         m, p = fp_frame(pose["at"], pose["to"], pose["up"])
         e, rot, pos = fp_channels(m, p, "rightArm", FP_ARM_REST, FP_POS_REST, prev.get("ra"))
         prev["ra"] = e
-        d, ed = view_dir(pose["blade"]), view_dir(pose["edge"])
+        d, ed = pose["blade"], pose["edge"]
         ri_m = grip.tilt(m, d, ed)
         ri = euler_of(ri_m)
         if "ri" in prev:
@@ -978,7 +1008,6 @@ def sword_fp(keys, length, grip, loop=False):
             if "la" in pose:
                 lm, lp = fp_frame(*pose["la"])
             else:
-                mat_r = columns((-m[0][0], m[1][0], m[2][0]), (-m[0][1], m[1][1], m[2][1]), (-m[0][2], m[1][2], m[2][2]))
                 lm, lp = fp_frame(mirror_view(pose["at"]), mirror_view(pose["to"]), mirror_view(pose["up"]))
             if pose["two"] > 1e-3:
                 x = vadd(p, apply(m, vsub(grip.G, P_RA)))
@@ -1142,12 +1171,15 @@ WADO_ANIMS = {
                    [(0.0, "lin", W_FP), (0.12, "io", W_FP), (0.3, "out", FB_UP), (0.45, "lin", FB_UP), (0.55, "in", FB_CUT),
                     (0.85, "lin", FB_CUT), (1.05, "io", W_FP)], 1.05),
 }
-FP_HOLD = first_hold((-0.3, 0.55, 0.75), (0, -0.2, 1))
-ANIMS = {"wado_ichimonji": WADO_ANIMS}
+FP_HOLDS = {"wado_ichimonji": first_hold((-0.3, 0.55, 0.75), (0, -0.2, 1)), "gryphon": first_hold((-0.55, 0.6, 0.58), (-0.2, -0.6, 0.77))}
+ANIMS = {"wado_ichimonji": WADO_ANIMS, "gryphon": GA.ANIMS}
+IDLES = {"gryphon": GA.IDLES}
+SPINS = {"gryphon": GA.SPINS}
 
 
-def sword_animations(prefix, anims, report=None):
-    third, first = Grip(THIRD_HOLD), Grip(FP_HOLD)
+def sword_animations(sid, report=None):
+    prefix, anims, spins = SWORDS[sid]["anim"], ANIMS[sid], SPINS.get(sid, {})
+    third, first = Grip(THIRD_HOLD), Grip(FP_HOLDS[sid])
     out = {}
     idle, walk, fp = anims["stance"]
     out[f"animation.truepiece.player.{prefix}_stance"] = stance_anim(head_up(idle), head_up(walk), third)
@@ -1157,14 +1189,18 @@ def sword_animations(prefix, anims, report=None):
             continue
         tp, fpk, length = val
         key = name if name.startswith(prefix + "_") else f"{prefix}_{name}"
-        out[f"animation.truepiece.player.{key}"] = sword_anim(keyed(tp), length, third, report=report)
+        body = sword_anim(keyed(tp), length, third, report=report)
+        out[f"animation.truepiece.player.{key}"] = unspin(body, spins[name]) if name in spins else body
         out[f"animation.truepiece.player.{key}.fp"] = sword_fp(fpk, length, first)
+    for name, (tp, fpk, length) in IDLES.get(sid, {}).items():
+        out[f"animation.truepiece.player.{prefix}_{name}"] = sword_anim(keyed(tp), length, third, blend=STANCE_BLEND, loop="hold", report=report)
+        out[f"animation.truepiece.player.{prefix}_{name}.fp"] = sword_fp(fpk, length, first, loop="hold")
     return out
 
 
 def attachable_anims(sid):
     third_rot, third_pos = THIRD_HOLD
-    first_rot, first_pos = FP_HOLD
+    first_rot, first_pos = FP_HOLDS[sid]
     return {
         f"animation.truepiece.sword.{sid}.third": {"loop": True, "bones": {
             "item": {"position": list(third_pos), "rotation": list(third_rot)}}},
@@ -1176,17 +1212,22 @@ def attachable_anims(sid):
 SAYA_HIDE = {"animation.truepiece.sword.saya_hide": {"loop": True, "bones": {"saya": {"scale": 0}}}}
 
 
+HAKI = ("gryphon",)
+
+
 def attachable(iid, sid):
+    lit = sid in HAKI
+    tex, geo = {"default": f"textures/models/truepiece/sword_{sid}"}, {"default": f"geometry.truepiece.sword_{sid}"}
     return {"format_version": "1.10.0", "minecraft:attachable": {"description": {
         "identifier": f"truepiece:{iid}",
-        "materials": {"default": "entity_alphatest"},
-        "textures": {"default": f"textures/models/truepiece/sword_{sid}"},
-        "geometry": {"default": f"geometry.truepiece.sword_{sid}"},
+        "materials": {"default": "entity_alphatest", **({"haki": "entity_alphablend"} if lit else {})},
+        "textures": {**tex, **({"haki": f"textures/models/truepiece/{sid}_haki"} if lit else {})},
+        "geometry": {**geo, **({"haki": f"geometry.truepiece.{sid}_haki"} if lit else {})},
         "animations": {"third": f"animation.truepiece.sword.{sid}.third", "first": f"animation.truepiece.sword.{sid}.first",
-                       "saya": "animation.truepiece.sword.saya_hide"},
+                       "saya": "animation.truepiece.sword.saya_hide", **({"haki": f"animation.truepiece.sword.{sid}.haki"} if lit else {})},
         "scripts": {"animate": [{"third": "!c.is_first_person"}, {"first": "c.is_first_person"},
-                                {"saya": "c.is_first_person || c.item_slot != 'main_hand'"}]},
-        "render_controllers": ["controller.render.truepiece.default"]}}}
+                                {"saya": "c.is_first_person || c.item_slot != 'main_hand'"}, *(["haki"] if lit else [])]},
+        "render_controllers": ["controller.render.truepiece.default", *(["controller.render.truepiece.haki_edge"] if lit else [])]}}}
 
 
 def item_file(iid, comps, category="none", group=None):
@@ -1289,6 +1330,25 @@ DROP_TILT = 48.0
 DROP_AT = 10.5
 
 
+def drop_model(sid):
+    if sid != "gryphon":
+        return drop_geometry(sid).json()
+    bones = {b["name"]: b for b in gryphon()[0]["minecraft:geometry"][0]["bones"]}
+    cubes = copy.deepcopy(bones["sword"]["cubes"])
+    lift = DROP_AT - (GRIP_Y - 6.0 + GRIP_Y + GY.BASE + GY.L) / 2
+    for c in cubes:
+        c["origin"][1] = round(c["origin"][1] + lift, 4)
+        if "pivot" in c:
+            c["pivot"][1] = round(c["pivot"][1] + lift, 4)
+    at = [0, DROP_AT, 0]
+    out = copy.deepcopy(gryphon()[0])
+    out["minecraft:geometry"][0]["description"].update(identifier=f"geometry.truepiece.drop_{sid}", visible_bounds_width=3, visible_bounds_height=3, visible_bounds_offset=[0, 0.7, 0])
+    out["minecraft:geometry"][0]["bones"] = [
+        {"name": "root", "pivot": [0, 0, 0]}, {"name": "base", "parent": "root", "pivot": at}, {"name": "obj", "parent": "base", "pivot": at},
+        {"name": "tilt", "parent": "obj", "pivot": at, "rotation": [DROP_TILT, 0, 0]}, {"name": "sword", "parent": "tilt", "pivot": at, "cubes": cubes}]
+    return out
+
+
 def drop_geometry(sid):
     a, _ = wado_atlas(WADO["L"])
     g = Geo(f"geometry.truepiece.drop_{sid}", a, bounds=(2, 2), offset=(0, 0.5, 0))
@@ -1317,7 +1377,8 @@ def data_js():
     swords = {}
     for sid, sw in SWORDS.items():
         swords[sid] = {"name": sw["name"], "title": sw["color"] + sw["name"], "grade": sw["grade"], "anim": sw["anim"],
-                       "tag": tag_of(sid), "lore": sw["lore"], "skills": list(sw["skills"]), "slashes": sw["slashes"]}
+                       "tag": tag_of(sid), "lore": sw["lore"], "skills": list(sw["skills"]), "slashes": sw["slashes"], "look": sw["look"],
+                       "idles": {n: round(ln * 20) for n, (_, _, ln) in IDLES.get(sid, {}).items()}}
     skills = {iid: {"sword": sid, "name": strip(n), "title": n, "lore": lore} for sid, sw in SWORDS.items()
               for iid, (n, lore) in sw["skills"].items()}
     import json
@@ -1345,13 +1406,13 @@ LANG = ["entity.truepiece:slash.name=Flying Slash"]
 
 def main():
     anims = dict(SAYA_HIDE)
-    for sid, sw in SWORDS.items():
-        g, a = sword_geometry(sid)
-        wjson(RP / "models" / "entity" / f"sword_{sid}.geo.json", g.json(), compact=True)
-        save(a.img, RP / "textures" / "models" / "truepiece" / f"sword_{sid}.png")
-        wjson(RP / "models" / "entity" / f"drop_{sid}.geo.json", drop_geometry(sid).json(), compact=True)
+    for sid in SWORDS:
+        geo, img = sword_model(sid)
+        wjson(RP / "models" / "entity" / f"sword_{sid}.geo.json", geo, compact=True)
+        save(img, RP / "textures" / "models" / "truepiece" / f"sword_{sid}.png")
+        wjson(RP / "models" / "entity" / f"drop_{sid}.geo.json", drop_model(sid), compact=True)
         anims.update(attachable_anims(sid))
-        anims.update(sword_animations(sw["anim"], ANIMS[sid]))
+        anims.update(sword_animations(sid))
     anims.update(slash_fx())
     wjson(RP / "animations" / "truepiece_sword.animation.json", {"format_version": "1.10.0", "animations": anims}, compact=True)
     items()

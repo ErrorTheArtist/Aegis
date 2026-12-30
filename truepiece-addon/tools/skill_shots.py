@@ -237,7 +237,24 @@ def portrait(key, size=(112, 112)):
     return S.shoot(size, o["cam"], o["th"], actors, (), 7, "air", 3, o["fov"], o["solid"]() if "solid" in o else (), ink=3)
 
 
-RISE = {"seiryu_clouds": 0.75, "seiryu_tatsumaki": -0.7, "seiryu_hybrid": 0.7, "hybrid_tail": 0.7, "hybrid_kamaitachi": 0.5, "hito_jump": 0.75, "hito_scope": 0.12, "hito_rumble": 0.3,
+def burst(*parts):
+    return lambda: [f for name, at, kw in parts for f in S.aura(name, at, **kw)]
+
+
+SHOTS.update({
+    "gryphon_kamusari": dict(th="haki", g="gryphon", p=[("gryphon_kamusari", 0.66)], cam=((6.2, 2.2, -3.0), (0.0, 1.2, -1.6)),
+                             glow=burst(("haki_slash", (0, 0.9, -2.6), dict(size=0.8, roll=-62, t=0.12)), ("haki_aura", (0, 0, 0), dict(size=0.6, span=1.0, t=0.4))),
+                             fx=[("hakihit", (0, 1.3, -2.6), 0.7, AHEAD, 6, 0.15)]),
+    "gryphon_haoshoku": dict(th="haki", g="gryphon", p=[("gryphon_haoshoku", 0.9)], cam=((-3.2, 0.7, -4.4), (0, 1.6, 0)),
+                             glow=burst(("haki_dome", (0, 0, 0), dict(size=0.62, t=0.45)), ("haki_aura", (0, 0, 0), dict(size=1.0, span=2.0, t=0.6)),
+                                        ("haki_bolt", (2.4, 0, 3.4), dict(size=0.5, t=0.1)), ("haki_bolt", (-3.6, 0, 2.2), dict(size=0.5, t=0.16))),
+                             fx=[("hakicharge", (0, 1.1, 0), 0.8, None, 6, 0.4)]),
+    "gryphon_heaven": dict(th="haki", g="gryphon", p=[("gryphon_heaven", 0.5)], cam=((-3.3, 0.5, -4.4), (0.1, 2.0, 0)),
+                           glow=burst(("haki_bolt", (1.7, 0.2, 2.6), dict(size=0.5, t=0.1)), ("haki_bolt", (-2.6, 0, 3.4), dict(size=0.5, t=0.18)),
+                                      ("haki_aura", (0, 0, 0), dict(size=0.7, span=2.0, t=0.6))),
+                           fx=[("hakihit", (0, 3.0, 0.3), 0.6, None, 6, 0.12)]),
+})
+RISE = {"gryphon_kamusari": 0.1, "gryphon_haoshoku": 0.45, "gryphon_heaven": 0.6, "seiryu_clouds": 0.75, "seiryu_tatsumaki": -0.7, "seiryu_hybrid": 0.7, "hybrid_tail": 0.7, "hybrid_kamaitachi": 0.5, "hito_jump": 0.75, "hito_scope": 0.12, "hito_rumble": 0.3,
         "hito_heavy": 0.3, "hito_walk": 0.35, "hito_monster": 1.0, "hito_cross": 0.2, "heavy_roseo": 0.35, "walk_quake": 0.55, "walk_toss": 0.2, "monster_smash": 0.5, "monster_roar": 1.0,
         "monster_rampage": 0.5, "nika_gear4": 0.3, "nika_gear5": 0.25, "nika_toon": 0.35, "nika_thunder": -0.3, "dai_golden": 0.3, "dai_great": 0.7, "dai_wave": 0.1, "great_clap": 0.4,
         "great_press": 0.4, "pika_flash": 0.35, "pika_light": 0.3, "light_sun": -0.55, "heavy_gong": 0.3, "heavy_palme": 0.3, "bound_kong": 0.15, "bound_leo": 0.15}

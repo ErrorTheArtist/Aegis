@@ -517,7 +517,7 @@ Pillow and numpy; `gen_sounds.py` also needs ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
 `gen_kaido.py`, `gen_spoils.py`, `gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`,
-`gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
+`gen_haki.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
 `gen_kizaru.LANG` and `gen_kaido.LANG` to the lang file. `gen_kaido.py` reads the Seiryu gear's shipped geometry, so run it after
 `gen_seiryu.py`.)
 
@@ -551,6 +551,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
 | `gen_blades.py` | Swords (see Swords below): `GRADES` and `SWORDS`, each sword's 3D model with its scabbard and its 3D drop model, the hold, stance, slash and skill animations (`animations/truepiece_sword.animation.json`), the sword item and its attachable, the `truepiece:slash` crescent (entity, model, texture, animation) and `scripts/sword_data.js`. `gen_items.py` (the icons, `SWORD_ICONS`) and `gen_drops.py` (the drop kinds) import it, so run it before them |
+| `gryphon_sculpt.py`, `gryphon_anims.py` | Not generators: Gryphon's sculpt (`tp_sculpt.py`) and its poses, imported by `gen_blades.py` |
+| `gen_haki.py` | Conqueror's haki (see Haki below): eight effect entities with their models and flip-book textures, the crackle on a held blade, the red fog and `scripts/haki_data.js`. `python3 gen_haki.py haki_dome,haki_aura` paints only those textures, `haki_none` none |
+| `haki_art.py` | Not a generator: haki's painting (lightning, ink, cracks, rings), imported by `gen_haki.py` and `gen_vfx.py` |
+| `coplanar.py` | Not a generator: finds visible faces that share a plane (`zfight`) and nudges them apart (`settle(bones, gap)`). `geo_check.py`, `gen_blades.py` and `gen_haki.py` use it |
+| `stage.py` | Not a generator (needs numpy and node). It plays a sword skill's real script in the mock world and renders what happens: poses, sword, effect models, particles, fog. `python3 stage.py -o out.png --only gryphon_heaven --view pov,wide,far [--ticks 12,20] [--gif]` (`SKILLS`, `VIEWS`) |
 | `gen_ship.py` | The Copper Narwhal (see Ships below): the ship's model, texture, animations, render controllers and entities, its item, recipe, loot table and icon, the toy ship held in hand and its 3D drop, the captain's poses (`animation.truepiece.player.helm`…) and `scripts/ship_data.js`. `gen_items.py`, `gen_drops.py` and `gen_menu.py` import it, so run it before them |
 | `ship_art.py` | Not a generator: the ship's painted textures (planks, engravings, sails, flags), imported by `gen_ship.py` |
 | `gen_items.py` | Every item (fruits, the power items, form pieces, the retired skill ids), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
@@ -564,7 +569,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [kaido] [ship] [spoils]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `kaido` proves none of Kaido's three geometries has coplanar faces. `spoils` proves the same of the bosses' coats, worn and dropped. `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [kaido] [ship] [spoils] [swords]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `kaido` proves none of Kaido's three geometries has coplanar faces. `spoils` proves the same of the bosses' coats, worn and dropped. `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. `swords` finds faces of the swords, their drops and the haki models that share a plane and show different colours. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -934,8 +939,8 @@ the shoulders.
   - The first-person hands are posed in view space: `fp_pose(arm, at, to, up)` aims an arm from the shoulder at a
     point in front of the eye (right, up and depth in pixels from it), and `fp_build()` bakes the keys at 20 fps plus
     every key time, as offsets from vanilla's first-person rest (`FP_REST`).
-  - Check them with `python3 preview.py fp --fruit pika -o fp.png`: the first-person view (vanilla's hand calibrated
-    to the bottom right) of every skill at its key moments (`FP_SETS`).
+  - Check them with `python3 preview.py fp --fruit pika -o fp.png`: the first-person view of every skill at its key
+    moments (`FP_SETS`).
 - **Effect models** (family `truepiece_fx`): `truepiece:laser` (float properties `truepiece:pitch` and `truepiece:len`:
   the beam is `len` blocks along the way it faces) and `truepiece:sun` (it grows; scaled by `truepiece:size`).
 - **Particles:** `lightbeam` (`dx/dy/dz`, `len`, `size`), `lightburst`, `lightflash` and `lightglint` (`size`),
@@ -989,7 +994,8 @@ the shoulders.
 ## Swords (`gen_blades.py`, `swords.js`)
 
 The user's rules: every sword has a grade from One Piece and three skills, and every sword has its own 3D model,
-holding position, idle stance, slashes and attack animations. The first is the **Wado Ichimonji**, an Ō Wazamono.
+holding position, idle stance, slashes and attack animations. The first is the **Wado Ichimonji**, an Ō Wazamono. The
+second is **Gryphon**, a Saijō Ō Wazamono (its grade was never published: the README says it is our choice).
 
 - **Grades** (`GRADES`, finest first in `GRADE_ORDER`): `saijo` Saijō Ō Wazamono, `o` Ō Wazamono, `ryo` Ryō Wazamono,
   `waza` Wazamono. Each is `(name, label, damage, power)`: `damage` is the item's hit (9, 8, 7, 6) and `power`
@@ -997,7 +1003,9 @@ holding position, idle stance, slashes and attack animations. The first is the *
 - **A sword** is `SWORDS[sid]` in `gen_blades.py`: `name`, `color`, `grade`, `lore`, `anim` (the prefix of its player
   animations), `icon` (the colours `gen_items.py` paints its pixel-art icon with), `slashes` (one `{len, hit}` per
   combo slash: its length in seconds and the tick its cut lands) and `skills` (`{id: (title, lore)}`, three of them).
-  - **The model** is built in design space on its own atlas: Wado's is `wado_atlas()` (256 px of 64-px tiles, the
+    Optional: `idles` (`{gesture: length in ticks}`, four of them) and `look` (`theme`, `crescent` and its scale `k`, the
+    presets `hit` and `end`: how its combo looks). A slash may also give its crescent's `roll`.
+  - **The model** is built in design space on its own atlas, or sculpted (Gryphon, `gryphon_sculpt.py`). Wado's atlas is `wado_atlas()` (256 px of 64-px tiles, the
     blade painted as one strip along its length at `BLADE_DENS`), `wado_sword()` (blade, habaki, guard, hilt) and
     `wado_saya()`. `sword_geometry(sid)` makes `geometry.truepiece.sword_<sid>`: the bone `item` (bound to the item
     slot), `sword` (gripped at `GRIP_Y`) and `body` → `saya`, the scabbard at the left hip (`SAYA_AT`, `SAYA_TILT`).
@@ -1021,6 +1029,9 @@ holding position, idle stance, slashes and attack animations. The first is the *
     `STANCE_BLEND` zeroes it in first person, swimming, riding, sleeping and gliding.
   - Names: `animation.truepiece.player.<anim>_stance`, `<anim>_slash<n>` and `<skill id>`, each with a `.fp` twin.
     Third-person ones blend `v.is_first_person ? 0.0 : 1.0`, the `.fp` ones the opposite.
+  - **Idle gestures** (`<anim>_<gesture>`, the user's rule "custom idle , still postures"): `swords.js` plays one after
+    `REST` (100) ticks of standing still (`resting(p)` in `kit.js`), never the same one twice in a row, and goes back to the
+    stance when it ends or the player moves.
 - **Items:** `truepiece:<sid>` (the grade's damage, `hand_equipped`, the tags `truepiece:sword`, `truepiece:blade`
   and `truepiece:sword_<sid>`, the grade under the name). Using it casts the skill picked in the
   skill menu. Swords are never craftable.
@@ -1033,14 +1044,16 @@ holding position, idle stance, slashes and attack animations. The first is the *
   - Holding a sword opens its list in the skill menu, unless the player is in a form. No fruit is needed.
   - Its skills are `MOVES` entries with `sword: sid`, `lv: 0`, no `fruit`, and `own(p)`, which returns why the player
     can't (not carrying the sword). `cast()` asks `own` instead of the fruit, and skips the sea drain and
-    `cooldownMods` for them. The skills live in `SKILLS` (`cd`, `run`, `info`); hits use `power` from the grade.
+    `cooldownMods` for them. A sword's own file hands its skills to `forge(skills)` (`gryphon.js`; Wado's are in
+    `swords.js`): `cd`, `run`, `info`. Hits use `power` from the grade.
+  - Take a target's place before `hurt()`: the blow may have removed it.
   - Every sword hit passes `sword: true` to `hurt()`; `lastHit` and `hitHooks` (`o.sword`) carry it, and sword hits
     and kills give no fruit mastery.
   - **The stance** plays `<anim>_stance` on `truepiece_sword` and `.fp` on `truepiece_sword_fp` (checked every 4
     ticks) while the sword is held. Its `stopExpression` is the sword's tag in the main hand, so
     the client ends it. Players who come within `SIGHT` (96 blocks) later get it sent to them alone (`players`,
     re-checked every 40 ticks), like `keepGiant`. A slash or skill pose pauses it (`act`).
-  - **The combo:** `world.afterEvents.playerSwingStart` with `swingSource === "Attack"` swings slash 1, 2, 3… within
+  - **The combo:** `world.afterEvents.playerSwingStart` with `swingSource === "Attack"` swings slash 1, 2, 3… (Wado three, Gryphon four) within
     `COMBO` (20 ticks) of the last, at most one every `GAP` (5) ticks; a swing too soon is queued. The cut lands on the
     slash's `hit` tick (`cut()`): a crescent, and 60% of the grade's damage to everything within 3.1 blocks in a 60°
     cone; the last slash hits 130% within 3.8 blocks in a wider cone, throws foes back and casts `punch`. Vanilla's own
@@ -1054,9 +1067,25 @@ holding position, idle stance, slashes and attack animations. The first is the *
   damage, power, skills) and its skills' pages (`swordSkill`). The Guide's
   topic `swords`. Admins: `swordList`/`swordAdmin`, "Give a sword" on a player's page (`handSword`) and
   `/truepiece:givesword <players> <sword>` (enum `truepiece:sword`).
+- **Haki** (`gen_haki.py`, `haki_art.py`, `gryphon.js`). The user's words: "haki will be fully vfx and big". Black
+  lightning rimmed in crimson, never plain white or blue.
+  - **Effect entities** (family `truepiece_fx`, float `truepiece:size`, flip-book textures): `haki_slash` (the crescent),
+    `haki_dome`, `haki_wave` (a wall of ink on the ground), `haki_bolt`, `haki_aura` (hidden within 2.4 blocks of the camera,
+    so the caster sees), `haki_rend` (the torn ground), `haki_rocks` and `haki_sky` (two halves of a storm that part).
+    `haki_data.js` holds their lifetimes and reaches. Only models: skills never change a block.
+  - **Particles** in `gen_vfx.py`: `hakiarcs`, `hakicrack`, `hakiring`, `hakiswirl`, `gloom`, `motes`, `pebbles`, and the
+    presets `hakihit`, `hakicharge`, `hakiburst`, `hakibolt`, `hakiwake`, `hakiend`.
+  - **The crackle on the held blade** is a second geometry on the sword's attachable (`HAKI` in `gen_blades.py`,
+    `edge_files()`), blended and unlit.
+  - **The red fog** (`truepiece:fog_haki`, tag `truepiece_haki`) must lift on expiry, death, respawn, a change of dimension and
+    leaving.
+  - Gryphon's skills: Kamusari (a crescent 40 blocks far, a burst where it stops), Haoshoku Haki (20 blocks around; weak
+    creatures collapse, bosses and players of the caster's level or higher stand firm) and Heaven Splitter (a cut 34 blocks
+    long under a parting sky, with lightning along it). Numbers: `KAMUSARI`, `HAOSHOKU`, `HEAVEN`.
 - **A new sword:** an entry at the END of `SWORDS` and `ANIMS`, its builders, its icon colours, its three skills in
-  `swords.js` (`SKILLS`), its list in `MENU` (`skill_plan.py`) and three `SHOTS`, a README section with its skill table (test6 checks it and the grade table), and checks in
-  `test16_swords`. Look at `python3 preview.py swords --sword <id> -o s.png` (all three sheets) before shipping.
+  a file of its own (`forge`), its idle gestures, its list in `MENU` (`skill_plan.py`) and three `SHOTS`, a README section with its skill table (test6 checks it and the grade table), and a test like
+  `test27_gryphon`. Run `python3 geo_check.py swords`, and look at `python3 stage.py` (every skill) and
+  `python3 preview.py swords --sword <id> -o s.png` (all three sheets) before shipping.
 
 ## Ships (`gen_ship.py`, `ship_art.py`, `ships.js`)
 
@@ -1311,7 +1340,7 @@ is no setting and no switch for them. Never ask for one or add one back.
   - it spawns at most 72 emitters a tick; a layer marked `core` always spawns.
 - **Who uses what:** Seiryu `azure`, `storm` (thunder) and `flame` (Bolo Breath); Hito `rose` and `earth`; Nika
   `look(p)`: `rubber`, `haki` in Boundman and `sun` in Gear Fifth, with `bulk(p)` for the size; Gatling throws `fists`
-  every 4 ticks; Daibutsu `gold`; Pika `light`; swords `blade` (Hiryū Kaen `flame`). Every transformation casts
+  every 4 ticks; Daibutsu `gold`; Pika `light`; swords `blade` (Hiryū Kaen `flame`, Gryphon `haki` with presets of its own). Every transformation casts
   `transform`.
 - **Check every change:** `python3 vfx_sim.py sheet -o vfx.png` and look at it. `test15_vfx` casts every preset in every
   theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
@@ -1481,6 +1510,11 @@ The user's rule: "every skill that is used will get its own hand animations, pla
     the spin doesn't wind back. Put the cut on a baked frame (a multiple of 0.05 s). `preview.py`'s `eval_chan` reads
     pre/post.
   - Held poses (`guard`, `dai_lotus`, `ragna_rise` and their hands) hold on their last frame; `dai_barrage.fp` loops.
+- **Which way is sideways (measured on a screenshot of the real game):** in the geometry's
+  coordinates an animation's `position` x **adds** to x, it isn't mirrored. The right arm (−x) moves outward with a
+  negative x. Rotations are `Rz(−rz)·Ry(ry)·Rx(−rx)`. In first person the camera looks along +z and the right of the
+  screen is +x. Until 1.25.0 every sideways offset had the wrong sign, in the generators and in the previews alike, so the
+  previews looked right and the game didn't. `test27_gryphon` checks the giants' arms.
 - **Playing them:** `pose(p, name)` from `kit.js` plays both; `pose(p, "clear")` clears both. `unpose(p, name)` clears
   only if `name` is still the last pose played on the player, so a held pose that ends (Guard Point, Lotus
   Meditation, Thousand Palms) never cuts a skill cast meanwhile. Nika and Pika use their own `act()`, which also plays
@@ -1601,7 +1635,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test27_gryphon` Gryphon and its haki, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.

@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:haki_sky",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/truepiece/haki/sky_0",
+        "f1": "textures/entity/truepiece/haki/sky_1",
+        "f2": "textures/entity/truepiece/haki/sky_2",
+        "f3": "textures/entity/truepiece/haki/sky_3",
+        "f4": "textures/entity/truepiece/haki/sky_4",
+        "f5": "textures/entity/truepiece/haki/sky_5",
+        "f6": "textures/entity/truepiece/haki/sky_6"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.haki_sky"
+      },
+      "animations": {
+        "move": "animation.truepiece.haki_sky"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.haki_sky",
+        "controller.render.truepiece.haki_sky_glow"
+      ]
+    }
+  }
+}

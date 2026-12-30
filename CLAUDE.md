@@ -517,7 +517,7 @@ Pillow and numpy; `gen_sounds.py` also needs ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
 `gen_kaido.py`, `gen_spoils.py`, `gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`,
-`gen_haki.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
+`gen_haki.py`, `gen_gura.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
 `gen_kizaru.LANG` and `gen_kaido.LANG` to the lang file. `gen_kaido.py` reads the Seiryu gear's shipped geometry, so run it after
 `gen_seiryu.py`.)
 
@@ -553,9 +553,11 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_blades.py` | Swords (see Swords below): `GRADES` and `SWORDS`, each sword's 3D model with its scabbard and its 3D drop model, the hold, stance, slash and skill animations (`animations/truepiece_sword.animation.json`), the sword item and its attachable, the `truepiece:slash` crescent (entity, model, texture, animation) and `scripts/sword_data.js`. `gen_items.py` (the icons, `SWORD_ICONS`) and `gen_drops.py` (the drop kinds) import it, so run it before them |
 | `gryphon_sculpt.py`, `gryphon_anims.py` | Not generators: Gryphon's sculpt (`tp_sculpt.py`) and its poses, imported by `gen_blades.py` |
 | `gen_haki.py` | Conqueror's haki (see Haki below): eight effect entities with their models and flip-book textures, the crackle on a held blade, the red fog and `scripts/haki_data.js`. `python3 gen_haki.py haki_dome,haki_aura` paints only those textures, `haki_none` none |
+| `gen_gura.py` | The Gura Gura no Mi's effects (see The Gura Gura no Mi below): six effect entities with their models, animations and flip-book textures, and `scripts/gura_data.js` (reaches, lifetimes, soils and where the fists are at every tick, read from the shipped poses, so run it after `gen_anims.py`). `python3 gen_gura.py gura_wave` paints only that texture, `none` none |
+| `gura_art.py` | Not a generator: the fruit's painting (cracks, glass, shells, broken ground, the sea, mist), imported by `gen_gura.py` and `gen_vfx.py` |
 | `haki_art.py` | Not a generator: haki's painting (lightning, ink, cracks, rings), imported by `gen_haki.py` and `gen_vfx.py` |
 | `coplanar.py` | Not a generator: finds visible faces that share a plane (`zfight`) and nudges them apart (`settle(bones, gap)`). `geo_check.py`, `gen_blades.py` and `gen_haki.py` use it |
-| `stage.py` | Not a generator (needs numpy and node). It plays a sword skill's real script in the mock world and renders what happens: poses, sword, effect models, particles, fog. `python3 stage.py -o out.png --only gryphon_heaven --view pov,wide,far [--ticks 12,20] [--gif]` (`SKILLS`, `VIEWS`) |
+| `stage.py` | Not a generator (needs numpy and node). It plays a sword's or the Gura fruit's real skill in the mock world and renders what happens: poses, sword, effect models, particles, fog. `python3 stage.py -o out.png --only gryphon_heaven --view pov,wide,far [--ticks 12,20] [--gif]` (`SKILLS`, `VIEWS`) |
 | `gen_ship.py` | The Copper Narwhal (see Ships below): the ship's model, texture, animations, render controllers and entities, its item, recipe, loot table and icon, the toy ship held in hand and its 3D drop, the captain's poses (`animation.truepiece.player.helm`…) and `scripts/ship_data.js`. `gen_items.py`, `gen_drops.py` and `gen_menu.py` import it, so run it before them |
 | `ship_art.py` | Not a generator: the ship's painted textures (planks, engravings, sails, flags), imported by `gen_ship.py` |
 | `gen_items.py` | Every item (fruits, the power items, form pieces, the retired skill ids), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
@@ -569,7 +571,7 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
 applies bone scale |
-| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [kaido] [ship] [spoils] [swords]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `kaido` proves none of Kaido's three geometries has coplanar faces. `spoils` proves the same of the bosses' coats, worn and dropped. `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. `swords` finds faces of the swords, their drops and the haki models that share a plane and show different colours. Exit code 0 means it passed |
+| `geo_check.py` | Not a generator. `python3 geo_check.py [seiryu] [dragon] [hito] [monster] [bound] [sun] [daibutsu] [great] [light] [kizaru] [kaido] [ship] [spoils] [swords]` proves each worn gear covers the skin's outer layer on every bone and that no two visible faces are coplanar (they z-fight in game). `kizaru` proves nothing pokes through his coat in any pose (it needs numpy). `kaido` proves none of Kaido's three geometries has coplanar faces. `spoils` proves the same of the bosses' coats, worn and dropped. `ship` proves the ship has no coplanar faces and no rider sits inside one of its parts. `swords` finds faces of the swords, their drops, the haki models and the Gura ground and wave that share a plane and show different colours. Exit code 0 means it passed |
 
 ## How the items look
 
@@ -953,6 +955,28 @@ the shoulders.
   - Pure Light: `setting("light_time")` with a countdown, Speed II, Strength II and Resistance I refreshed every 2 s,
     no fall damage, and Weakness II and Slowness II for 15 s when it ends by toggle, time or the sea.
 
+## The Gura Gura no Mi (`gen_gura.py`, `gura_art.py`, `gura.js`)
+
+A Paramecia with seven skills and **no transformation**: the fruit has none in the story. Four skills carry Whitebeard's technique
+names (Kaishin, Gekishin, Kabutowari, Shima Yurashi); Air Crack, Ground Breaker and World Shatter are our names. The README says so.
+
+- **Effect entities** (family `truepiece_fx`, no AI, no collision; floats `truepiece:size`, `pitch`, `roll`, `span`, int `soil`):
+  - `gura_crack`: a pane of cracked air. It grows, hangs for `span` seconds, then its shards fly. 3 blocks of reach at size 1.
+  - `gura_sphere`: the quake on a fist. It pops after `span`.
+  - `gura_dome`: the shell of a shock (4 blocks at size 1).
+  - `gura_ground`: a crater's rings of broken ground. `gura_slab`: a patch of four plates that heave once and sink. Both wear the
+    texture of the ground they rise from: `floorOf()` maps the block to one of `QUAKE.soils`. Keep that order the same in both files.
+  - `gura_wave`: the tidal wave, 20 blocks wide at size 1, its front at −Z.
+- **A slab patch is small on purpose.** Each one is placed on the ground under it, so the rolling land follows hills. A single huge disc
+  floated over slopes. Patches never spawn within 3.4 blocks of the caster, or they'd fill the first-person view.
+- **No skill changes a block and no real water is placed.**
+- **The sphere follows the fist:** `orb()` walks `QUAKE.fists[<pose>]` tick by tick. Re-run `gen_gura.py none` after changing a Gura pose.
+- **Timing:** the `hit` ticks in `gura.js` are the moments the poses strike. Change them together.
+- **The wave** (`tide()`) steps along the ground, climbs `climb` blocks at most, and breaks on a wall that is there at both 1.4 and 6 blocks up.
+  It ends with `crash()` when its caster dies, leaves or changes dimension.
+- **Look at every change:** `python3 stage.py -o g.png --only gura_world --view near,pov --cols 4` (also `wide`, `side`),
+  `python3 preview.py anims --fruit gura`, `python3 preview.py fp --fruit gura`, then `tests/run.sh test28_gura`.
+
 ## The Gear Fifth awakening (`gen_awakening.py`, `gen_sounds.py`, `cinematic.js`, `awakening.js`)
 
 - **What it is:** the first time a player turns on Gear Fifth, a 121 s cutscene plays instead (part one 0–89.5 s, part
@@ -1327,7 +1351,7 @@ is no setting and no switch for them. Never ask for one or add one back.
   `d` a layer that needs a direction and `p` one repeated along the direction (`n` points over `len`). They are
   `hit`, `punch`, `impact`, `slam`, `cataclysm`, `charge`, `strike`, `beam`, `transform`, `storm`, `fists`, `dust`,
   `sweep`, `roar`, `flash` and `blaze`.
-- **Themes** (`THEMES`): `azure`, `storm`, `flame`, `rose`, `earth`, `rubber`, `haki`, `sun`, `gold`, `light`. `skin` is
+- **Themes** (`THEMES`): `azure`, `storm`, `flame`, `rose`, `earth`, `rubber`, `haki`, `sun`, `gold`, `light`, `blade`, `quake`. `skin` is
   the fists' colour. `dark` themes add the `DARK` twin of a layer (haki's black lightning and dark ring). `calm` themes
   (rubber, blossoms, earth) drop the `CALM` layers, the lightning.
 - **Ground layers are stacked** by `LIFT` (scorch, scar, crack, then the rings), so no two lie in the same plane.
@@ -1340,7 +1364,7 @@ is no setting and no switch for them. Never ask for one or add one back.
   - it spawns at most 72 emitters a tick; a layer marked `core` always spawns.
 - **Who uses what:** Seiryu `azure`, `storm` (thunder) and `flame` (Bolo Breath); Hito `rose` and `earth`; Nika
   `look(p)`: `rubber`, `haki` in Boundman and `sun` in Gear Fifth, with `bulk(p)` for the size; Gatling throws `fists`
-  every 4 ticks; Daibutsu `gold`; Pika `light`; swords `blade` (Hiryū Kaen `flame`, Gryphon `haki` with presets of its own). Every transformation casts
+  every 4 ticks; Daibutsu `gold`; Pika `light`; Gura `quake` with presets of its own (`quakehit`, `quakepunch`, `quakeslam`…); swords `blade` (Hiryū Kaen `flame`, Gryphon `haki` with presets of its own). Every transformation casts
   `transform`.
 - **Check every change:** `python3 vfx_sim.py sheet -o vfx.png` and look at it. `test15_vfx` casts every preset in every
   theme and tests the ground, the air, the themes, the budget and one skill per fruit; `test6_data` checks the presets,
@@ -1588,7 +1612,7 @@ own standing pose and its own idle gestures (four per form).
     both and keeps them away for that long; `pose()` does it by itself;
   - `giant(p, name, stop, to)` (`to`: players to send it to), `seenBy(p)`, `keepGiant(p, name, stop)` and `forgetGiant(p)` for giant forms (the
     Great Buddha and Monster Point).
-- **`seiryu.js`**, **`hito.js`**, **`nika.js`** and **`daibutsu.js`** are the fruits. Write a new fruit as its own
+- **`seiryu.js`**, **`hito.js`**, **`nika.js`**, **`daibutsu.js`**, **`pika.js`** and **`gura.js`** are the fruits. Write a new fruit as its own
   file with `registerFruit`, import it from `main.js`, and add its items, icons and models to the generators.
   - A fruit needs **at least 5 base skills** and **3 skills per form** plus the form's toggle.
   - Add its README section (the skill tables are checked against the script).
@@ -1635,7 +1659,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test27_gryphon` Gryphon and its haki, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika, `test28_gura` for Gura); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test27_gryphon` Gryphon and its haki, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.

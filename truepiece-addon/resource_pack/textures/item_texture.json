@@ -17,6 +17,9 @@
     "truepiece_fruit_pika": {
       "textures": "textures/items/truepiece/fruit_pika"
     },
+    "truepiece_fruit_gura": {
+      "textures": "textures/items/truepiece/fruit_gura"
+    },
     "truepiece_power_seiryu": {
       "textures": "textures/items/truepiece/power_seiryu"
     },
@@ -31,6 +34,9 @@
     },
     "truepiece_power_pika": {
       "textures": "textures/items/truepiece/power_pika"
+    },
+    "truepiece_power_gura": {
+      "textures": "textures/items/truepiece/power_gura"
     },
     "truepiece_seiryu_horns": {
       "textures": "textures/items/truepiece/seiryu_horns"

@@ -3,13 +3,14 @@
 An original One Piece add-on for Minecraft Bedrock, made by **errorlegend** (Discord: **errorlegend_**).
 
 TruePiece is built from scratch: its own models, textures, particles and scripts. It starts with the Devil Fruit
-system and five fruits:
+system and six fruits:
 
 - the **Uo Uo no Mi, Model: Seiryu** (Fish-Fish Fruit, Model: Azure Dragon);
 - the **Hito Hito no Mi, Model: Human** (Human-Human Fruit);
 - the **Hito Hito no Mi, Model: Nika** (Human-Human Fruit, Model: Nika);
 - the **Hito Hito no Mi, Model: Daibutsu** (Human-Human Fruit, Model: Great Buddha);
-- the **Pika Pika no Mi** (Light-Light Fruit).
+- the **Pika Pika no Mi** (Light-Light Fruit),
+- the **Gura Gura no Mi** (Tremor-Tremor Fruit).
 
 Every player also has a **level** from 1 to 100, with HP and energy up to **1100**, shown on TruePiece's own HUD. And
 out in the wild, [**Admiral Kizaru**](#admiral-kizaru) hunts players with the power of light, and
@@ -500,6 +501,32 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 | Speed of Light | 55 | 2 s | 40, then per second | Hold it to fly as light like Yata no Kagami, but about 30 blocks a second, ramming every foe in your path (10 damage, each foe at most twice a second). Let go to land. |
 | Amaterasu | 60 | 18 s | 90 | Gather a small sun above your head for a second, then hurl it where you aim. It explodes on the first foe or wall it meets, or after 32 blocks: 22 damage within 5.5 blocks, with fire and a moment of blindness. |
 
+## Gura Gura no Mi
+
+The Tremor-Tremor Fruit, a Paramecia (fruit id `gura`). Your fists carry earthquakes: a blow cracks the air itself like
+glass. Tear up the ground, tilt the land under your foes, call a tidal wave and break the sky with one punch.
+
+- **Seven skills and no transformation**, like the fruit in the story.
+- **The air breaks like glass.** Cracks open in mid-air, hang there for a moment and burst into flying shards.
+- **The ground you see breaking is the ground you stand on:** grass, stone, sand, snow, Nether or End. It rises, tilts and
+  sinks back. Your world's blocks are never changed, and Kaishin's wave leaves no water.
+- Aim with your view and use the skill, like every other fruit.
+
+Kaishin, Gekishin, Kabutowari and Shima Yurashi are Whitebeard's techniques. Air Crack, Ground Breaker and World Shatter
+are our own names, and how every skill plays is our own design.
+
+Damage values are at mastery 1. Against players, skills deal 60% (an admin can change this).
+
+| Skill | Mastery | Cooldown | Energy | What it does |
+|---|---|---|---|---|
+| Gekishin | 1 | 6 s | 30 | Wrap a quake around your fist and punch. The air cracks in front of you and the shock hits everything up to 9 blocks ahead for 14 damage and throws it back. Walls stop it. |
+| Air Crack | 1 | 8 s | 35 | Strike the air beside you. Cracks race up to 28 blocks along your look until they meet a foe or a wall, and burst there: 17 damage within 4.5 blocks. |
+| Ground Breaker | 10 | 12 s | 50 | Drive your fist into the ground. It breaks up in rings around you and tosses every foe within 10 blocks: 16 damage, less further out. |
+| Kabutowari | 20 | 14 s | 60 | Leap at the foe you look at, within 6 blocks, and smash a quake down on its head: 30 damage, with Slowness IV and Weakness for 3 seconds. Foes beside it take 11. Without a foe in reach it costs nothing. |
+| Shima Yurashi | 35 | 22 s | 90 | Grab the air with both hands and pull. The land rolls like a sea and throws foes within 16 blocks to your left for 11 damage, then slams them back down for 16. |
+| Kaishin | 50 | 30 s | 120 | Strike the air on both sides. A tidal wave 28 blocks wide and 11 high rises in front of you and rolls 42 blocks: 20 damage and it carries foes along, then 14 more where it crashes. It climbs gentle slopes; a cliff breaks it. |
+| World Shatter | 75 | 45 s | 150 | Gather everything in one punch. The sky ahead cracks, holds its breath and shatters: up to 40 damage within 22 blocks, the ground torn open, and three aftershocks of 6. |
+
 ## Swords
 
 Swords are weapons anyone can carry, with or without a Devil Fruit. Each one is a 3D blade with its own way of being
@@ -716,7 +743,7 @@ Every skill and every transformation has big effects of its own: forks of lightn
 scorched scars, shockwave rings racing over the ground, flying rubble and smoke, swirling storms, flames, speed lines
 and a storm of fists for Gatling. Each fruit has its own colours: blue wind and thunder and orange fire for Seiryu, pink
 blossoms and earth for Hito, rubber, black-and-red haki and the white of the Sun God for Nika, gold for Daibutsu,
-yellow light for Pika and white steel for swords.
+yellow light for Pika, breaking glass for Gura and white steel for swords.
 
 - They are always on, for everyone.
 - They only appear where a player is within 96 blocks to see them.
@@ -791,7 +818,7 @@ Commands (none need cheats):
 | `/truepiece:removefruit <players>` | admins | Takes the fruit's power away |
 | `/truepiece:info <players>` | admins | Shows each player's level, fruit and mastery |
 
-Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`. Sword ids: `wado_ichimonji`. Ship ids:
+Fruit ids for the commands: `seiryu`, `hito`, `nika`, `daibutsu`, `pika`, `gura`. Sword ids: `wado_ichimonji`, `gryphon`. Ship ids:
 `copper_narwhal`.
 
 Settings (Admin Panel → World settings, saved with the world):

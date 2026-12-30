@@ -4,14 +4,20 @@ import { H, boot, join, look, mkPlayer, spawn, tick, useSkill } from "./harness.
 const [, , skill, span, out, sid] = process.argv;
 await boot();
 const S = await import("./swords.mjs");
+const F = await import("./fruits.mjs");
 const at = { x: 8000.5, y: 64, z: 0.5 };
 const p = mkPlayer("Caster", { ...at });
 look(p, { x: 0, y: 0, z: 1 });
 await join(p);
 await tick(30);
-S.giveSword(p, sid);
+if (F.FRUITS[sid]) {
+  F.grantFruit(p, sid);
+  F.setLevel(p, 100);
+  F.syncPower(p, true);
+  await tick(60);
+} else S.giveSword(p, sid);
 await tick(4);
-const foes = [[-1.5, 7], [2.5, 11], [0.5, 18], [-6, 5], [7, -6], [0, 27]].map(([x, z]) => {
+const foes = [skill === "gura_kabuto" ? [0.4, 4.2] : [-1.5, 7], [2.5, 11], [0.5, 18], [-6, 5], [7, -6], [0, 27]].map(([x, z]) => {
   const e = spawn("minecraft:zombie", { x: at.x + x, y: 64, z: at.z + z });
   e._hp = 400;
   return e;

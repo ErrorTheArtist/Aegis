@@ -285,6 +285,7 @@ def check_spoils():
 SEEN = 60
 SOLIDS = {f"{kind}_{sid}": (f"{kind}_{sid}", f"models/truepiece/sword_{sid}.png") for sid in ("wado_ichimonji", "gryphon") for kind in ("sword", "drop")}
 SOLIDS |= {f"haki_{x}": (f"haki_{x}", f"entity/truepiece/haki/{x}_{k}.png") for x, k in (("slash", 1), ("rend", 3), ("rocks", 0), ("sky", 3))}
+SOLIDS |= {f"gura_{x}": (f"gura_{x}", f"entity/truepiece/gura/{png}.png") for x, png in (("ground", "ground_1"), ("slab", "ground_0"), ("wave", "wave_0"))}
 
 
 def texel(face, uv, img, tw, p):

@@ -4866,6 +4866,34 @@
               }
             },
             {
+              "list_gura": {
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [
+                  0,
+                  0
+                ],
+                "size": [
+                  114,
+                  141
+                ],
+                "layer": 1,
+                "type": "image",
+                "texture": "textures/ui/truepiece/skills/list/gura",
+                "bilinear": true,
+                "keep_ratio": false,
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "tp_data",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "(('%.2s' * (#preserved_text - ('%.124s' * #preserved_text))) = 'ar')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
               "mastery_fill": {
                 "type": "stack_panel",
                 "orientation": "horizontal",
@@ -6856,6 +6884,35 @@
                                 "source_control_name": "tp_data",
                                 "resolve_sibling_scope": true,
                                 "source_property_name": "(('%.1s' * (#preserved_text - ('%.138s' * #preserved_text))) = 'k')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "halo_quake": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              0
+                            ],
+                            "size": [
+                              114,
+                              27
+                            ],
+                            "layer": 1,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/halo/quake",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "alpha": "@truepiece_hud.pulse_in",
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.1s' * (#preserved_text - ('%.138s' * #preserved_text))) = 'l')",
                                 "target_property_name": "#visible"
                               }
                             ]
@@ -8900,6 +8957,202 @@
                                 "source_control_name": "tp_data",
                                 "resolve_sibling_scope": true,
                                 "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cu')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_punch": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_punch",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cv')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_crack": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_crack",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cw')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_stomp": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_stomp",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cx')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_kabuto": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_kabuto",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cy')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_shima": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_shima",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'cz')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_kaishin": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_kaishin",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'da')",
+                                "target_property_name": "#visible"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "pick_gura_world": {
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
+                            "offset": [
+                              0,
+                              4
+                            ],
+                            "size": [
+                              114,
+                              19
+                            ],
+                            "layer": 2,
+                            "type": "image",
+                            "texture": "textures/ui/truepiece/skills/pick/gura_world",
+                            "bilinear": true,
+                            "keep_ratio": false,
+                            "bindings": [
+                              {
+                                "binding_type": "view",
+                                "source_control_name": "tp_data",
+                                "resolve_sibling_scope": true,
+                                "source_property_name": "(('%.2s' * (#preserved_text - ('%.126s' * #preserved_text))) = 'db')",
                                 "target_property_name": "#visible"
                               }
                             ]

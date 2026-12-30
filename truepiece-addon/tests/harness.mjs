@@ -96,7 +96,7 @@ export const SOUNDS = new Set([
   "mob.slime.big", "mob.horse.jump", "mob.horse.land", "mob.horse.angry", "mob.horse.gallop", "mob.horse.breathe",
   "random.anvil_land", "random.eat", "random.burp", "mob.polarbear.warning", "armor.equip_leather", "block.bell.hit",
   "mob.ravager.stun", "mob.ravager.step", "mob.ravager.bite", "mob.warden.roar", "random.bow", "mob.warden.heartbeat", "note.bd",
-  "random.splash", "dig.wood",
+  "random.splash", "dig.wood", "random.glass", "beacon.power",
 ]);
 export const OWN_SOUNDS = new Set();
 const SOUND_DEFS = pjoin(RP, "sounds", "sound_definitions.json");

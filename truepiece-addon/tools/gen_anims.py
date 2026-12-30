@@ -1203,8 +1203,54 @@ def idle_lengths():
     return {k: {f"{k}_{n}": math.ceil(ln * 20) for n, ln in s.items()} for k, s in sets.items()}
 
 
+GP_WIND = {"body": (0, 38, 0), "head": (-4, -38, 0), "waist": (8, 0, 0), "rightArm": (44, 0, 18), "leftArm": (-76, -16, 0),
+           "rightLeg": (24, 0, 8), "leftLeg": (-24, 0, -6), "drop": -1.1}
+GP_HIT = {"body": (0, -32, 0), "head": (-8, 32, 0), "waist": (14, 0, 0), "rightArm": AIM, "leftArm": (42, 0, -24),
+          "rightLeg": (30, 0, 8), "leftLeg": (-32, 0, -4), "drop": -1.6}
+GURA_PUNCH_KEYS = [(0.0, "lin", {}), (0.22, "io", GP_WIND), (0.28, "lin", GP_WIND), (0.35, "in", GP_HIT), (0.62, "lin", GP_HIT), (0.85, "io", {})]
+GC_WIND = {"body": (0, -40, 0), "head": (-2, 40, 0), "waist": (8, 0, 0), "rightArm": (-84, -52, 0), "leftArm": (-24, 0, -26),
+           "rightLeg": (-14, 0, 10), "leftLeg": (14, 0, -10), "drop": -0.8}
+GC_HIT = {"body": (0, 34, 0), "head": (-6, -34, 0), "waist": (-2, 0, 6), "rightArm": (-92, 46, 0), "leftArm": (26, 0, -34),
+          "rightLeg": (14, 0, 16), "leftLeg": (-14, 0, -14), "drop": -1.1}
+GURA_CRACK_KEYS = [(0.0, "lin", {}), (0.22, "io", GC_WIND), (0.28, "lin", GC_WIND), (0.35, "in", GC_HIT), (0.7, "lin", GC_HIT), (0.95, "io", {})]
+GS_RAISE = {"waist": (-16, 0, 0), "body": (0, 12, 0), "head": (2, -12, 0), "rightArm": (-176, 0, -10), "leftArm": (-46, 0, -34),
+            "rightLeg": (14, 0, 4), "leftLeg": (-30, 0, -4), "drop": -0.6}
+GS_HIT = {"waist": (56, 0, 0), "body": (0, -12, 0), "head": (-34, 10, 0), "rightArm": (-54, 0, 2), "leftArm": (22, 0, -46),
+          "rightLeg": (46, 0, 10), "leftLeg": (-60, 0, -8), "drop": -5.0}
+GURA_STOMP_KEYS = [(0.0, "lin", {}), (0.26, "io", GS_RAISE), (0.36, "lin", GS_RAISE), (0.45, "in", GS_HIT), (0.9, "lin", GS_HIT), (1.2, "io", {})]
+GK_RAISE = {"waist": (-14, 0, 0), "body": (0, 24, 0), "head": (6, -24, 0), "rightArm": (-158, 0, 14), "leftArm": (-70, -10, 0),
+            "rightLeg": (20, 0, 4), "leftLeg": (-24, 0, -4), "drop": -0.9}
+GK_HIT = {"waist": (40, 0, 0), "body": (0, -26, 0), "head": (-22, 24, 0), "rightArm": (-82, 12, 0), "leftArm": (44, 0, -28),
+          "rightLeg": (38, 0, 8), "leftLeg": (-44, 0, -4), "drop": -2.9}
+GURA_KABUTO_KEYS = [(0.0, "lin", {}), (0.28, "io", GK_RAISE), (0.42, "lin", GK_RAISE), (0.5, "in", GK_HIT), (0.85, "lin", GK_HIT), (1.15, "io", {})]
+GY_REACH = {"waist": (12, 0, 0), "head": (-12, 0, 0), "rightArm": (-98, 38, 0), "leftArm": (-98, -38, 0), "rightLeg": (6, 0, 16),
+            "leftLeg": (-6, 0, -16), "drop": -0.9}
+GY_PULL = {"waist": (10, 0, -20), "body": (0, -34, 0), "head": (-6, 26, 12), "rightArm": (-74, -40, 0), "leftArm": (-52, -46, -10),
+           "rightLeg": (10, 0, 24), "leftLeg": (-8, 0, 4), "drop": -1.4}
+GY_THROW = {"waist": (30, 0, 14), "body": (0, 30, 0), "head": (-24, -24, -8), "rightArm": (-44, 30, 0), "leftArm": (-62, 30, 0),
+            "rightLeg": (-10, 0, 6), "leftLeg": (14, 0, -24), "drop": -2.2}
+GURA_SHIMA_KEYS = [(0.0, "lin", {}), (0.26, "out", GY_REACH), (0.5, "lin", GY_REACH), (0.75, "io", GY_PULL), (1.4, "lin", GY_PULL),
+                   (1.5, "in", GY_THROW), (1.85, "lin", GY_THROW), (2.15, "io", {})]
+GURA_SHIMA_TREMBLE = (0.26, 0.55, 11.0, 2.2)
+GQ_CROSS = {"waist": (14, 0, 0), "head": (6, 0, 0), "rightArm": (-88, -50, 0), "leftArm": (-74, 50, 0), "rightLeg": (0, 0, 16),
+            "leftLeg": (0, 0, -16), "drop": -1.0}
+GQ_OUT = {"waist": (-12, 0, 0), "head": (-10, 0, 0), "rightArm": (-16, 0, 92), "leftArm": (-16, 0, -92), "rightLeg": (4, 0, 20),
+          "leftLeg": (-4, 0, -20), "drop": -1.3}
+GURA_KAISHIN_KEYS = [(0.0, "lin", {}), (0.28, "io", GQ_CROSS), (0.6, "lin", GQ_CROSS), (0.7, "in", GQ_OUT), (1.35, "lin", GQ_OUT), (1.75, "io", {})]
+GURA_KAISHIN_TREMBLE = (0.28, 0.6, 12.0, 2.0)
+GW_COIL = {"waist": (18, 0, 0), "body": (0, 46, 0), "head": (-14, -46, 0), "rightArm": (40, 0, 22), "leftArm": (-34, -34, 0),
+           "rightLeg": (30, 0, 12), "leftLeg": (-34, 0, -8), "drop": -2.2}
+GW_HIT = {"waist": (18, 0, 0), "body": (0, -40, 0), "head": (-12, 40, 0), "rightArm": AIM, "leftArm": (50, 0, -30),
+          "rightLeg": (42, 0, 10), "leftLeg": (-40, 0, -6), "drop": -2.9}
+GURA_WORLD_KEYS = [(0.0, "lin", {}), (0.35, "io", GW_COIL), (1.17, "lin", GW_COIL), (1.25, "in", GW_HIT), (2.5, "lin", GW_HIT), (2.95, "io", {})]
+GURA_WORLD_TREMBLE = (0.35, 1.15, 13.0, 2.4)
+GURA = {"gura_punch": (GURA_PUNCH_KEYS, 0.85, None, False), "gura_crack": (GURA_CRACK_KEYS, 0.95, None, False), "gura_stomp": (GURA_STOMP_KEYS, 1.2, None, False),
+        "gura_kabuto": (GURA_KABUTO_KEYS, 1.15, None, False), "gura_shima": (GURA_SHIMA_KEYS, 2.15, GURA_SHIMA_TREMBLE, False),
+        "gura_kaishin": (GURA_KAISHIN_KEYS, 1.75, GURA_KAISHIN_TREMBLE, False), "gura_world": (GURA_WORLD_KEYS, 2.95, GURA_WORLD_TREMBLE, False)}
+
+
 def skill_animations():
-    solid = {"bolo": (BOLO_KEYS, 1.5, BOLO_TREMBLE, False), "kaifu": (KAIFU_KEYS, 0.68, None, False),
+    solid = {**GURA, "bolo": (BOLO_KEYS, 1.5, BOLO_TREMBLE, False), "kaifu": (KAIFU_KEYS, 0.68, None, False),
              "clouds": (CLOUDS_KEYS, 1.2, None, False), "bagua": (BAGUA_KEYS, 1.05, None, False),
              "tatsumaki": (TATSUMAKI_KEYS, 1.2, None, False), "ragna_rise": (RAGNA_RISE_KEYS, 0.6, None, "hold"),
              "ragna_slam": (RAGNA_SLAM_KEYS, 0.8, None, False), "kamaitachi": (KAMAITACHI_KEYS, 0.72, None, False),
@@ -1293,7 +1339,32 @@ GOLDEN_FP = [(0.0, "lin", {}), (0.25, "io", both(R_JOIN)), *held(0.25, 0.75, bot
              (1.35, "lin", both(R_WIDE)), (1.65, "io", {})]
 SEAL_FP = [(0.0, "lin", {}), (0.1, "io", both(R_LOW)), (0.22, "out", both(R_TOP)), (0.27, "lin", both(R_TOP)),
            (0.34, "in", both(R_SLAM)), (0.6, "lin", both(R_SLAM)), (0.9, "io", {})]
+R_FLOOR = ((9, -3, 6), (2, -12, 18))
+R_BURST = ((9, -8, 6), (19, 2, 21))
+R_GRIP = ((9, -8, 3), (16, 2, 24))
+R_HAUL = ((9, -7, 4), (-8, -3, 18))
+R_FLING = ((9, -8, 6), (19, -5, 21))
+R_COIL = ((14, -9, 4), (13, -2, 20))
+R_CUP = ((10, -9, 5), (-6, -5, 18))
+GURA_FP = {
+    "gura_punch": ([(0.0, "lin", {}), (0.22, "io", {"ra": R_DRAW, "la": left(R_PRAY)}), (0.28, "lin", {"ra": R_DRAW, "la": left(R_PRAY)}),
+                    (0.35, "in", {"ra": R_PUNCH, "la": left(R_LOW)}), *held(0.35, 0.62, {"ra": R_PUNCH, "la": left(R_LOW)}, 0.7, 0.06), (0.85, "io", {})], 0.85),
+    "gura_crack": ([(0.0, "lin", {}), (0.22, "io", {"ra": R_ACROSS, "la": left(R_LOW)}), (0.28, "lin", {"ra": R_ACROSS, "la": left(R_LOW)}),
+                    (0.35, "in", {"ra": R_BURST, "la": left(R_LOW)}), *held(0.35, 0.7, {"ra": R_BURST, "la": left(R_LOW)}, 0.8, 0.06), (0.95, "io", {})], 0.95),
+    "gura_stomp": ([(0.0, "lin", {}), (0.26, "io", {"ra": R_TOP, "la": left(R_BAL)}), (0.36, "lin", {"ra": R_TOP, "la": left(R_BAL)}),
+                    (0.45, "in", {"ra": R_FLOOR, "la": left(R_LOW)}), *held(0.45, 0.9, {"ra": R_FLOOR, "la": left(R_LOW)}, 0.6, 0.07), (1.2, "io", {})], 1.2),
+    "gura_kabuto": ([(0.0, "lin", {}), (0.28, "io", {"ra": R_HIGH, "la": left(R_PRESS)}), (0.42, "lin", {"ra": R_HIGH, "la": left(R_PRESS)}),
+                     (0.5, "in", {"ra": R_SLAM, "la": left(R_LOW)}), *held(0.5, 0.85, {"ra": R_SLAM, "la": left(R_LOW)}, 0.8, 0.06), (1.15, "io", {})], 1.15),
+    "gura_shima": ([(0.0, "lin", {}), (0.26, "out", both(R_GRIP)), *held(0.26, 0.5, both(R_GRIP), 0.7, 0.06), (0.75, "io", {"ra": R_HAUL, "la": left(R_FLING)}),
+                    *held(0.75, 1.4, {"ra": R_HAUL, "la": left(R_FLING)}, 0.5, 0.08), (1.5, "in", {"ra": R_FLING, "la": left(R_HAUL)}),
+                    (1.85, "lin", {"ra": R_FLING, "la": left(R_HAUL)}), (2.15, "io", {})], 2.15),
+    "gura_kaishin": ([(0.0, "lin", {}), (0.28, "io", both(R_X)), *held(0.28, 0.6, both(R_X), 0.8, 0.06), (0.7, "in", both(R_BURST)),
+                      *held(0.7, 1.35, both(R_BURST), 0.8, 0.06), (1.75, "io", {})], 1.75),
+    "gura_world": ([(0.0, "lin", {}), (0.35, "io", {"ra": R_COIL, "la": left(R_CUP)}), *held(0.35, 1.17, {"ra": R_COIL, "la": left(R_CUP)}, 0.9, 0.06),
+                    (1.25, "in", {"ra": R_PUNCH, "la": left(R_LOW)}), *held(1.25, 2.5, {"ra": R_PUNCH, "la": left(R_LOW)}, 0.5, 0.07), (2.95, "io", {})], 2.95),
+}
 SKILL_FP = {
+    **GURA_FP,
     "bolo": ([(0.0, "lin", {}), (0.08, "io", both(R_DRAW)), (0.18, "out", both(R_FRAME)), *held(0.18, 1.25, both(R_FRAME)),
               (1.5, "io", {})], 1.5),
     "kaifu": ([(0.0, "lin", {}), (0.06, "io", {"ra": R_SWING, "la": left(R_LOW)}), (0.16, "out", {"ra": R_ACROSS, "la": left(R_LOW)}),

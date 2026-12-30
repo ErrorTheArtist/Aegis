@@ -1,0 +1,76 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "truepiece:droplets",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/truepiece/droplets"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": "(variable.time > 0 ? variable.time : 0.35)"
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "(variable.count > 0 ? variable.count : 22) * 5",
+        "max_particles": "math.clamp((variable.count > 0 ? variable.count : 22), 4, 60)"
+      },
+      "minecraft:emitter_shape_box": {
+        "half_dimensions": [
+          "variable.hx",
+          0.4,
+          "variable.hz"
+        ],
+        "direction": [
+          "math.random(-0.6, 0.6)",
+          1,
+          "math.random(-0.6, 0.6)"
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.random(0.8, 1.5)"
+      },
+      "minecraft:particle_initial_speed": "math.random(5, 13) * math.sqrt((variable.size > 0 ? variable.size : 1))",
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -18,
+          0
+        ],
+        "linear_drag_coefficient": 0.5
+      },
+      "minecraft:particle_motion_collision": {
+        "collision_radius": 0.04,
+        "expire_on_contact": true
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.05 + v.particle_random_3 * 0.11) * math.sqrt((variable.size > 0 ? variable.size : 1))",
+          "(0.05 + v.particle_random_3 * 0.11) * math.sqrt((variable.size > 0 ? variable.size : 1))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 32,
+          "texture_height": 32,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            32,
+            32
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "math.min(1, (1 - v.particle_age / v.particle_lifetime) * 4)"
+        ]
+      }
+    }
+  }
+}

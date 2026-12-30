@@ -9,6 +9,7 @@ import "./awakening.js";
 import "./nika.js";
 import "./daibutsu.js";
 import "./pika.js";
+import "./gura.js";
 import "./swords.js";
 import "./gryphon.js";
 import "./stats.js";

@@ -1,0 +1,201 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.truepiece.gura_crack_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.life_time < 0.2 ? math.floor(q.life_time * 15.000) : (q.life_time < q.property('truepiece:span') ? 3 + math.mod(math.floor(q.life_time * 13), 2) : math.min(7, 5 + math.floor(math.max(0, q.life_time - q.property('truepiece:span')) * 9)))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.gura_sphere_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 14), 6)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.gura_dome_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6",
+            "Texture.f7"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.min(7, math.floor(q.life_time * 6.1538))]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true
+    },
+    "controller.render.truepiece.gura_ground": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('truepiece:soil')]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": false
+    },
+    "controller.render.truepiece.gura_slab": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5",
+            "Texture.f6"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[q.property('truepiece:soil')]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": false
+    },
+    "controller.render.truepiece.gura_wave": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 11), 6)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "ignore_lighting": false,
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "lt_mist0": false
+        },
+        {
+          "lt_mist1": false
+        }
+      ]
+    },
+    "controller.render.truepiece.gura_wave_glow": {
+      "arrays": {
+        "textures": {
+          "Array.frames": [
+            "Texture.f0",
+            "Texture.f1",
+            "Texture.f2",
+            "Texture.f3",
+            "Texture.f4",
+            "Texture.f5"
+          ]
+        }
+      },
+      "textures": [
+        "Array.frames[math.mod(math.floor(q.life_time * 11), 6)]"
+      ],
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.glow"
+        }
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": false
+        },
+        {
+          "lt_mist0": true
+        },
+        {
+          "lt_mist1": true
+        }
+      ]
+    }
+  }
+}

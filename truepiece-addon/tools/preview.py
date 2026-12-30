@@ -866,6 +866,8 @@ def fp_job(job):
 
 
 FP_SETS = {
+    "gura": [("gura_punch", (0.22, 0.32, 0.4), None), ("gura_crack", (0.22, 0.32, 0.45), None), ("gura_stomp", (0.3, 0.41, 0.6), None), ("gura_kabuto", (0.35, 0.46, 0.6), None),
+             ("gura_shima", (0.35, 0.62, 1.0, 1.6), None), ("gura_kaishin", (0.4, 0.65, 0.9), None), ("gura_world", (0.7, 1.21, 1.5), None)],
     "pika": [("pika_beam", (0.15, 0.25, 0.29, 0.5), None), ("pika_kick", (0.1, 0.15, 0.22), None), ("pika_mirror", (0.15,), None),
              ("pika_land", (0.07,), None), ("pika_jewels", (0.2, 0.43, 0.51, 1.2), None), ("pika_flash", (0.18, 0.3), None),
              ("pika_glow", (0.3, 0.6), None), ("light_sword", (0.12, 0.17, 0.2, 0.4, 0.5, 0.55, 0.75, 0.85, 0.95), "light"),
@@ -923,6 +925,8 @@ def anim_job(job):
 
 
 ANIM_SETS = {
+    "gura": [("gura_punch", (0.22, 0.4)), ("gura_crack", (0.22, 0.45)), ("gura_stomp", (0.3, 0.6)), ("gura_kabuto", (0.35, 0.6)), ("gura_shima", (0.35, 1.0, 1.6)),
+             ("gura_kaishin", (0.4, 0.9)), ("gura_world", (0.7, 1.5))],
     "seiryu": [("bolo", (0.08, 0.5)), ("kaifu", (0.06, 0.16)), ("clouds", (0.06, 0.16, 0.6)), ("bagua", (0.1, 0.3, 0.45)),
                ("tatsumaki", (0.12, 0.24, 0.5))],
     "hybrid": [("roar", (0.35, 0.7)), ("ragna_rise", (0.08, 0.3)), ("ragna_slam", (0.1,)), ("kamaitachi", (0.07, 0.2)),
@@ -944,7 +948,7 @@ ANIM_SETS = {
 }
 
 
-ANIM_GEAR = {"seiryu": None, "hito": None, "heavy": "hito"}
+ANIM_GEAR = {"seiryu": None, "hito": None, "gura": None, "heavy": "hito"}
 
 
 def dragon_acts(path):
@@ -1934,7 +1938,7 @@ def main():
     ap.add_argument("--step", type=int, default=0)
     ap.add_argument("--times", default="")
     ap.add_argument("--only", default="")
-    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy", "golden"], default="seiryu")
+    ap.add_argument("--fruit", choices=list(GEAR) + ["nika", "logbook", "dragon", "pika", "hybrid", "heavy", "golden", "gura"], default="seiryu")
     ap.add_argument("--sword", choices=list(GB.SWORDS), default="wado_ichimonji")
     ap.add_argument("--skin", default=str(HERE.parent.parent / "shinobi-addon/resource_pack/textures/entity/aegis/npc/chunin.png"))
     a = ap.parse_args()

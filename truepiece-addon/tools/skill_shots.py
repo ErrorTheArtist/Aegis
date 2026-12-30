@@ -241,6 +241,24 @@ def burst(*parts):
     return lambda: [f for name, at, kw in parts for f in S.aura(name, at, **kw)]
 
 
+def split(which, parts):
+    out = []
+    for name, at, kw in parts:
+        kw = dict(kw)
+        yaw, t = kw.pop("yaw", 0.0), kw.pop("t", 0.3)
+        out += [f for faces, _ in S.ghost(name, at, yaw, t, kw)[which] for f in faces]
+    return out
+
+
+def quake(*parts):
+    return dict(solid=lambda: split(0, parts), glow=lambda: split(1, parts))
+
+
+def plates(r, n, size, t, soil=1):
+    ring = [i / n * math.tau for i in range(n)]
+    return [("gura_slab", (r * math.sin(a), 0, r * math.cos(a)), dict(size=size, t=t, soil=soil, yaw=math.degrees(a))) for a in ring]
+
+
 SHOTS.update({
     "gryphon_kamusari": dict(th="haki", g="gryphon", p=[("gryphon_kamusari", 0.66)], cam=((6.2, 2.2, -3.0), (0.0, 1.2, -1.6)),
                              glow=burst(("haki_slash", (0, 0.9, -2.6), dict(size=0.8, roll=-62, t=0.12)), ("haki_aura", (0, 0, 0), dict(size=0.6, span=1.0, t=0.4))),
@@ -254,7 +272,29 @@ SHOTS.update({
                                       ("haki_aura", (0, 0, 0), dict(size=0.7, span=2.0, t=0.6))),
                            fx=[("hakihit", (0, 3.0, 0.3), 0.6, None, 6, 0.12)]),
 })
-RISE = {"gryphon_kamusari": 0.1, "gryphon_haoshoku": 0.45, "gryphon_heaven": 0.6, "seiryu_clouds": 0.75, "seiryu_tatsumaki": -0.7, "seiryu_hybrid": 0.7, "hybrid_tail": 0.7, "hybrid_kamaitachi": 0.5, "hito_jump": 0.75, "hito_scope": 0.12, "hito_rumble": 0.3,
+SHOTS.update({
+    "gura_punch": dict(th="quake", p=[("gura_punch", 0.42)], cam=((-4.0, 1.5, -4.2), (0.1, 1.35, -1.5)),
+                       **quake(("gura_crack", (0.1, 1.45, -2.5), dict(size=0.62, t=0.34, span=0.6))), fx=[("quakepunch", (0, 1.4, -1.6), 0.45, AHEAD, 6, 0.14)]),
+    "gura_crack": dict(th="quake", p=[("gura_crack", 0.5)], cam=((-4.4, 1.9, -5.2), (0.5, 1.3, -2.2)),
+                       **quake(*[("gura_crack", (0.2, 1.5, -2.0 - i * 2.2), dict(size=0.4 + i * 0.1, t=0.4 - i * 0.05, span=0.6, roll=i * 50)) for i in range(4)]),
+                       fx=[("quakehit", (0.75, 1.25, 0.1), 0.6, None, 6, 0.12)]),
+    "gura_stomp": dict(th="quake", p=[("gura_stomp", 0.6)], cam=((-3.6, 2.5, -4.6), (0, 0.75, 0.1)),
+                       **quake(("gura_ground", (-0.2, -0.62, -0.3), dict(size=1.0, t=0.5, soil=1)), *plates(6.4, 9, 0.6, 0.4), ("gura_crack", (-0.27, 0.12, -0.7), dict(size=0.55, t=0.36, span=0.6, pitch=90.0))),
+                       fx=[("quakehit", (-0.27, 0.2, -0.6), 0.45, None, 6, 0.12)]),
+    "gura_kabuto": dict(th="quake", p=[("gura_kabuto", 0.6)], cam=((-4.3, 1.9, -3.4), (0, 0.9, -0.8)),
+                        **quake(("gura_crack", (-0.2, 0.75, -1.6), dict(size=0.5, t=0.36, span=0.6)), ("gura_crack", (-0.2, 0.3, -1.6), dict(size=0.6, t=0.36, span=0.6, pitch=90.0)),
+                                ("gura_ground", (-0.2, -0.3, -1.7), dict(size=0.42, t=0.5, soil=0))), fx=[("quakehit", (-0.2, 0.6, -1.3), 0.3, None, 6, 0.12)]),
+    "gura_shima": dict(th="quake", p=[("gura_shima", 0.42)], cam=((-1.9, 1.5, -5.2), (0, 1.25, 0)),
+                       **quake(("gura_crack", (1.15, 1.35, -0.9), dict(size=0.3, t=0.4, span=0.6)), ("gura_crack", (-1.15, 1.35, -0.9), dict(size=0.3, t=0.4, span=0.6)),
+                               *[("gura_slab", (x, 0.2, z), dict(size=0.9, t=0.28 + 0.04 * i, soil=1, yaw=90)) for i, (x, z) in enumerate(((6.4, 3.0), (3.2, 4.2), (-0.8, 4.6), (-4.8, 4.0), (5.0, 8.4), (0.6, 9.0), (-4.0, 8.6), (-8.4, 6.4)))])),
+    "gura_kaishin": dict(th="quake", p=[("gura_kaishin", 0.9)], cam=((-1.6, 1.4, -6.6), (0, 1.9, 0)),
+                         **quake(("gura_wave", (0, -0.4, 8.5), dict(size=0.8, t=0.9, span=30.0)), ("gura_crack", (-1.7, 1.45, 0.1), dict(size=0.5, t=0.4, span=0.6, yaw=65)),
+                                    ("gura_crack", (1.7, 1.45, 0.1), dict(size=0.5, t=0.4, span=0.6, yaw=-65)))),
+    "gura_world": dict(th="quake", p=[("gura_world", 1.5)], cam=((-3.6, 0.7, -3.9), (0.2, 2.0, 0)),
+                       **quake(("gura_crack", (1.5, 3.6, 5.5), dict(size=2.1, t=0.7, span=0.6)), ("gura_crack", (-5.6, 3.0, 7.0), dict(size=1.0, t=0.35, span=0.6, roll=60)),
+                                  ("gura_crack", (0.0, 1.45, -1.5), dict(size=0.42, t=0.36, span=0.6))), fx=[("quakehit", (0, 1.4, -1.3), 0.5, None, 6, 0.12)]),
+})
+RISE = {"gura_kaishin": 0.6, "gura_shima": 0.3, "gura_world": 0.7, "gura_stomp": 0.1, "gryphon_kamusari": 0.1, "gryphon_haoshoku": 0.45, "gryphon_heaven": 0.6, "seiryu_clouds": 0.75, "seiryu_tatsumaki": -0.7, "seiryu_hybrid": 0.7, "hybrid_tail": 0.7, "hybrid_kamaitachi": 0.5, "hito_jump": 0.75, "hito_scope": 0.12, "hito_rumble": 0.3,
         "hito_heavy": 0.3, "hito_walk": 0.35, "hito_monster": 1.0, "hito_cross": 0.2, "heavy_roseo": 0.35, "walk_quake": 0.55, "walk_toss": 0.2, "monster_smash": 0.5, "monster_roar": 1.0,
         "monster_rampage": 0.5, "nika_gear4": 0.3, "nika_gear5": 0.25, "nika_toon": 0.35, "nika_thunder": -0.3, "dai_golden": 0.3, "dai_great": 0.7, "dai_wave": 0.1, "great_clap": 0.4,
         "great_press": 0.4, "pika_flash": 0.35, "pika_light": 0.3, "light_sun": -0.55, "heavy_gong": 0.3, "heavy_palme": 0.3, "bound_kong": 0.15, "bound_leo": 0.15}

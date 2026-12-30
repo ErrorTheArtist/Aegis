@@ -53,6 +53,8 @@ MENU = {
         "wado_lion": 0, "wado_phoenix": 0, "wado_blaze": 0}),
     "gryphon:": dict(title="Gryphon", sub="Saijō Ō Wazamono", theme="haki", skills={
         "gryphon_kamusari": 0, "gryphon_haoshoku": 0, "gryphon_heaven": 0}),
+    "gura:": dict(title="Gura Gura no Mi", sub="Paramecia", theme="quake", skills={
+        "gura_punch": 1, "gura_crack": 1, "gura_stomp": 10, "gura_kabuto": 20, "gura_shima": 35, "gura_kaishin": 50, "gura_world": 75}),
 }
 
 ORDER = list(dict.fromkeys(s for m in MENU.values() for s in m["skills"]))
@@ -73,7 +75,7 @@ def list_name(key):
 
 HEADS = {k: letters(i) for i, k in enumerate(MENU)}
 PICKS = {s: letters(i) for i, s in enumerate(ORDER)}
-THEMES = ("azure", "storm", "flame", "rose", "earth", "rubber", "haki", "sun", "gold", "light", "blade")
+THEMES = ("azure", "storm", "flame", "rose", "earth", "rubber", "haki", "sun", "gold", "light", "blade", "quake")
 TINT = {t: chr(97 + i) for i, t in enumerate(THEMES)}
 HINTS = {"t": ("Crouch", "next", "Hold screen", "use"), "k": ("Shift", "next", "Right-click", "use"), "g": ("Crouch", "next", "Left trigger", "use")}
 STATES = {"ready": "r", "locked": "l", "wait": "c", "active": "a"}

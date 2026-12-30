@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:gura_dome",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/truepiece/gura/dome_0",
+        "f1": "textures/entity/truepiece/gura/dome_1",
+        "f2": "textures/entity/truepiece/gura/dome_2",
+        "f3": "textures/entity/truepiece/gura/dome_3",
+        "f4": "textures/entity/truepiece/gura/dome_4",
+        "f5": "textures/entity/truepiece/gura/dome_5",
+        "f6": "textures/entity/truepiece/gura/dome_6",
+        "f7": "textures/entity/truepiece/gura/dome_7"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.gura_dome"
+      },
+      "animations": {
+        "move": "animation.truepiece.gura_dome"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.gura_dome_glow"
+      ]
+    }
+  }
+}

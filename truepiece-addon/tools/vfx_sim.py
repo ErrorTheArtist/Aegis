@@ -609,7 +609,9 @@ def render_preset(preset, theme, times, size=1.0, direction=None, length=8.0, ca
 SHOW = [("impact", "azure", 1.0, None), ("slam", "gold", 1.0, None), ("cataclysm", "haki", 1.0, None), ("strike", "storm", 1.0, None),
         ("transform", "light", 1.0, None), ("storm", "azure", 1.0, None), ("punch", "rubber", 1.0, (1, 0, 0)),
         ("beam", "light", 1.0, (1, 0.05, 0.4)), ("blaze", "flame", 1.0, (1, 0.1, 0.3)), ("fists", "haki", 1.0, (1, 0, 0.3)),
-        ("roar", "gold", 1.0, (1, 0, 0.3)), ("charge", "sun", 1.0, None), ("flash", "light", 1.0, None), ("hit", "rose", 1.0, None)]
+        ("roar", "gold", 1.0, (1, 0, 0.3)), ("charge", "sun", 1.0, None), ("flash", "light", 1.0, None), ("hit", "rose", 1.0, None),
+        ("quakehit", "quake", 1.0, None), ("quakepunch", "quake", 1.0, (1, 0, 0.3)), ("quakeburst", "quake", 1.0, None), ("quakeslam", "quake", 1.0, None),
+        ("quakesplash", "quake", 1.0, None), ("quakecharge", "quake", 1.0, None)]
 
 
 def sheet(out, only=None, times=(0.05, 0.12, 0.25, 0.45, 0.8, 1.4), night=False):

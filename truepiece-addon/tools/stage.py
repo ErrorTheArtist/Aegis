@@ -22,10 +22,13 @@ import vfx_sim as VS
 ROOT = Path(__file__).resolve().parent.parent
 RP = PV.RP
 SKILLS = {"gryphon_kamusari": ("gryphon", 56, (2, 9, 13, 16, 21, 27, 34, 38, 44)), "gryphon_haoshoku": ("gryphon", 66, (3, 8, 11, 14, 18, 24, 32, 42, 52)),
-          "gryphon_heaven": ("gryphon", 96, (4, 8, 14, 20, 22, 25, 30, 38, 50, 66)), "wado_phoenix": ("wado_ichimonji", 30, (5, 8, 14, 22))}
+          "gryphon_heaven": ("gryphon", 96, (4, 8, 14, 20, 22, 25, 30, 38, 50, 66)), "wado_phoenix": ("wado_ichimonji", 30, (5, 8, 14, 22)),
+          "gura_punch": ("gura", 32, (5, 8, 10, 13, 18, 24)), "gura_crack": ("gura", 44, (6, 9, 13, 17, 20, 28)), "gura_stomp": ("gura", 66, (7, 10, 13, 18, 26, 44)),
+          "gura_kabuto": ("gura", 60, (6, 9, 11, 14, 20, 34)), "gura_shima": ("gura", 84, (9, 16, 22, 28, 33, 37, 40, 46, 60)),
+          "gura_kaishin": ("gura", 100, (8, 15, 20, 26, 34, 44, 56, 72, 78)), "gura_world": ("gura", 110, (10, 20, 26, 32, 38, 40, 43, 48, 54, 63, 75, 90))}
 VIEWS = {
     "side": ((-17, 6.5, 6), (0, 2.6, -6), 62), "wide": ((-30, 13, 16), (0, 5, -9), 66), "front": ((5.5, 1.6, -10.5), (0, 2.4, 0), 66), "behind": ((1.8, 3.2, 5.4), (0, 2.6, -10), 70),
-    "pov": None, "foe": ((3.5, 1.62, -15), (0, 3.4, 0), 70), "close": ((-3.2, 1.9, -4.4), (0, 1.5, 0), 60), "far": ((-44, 24, 26), (0, 8, -12), 70)}
+    "pov": None, "foe": ((3.5, 1.62, -15), (0, 3.4, 0), 70), "close": ((-3.2, 1.9, -4.4), (0, 1.5, 0), 60), "far": ((-44, 24, 26), (0, 8, -12), 70), "near": ((-7.5, 3.4, 5.0), (0.4, 1.5, -3.2), 62)}
 FOG = (4.0, 72.0, np.array([0x2B, 0x06, 0x10]) / 255)
 TRACE = {}
 
@@ -48,6 +51,7 @@ def trace(skill):
         raise SystemExit(r.stdout[-2000:] + r.stderr[-3000:])
     out = json.loads((tmp / "out.json").read_text())
     shutil.rmtree(tmp)
+    out["sword"] = sid in PV.GB.SWORDS
     if out["errors"]:
         raise SystemExit("\n".join(out["errors"][:5]))
     return out
@@ -58,9 +62,10 @@ def flip(v):
 
 
 def pose_at(tr, tick):
-    now = ("animation.truepiece.player.gryphon_stance", 0)
+    sword = tr["sword"]
+    now = ("animation.truepiece.player.gryphon_stance" if sword else "animation.truepiece.player.clear", 0)
     for name, t, controller in tr["anims"]:
-        if controller == "truepiece_sword" and t <= tick and name in SS.anims():
+        if controller == ("truepiece_sword" if sword else "truepiece_form") and t <= tick and name in SS.anims():
             now = (name, t)
     return now[0].split(".")[-1], (tick - now[1]) / 20
 
@@ -90,9 +95,12 @@ def render(job):
         name, t = pose_at(tr, tick)
         an = SS.anims().get(f"animation.truepiece.player.{name}", {})
         t = min(t, an.get("animation_length", t)) if an.get("loop") != True else t
-        body, xf, blade = SS.held([(name, t)], sid, SHOTS.CREW)
         up = tuple(me)
-        faces = PV.zfaces(body, xf, PV.place(up)) + [([(p[0] + up[0], p[1] + up[1], p[2] + up[2]) for p in f[0]], *f[1:]) for f in blade]
+        if tr["sword"]:
+            body, xf, blade = SS.held([(name, t)], sid, SHOTS.CREW)
+            faces = PV.zfaces(body, xf, PV.place(up)) + [([(p[0] + up[0], p[1] + up[1], p[2] + up[2]) for p in f[0]], *f[1:]) for f in blade]
+        else:
+            faces = [([(p[0] + up[0], p[1] + up[1], p[2] + up[2]) for p in f[0]], *f[1:]) for f in SS.cast(None, [(name, t)], SHOTS.CREW)]
         SS.raster(cam, faces, img, depth)
     for foe in fr["foes"]:
         VS.caster(img, depth, cam, flip(foe))

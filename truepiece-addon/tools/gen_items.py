@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import fruit_model as FM
 import gen_blades as GB
 import gen_daibutsu as GD
+import gen_gura as GG
 import gen_haki as GHK
 import gen_hito as GH
 import gen_kizaru as GK
@@ -32,6 +33,7 @@ FRUITS = {
     "fruit_nika": ("§fHito Hito no Mi§r\n§eModel: Nika\n§8Mythical Zoan · Devil Fruit", "nika"),
     "fruit_daibutsu": ("§6Hito Hito no Mi§r\n§eModel: Daibutsu\n§8Mythical Zoan · Devil Fruit", "daibutsu"),
     "fruit_pika": ("§ePika Pika no Mi§r\n§6Light-Light Fruit\n§8Logia · Devil Fruit", "pika"),
+    "fruit_gura": ("§fGura Gura no Mi§r\n§bTremor-Tremor Fruit\n§8Paramecia · Devil Fruit", "gura"),
 }
 
 MOVES = {
@@ -102,6 +104,13 @@ MOVES = {
     "light_sword": "§eAma no Murakumo",
     "light_flight": "§6Speed of Light",
     "light_sun": "§6Amaterasu",
+    "gura_punch": "§fGekishin",
+    "gura_crack": "§bAir Crack",
+    "gura_stomp": "§6Ground Breaker",
+    "gura_kabuto": "§eKabutowari",
+    "gura_shima": "§3Shima Yurashi",
+    "gura_kaishin": "§9Kaishin",
+    "gura_world": "§fWorld Shatter",
 }
 
 HOLD = ("pika",)
@@ -828,7 +837,7 @@ def main():
             "entity.truepiece:toon.name=Rubber Ground",
             "entity.truepiece:thunder.name=Thunder",
             "entity.truepiece:shockwave.name=Shockwave", "entity.truepiece:lotus.name=Lotus",
-            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG, *GKD.LANG, *GSH.LANG, *GHK.LANG]
+            "entity.truepiece:sun.name=Amaterasu", "entity.truepiece:laser.name=Laser", *GB.LANG, *GK.LANG, *GKD.LANG, *GSH.LANG, *GHK.LANG, *GG.LANG]
     (RP / "texts" / "en_US.lang").write_text("\n".join(lang) + "\n")
     print("items written:", len(DRAW))
 

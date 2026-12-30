@@ -6,6 +6,7 @@ import re
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import gura_art as QA
 import haki_art as HA
 from gen_particles import AGE, OUT, SIZE, TEX, bill, effect
 from tp_kit import BP, save
@@ -712,6 +713,68 @@ def haki_particles():
                                                             "0.36 + v.particle_random_1 * 0.12", f"{AGE} < 0.92 ? 1 : 0"]}})
 
 
+def quake_particles():
+    plain = lambda a: {"minecraft:particle_appearance_tinting": {"color": [1, 1, 1, a]}}
+    flip = "math.abs(math.cos(v.particle_age * (420 + v.particle_random_1 * 700) + v.particle_random_2 * 360))"
+    chip = f"(0.07 + v.particle_random_3 * 0.17) * math.sqrt({SIZE})"
+    effect("glassbits", "glassbits", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": f"math.clamp({cnt(18)}, 4, 48)"},
+        "minecraft:emitter_shape_sphere": {"radius": f"0.7 * {SIZE}", "direction": "outwards"},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.6)"},
+        "minecraft:particle_initial_speed": f"math.random(3, 10) * math.sqrt({SIZE})",
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-420, 420)"},
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -13, 0], "linear_drag_coefficient": 1.0},
+        "minecraft:particle_motion_collision": {"collision_radius": 0.05, "coefficient_of_restitution": 0.3, "collision_drag": 5},
+        **board([f"{chip} * (0.15 + 0.85 * {flip})", chip], variant(256, 256, 64, 64, 4, 4)),
+        **plain(f"math.min(1, (1 - {AGE}) * 3)")})
+    effect("crackflash", "crackflash", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(0.34)},
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)"},
+        **bill([f"(0.5 + math.min(1, {AGE} * 5) * 0.7) * {SIZE}"] * 2, 256, 256), **plain(f"math.pow(1 - {AGE}, 0.6)")})
+    effect("quakering", "ripples", "particles_blend", {
+        "minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_shape_point": {"direction": DIR},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": life(0.5)},
+        "minecraft:particle_initial_speed": "variable.speed",
+        "minecraft:particle_motion_dynamic": {"linear_drag_coefficient": 2.5},
+        **bill([f"(0.3 + {EASE} * 2.0) * {SIZE}"] * 2, 256, 256, "direction_z", CUSTOM), **plain(f"math.pow(1 - {AGE}, 1.2)")})
+    effect("quakewave", "ripples", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(0.8)},
+        **bill([f"(0.4 + {EASE} * 3.6) * {SIZE}"] * 2, 256, 256, "emitter_transform_xz"), **plain(f"math.pow(1 - {AGE}, 1.1)")})
+    effect("quakecrack", "quakecrack", "particles_blend", {
+        **ONE, "minecraft:particle_lifetime_expression": {"max_lifetime": life(2.8)},
+        "minecraft:particle_initial_spin": {"rotation": "variable.spin"},
+        **bill([f"2.8 * {SIZE} * (0.6 + 0.4 * math.min(1, {AGE} * 14))"] * 2, 512, 512, "emitter_transform_xz"),
+        **plain(f"math.min(1, {AGE} * 20) * math.pow(1 - {AGE}, 0.7) * (0.9 + 0.1 * math.sin(v.particle_age * 1500))")})
+    effect("seaspray", "mist", "particles_blend", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(16)} * 5", "max_particles": f"math.clamp({cnt(16)}, 2, 40)"},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.4)},
+        "minecraft:emitter_shape_box": {"half_dimensions": ["variable.hx", 0.4, "variable.hz"], "direction": ["math.random(-0.35, 0.35)", 1, "math.random(-0.35, 0.35)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.7, 1.4)"},
+        "minecraft:particle_initial_speed": f"math.random(3, 9) * math.sqrt({SIZE})",
+        "minecraft:particle_initial_spin": {"rotation": "math.random(0, 360)", "rotation_rate": "math.random(-60, 60)"},
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -9, 0], "linear_drag_coefficient": 0.9},
+        **board([f"(0.35 + {EASE} * 0.8) * {SIZE} * (0.7 + v.particle_random_3 * 0.6)"] * 2, variant(128, 128, 64, 64, 2, 2)),
+        "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, f"0.85 * math.min(1, {AGE} * 8) * math.pow(1 - {AGE}, 1.1)"]}})
+    effect("droplets", "droplets", "particles_blend", {
+        "minecraft:emitter_rate_steady": {"spawn_rate": f"{cnt(22)} * 5", "max_particles": f"math.clamp({cnt(22)}, 4, 60)"},
+        "minecraft:emitter_lifetime_once": {"active_time": span(0.35)},
+        "minecraft:emitter_shape_box": {"half_dimensions": ["variable.hx", 0.4, "variable.hz"], "direction": ["math.random(-0.6, 0.6)", 1, "math.random(-0.6, 0.6)"]},
+        "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.8, 1.5)"},
+        "minecraft:particle_initial_speed": f"math.random(5, 13) * math.sqrt({SIZE})",
+        "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -18, 0], "linear_drag_coefficient": 0.5},
+        "minecraft:particle_motion_collision": {"collision_radius": 0.04, "expire_on_contact": True},
+        **bill([f"(0.05 + v.particle_random_3 * 0.11) * math.sqrt({SIZE})"] * 2, 32, 32), **plain(f"math.min(1, (1 - {AGE}) * 4)")})
+
+
+def quake_texture():
+    save(QA.chips(256, 70), TEX / "glassbits.png")
+    save(QA.star(256, 15), TEX / "crackflash.png")
+    save(QA.ripples(256, 3), TEX / "ripples.png")
+    save(QA.rent(512, 21), TEX / "quakecrack.png")
+    save(QA.drops(32, 1), TEX / "droplets.png")
+    save(QA.mist(64, 90), TEX / "mist.png")
+
+
 def haki_texture():
     img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     for k in range(4):
@@ -733,6 +796,7 @@ THEMES = {
     "gold": {"c": (1.0, 0.83, 0.32), "d": (0.92, 0.5, 0.08)},
     "light": {"c": (1.0, 0.96, 0.6), "d": (1.0, 0.74, 0.2)},
     "blade": {"c": (0.9, 0.96, 1.0), "d": (0.3, 0.52, 0.92)},
+    "quake": {"c": (0.92, 0.97, 1.0), "d": (0.42, 0.62, 0.84), "calm": True},
 }
 
 G, B, C, D, P, U = "g", "b", "c", "d", "p", "u"
@@ -789,11 +853,27 @@ PRESETS.update({
                 ("scorch", G, 2.9, {}, 0), ("hakiring", G, 3.4, {}, 1), ("cinders", C, 2.4, {"count": 36}, 0), ("dustwave", G, 3.0, {}, 0),
                 ("rubble", G, 2.2, {"count": 28}, 0), ("billow", G, 2.2, {"count": 18}, 0)],
 })
+PRESETS.update({
+    "quakehit": [("flare", C, 0.7, {}, 1), ("crackflash", C, 1.1, {}, 1), ("glassbits", C, 0.6, {"count": 12}, 0), ("burstring", C, 0.6, {}, 0)],
+    "quakecharge": [("gather", C, 1.5, {"count": 26}, 1), ("glassbits", C, 0.3, {"count": 8}, 0), ("dustwave", G, 0.8, {}, 0), ("pebbles", G, 0.9, {"count": 18}, 0)],
+    "quakepunch": [("flare", C, 1.3, {}, 1), ("quakering", D, 1.6, {"speed": 9}, 1), ("quakering", D, 1.0, {"speed": 18, "life": 0.4}, 0), ("quakering", D, 2.2, {"speed": 4, "life": 0.6}, 0),
+                   ("rush", D, 1.2, {"count": 16}, 0), ("glassbits", C, 1.0, {"count": 26}, 1), ("burstring", C, 1.0, {}, 0)],
+    "quakeburst": [("flare", C, 2.6, {"life": 0.4}, 1), ("rays", C, 2.2, {"life": 0.5}, 1), ("crackflash", C, 3.0, {"life": 0.4}, 1), ("glassbits", C, 2.0, {"count": 44}, 1),
+                   ("burstring", C, 2.4, {}, 0), ("quakecrack", G, 2.2, {"life": 3.4}, 1), ("scorch", G, 2.2, {}, 0), ("quakewave", G, 2.6, {}, 1),
+                   ("dustwave", G, 2.8, {}, 0), ("rubble", G, 1.8, {"count": 26}, 0), ("billow", G, 1.8, {"count": 16}, 0)],
+    "quakeslam": [("flare", U, 1.8, {}, 1), ("quakecrack", G, 2.4, {"life": 3.8}, 1), ("scorch", G, 2.4, {"life": 3.2}, 0), ("quakewave", G, 3.0, {"life": 0.9}, 1),
+                  ("quakewave", G, 1.8, {"life": 1.3}, 0), ("dustwave", G, 3.4, {"life": 1.2}, 0), ("rubble", G, 2.0, {"count": 30}, 1), ("billow", G, 2.0, {"count": 20}, 0),
+                  ("pebbles", G, 2.4, {"count": 34, "time": 0.8}, 0), ("glassbits", U, 1.2, {"count": 20}, 0)],
+    "quakewake": [("quakecrack", G, 1.1, {"life": 2.0}, 1), ("billow", G, 1.0, {"count": 6}, 0), ("rubble", G, 1.0, {"count": 10}, 0), ("dustwave", G, 1.2, {}, 0)],
+    "quakesplash": [("seaspray", B, 1.7, {"count": 26, "hx": 2.2, "hz": 2.2}, 1), ("droplets", B, 1.5, {"count": 40, "hx": 1.8, "hz": 1.8}, 0), ("quakewave", G, 1.5, {}, 0)],
+    "quakefoam": [("seaspray", C, 1.2, {"count": 9, "hx": 1.6, "hz": 1.6}, 1), ("droplets", C, 1.0, {"count": 14, "hx": 1.6, "hz": 1.6}, 0)],
+})
 DARK = {"arcs": "darkarcs", "blastwave": "darkwave"}
 CALM = ["arcs", "darkarcs", "skybolt"]
-LIFT = {"scorch": 0.02, "scar": 0.03, "crack": 0.05, "vortexflat": 0.06, "darkwave": 0.06, "blastwave": 0.07, "dustwave": 0.08, "hakiswirl": 0.06, "hakicrack": 0.05, "hakiring": 0.07}
+LIFT = {"scorch": 0.02, "scar": 0.03, "crack": 0.05, "vortexflat": 0.06, "darkwave": 0.06, "blastwave": 0.07, "dustwave": 0.08, "hakiswirl": 0.06, "hakicrack": 0.05, "hakiring": 0.07, "quakecrack": 0.05, "quakewave": 0.07}
 HEAVY = ["flare", "rays", "arcs", "darkarcs", "skybolt", "crack", "scar", "scorch", "vortex", "vortexflat", "blastwave", "darkwave", "dustwave", "airring",
-         "burstring", "rubble", "billow", "blaze", "gather", "cinders", "fists", "rush", "pillar", "halo", "spiral", "hakiarcs", "gloom", "motes", "pebbles", "hakicrack", "hakiring", "hakiswirl"]
+         "burstring", "rubble", "billow", "blaze", "gather", "cinders", "fists", "rush", "pillar", "halo", "spiral", "hakiarcs", "gloom", "motes", "pebbles", "hakicrack", "hakiring", "hakiswirl",
+         "glassbits", "crackflash", "quakering", "quakewave", "quakecrack", "seaspray", "droplets"]
 
 
 def reads(pid):
@@ -811,8 +891,10 @@ def data():
 def main():
     textures()
     haki_texture()
+    quake_texture()
     particles()
     haki_particles()
+    quake_particles()
     data()
     print("heavy effects written")
 

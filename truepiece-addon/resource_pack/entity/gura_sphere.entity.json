@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "truepiece:gura_sphere",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_alphablend"
+      },
+      "textures": {
+        "f0": "textures/entity/truepiece/gura/sphere_0",
+        "f1": "textures/entity/truepiece/gura/sphere_1",
+        "f2": "textures/entity/truepiece/gura/sphere_2",
+        "f3": "textures/entity/truepiece/gura/sphere_3",
+        "f4": "textures/entity/truepiece/gura/sphere_4",
+        "f5": "textures/entity/truepiece/gura/sphere_5"
+      },
+      "geometry": {
+        "default": "geometry.truepiece.gura_sphere"
+      },
+      "animations": {
+        "move": "animation.truepiece.gura_sphere"
+      },
+      "scripts": {
+        "scale": "q.property('truepiece:size')",
+        "animate": [
+          "move"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.truepiece.gura_sphere_glow"
+      ]
+    }
+  }
+}

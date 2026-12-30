@@ -12,6 +12,7 @@ import {
   isPlayer,
   len,
   mul,
+  prune,
   rayBlock,
   setting,
   skillMark,
@@ -81,6 +82,7 @@ const SAY = {
 
 const admirals = new Map();
 const skillHit = new Map();
+prune(skillHit, (tick, now) => tick < now);
 
 function health(e) {
   try {
@@ -487,6 +489,7 @@ system.runInterval(() => {
       if (now - st.gone > 40) forget(st);
       continue;
     }
+    st.gone = undefined;
     if (!alive(k)) continue;
     try {
       st.at = k.location;
@@ -499,7 +502,7 @@ system.runInterval(() => {
     if (st.casting) {
       if (now < st.cast) {
         const t = st.target && world.getEntity(st.target);
-        if (t && alive(t)) aim(st, t);
+        if (t && alive(t) && t.dimension.id === k.dimension.id) aim(st, t);
         face(st);
         continue;
       }

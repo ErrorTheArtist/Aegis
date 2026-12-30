@@ -21,6 +21,9 @@
           "animations": [
             "build",
             "carry",
+            "stand",
+            "ready",
+            "brace",
             "look",
             "smash",
             "sway"
@@ -38,6 +41,9 @@
         "hybrid": {
           "animations": [
             "brute",
+            {
+              "hy_stance": "v.hold"
+            },
             "tail",
             "mane",
             "look",
@@ -72,6 +78,128 @@
             },
             {
               "hybrid": "v.form == 1"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.truepiece.kaido_idle": {
+      "initial_state": "default",
+      "states": {
+        "default": {
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "tap": "v.calm && v.form == 0 && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "plant": "v.calm && v.form == 0 && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "beard": "v.calm && v.form == 0 && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "laugh": "v.calm && v.form == 0 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            },
+            {
+              "hy_neck": "v.calm && v.form == 1 && v.beat > 5 && v.beat < 5.5 && v.pick == 0"
+            },
+            {
+              "hy_claw": "v.calm && v.form == 1 && v.beat > 5 && v.beat < 5.5 && v.pick == 1"
+            },
+            {
+              "hy_loom": "v.calm && v.form == 1 && v.beat > 5 && v.beat < 5.5 && v.pick == 2"
+            },
+            {
+              "hy_flare": "v.calm && v.form == 1 && v.beat > 5 && v.beat < 5.5 && v.pick == 3"
+            }
+          ]
+        },
+        "tap": {
+          "animations": [
+            "tap"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "plant": {
+          "animations": [
+            "plant"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "beard": {
+          "animations": [
+            "beard"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "laugh": {
+          "animations": [
+            "laugh"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "hy_neck": {
+          "animations": [
+            "hy_neck"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "hy_claw": {
+          "animations": [
+            "hy_claw"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "hy_loom": {
+          "animations": [
+            "hy_loom"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
+            }
+          ]
+        },
+        "hy_flare": {
+          "animations": [
+            "hy_flare"
+          ],
+          "blend_transition": 0.35,
+          "transitions": [
+            {
+              "default": "!v.calm || q.all_animations_finished"
             }
           ]
         }

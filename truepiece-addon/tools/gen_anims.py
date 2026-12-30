@@ -157,6 +157,34 @@ SUN_C = {"body": (0, 0, -3), "head": (0, 0, 5), "rightArm": (-10, 0, 8), "leftAr
 SUN_STANCE_KEYS = [(0.0, "lin", SUN_A), (0.6, "io", SUN_B), (1.2, "io", SUN_C), (1.8, "io", SUN_B), (2.4, "io", SUN_A)]
 STANCE_BLEND = ("(v.is_first_person || q.is_sneaking || q.is_swimming || q.is_riding || q.is_sleeping || q.is_gliding)"
                 " ? 0.0 : 1.0")
+HY_REST = {"waist": (8, 12, 0), "body": (4, 4, 0), "head": (-13, -14, 4), "rightArm": (-14, -10, 9), "leftArm": (-30, 12, -13), "rightLeg": (14, 22, 5),
+           "leftLeg": (-15, -14, -5), "drop": -1.2}
+HY_FULL = {"waist": (4, 12, 0), "body": (-2, 4, 0), "head": (-4, -14, 4), "rightArm": (-8, -10, 15), "leftArm": (-24, 12, -19), "rightLeg": (14, 22, 5),
+           "leftLeg": (-15, -14, -5), "drop": -0.6}
+HYBRID_STANCE_KEYS = [(0.0, "lin", HY_REST), (1.6, "io", HY_FULL), (1.9, "lin", HY_FULL), (3.8, "io", HY_REST)]
+STILL = "(1 - math.clamp(q.modified_move_speed * 4, 0, 1))"
+IDLE_BLEND = STANCE_BLEND.replace(": 1.0", f": {STILL}")
+HYBRID_IDLES = {
+    "neck": ([(0.0, "lin", {}), (0.45, "io", {"head": (10, 6, 30), "rightArm": (0, 0, 10), "leftArm": (0, 0, -4)}),
+              (0.85, "lin", {"head": (10, 6, 30), "rightArm": (0, 0, 10), "leftArm": (0, 0, -4)}),
+              (1.4, "io", {"head": (14, 20, -28), "rightArm": (0, 0, 2), "leftArm": (0, 0, -12)}),
+              (1.8, "lin", {"head": (14, 20, -28), "rightArm": (0, 0, 2), "leftArm": (0, 0, -12)}),
+              (2.2, "io", {"body": (-6, 0, 0), "head": (-10, 10, 0), "rightArm": (10, 0, 14), "leftArm": (16, 0, -14)}), (2.9, "io", {})], 2.9, None),
+    "claw": ([(0.0, "lin", {}), (0.6, "io", {"rightArm": (-74, -2, -6), "head": (14, 26, 6), "body": (0, -10, 0), "leftArm": (14, 0, 0)}),
+              (1.9, "lin", {"rightArm": (-80, -2, -6), "head": (14, 28, 6), "body": (0, -10, 0), "leftArm": (14, 0, 0)}),
+              (2.15, "in", {"rightArm": (26, 0, 12), "head": (6, 6, 0), "body": (4, 8, 0), "leftArm": (4, 0, 0)}),
+              (2.5, "lin", {"rightArm": (26, 0, 12), "head": (6, 6, 0), "body": (4, 8, 0), "leftArm": (4, 0, 0)}), (3.2, "io", {})], 3.2,
+             (0.8, 1.9, 7.0, 0.8)),
+    "loom": ([(0.0, "lin", {}), (0.7, "io", {"waist": (14, 0, 0), "head": (-10, 34, 0), "rightArm": (-22, 0, 8), "leftArm": (-14, 0, -8), "drop": -0.6}),
+              (1.2, "lin", {"waist": (14, 0, 0), "head": (-10, 34, 0), "rightArm": (-22, 0, 8), "leftArm": (-14, 0, -8), "drop": -0.6}),
+              (2.4, "io", {"waist": (14, -6, 0), "head": (-10, -26, 0), "rightArm": (-18, 0, 10), "leftArm": (-20, 0, -10), "drop": -0.6}),
+              (2.9, "lin", {"waist": (14, -6, 0), "head": (-10, -26, 0), "rightArm": (-18, 0, 10), "leftArm": (-20, 0, -10), "drop": -0.6}),
+              (3.7, "io", {})], 3.7, None),
+    "flare": ([(0.0, "lin", {}), (0.5, "io", {"waist": (8, 0, 0), "head": (12, 0, 0), "rightArm": (-20, 0, -4), "leftArm": (-12, 0, 4), "drop": -0.8}),
+               (0.95, "out", {"waist": (-12, 0, 0), "head": (-22, 0, 0), "rightArm": (12, 0, 40), "leftArm": (26, 0, -40), "drop": 0.4}),
+               (2.1, "lin", {"waist": (-12, 0, 0), "head": (-26, 0, 0), "rightArm": (12, 0, 44), "leftArm": (26, 0, -44), "drop": 0.4}),
+               (2.9, "io", {})], 2.9, (0.95, 2.1, 6.0, 1.0)),
+}
 
 LIE_SHIFT = 0.85
 SHIFTED = -16 * LIE_SHIFT / SCALE
@@ -1603,8 +1631,29 @@ def nika_fp():
     return out
 
 
+def pose_data(anims):
+    pre = "animation.truepiece.player."
+    lasts = {}
+    for name, a in sorted(anims.items()):
+        short = name.removeprefix(pre)
+        if "." not in short and f"{name}.fp" in anims:
+            lasts[short] = 0 if a.get("loop") else math.ceil(a["animation_length"] * 20)
+    idles = {"hybrid": {f"hybrid_{n}": math.ceil(ln * 20) for n, (_, ln, _) in HYBRID_IDLES.items()}}
+    return (f"export const LASTS = {json.dumps(lasts, separators=(',', ':'))};\n"
+            f"export const IDLES = {json.dumps(idles, separators=(',', ':'))};\n")
+
+
 def main():
-    wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": {
+    anims = player_animations()
+    wjson(RP / "animations" / "truepiece_player.animation.json", {"format_version": "1.10.0", "animations": anims}, compact=True)
+    (BP / "scripts" / "nika_reach.js").write_text("export const REACH = " + json.dumps(reach_data(), separators=(",", ":"))
+                                                  + ";\n")
+    (BP / "scripts" / "pose_data.js").write_text(pose_data(anims))
+    print("player animations written")
+
+
+def player_animations():
+    return {
         "animation.truepiece.player.roar": build(ROAR_KEYS, 1.65, TREMBLE),
         "animation.truepiece.player.heavy": build(HEAVY_KEYS, 1.45, HEAVY_TREMBLE),
         "animation.truepiece.player.palm": build(PALM_KEYS, 0.62),
@@ -1622,11 +1671,10 @@ def main():
         **skill_fp(),
         "animation.truepiece.player.bound_stance": build(BOUND_STANCE_KEYS, 0.8, loop=True, blend=STANCE_BLEND),
         "animation.truepiece.player.sun_stance": build(SUN_STANCE_KEYS, 2.4, loop=True, blend=STANCE_BLEND),
+        "animation.truepiece.player.hybrid_stance": build(HYBRID_STANCE_KEYS, 3.8, loop=True, blend=IDLE_BLEND),
+        **{f"animation.truepiece.player.hybrid_{n}": build(k, ln, tr, blend=IDLE_BLEND) for n, (k, ln, tr) in HYBRID_IDLES.items()},
         **cine_animations(),
-        "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {"root": {"position": [0, 0, 0]}}}}}, compact=True)
-    (BP / "scripts" / "nika_reach.js").write_text("export const REACH = " + json.dumps(reach_data(), separators=(",", ":"))
-                                                  + ";\n")
-    print("player animations written")
+        "animation.truepiece.player.clear": {"animation_length": 0.05, "bones": {"root": {"position": [0, 0, 0]}}}}
 
 
 if __name__ == "__main__":

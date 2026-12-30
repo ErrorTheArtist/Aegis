@@ -155,6 +155,9 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
   spiked bands on your wrists, a teal sash over indigo trousers, clawed hands and feet, and a long scaled tail with a
   black tuft. You also gain Strength I, Speed I, Jump Boost II and Fire Resistance.
 - You walk with a slow, heavy stride. The tail sways as you walk, lifts when you run and tucks in when you sneak.
+- You stand like a dragon too: feet planted wide, chest out, clawed arms hanging ready, breathing slowly. Stay still for a
+  few seconds and you move on your own: you crack your neck, look over your claws, loom forward to search for prey, or
+  spread your arms with a snarl. Moving, sneaking or using a skill ends it at once.
 - Only your look grows. Your hitbox stays the size of a player, and in first person only your scaled arms show.
 - The horns and scales take your helmet and chestplate slots, and your legs and feet stay bare. Your own armour waits
   in your inventory and goes back on when you leave the form. Armour you put on your legs or feet during the form
@@ -607,6 +610,9 @@ his hybrid and his Azure Dragon are the same forms the fruit gives players.
 - **He appears by himself** on the surface, by day or night, on Easy difficulty or harder, in most biomes: never in the
   Nether, the End, oceans or mushroom fields. He's rare, and he never appears within 128 blocks of another boss. A
   storm marks where he lands. Creative players also get his spawn egg, and `/summon truepiece:kaido` works too.
+- **At ease** he stands with his club on his shoulder and a fist on his hip. Now and then he taps the club, plants it in
+  the ground and looks around, strokes his beard or throws his head back and laughs. **When he sees someone to fight** he
+  takes his fighting stance, the club held low behind him. His hybrid stands and moves like the fruit's.
 - **He's a boss** with 900 health and a boss bar. When he's close he swings his club for 9 damage. Falls, lightning,
   freezing and fire don't hurt him.
 - **Below 70% health he takes his hybrid form** for the rest of the fight: horns, blue scales and a dragon's tail. He

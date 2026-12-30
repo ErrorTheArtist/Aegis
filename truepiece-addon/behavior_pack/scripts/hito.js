@@ -20,7 +20,7 @@ import {
   task,
   valid,
 } from "./core.js";
-import { cooldownMods, drained, endForm, formOf, pickNext, power, powerMods, registerFruit } from "./fruits.js";
+import { cooldownMods, drained, endForm, formOf, fruitOf, pickNext, power, powerMods, registerFruit } from "./fruits.js";
 import { vfx } from "./vfx.js";
 import {
   UP,
@@ -239,7 +239,7 @@ function brainScope(p, c) {
   pose(p, "scope");
   const until = system.currentTick + SCOPE_TICKS;
   for (const e of found) {
-    marks.set(e.id, { by: p.id, until, e });
+    marks.set(`${p.id}|${e.id}`, { until, e });
     fx(c.dim, "truepiece:scope", add(headOf(e), { x: 0, y: 0.6, z: 0 }), { size: 1.2 }, true);
   }
   sound(c.dim, "random.orb", c.eye, 1, 0.6);
@@ -247,11 +247,11 @@ function brainScope(p, c) {
 }
 
 hurtMods.push((src, e) => {
-  const m = marks.get(e.id);
-  return m && m.by === src.id && system.currentTick < m.until ? 1.4 : 1;
+  const m = marks.get(`${src.id}|${e.id}`);
+  return m && system.currentTick < m.until ? 1.4 : 1;
 });
 
-const rumbling = (p) => (rumbles.get(p.id) ?? 0) > system.currentTick;
+const rumbling = (p) => (rumbles.get(p.id) ?? 0) > system.currentTick && fruitOf(p) === "hito";
 
 function rumbleBall(p, c) {
   pose(p, "rumble");
@@ -292,6 +292,10 @@ system.runInterval(() => {
       if (p) say(p, "§6The Rumble Ball wears off.");
       continue;
     }
+    if (fruitOf(p) !== "hito") {
+      endRumble(p);
+      continue;
+    }
     fx(p.dimension, "truepiece:pulse", feet(p), { size: 0.8 });
   }
 }, 10);
@@ -304,7 +308,6 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
     return;
   }
   rumbles.delete(id);
-  marks.delete(id);
   if (guards.has(id)) endGuard(e);
 });
 

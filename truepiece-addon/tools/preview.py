@@ -749,6 +749,7 @@ def anim_pose(anims, env=None):
         e = Env(env or {})
         e["_at"] = t
         w = molang(anim["blend_weight"], e) if "blend_weight" in anim else 1.0
+        w *= molang(anim["also"], e) if "also" in anim else 1.0
         for bone, chs in anim.get("bones", {}).items():
             acc = pose.setdefault(bone, {"rotation": [0.0] * 3, "position": [0.0] * 3, "scale": [1.0] * 3})
             if chs.get("relative_to", {}).get("rotation") == "entity" and w > 0:
@@ -1542,12 +1543,18 @@ KD_SHOTS = [
     ("face", {}, ((-0.9, 3.45, -2.3), (0, 3.3, 0))), ("walk a", {"move": 1, "dist": 0.0}, KD_34),
     ("walk b, side", {"move": 1, "dist": 2.36}, KD_SIDE), ("club raised", {"attack": 0.38}, KD_SIDE),
     ("club slam", {"attack": 0.6}, KD_34), ("looks down 30", {"tx": 30}, KD_34), ("next to a player", {}, KD_NEXT),
+    ("ready", {"alert": 1}, KD_34), ("ready, side", {"alert": 1}, KD_SIDE), ("ready, running", {"alert": 1, "move": 1, "dist": 1.18}, KD_34),
+    ("idle tap", {"play": [("kaido.tap", 0.45)]}, KD_34), ("idle plant", {"play": [("kaido.plant", 2.0)]}, KD_34),
+    ("idle plant, scan", {"play": [("kaido.plant", 3.5)]}, KD_FRONT), ("idle beard", {"play": [("kaido.beard", 0.6)]}, KD_FRONT),
+    ("idle laugh", {"play": [("kaido.laugh", 2.0)]}, KD_34),
     ("bolo 0.6", {"cast": 1, "pose": ("bolo", 0.6)}, KD_34), ("kaifu 0.2", {"cast": 1, "pose": ("kaifu", 0.2)}, KD_34),
     ("clouds 0.5", {"cast": 1, "pose": ("clouds", 0.5)}, KD_34), ("bagua 0.45", {"cast": 1, "pose": ("bagua", 0.45)}, KD_SIDE),
     ("tatsumaki 0.6", {"cast": 1, "pose": ("tatsumaki", 0.6)}, KD_34),
     ("hybrid", {"form": 1}, KD_FRONT), ("hybrid 3/4", {"form": 1}, KD_34), ("hybrid side", {"form": 1}, KD_SIDE),
     ("hybrid back", {"form": 1}, KD_BACK), ("hybrid walk", {"form": 1, "move": 1, "dist": 1.18}, KD_34),
-    ("hybrid claw", {"form": 1, "attack": 0.55}, KD_34), ("hybrid next to a player", {"form": 1}, KD_NEXT),
+    ("hybrid claw", {"form": 1, "attack": 0.55}, KD_34),
+    *((f"hybrid idle {n}", {"form": 1, "play": [(f"player.hybrid_{n}", t)]}, KD_34)
+      for n, t in (("neck", 0.6), ("claw", 1.4), ("loom", 2.6), ("flare", 1.4))), ("hybrid next to a player", {"form": 1}, KD_NEXT),
     ("ragna_slam 0.4", {"form": 1, "cast": 1, "pose": ("ragna_slam", 0.4)}, KD_34),
     ("kamaitachi 0.3", {"form": 1, "cast": 1, "pose": ("kamaitachi", 0.3)}, KD_34),
     ("tail_spin 0.4", {"form": 1, "cast": 1, "pose": ("tail_spin", 0.4)}, KD_34),
@@ -1578,7 +1585,7 @@ def kaido_job(job):
     move, cast, jaw = float(st.get("move", 0)), float(st.get("cast", 0)), float(st.get("jaw", 0))
     at = float(st.get("attack", 0.0))
     swing = 1.0 if at > 0 else 0.0
-    env = {"_v_cast": cast, "_v_move": move, "_v_at": at, "_v_swing": swing, "_v_hold": (1 - cast) * (1 - swing), "_v_jaw": jaw,
+    env = {"_v_cast": cast, "_v_move": move, "_v_at": at, "_v_swing": swing, "_v_hold": (1 - cast) * (1 - swing), "_v_jaw": jaw, "_v_rest": 1 - move, "_v_alert": float(st.get("alert", 0)),
            "_v_form": float(form), "_v_gliding_speed_value": 1.0, "_v_tcos0": 0.0, "_lt": 1.3,
            "_q_modified_distance_moved": st.get("dist", 0.0), "_q_modified_move_speed": 0.6 * move,
            "_tx": float(st.get("tx", 0)), "_ty": float(st.get("ty", 0))}
@@ -1589,11 +1596,13 @@ def kaido_job(job):
         short, w = (entry, None) if isinstance(entry, str) else next(iter(entry.items()))
         a = lib[GKD.ANIMS[short]]
         if w:
-            a = dict(a, blend_weight=f"({a.get('blend_weight', 1)}) * ({w})")
+            a = dict(a, blend_weight=a.get("blend_weight", "1"), also=w)
         anims.append((a, st.get("rise", 9.0) if short == "rise" else 0.0))
     if "pose" in st:
         name, t = st["pose"]
         anims.append((lib[f"animation.truepiece.player.{name}"], t))
+    for name, t in st.get("play", ()):
+        anims.append((lib[f"animation.truepiece.{name}"], t))
     xf = bound_xforms(m, anims, 0.0, env=env)
     fs = zfaces(m, xf, place(st.get("at", (0, 0, 0))))
     if "next to" in label:

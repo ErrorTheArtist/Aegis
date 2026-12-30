@@ -45,7 +45,7 @@ function start(p, st) {
     try {
       followFree(p, st);
     } catch {}
-  }, 20 * 3600);
+  }, Infinity);
 }
 
 export function openWide(p) {

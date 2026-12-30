@@ -535,11 +535,12 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_kaido.py` | Kaido of the Beasts (see Kaido below): his three geometries (the human sculpt, and the hybrid and dragon merged from the Seiryu gear), his texture, animations, animation controller, client entity and render controllers, and his behaviour entity, spawn rules and loot table |
 | `kaido_human.py` | Not a generator: the sculpt of Kaido's human form (`built()`: the body, coat, mane, beard, horns and club, with its paint), imported by `gen_kaido.py` |
 | `kaido_face.py` | Not a generator: the front of Kaido's human head (skull, face relief and paint, ears, brows, moustache, beard, swept-back hair), imported by `kaido_human.py` |
+| `kaido_idle.py` | Not a generator: Kaido's human standing poses (`stand`, `ready`, `brace`) and idle gestures (`tap`, `plant`, `beard`, `laugh`), keyed pose to pose and baked at 20 fps, imported by `gen_kaido.py` |
 | `gen_spoils.py` | The bosses' coats (see What bosses drop below): worn, held and drop models, textures, attachables, items, `animations/spoils.animation.json` and `scripts/spoil_data.js`. It imports `gen_kizaru.py`'s and `kaido_human.py`'s paint, and `gen_items.py` (icons) and `gen_drops.py` (drop kinds) import it |
 | `gen_particles.py` | `truepiece:` particles and their textures |
 | `gen_vfx.py` | The heavy effects (see Heavy effects below): 25 `truepiece:` particles, their textures in `textures/particle/truepiece/` (lightning, ground cracks, a vortex, shockwave rings, a flame flipbook, smoke, rubble, a cartoon fist…) and `scripts/vfx_data.js` (`THEMES`, `PRESETS`, `DARK`, `CALM`, `LIFT`, `READS`). It imports `gen_particles.py`'s helpers, so run it after |
 | `vfx_sim.py` | Not a generator (needs numpy). A particle simulator: it reads the shipped particle JSON, evaluates its Molang and renders the particles over a daytime scene. `python3 vfx_sim.py sheet -o out.png [--only impact,slam] [--night]` renders every preset at 0.05 to 1.4 s (`SHOW` lists the rows), `python3 vfx_sim.py gif --preset impact --theme azure -o out.gif` animates one |
-| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: a body pose and first-person hands for every skill of every fruit (see Skill poses below), the Nika skills (`pistol` … `toon`) with their arm stretches (`<skill>.r<n>`, `<skill>.fp`) and `scripts/nika_reach.js`, the giants and the cutscene poses. Scripts play the poses on the controller `truepiece_form` and the hands on `truepiece_fp`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
+| `gen_anims.py` | Player animations `animation.truepiece.player.*`, keyed pose to pose: a body pose and first-person hands for every skill of every fruit (see Skill poses below), the Nika skills (`pistol` … `toon`) with their arm stretches (`<skill>.r<n>`, `<skill>.fp`), the hybrid's stance and idle gestures, `scripts/nika_reach.js`, `scripts/pose_data.js` (`LASTS`: each pose's length in ticks, 0 for one that holds or loops; `IDLES`: the idle gestures per form and their lengths), the giants and the cutscene poses. Scripts play the poses on the controller `truepiece_form` and the hands on `truepiece_fp`. The Gear stances (`bound_stance`, `sun_stance`) loop on `truepiece_stance`, and `clear` ends whatever a controller plays |
 | `gen_awakening.py` | The Gear Fifth awakening cutscene as data: `scripts/awakening_shots.js` (`AWAKENING`) |
 | `gen_sounds.py` | The cutscene's original score, synthesised with numpy on the same beat map (drums, flute, bass, pads, brass): `sounds/truepiece/awakening.ogg` and `sounds/sound_definitions.json`. `--wav out.wav` writes a WAV to listen to instead |
 | `fruit_model.py` | Devil Fruit models: the 3D fruit (stacked round slices, swirl texture, curly stem and leaf), its held and dropped geometry, its icon, the held animations, and the empty model |
@@ -600,6 +601,8 @@ applies bone scale |
   - Lofts on one bone that overlap need different phases (`PHASE` in the hybrid), and never a phase that lands on the
     grid of another (`FINE`): faces 0.02 px apart flicker.
   - The hybrid is designed in units of a quarter pixel (`U`) and shrunk onto the player by `Model.shrunk()`.
+  - Both hybrid models set `g.probe = 0.06`, like Kaido's human form. The default (0.3) culled faces that still showed, which left hairline
+    cracks between the scales.
 - **The hybrid form is gear worn over the player's own skin**, like armour. The look follows the user's reference: periwinkle
   scales, a tan muscled chest, two great horns from the sides of the head and four on the crown, yellow slit eyes, whiskers, a black
   mane and goatee, spiked bands, a teal sash, indigo trousers, clawed feet and a tail with a black tuft.
@@ -611,6 +614,9 @@ applies bone scale |
     stretch the root and the legs, shrink the head and spread the arms, with a slow stride. `seiryu.js` plays them on
     `truepiece_giant` with `keepGiant()` until the scales come off (`HYBRID_STOP`). The gear still encloses the skin at its normal
     size.
+- **The hybrid's stance and gestures** (`HYBRID_STANCE_KEYS`, `HYBRID_IDLES` in `gen_anims.py`: `neck`, `claw`, `loom`, `flare`) add to
+  the build and fade with `STILL` as the player moves. `keepStance(p, "hybrid_stance", HYBRID_STOP, "hybrid")` plays them (see `kit.js`).
+  Kaido's hybrid plays the same animations. Keep the waist nearly upright in them, like the roar's.
 - **Every gear part must enclose the skin's outer layer on its own bone.** Since gear and skin move together, this
   means no skin shows in any pose. The layers are:
   - head ±4.5, y 23.5–32.5;
@@ -761,9 +767,9 @@ applies bone scale |
   behind them.
 - **Faces** are painted at 32×32 on the skull's front (`bound_face()`, `sun_face(laugh)`): outlined eyes with a coloured
   iris and a glint, Boundman's scowl and gritted teeth, Gear Fifth's wide grin and its laughing face.
-- **Stances:** `nika.js` plays `bound_stance` or `sun_stance` on `truepiece_stance` from the form's `tick`. Every skill
-  pose clears it for the pose's length (`act()`), and its `stopExpression` ends it once the chest piece is off.
-  `STANCE_BLEND` zeroes it in first person, sneaking, swimming, riding, sleeping and gliding.
+- **Stances:** `nika.js` keeps `bound_stance` or `sun_stance` on `truepiece_stance` from the form's `tick`, with `keepStance()` from
+  `kit.js`. Every skill pose clears it for the pose's length (`hush()` in `act()`), and its `stopExpression` ends it once the chest piece is
+  off. `STANCE_BLEND` zeroes it in first person, sneaking, swimming, riding, sleeping and gliding.
 - **The stretching arms are the player's own** (the user's rule: no arm entity may come out of the body). Each skill
   stretches the player's `rightArm`/`leftArm` bones with scale, so worn gear stretches with them (Boundman's big arms
   are children of the arm bones). `gen_anims.py` writes three animations per stretching skill:
@@ -1198,6 +1204,13 @@ only the human form is his own sculpt. His hybrid and his dragon are the Seiryu 
     `dragon.roar` (by the bool property `truepiece:jaw`) and `dragon.body`, with the Seiryu `BODY_PRE` in his
     `pre_animation` (`RAGE` is `v.jaw`).
   - Bool `truepiece:cast` fades the carry pose so a skill pose shows whole, like Kizaru's.
+  - **Standing still** (`kaido_idle.py`): `stand` (at ease, the club on the shoulder) and `ready` (the fighting stance) cross over with
+    `v.alert`, eased from the bool property `truepiece:alert`, which `think()` sets while he has a target. `brace` holds the fighting
+    stance's legs and fades as he walks.
+    - A second controller, `controller.animation.truepiece.kaido_idle`, plays one gesture every `IDLE_EVERY` (12) seconds once he has been
+      calm for `IDLE_WAIT` (5): `v.calm` is no target, no walking, no blow and no skill. It has four gestures as a human and the fruit's
+      four as the hybrid (`hy_*`). The dragon has none: its flight is already alive.
+    - `upright(pose)` turns the club hand so the planted club stands straight on the ground.
 - **Spawning** works like Kizaru's (`truepiece:natural`, the setting `kaido_spawn`, no other boss within 128 blocks).
 - **The script (`kaido.js`)** casts the players' own skill functions from `seiryu.js`:
   - `seiryu.js` exports its skills and `beasts` (entity type → `{ form(e), jaw(e, open) }`). `formNow(p)` asks it for a
@@ -1469,9 +1482,15 @@ The user's rule: "every skill that is used will get its own hand animations, pla
 ## Scripts (`truepiece-addon/behavior_pack/scripts/`)
 
 - **`core.js`:**
-  - `task(fn, maxTicks)`: one runner for per-tick work; return `false` to stop.
+  - `task(fn, maxTicks)`: one runner for per-tick work; return `false` to stop. Pass `Infinity` for work that ends only by itself (flying as
+    the dragon, whose time limit an admin can switch off).
+  - **A skill that runs for a while keeps the dimension it was cast in** and passes it to `around(src, loc, r, dim)`, or stops when the
+    caster's dimension changes. `around` alone looks where the caster is now, so a portal used to carry a skill along.
+  - An interval of N ticks has no fixed phase: `now % 20 === 0` inside a 4-tick interval may never be true. Write `now % 20 < 4`.
   - `fx()`: particles with a budget of 40 a tick. The heavy effects use `vfx()` from `vfx.js` instead (see Heavy
     effects).
+  - `prune(map, stale)`: every minute removes the entries for which `stale(value, now)` is true. Use it for any map keyed by entity ids,
+    or a long session fills it up.
   - Settings in world properties (`SETTINGS`, `setting`, `setSetting`).
   - Player storage `pget`/`pset`/`pjson` (`tp:<key>`).
   - `canHit`/`hurt`: every skill hit goes through `hurt`. It skips creative players, the caster's pets and PvP when
@@ -1500,6 +1519,9 @@ The user's rule: "every skill that is used will get its own hand animations, pla
     ridden forms (a sweeper removes mounts nobody rides);
   - `spawnFx`/`killFx` for effect entities, `cone`, `shake`, `grow`, `holdProp`;
   - `pose(p, name)` and `unpose(p, name)` for the skill poses (see Skill poses);
+  - `keepStance(p, name, stop, kind)`: call it from a form's `tick`. It plays a looping stance on `truepiece_stance`, sends it alone to players
+    who come near later, and after 5 s of standing still plays one of `IDLES[kind]`'s gestures on `truepiece_idle`. `hush(p, ticks)` clears
+    both and keeps them away for that long; `pose()` does it by itself;
   - `giant(p, name, stop, to)` (`to`: players to send it to), `seenBy(p)`, `keepGiant(p, name, stop)` and `forgetGiant(p)` for giant forms (the
     Great Buddha and Monster Point).
 - **`seiryu.js`**, **`hito.js`**, **`nika.js`** and **`daibutsu.js`** are the fruits. Write a new fruit as its own
@@ -1549,7 +1571,7 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.
@@ -1562,6 +1584,8 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   `cutscenes` setting off.
 - The mock behaves like the game where mistakes hide:
   - restricted before-events and commands;
+  - the clock starts at an odd tick, and an interval's phase depends on when it was registered;
+  - a player who left throws on `name` and most other properties;
   - the 10-tick hurt window, simple gravity and ground;
   - unknown sounds, effects, particles (and their variables), entity properties, events and item cooldown categories
     all throw.

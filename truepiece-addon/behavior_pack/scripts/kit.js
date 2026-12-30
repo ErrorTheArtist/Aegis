@@ -1,6 +1,7 @@
 import { world, system, EntityDamageCause } from "@minecraft/server";
-import { FORM_TAG, add, around, dot, len, mul, pjson, pjsonSet, rayBlock, say, sub, task, valid } from "./core.js";
+import { FORM_TAG, add, around, dot, isPlayer, len, mul, pjson, pjsonSet, rayBlock, say, sub, task, valid } from "./core.js";
 import { formStack, stripFormItems } from "./fruits.js";
+import { IDLES, LASTS } from "./pose_data.js";
 
 export const UP = { x: 0, y: 1, z: 0 };
 export const DIMS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
@@ -93,15 +94,88 @@ export function holdProp(e, key, value, rest, ticks) {
 }
 
 const posed = new Map();
+const quiet = new Map();
+const stances = new Map();
+const STANCE = "truepiece_stance";
+const IDLE = "truepiece_idle";
+const REST = 100;
+const STILL = 0.02;
+
+function play(p, name, controller, options = {}) {
+  try {
+    p.playAnimation(`animation.truepiece.player.${name}`, { controller, ...options });
+  } catch {}
+}
+
+export function hush(p, ticks) {
+  quiet.set(p.id, system.currentTick + ticks);
+  dropStance(p);
+}
+
+export function dropStance(p) {
+  if (!stances.delete(p.id) || !valid(p)) return;
+  play(p, "clear", STANCE, { blendOutTime: 0.15 });
+  play(p, "clear", IDLE, { blendOutTime: 0.15 });
+}
+
+function resting(p) {
+  try {
+    const v = p.getVelocity();
+    const m = p.inputInfo.getMovementVector();
+    return p.isOnGround && !p.isSneaking && !ridingOn(p) && Math.hypot(v.x, v.z) < STILL && Math.hypot(m.x, m.y) < STILL;
+  } catch {
+    return false;
+  }
+}
+
+function fidget(p, s, near, stop, idles, now) {
+  if (!resting(p)) {
+    s.next = now + REST;
+    return;
+  }
+  if (now < s.next || !near.length) return;
+  const names = Object.keys(idles).filter((n) => n !== s.last);
+  s.last = names[Math.floor(Math.random() * names.length)];
+  s.next = now + idles[s.last] + REST + Math.floor(Math.random() * 80);
+  play(p, s.last, IDLE, {
+    blendOutTime: 0.3,
+    stopExpression: `${stop} || q.modified_move_speed > 0.1 || q.is_sneaking || (v.attack_time ?? 0) > 0`,
+  });
+}
+
+export function keepStance(p, name, stop, kind = "") {
+  const now = system.currentTick;
+  if (now < (quiet.get(p.id) ?? 0)) return;
+  const near = audience(p);
+  let s = stances.get(p.id);
+  if (s?.name !== name || s.dim !== p.dimension.id) {
+    s = { name, dim: p.dimension.id, ids: new Set(), next: now + REST };
+    stances.set(p.id, s);
+  }
+  const fresh = near.filter((o) => !s.ids.has(o.id));
+  if (fresh.length) play(p, name, STANCE, { blendOutTime: 0.3, stopExpression: stop, players: fresh });
+  s.ids = new Set(near.map((o) => o.id));
+  if (IDLES[kind]) fidget(p, s, near, stop, IDLES[kind], now);
+}
+
+function forget(id) {
+  posed.delete(id);
+  quiet.delete(id);
+  stances.delete(id);
+  giants.delete(id);
+}
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => forget(playerId));
 
 export function pose(p, name) {
-  if (name === "clear") posed.delete(p.id);
-  else posed.set(p.id, name);
+  if (isPlayer(p)) {
+    if (name === "clear") posed.delete(p.id);
+    else posed.set(p.id, name);
+    hush(p, name in LASTS ? LASTS[name] || Infinity : 0);
+  }
   const hands = name === "clear" ? name : `${name}.fp`;
   for (const [anim, controller, blendOutTime] of [[name, "truepiece_form", 0.2], [hands, "truepiece_fp", 0.1]]) {
-    try {
-      p.playAnimation(`animation.truepiece.player.${anim}`, { blendOutTime, controller });
-    } catch {}
+    play(p, anim, controller, { blendOutTime });
   }
 }
 

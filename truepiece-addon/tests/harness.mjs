@@ -307,7 +307,6 @@ export class Ent {
   }
   setDynamicProperty(k, v) {
     this._alive("setDynamicProperty");
-    __guard("Entity.setDynamicProperty");
     __checkValue(k, v);
     if (v === undefined) delete this._props[k];
     else this._props[k] = v;
@@ -586,7 +585,7 @@ const ARMOR_SLOT = { Head: "slot.armor.head", Chest: "slot.armor.chest", Legs: "
 export class PlayerEnt extends Ent {
   constructor(name, loc) {
     super("minecraft:player", loc);
-    this.name = name;
+    this._name = name;
     this._mode = GameMode.Survival;
     this._msgs = [];
     this._bars = [];
@@ -712,6 +711,10 @@ export class PlayerEnt extends Ent {
         self._cam.push({ t: now(), clear: true });
       },
     };
+  }
+  get name() {
+    this._alive("name");
+    return this._name;
   }
   playSound(id, o = {}) {
     __guard("playSound");
@@ -1069,7 +1072,7 @@ export async function tick(n = 1) {
     system.currentTick++;
     physics();
     for (const it of [...system._intervals]) {
-      if (system.currentTick % it.per !== 0) continue;
+      if ((system.currentTick - it.from) % it.per !== 0) continue;
       try {
         it.f();
       } catch (e) {

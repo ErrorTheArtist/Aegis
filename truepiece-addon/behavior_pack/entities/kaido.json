@@ -25,6 +25,11 @@
           "default": false,
           "client_sync": true
         },
+        "truepiece:alert": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
         "truepiece:natural": {
           "type": "bool",
           "default": false

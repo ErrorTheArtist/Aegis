@@ -12,6 +12,7 @@ import {
   noFall,
   norm,
   pget,
+  prune,
   pset,
   rayBlock,
   safeLanding,
@@ -43,6 +44,7 @@ import { vfx } from "./vfx.js";
 
 const RAD = Math.PI / 180;
 const MID = { x: 0, y: 0.9, z: 0 };
+const DOWN = { x: 0, y: -1, z: 0 };
 const LOWER = [EquipmentSlot.Legs, EquipmentSlot.Feet];
 const ORB = "truepiece:pika_orb";
 const FORM = [[EquipmentSlot.Head, "truepiece:pika_light_head"], [EquipmentSlot.Chest, "truepiece:pika_light_body"],
@@ -57,6 +59,7 @@ const POWER = "truepiece:power_pika";
 const orbs = new Map();
 const started = new Map();
 const spaced = new Map();
+prune(spaced, (tick, now) => now - tick > 100);
 export { aims };
 
 function alive(e) {
@@ -168,8 +171,18 @@ export function beam(p, c) {
     sound(dim, "mob.blaze.shoot", from, 1, 1.9);
     sound(dim, "random.explode", end, 0.9, 1.6);
     if (first) hurt(p, first.e, 12 * c.pow, { push: { dir: flat(dir), h: 0.8, v: 0.25 } });
-    for (const e of around(p, end, 2.6)) if (e !== first?.e) hurt(p, e, 6 * c.pow, { fire: 2 });
+    for (const e of around(p, end, 2.6)) if (e.id !== first?.e.id) hurt(p, e, 6 * c.pow, { fire: 2 });
   });
+}
+
+function footing(dim, start, n, run, tall) {
+  for (let s = run; s > 0.4; s -= 0.5) {
+    for (const y of [0, 1]) {
+      const at = add(start, add(mul(n, s), { x: 0, y, z: 0 }));
+      if (!rayBlock(dim, add(at, { x: 0, y: tall, z: 0 }), DOWN, tall - 0.05)) return at;
+    }
+  }
+  return start;
 }
 
 export function kick(p, c) {
@@ -180,9 +193,13 @@ export function kick(p, c) {
   const path = sub(to, start);
   const d = len(path);
   const n = d > 0.01 ? mul(path, 1 / d) : flat(c.dir);
-  const wall = rayBlock(dim, add(start, MID), n, d);
-  if (wall) to = add(start, mul(n, Math.max(0, wall.dist - 0.7)));
-  const run = dist(to, start);
+  const tall = 1.75 * sizeOf(p);
+  let run = d;
+  for (const y of [1.05, tall]) {
+    const wall = rayBlock(dim, add(start, { x: 0, y, z: 0 }), n, d);
+    if (wall) run = Math.min(run, Math.max(0, wall.dist - 0.7));
+  }
+  to = footing(dim, start, n, run, tall);
   fx(dim, "truepiece:lighttrail", start, { dx: n.x, dy: n.y, dz: n.z, len: Math.max(1, run) }, true);
   fx(dim, "truepiece:lightflash", add(start, MID), { size: 1 }, true);
   vfx(dim, "hit", add(start, MID), { theme: "light", size: 1 });
@@ -195,9 +212,9 @@ export function kick(p, c) {
   after(p, 4, () => {
     const eye = p.getHeadLocation();
     const dir = look(p);
-    const hits = new Set(cone(p, eye, dir, 3.4 * sizeOf(p), 0.3));
-    if (foe && alive(foe) && dist(foe.location, p.location) < 3.6) hits.add(foe);
-    for (const e of hits) {
+    const hits = new Map(cone(p, eye, dir, 3.4 * sizeOf(p), 0.3).map((e) => [e.id, e]));
+    if (foe && alive(foe) && dist(foe.location, p.location) < 3.6) hits.set(foe.id, foe);
+    for (const e of hits.values()) {
       hurt(p, e, 14 * c.pow, { push: { dir: flat(sub(e.location, p.location)), h: 2.6, v: 0.5 } });
       fx(p.dimension, "truepiece:lightburst", add(e.location, MID), { size: 1.4 }, true);
       vfx(p.dimension, "impact", add(e.location, MID), { theme: "light", size: 1 });
@@ -330,7 +347,7 @@ export function sun(p, c) {
   let dir;
   let flown = 0;
   task((t) => {
-    if (!alive(p) && t <= SUN.launch) {
+    if (t <= SUN.launch && (!alive(p) || p.dimension.id !== dim.id)) {
       killFx(orb);
       return false;
     }

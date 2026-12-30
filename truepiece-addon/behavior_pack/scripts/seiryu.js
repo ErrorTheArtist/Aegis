@@ -33,7 +33,9 @@ import {
   feet,
   forgetGiant,
   giant,
+  hush,
   keepGiant,
+  keepStance,
   killFx,
   look,
   pose,
@@ -163,7 +165,7 @@ function whirl(p, c, o) {
   sound(dim, "wind_charge.burst", o.centre(), 1, 0.7);
   const ground = groundAt(dim, add(o.centre(), UP), 8);
   task((t) => {
-    const base = o.alive() ? o.centre() : undefined;
+    const base = o.alive() && !(o.follow && p.dimension.id !== dim.id) ? o.centre() : undefined;
     if (!valid(p) || !base) {
       killFx(tor);
       return false;
@@ -178,7 +180,7 @@ function whirl(p, c, o) {
     if (t % 6 === 0) fx(dim, "truepiece:debris", base, { radius: o.radius * 0.5, height: o.height * 0.6 });
     if (t % 14 === 0) sound(dim, "mob.breeze.whirl", base, 1, o.pitch);
     const core = { x: base.x, y: base.y + o.height * 0.35, z: base.z };
-    for (const e of around(p, core, o.radius)) {
+    for (const e of around(p, core, o.radius, dim)) {
       touched.set(e.id, e);
       const to = sub(base, e.location);
       const d = Math.hypot(to.x, to.z) || 1;
@@ -603,7 +605,7 @@ function startFlight(p) {
     if (!dragonNow(p)) return false;
     if (t % 40 === 0) st.speed = flightSpeed(p);
     fly(p, st);
-  }, 20 * 3600);
+  }, Infinity);
 }
 
 export function fullBreath(p, c) {
@@ -695,10 +697,13 @@ const hybridForm = {
       hybridBuffs(p);
       shed(p, [EquipmentSlot.Legs, EquipmentSlot.Feet], "§7Armour won't fit over dragon scales.");
     }
-    if (now - (hybrids.get(p.id) ?? now) > HYBRID_RISE + 2) keepGiant(p, "hybrid", HYBRID_STOP);
+    if (now - (hybrids.get(p.id) ?? now) <= HYBRID_RISE + 2) return;
+    keepGiant(p, "hybrid", HYBRID_STOP);
+    keepStance(p, "hybrid_stance", HYBRID_STOP, "hybrid");
   },
   exit(p, why) {
     hybrids.delete(p.id);
+    hush(p, 0);
     forgetGiant(p);
     if (!valid(p)) return;
     unwear(p, why !== "death");

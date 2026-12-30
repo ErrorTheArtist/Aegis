@@ -50,7 +50,7 @@ export const world = {
 };
 
 export const system = {
-  currentTick: 0,
+  currentTick: 1003,
   afterEvents: proxy("s."),
   beforeEvents: proxy("sb."),
   _intervals: [],
@@ -58,7 +58,7 @@ export const system = {
   _next: 1,
   runInterval(f, per = 1) {
     const id = this._next++;
-    this._intervals.push({ id, f, per: Math.max(1, per || 1) });
+    this._intervals.push({ id, f, per: Math.max(1, per || 1), from: this.currentTick });
     return id;
   },
   runTimeout(f, d = 1) {

@@ -4,6 +4,7 @@ import json
 
 import gen_anims as GA
 import kaido_human as KH
+import kaido_idle as KI
 import seiryu_dragon as SD
 from tp_kit import BP, ENTITY_FORMAT, RP, save, wjson
 
@@ -19,6 +20,7 @@ COVERS = {"hybrid": (), "dragon": ("head", "body", "rightArm", "leftArm", "right
 BOUNDS = {"hybrid": (7, 7, (0, 2.5, 0)), "dragon": (100, 60, (0, 0, 0))}
 RC = {f: f"controller.render.truepiece.kaido_{f}" for f in FORMS}
 AC = "controller.animation.truepiece.kaido"
+IDLE_AC = "controller.animation.truepiece.kaido_idle"
 LOOT = "loot_tables/entities/kaido.json"
 HP = 900
 SPEED = {"human": 0.27, "hybrid": 0.31, "dragon": 0.3}
@@ -27,7 +29,9 @@ BOX = {"human": (1.1, 3.1), "hybrid": (1.1, 3.0), "dragon": (3.4, 3.4)}
 HIT = {"human": 9, "hybrid": 11, "dragon": 0}
 FORM_OF = "q.property('truepiece:form')"
 JAW = "q.property('truepiece:jaw')"
-CARRY = {"rightArm": (-28, 8, 9), "rFore": (-112, 0, 0), "rHand": (-10, 0, 0)}
+CARRY = KI.CARRY
+IDLE_WAIT = 5
+IDLE_EVERY = 12
 LEFT_BEND = -14
 LOOK = ("math.clamp(q.target_x_rotation, -45, 45)", "math.clamp(q.target_y_rotation, -60, 60)")
 UP = "math.sin(math.clamp(v.at / 0.4, 0, 1) * 90)"
@@ -98,7 +102,7 @@ def sway():
 def animations():
     A = {}
     A["animation.truepiece.kaido.build"] = {"loop": True, "bones": brute("human")}
-    A["animation.truepiece.kaido.carry"] = {"loop": True, "blend_weight": "v.hold",
+    A["animation.truepiece.kaido.carry"] = {"loop": True, "blend_weight": "v.hold * (1 - v.alert)",
                                             "bones": {b: {"rotation": list(r)} for b, r in CARRY.items()}}
     A["animation.truepiece.kaido.look"] = {"loop": True, "bones": {"head": {"rotation": [LOOK[0], LOOK[1], 0]}}}
     A["animation.truepiece.kaido.gaze"] = {"loop": True, "bones": {"head": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", 0]}}}
@@ -112,6 +116,7 @@ def animations():
         "rightArm": {"rotation": [f"(-120 * {UP} + 150 * {DOWN}) * {BACK}", 0, f"(20 * {UP} - 40 * {DOWN}) * {BACK}"]},
         "leftArm": {"rotation": [f"(-30 * {UP} + 30 * {DOWN}) * {BACK}", 0, 0]},
         "body": {"rotation": [f"(-8 * {UP} + 18 * {DOWN}) * {BACK}", f"(18 * {UP} - 22 * {DOWN}) * {BACK}", 0]}}}
+    A.update(KI.animations())
     A["animation.truepiece.kaido.sway"] = {"loop": True, "bones": sway()}
     return {"format_version": "1.10.0", "animations": A}
 
@@ -120,9 +125,11 @@ ANIMS = {"build": "animation.truepiece.kaido.build", "carry": "animation.truepie
          "gaze": "animation.truepiece.kaido.gaze", "smash": "animation.truepiece.kaido.smash", "claw": "animation.truepiece.kaido.claw",
          "sway": "animation.truepiece.kaido.sway", "brute": "animation.truepiece.player.hybrid", "tail": "animation.truepiece.hybrid.tail",
          "mane": "animation.truepiece.hybrid.head", "rise": "animation.truepiece.player.dragon_rise", "fly": "animation.truepiece.dragon.head",
-         "roar": "animation.truepiece.dragon.roar", "trail": "animation.truepiece.dragon.body", "forms": AC}
-STATES = {"human": ["build", "carry", "look", "smash", "sway"],
-          "hybrid": ["brute", "tail", "mane", "look", "claw"],
+         "roar": "animation.truepiece.dragon.roar", "trail": "animation.truepiece.dragon.body", "forms": AC, "idles": IDLE_AC,
+         **{n: f"animation.truepiece.kaido.{n}" for n in (*KI.LOOPS, *KI.GESTURES)},
+         **{f"hy_{n}": f"animation.truepiece.player.hybrid_{n}" for n in ("stance", *GA.HYBRID_IDLES)}}
+STATES = {"human": ["build", "carry", "stand", "ready", "brace", "look", "smash", "sway"],
+          "hybrid": ["brute", {"hy_stance": "v.hold"}, "tail", "mane", "look", "claw"],
           "dragon": ["rise", "gaze", {"fly": "1 - v.jaw"}, {"roar": "v.jaw"}, "trail"]}
 
 
@@ -131,7 +138,20 @@ def controller():
     for i, f in enumerate(FORMS):
         states[f] = {"animations": STATES[f], "blend_transition": 0.15,
                      "transitions": [{g: f"v.form == {j}"} for j, g in enumerate(FORMS) if g != f]}
-    return {"format_version": "1.10.0", "animation_controllers": {AC: {"initial_state": "default", "states": states}}}
+    return {"format_version": "1.10.0", "animation_controllers": {
+        AC: {"initial_state": "default", "states": states}, IDLE_AC: idle_controller()}}
+
+
+def idle_controller():
+    sets = {"human": list(KI.GESTURES), "hybrid": [f"hy_{n}" for n in GA.HYBRID_IDLES]}
+    out = "!v.calm || q.all_animations_finished"
+    states = {"default": {"blend_transition": 0.35, "transitions": []}}
+    for i, form in enumerate(("human", "hybrid")):
+        for k, name in enumerate(sets[form]):
+            states["default"]["transitions"].append(
+                {name: f"v.calm && v.form == {i} && v.beat > {IDLE_WAIT} && v.beat < {IDLE_WAIT + 0.5} && v.pick == {k}"})
+            states[name] = {"animations": [name], "blend_transition": 0.35, "transitions": [{"default": out}]}
+    return {"initial_state": "default", "states": states}
 
 
 def pre_animation():
@@ -148,6 +168,12 @@ def pre_animation():
             "v.at = math.clamp(v.attack_time ?? 0, 0, 1);",
             "v.swing = math.lerp(v.swing ?? 0, v.at > 0 ? 1 : 0, math.min(1, q.delta_time * 14));",
             "v.hold = (1 - v.cast) * (1 - v.swing);",
+            "v.rest = 1 - v.move;",
+            "v.alert = math.lerp(v.alert ?? 0, q.property('truepiece:alert') ? 1 : 0, math.min(1, q.delta_time * 5));",
+            "v.calm = v.alert < 0.05 && v.move < 0.1 && v.hold > 0.9;",
+            "v.still = v.calm ? (v.still ?? 0) + q.delta_time : 0;",
+            f"v.beat = math.mod(v.still, {IDLE_EVERY});",
+            f"v.pick = math.mod(math.floor(v.still / {IDLE_EVERY}) + v.first, 4);",
             *rage]
 
 
@@ -158,7 +184,7 @@ def client_entity():
         "textures": {SLOT[f]: TEX[f] for f in FORMS},
         "geometry": {SLOT[f]: GEO[f] for f in FORMS},
         "animations": ANIMS,
-        "scripts": {"pre_animation": pre_animation(), "animate": ["forms"]},
+        "scripts": {"initialize": ["v.first = math.random_integer(0, 3);"], "pre_animation": pre_animation(), "animate": ["forms", "idles"]},
         "render_controllers": [{RC[f]: f"{FORM_OF} == {i}"} for i, f in enumerate(FORMS)],
         "spawn_egg": {"base_color": "#3A2C6E", "overlay_color": "#E6DCC4"},
         "enable_attachables": False}}}
@@ -200,6 +226,7 @@ def behavior():
     props = {"truepiece:form": {"type": "int", "range": [0, 2], "default": 0, "client_sync": True},
              "truepiece:cast": {"type": "bool", "default": False, "client_sync": True},
              "truepiece:jaw": {"type": "bool", "default": False, "client_sync": True},
+             "truepiece:alert": {"type": "bool", "default": False, "client_sync": True},
              "truepiece:natural": {"type": "bool", "default": False}}
     comps = {
         "minecraft:type_family": {"family": ["kaido", "emperor", "pirate", "truepiece_boss", "monster", "mob"]},

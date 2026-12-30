@@ -21,13 +21,11 @@ import {
 } from "./core.js";
 import { awaken, awoken, cutscenesFor, quietRise, whyNot } from "./awakening.js";
 import { cooldownMods, endForm, formOf, fruitOf, powerMods, registerFruit } from "./fruits.js";
-import { UP, cone, feet, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
+import { UP, cone, feet, hush, keepStance, killFx, ridingOn, shake, shed, spawnFx, unwear, wear, yawOf } from "./kit.js";
 import { REACH } from "./nika_reach.js";
 import { vfx } from "./vfx.js";
 
 const pumps = new Map();
-const busy = new Map();
-const stanced = new Map();
 const started = new Map();
 const hinted = new Set();
 const RAD = Math.PI / 180;
@@ -62,33 +60,11 @@ function play(p, name, controller, blendOutTime = 0.1) {
   } catch {}
 }
 
-function stance(p, form) {
-  try {
-    p.playAnimation(`animation.truepiece.player.${form}_stance`, {
-      blendOutTime: 0.3,
-      controller: "truepiece_stance",
-      stopExpression: `!q.is_item_name_any('slot.armor.chest', 0, '${CHEST[form]}')`,
-    });
-    stanced.set(p.id, form);
-  } catch {}
-}
-
-function unstance(p) {
-  if (!stanced.delete(p.id)) return;
-  play(p, "clear", "truepiece_stance");
-}
-
 function act(p, name, ticks, step = 0) {
-  unstance(p);
-  busy.set(p.id, system.currentTick + ticks);
+  hush(p, ticks);
   play(p, name, "truepiece_form", 0.2);
   play(p, step ? `${name}.r${step}` : "clear", "truepiece_reach");
   play(p, step ? `${name}.fp${step}` : `${name}.fp`, "truepiece_fp");
-}
-
-function keepStance(p, form) {
-  if (stanced.get(p.id) === form || system.currentTick < (busy.get(p.id) ?? 0)) return;
-  stance(p, form);
 }
 
 function after(p, delay, fn) {
@@ -285,7 +261,7 @@ function bazooka(p, c) {
   });
 }
 
-const pumping = (p) => (pumps.get(p.id) ?? 0) > system.currentTick;
+const pumping = (p) => (pumps.get(p.id) ?? 0) > system.currentTick && fruitOf(p) === "nika";
 
 function endPump(p) {
   if (!pumps.delete(p.id)) return;
@@ -417,8 +393,7 @@ function bajrang(p, c) {
   });
 }
 
-function strikeAt(p, at, pow) {
-  const dim = p.dimension;
+function strikeAt(p, dim, at, pow) {
   sound(dim, "ambient.weather.lightning.impact", at, 1.2, 1);
   sound(dim, "ambient.weather.thunder", at, 1, 0.9);
   fx(dim, "truepiece:bolt", at, { size: 1.6 }, true);
@@ -427,7 +402,7 @@ function strikeAt(p, at, pow) {
   vfx(dim, "strike", at, { theme: "sun", size: 1.4 });
   vfx(dim, "impact", at, { theme: "sun", size: 1.2 });
   shake(dim, at, 0.4, 0.4, 14);
-  for (const e of around(p, at, 4)) {
+  for (const e of around(p, at, 4, dim)) {
     hurt(p, e, 22 * pow, { cause: EntityDamageCause.lightning, push: { dir: flat(sub(e.location, at)), h: 1.2, v: 0.7 } });
   }
 }
@@ -455,7 +430,7 @@ function thunderGrab(p, c) {
   let to;
   let flight = 1;
   task((t) => {
-    if (!alive(p)) {
+    if (!alive(p) || (t <= THROW && p.dimension.id !== c.dim.id)) {
       killFx(bolt);
       return false;
     }
@@ -474,7 +449,7 @@ function thunderGrab(p, c) {
     const k = Math.min(1, (t - THROW + 1) / flight);
     if (valid(bolt)) place(bolt, add(from, mul(sub(to, from), k)), norm(sub(to, from)));
     if (k < 1) return;
-    strikeAt(p, to, c.pow);
+    strikeAt(p, c.dim, to, c.pow);
     killFx(bolt);
     return false;
   }, 40);
@@ -610,12 +585,11 @@ function gearForm(form, label, power, exitCooldown, rise, hello) {
         shed(p, LOWER, "§7Armour won't fit over the gear.");
       }
       aura(p, form, now);
-      keepStance(p, form);
+      keepStance(p, `${form}_stance`, `!q.is_item_name_any('slot.armor.chest', 0, '${CHEST[form]}')`);
     },
     exit(p, why) {
       started.delete(p.id);
-      busy.delete(p.id);
-      unstance(p);
+      hush(p, 0);
       unwear(p, why !== "death");
       for (const [id] of BUFFS[form]) {
         try {
@@ -651,6 +625,10 @@ system.runInterval(() => {
       if (p) say(p, "§dGear Second wears off.");
       continue;
     }
+    if (fruitOf(p) !== "nika") {
+      endPump(p);
+      continue;
+    }
     fx(p.dimension, "truepiece:steam", add(p.location, { x: 0, y: 1.2, z: 0 }), { size: 0.6 });
   }
 }, 10);
@@ -663,14 +641,10 @@ world.afterEvents.entityDie.subscribe(({ deadEntity: e }) => {
     return;
   }
   pumps.delete(id);
-  busy.delete(id);
-  stanced.delete(id);
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   pumps.delete(playerId);
-  busy.delete(playerId);
-  stanced.delete(playerId);
   started.delete(playerId);
 });
 

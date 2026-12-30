@@ -20,6 +20,19 @@ export function stopTask(t) {
   tasks.delete(t);
 }
 
+const pruned = [];
+
+export function prune(map, stale) {
+  pruned.push([map, stale]);
+}
+
+system.runInterval(() => {
+  const now = system.currentTick;
+  for (const [map, stale] of pruned) {
+    for (const [key, value] of map) if (stale(value, now)) map.delete(key);
+  }
+}, 1200);
+
 system.runInterval(() => {
   for (const t of [...tasks]) {
     let keep;
@@ -285,6 +298,7 @@ export function groundBelow(dim, loc, depth = 24) {
 }
 
 const nofall = new Map();
+prune(nofall, (until, now) => now > until);
 
 export function noFall(p, ticks) {
   nofall.set(p.id, Math.max(nofall.get(p.id) ?? 0, system.currentTick + ticks));

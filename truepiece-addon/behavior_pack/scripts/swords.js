@@ -93,7 +93,7 @@ export function giveSword(p, sid) {
 
 function st(p) {
   let s = state.get(p.id);
-  if (!s) state.set(p.id, (s = { stance: "", n: 0, last: -99, until: 0, queued: "", seen: new Set(), check: 0 }));
+  if (!s) state.set(p.id, (s = { stance: "", n: 0, last: -99, until: 0, queued: "", dim: "", seen: new Set(), check: 0 }));
   return s;
 }
 
@@ -129,11 +129,12 @@ function clearAnims(p) {
 function stance(p, sid, now) {
   const s = st(p);
   const near = audience(p);
-  if (s.stance === sid) {
+  if (s.stance === sid && s.dim === p.dimension.id) {
     const fresh = near.filter((o) => !s.seen.has(o.id));
     if (fresh.length) play(p, `${SWORDS[sid].anim}_stance`, sid, fresh);
   } else play(p, `${SWORDS[sid].anim}_stance`, sid);
   s.stance = sid;
+  s.dim = p.dimension.id;
   s.seen = new Set(near.map((o) => o.id));
   s.check = now + RECHECK;
 }
@@ -160,12 +161,11 @@ system.runInterval(() => {
       continue;
     }
     if (now < s.until) continue;
-    if (s.stance !== sid || now >= s.check) stance(p, sid, now);
+    if (s.stance !== sid || s.dim !== p.dimension.id || now >= s.check) stance(p, sid, now);
   }
 }, 4);
 
-world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (!initialSpawn) return;
+world.afterEvents.playerSpawn.subscribe(({ player }) => {
   state.delete(player.id);
   for (const s of state.values()) s.seen.delete(player.id);
 });

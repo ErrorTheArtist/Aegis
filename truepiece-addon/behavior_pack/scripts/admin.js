@@ -100,26 +100,27 @@ export function playerPage(p, q) {
   if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
   const page = new Page(`Admin · ${q.name}`, lines.join("\n"));
   const here = () => playerPage(p, q);
-  page.add("Give a Devil Fruit\n§8As an item to eat", ICON("give"), async () => {
+  const live = (step) => () => (valid(q) ? step() : gone(p, () => playerList(p)));
+  page.add("Give a Devil Fruit\n§8As an item to eat", ICON("give"), live(async () => {
     const pick = await pickFruit(p, `Give ${q.name} a Devil Fruit`);
     if (pick && valid(q) && giveFruitItem(q, pick)) tell(p, `§aGave the ${FRUITS[pick].title}§a to ${q.name}.`);
     return here;
-  });
-  page.add(f ? "Swap their power\n§8Replace their fruit" : "Grant a power\n§8No eating needed", ICON("grant"), async () => {
+  }));
+  page.add(f ? "Swap their power\n§8Replace their fruit" : "Grant a power\n§8No eating needed", ICON("grant"), live(async () => {
     const pick = await pickFruit(p, `Grant ${q.name} a power`);
     return pick ? () => grantPage(p, q, pick, here) : here;
-  });
-  page.add("Give a sword\n§8As an item", ICON("swords"), async () => {
+  }));
+  page.add("Give a sword\n§8As an item", ICON("swords"), live(async () => {
     const pick = await pickSword(p, `Give ${q.name} a sword`);
     if (pick && valid(q) && handSword(q, pick)) tell(p, `§aGave the ${SWORDS[pick].title}§a to ${q.name}.`);
     return here;
-  });
-  page.add("Give a ship\n§8As an item", ICON("ships"), async () => {
+  }));
+  page.add("Give a ship\n§8As an item", ICON("ships"), live(async () => {
     const pick = await pickShip(p, `Give ${q.name} a ship`);
     if (pick && valid(q) && handShip(q, pick)) tell(p, `§aGave the ${SHIPS[pick].title}§a to ${q.name}.`);
     return here;
-  });
-  page.add(`Set level\n§8Now ${plvOf(q)}`, ICON("stats"), async () => {
+  }));
+  page.add(`Set level\n§8Now ${plvOf(q)}`, ICON("stats"), live(async () => {
     const form = new ModalFormData()
       .title(`${q.name}'s level`)
       .slider("Level", 1, MAX_PLV, { defaultValue: plvOf(q), valueStep: 1 })
@@ -130,17 +131,16 @@ export function playerPage(p, q) {
     tell(p, `§a${q.name} is now level ${lv}.`);
     tell(q, `§6Your level is now ${lv}. §7Max HP and energy: §f${maxEnergy(q)}`);
     return here;
-  });
+  }));
   if (f || blades.length) {
-    page.add("Reset recharges\n§8Every skill ready", ICON("hourglass"), () => {
-      if (!valid(q)) return gone(p, () => playerList(p));
+    page.add("Reset recharges\n§8Every skill ready", ICON("hourglass"), live(() => {
       const n = resetCooldowns(q);
       tell(p, n ? `§aEvery skill of ${q.name} is ready again.` : `§7${q.name} had nothing recharging.`);
       return here;
-    });
+    }));
   }
   if (f) {
-    page.add(`Set mastery\n§8Now ${levelOf(q)}`, ICON("mastery"), async () => {
+    page.add(`Set mastery\n§8Now ${levelOf(q)}`, ICON("mastery"), live(async () => {
       const form = new ModalFormData()
         .title(`${q.name}'s mastery`)
         .slider("Mastery", 1, MAX_LEVEL, { defaultValue: levelOf(q), valueStep: 1 })
@@ -155,8 +155,8 @@ export function playerPage(p, q) {
       tell(p, `§a${q.name}'s mastery is now ${levelOf(q)}.`);
       tell(q, `§bYour mastery is now ${levelOf(q)}.`);
       return here;
-    });
-    page.add("Take their fruit\n§8Remove the power", ICON("take"), () => takePage(p, q));
+    }));
+    page.add("Take their fruit\n§8Remove the power", ICON("take"), live(() => takePage(p, q)));
   }
   page.add("Back", ICON("back"), () => playerList(p));
   return page.open(p);

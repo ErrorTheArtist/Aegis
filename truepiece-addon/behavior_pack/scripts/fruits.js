@@ -8,6 +8,7 @@ import {
   knock,
   lastHit,
   pget,
+  prune,
   pset,
   say,
   setting,
@@ -218,6 +219,7 @@ export function setLevel(p, lv) {
 }
 
 const xpWindow = new Map();
+prune(xpWindow, (w, now) => w.sec < Math.floor(now / 20));
 
 export function addXp(p, amount) {
   if (!fruitOf(p)) return;
@@ -249,6 +251,7 @@ hitHooks.push((src, e, dmg, dealt, o) => {
 });
 
 const cds = new Map();
+prune(cds, (until, now) => now >= until);
 
 export function cooldownLeft(p, id) {
   return Math.max(0, (cds.get(`${p.id}|${id}`) ?? 0) - system.currentTick);
@@ -410,7 +413,8 @@ world.afterEvents.itemCompleteUse.subscribe(({ source: p, itemStack }) => {
   const fid = BY_ITEM[itemStack?.typeId];
   if (!fid || !isPlayer(p)) return;
   if (fruitOf(p)) {
-    container(p)?.addItem(new ItemStack(itemStack.typeId, 1));
+    const left = container(p)?.addItem(new ItemStack(itemStack.typeId, 1));
+    if (left) spawnDrop(p.dimension, p.location, left.typeId, 1);
     return;
   }
   if (grantFruit(p, fid)) system.runTimeout(() => takeInHand(p, fid), 2);

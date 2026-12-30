@@ -197,7 +197,7 @@ function rollingShockwave(p, c) {
       if (t % 2 === 0) vfx(dim, "dust", add(at, UP), { theme: "gold", size: 0.9, ground: at.y });
       if (t % 6 === 0) vfx(dim, "hit", add(at, UP), { theme: "gold", size: 0.8 });
       if (t % 4 === 0) sound(dim, "random.explode", at, 0.35, 1.5);
-      for (const e of around(p, at, 2.4)) {
+      for (const e of around(p, at, 2.4, dim)) {
         if (hit.has(e.id)) continue;
         hit.add(e.id);
         hurt(p, e, 8 * c.pow, { push: { dir, h: 0.5, v: 1.05 } });
@@ -305,7 +305,7 @@ function buddhaPalm(p, c) {
       fx(dim, "truepiece:goldring", add(ground, LOW), { size: 1 }, true);
       vfx(dim, "slam", add(ground, UP), { theme: "gold", size: 1, ground: ground.y });
       bell(dim, ground, 1.1, 0.8);
-      for (const e of around(p, ground, 3.5)) hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, ground)), h: 0.9, v: 0.6 } });
+      for (const e of around(p, ground, 3.5, dim)) hurt(p, e, 6 * c.pow, { push: { dir: flat(sub(e.location, ground)), h: 0.9, v: 0.6 } });
       return false;
     }, 12);
   });
@@ -448,7 +448,7 @@ function greatSeal(p, c) {
   const hit = new Set();
   let center;
   task((t) => {
-    if (!giantNow(p)) return false;
+    if (!giantNow(p) || p.dimension.id !== c.dim.id) return false;
     if (t < 10 || (t - 10) % 10 !== 0) return t < 32;
     const k = (t - 10) / 10;
     const dim = p.dimension;

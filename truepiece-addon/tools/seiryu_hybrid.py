@@ -294,6 +294,7 @@ def ends_paint(root):
 
 def body_model():
     g = Model("geometry.truepiece.hybrid_scales", 1.25, (6, 6), (0, 1.5, 0))
+    g.probe = 0.06
     g.bone("body", None, (0, 96, 0))
     paint = torso_paint()
     g.box("body", (-17.63, 46.3, -9.62), (35.26, 52.06, 19.24), paint)
@@ -457,6 +458,7 @@ def mop_paint(t):
 
 def head_model():
     g = Model("geometry.truepiece.hybrid_horns", 1.5, (6, 6), (0, 2, 0))
+    g.probe = 0.06
     g.bone("head", None, (0, 96, 0))
     paint = face_paint()
     g.box("head", (-18.58, 93.42, -18.58), (37.5, 37.0, 37.0), paint)

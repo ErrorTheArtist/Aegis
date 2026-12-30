@@ -92,30 +92,31 @@ function pickUp(d, p) {
   const amount = d.getDynamicProperty("tp:amount") ?? 1;
   if (typeof typeId !== "string") {
     d.remove();
-    return;
+    return true;
   }
   const inv = p.getComponent("minecraft:inventory")?.container;
-  if (!inv) return;
+  if (!inv) return false;
   let left;
   try {
     left = inv.addItem(rebuilt(d, typeId, amount));
   } catch {
-    return;
+    return false;
   }
-  if (left && left.amount >= amount) return;
+  if (left && left.amount >= amount) return false;
   sound(p.dimension, "random.pop", p.location, 0.6, 1.2 + Math.random() * 0.4);
   if (left) d.setDynamicProperty("tp:amount", left.amount);
   else {
     born.delete(d.id);
     d.remove();
   }
+  return !left;
 }
 
 const DIMS = ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"];
 
 system.runInterval(() => {
   const now = system.currentTick;
-  const second = now % 20 === 0;
+  const second = now % 20 < 4;
   for (const id of DIMS) {
     let dim, drops;
     try {
@@ -139,8 +140,10 @@ system.runInterval(() => {
       }
       if (now - (born.get(d.id) ?? -PICKUP_DELAY) < PICKUP_DELAY) continue;
       const near = dim.getPlayers({ location: d.location, maxDistance: REACH });
-      const p = near.find((q) => gameMode(q) !== GameMode.Spectator && q.getComponent("minecraft:health")?.currentValue > 0);
-      if (p) pickUp(d, p);
+      for (const p of near) {
+        if (gameMode(p) === GameMode.Spectator || !(p.getComponent("minecraft:health")?.currentValue > 0)) continue;
+        if (pickUp(d, p)) break;
+      }
     }
   }
 }, 4);

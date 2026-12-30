@@ -262,6 +262,10 @@ world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
   if (!initialSpawn) refill(p);
 });
 
+world.beforeEvents.playerLeave.subscribe(({ player: p }) => {
+  if (dirty.has(p.id)) pset(p, "en", Math.round(energyOf(p) * 10) / 10);
+});
+
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   for (const m of [lvs, energy, fight, ups, hitWin, killWin]) m.delete(playerId);
   dirty.delete(playerId);

@@ -1,5 +1,5 @@
 import { world, system, EntityDamageCause, EntityInitializationCause } from "@minecraft/server";
-import { add, canHit, dist, flat, fx, hitFilters, hitHooks, isPlayer, len, mul, norm, rayBlock, setting, sound, sub, valid } from "./core.js";
+import { add, canHit, dist, flat, fx, hitFilters, hitHooks, isPlayer, len, mul, norm, prune, rayBlock, setting, sound, sub, valid } from "./core.js";
 import { UP, aims, pose, shake, yawOf } from "./kit.js";
 import {
   beasts,
@@ -88,6 +88,7 @@ const SAY = {
 
 const emperors = new Map();
 const skillHit = new Map();
+prune(skillHit, (tick, now) => tick < now);
 
 function health(e) {
   try {
@@ -171,6 +172,7 @@ function stateOf(k) {
     emperors.set(k.id, st);
     prop(k, "truepiece:cast", false);
     prop(k, "truepiece:jaw", false);
+    prop(k, "truepiece:alert", false);
     if (st.form === "dragon") become(st, "hybrid");
   }
   st.k = k;
@@ -524,6 +526,7 @@ function think(st, now) {
     return;
   }
   const t = targetOf(st, now);
+  prop(k, "truepiece:alert", !!t);
   if (!t) return;
   if (isPlayer(t) && !st.seen.has(t.id)) {
     st.seen.add(t.id);
@@ -577,7 +580,7 @@ system.runInterval(() => {
     if (st.casting) {
       if (now < st.cast) {
         const t = st.target && world.getEntity(st.target);
-        if (t && alive(t)) aim(st, t);
+        if (t && alive(t) && t.dimension.id === k.dimension.id) aim(st, t);
         if (st.form !== "dragon") face(st);
         continue;
       }

@@ -517,7 +517,7 @@ Pillow and numpy; `gen_sounds.py` also needs ffmpeg with libvorbis.
 
 Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daibutsu.py`, `gen_pika.py`, `gen_kizaru.py`,
 `gen_kaido.py`, `gen_spoils.py`, `gen_particles.py`, `gen_vfx.py`, `gen_anims.py`, `gen_awakening.py`, `gen_sounds.py`, `gen_blades.py`, `gen_ship.py`,
-`gen_haki.py`, `gen_gura.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
+`gen_haki.py`, `gen_gura.py`, `gen_items.py`, `gen_drops.py`, `gen_menu.py`, `gen_skills.py`, `gen_hud.py`, `gen_book.py`. (`gen_items.py` adds Kizaru's and Kaido's names from
 `gen_kizaru.LANG` and `gen_kaido.LANG` to the lang file. `gen_kaido.py` reads the Seiryu gear's shipped geometry, so run it after
 `gen_seiryu.py`.)
 
@@ -562,11 +562,14 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `ship_art.py` | Not a generator: the ship's painted textures (planks, engravings, sails, flags), imported by `gen_ship.py` |
 | `gen_items.py` | Every item (fruits, the power items, form pieces, the retired skill ids), icons, `item_texture.json`, attachables, the first-person hand override, the lang file, pack icons |
 | `gen_drops.py` | The 3D dropped fruit: `truepiece:drop` (BP and RP), its render controller, `scripts/drop_kinds.js` |
-| `gen_menu.py` | The Logbook's menu icons in `textures/ui/truepiece/` (a brass plaque per page, an `unknown_<fid>` silhouette per fruit) and the 3D book held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every menu icon on one sheet |
-| `gen_skills.py` | The skill menu's art (see The skill menu below): `textures/ui/truepiece/skills/` (one picture per list, the lit row per skill, states, XP bar pieces, halos, hints), the Logbook's skill cards `textures/ui/truepiece/skill/<id>.png` and `locked_<id>.png`, and `scripts/skill_data.js`. It takes about 20 s and must run before `gen_hud.py` |
+| `gen_menu.py` | The small icons in `textures/ui/truepiece/` for rows made from live data (players, gifts, switches) and the 3D Logbook held in hand (model, texture, attachable, the `tilt` sway). It imports `gen_items.py` and reads its icons, so run it after. `--sheet out.png` draws every icon on one sheet |
+| `gen_skills.py` | The skill menu's art (see The skill menu below): `textures/ui/truepiece/skills/` (one picture per list, the lit row per skill, states, XP bar pieces, halos, hints) and `scripts/skill_data.js`. It takes about 20 s and must run before `gen_hud.py` |
 | `skill_plan.py`, `skill_paint.py`, `skill_stage.py`, `skill_shots.py` | Not generators: the menu's measures, lists and codes; its painting and lettering (`fonts/sancreek/`, SIL Open Font License); the renderer that films a skill from the shipped models, poses and particles; and one shot per skill (`SHOTS`) |
 | `gen_hud.py` | The HUD (see Level, HP, energy and the HUD below): `ui/_ui_defs.json`, `ui/truepiece_hud.json`, `ui/hud_screen.json`, the textures in `textures/ui/truepiece/hud/` and `scripts/hud_layout.js`. Every run checks that every binding keeps to what the game really follows (`simple`, `check_shape`…), evaluates it with its own JSON UI expression evaluator (`Eval`, `check()`) and reads every field back. `--preview out.png` renders six states close up, `<out>_skills.png` the skill menu in five states, and `<out>_screens.png` shows both on four mock screens (desktop, tablet, phone, small window). `--gif out.gif` animates it |
 | `hud_art.py` | Not a generator: the HUD's drawings, imported by `gen_hud.py` (see The HUD's look below) |
+| `gen_book.py` | The Logbook's screen (see The Logbook below): its art in `textures/ui/truepiece/book/` (about 350 textures), `ui/truepiece_book.json`, `ui/server_form.json` and `scripts/book_data.js`. All of it takes about 3 minutes; `--screens` writes only the JSON UI and the data (instant), and prefixes redraw parts: `python3 gen_book.py plate/skill row/form tile/ art/fact` |
+| `book_plan.py`, `book_ui.py`, `book_art.py`, `book_scenes.py` | Not generators: the Logbook's measures, codes and words; its JSON UI; its paper, leather, gold and lettering; and its pictures, rendered from the shipped models, poses and effects |
+| `book_view.py` | Not a generator: draws the shipped JSON UI (see The Logbook below) |
 | `preview.py` | Not a generator (needs numpy too). `python3 preview.py {dragon,hybrid,leaks,fx,fruit,drops,beast,anims,monster,reach,cine,buddha,daifx,pikafx,fp,swords,kizaru,kaido,ship,spoils,idles} [--fruit <name>] -o out.png` renders the models (`fruit --fruit logbook` shows the Logbook in hand; `kizaru` renders Admiral Kizaru from every side, walking, kicking, in Pure Light, as the orb, beside a player and in every Pika skill pose, `KZ_SHOTS`; `kaido` renders Kaido's three forms from their shipped files with each form's own animations, his club swings, and every Seiryu skill pose on the form that casts it, `KD_SHOTS`) (it borrows the Naruto tools' `cine_preview.py`). `hybrid`, `leaks` and `anims` take `--fruit` (`seiryu`, `hito`, `bound`, `sun`, `daibutsu`, `great`, `monster`, `light`; `leaks` also `dragon`) and use its own z-buffer renderer (`zfaces`, `zrender`): `cine_preview.render` sorts whole faces and shows gaps that aren't there. `leaks` paints the skin magenta and renders 88 views in 11 poses; it must report 0 views with skin showing. `dragon` renders the Azure Dragon worn by the player by evaluating its Molang: hovering and flying fast from the side and above, the rise, the roar, a turn, and what its owner's third-person camera sees (`dragon_sheet`). `beast` renders the reindeer's poses by evaluating its Molang, its idle gestures, and the fur ball. `idles --fruit heavy|monster|bound|sun|golden|great|light|dragon|hybrid [--only stance,flex]` renders a form's standing pose and gestures at every key; `kizaru` and `kaido` take `--only` too. `anims` renders the skill poses: `--fruit seiryu` (base skills), `hybrid` (on the hybrid gear), `dragon` (on the dragon's limbs), `hito` (base skills) and `heavy` (on the Heavy Point gear) (`ANIM_SETS`, `ANIM_GEAR`). `fp --fruit seiryu|hito|nika|daibutsu|pika` renders the first-person hands of every skill at its key moments, each form's on its gear (`FP_SETS`, `FP_GEAR`). `ship [--only <labels>]` renders the Copper Narwhal from its shipped files with five riders: every side, the captain's and the crew's views, the engravings, at night, the sails opening, the toy in hand, the drop and the icon (`SHIP_SHOTS`). `spoils [--only <id>]` renders each boss's coat from its shipped files: worn from every side, walking, running, sneaking, attacking, in hand, in first person, as a drop, and its icon (one sheet per coat, `<out>_<id>.png`). `monster` renders the Monster Point giant like `buddha` renders the Great Buddha: its views, the rise, the walk and the skill poses (`GIANTS`, `giant_job`). `swords [--sword <id>]` renders a sword from its shipped files: its stance, slashes and skills from the front and the side at every key and the middle of every fast cut (`sword_times`) in `<out>.png`, the first-person hands at the same moments in `<out>_fp.png`, and the dropped sword and the slash crescent in `<out>_drop.png`. `reach --fruit nika` (or `bound`, `sun`) renders the Nika skills with their arms stretched to a red target marker, from the side, from above, from behind and looking up. `cine` renders the awakening's storyboard: every shot from its own camera with the posed
 player, the gear, a sketch of the particles, the fades and the titles (`<out>.png` for part one, `<out>_b.png` for part
 two; `--times 12.5,40.6` renders chosen moments). Its animation sampler evaluates Molang, stacks several animations and
@@ -1620,46 +1623,68 @@ own standing pose and its own idle gestures (four per form).
   on the same target at least 10 ticks apart.
 - **`commands.js`** has the `truepiece:` commands. `/truepiece:fruit` and `/truepiece:logbook` open the Logbook.
 
-## The Logbook (`gen_menu.py`, `ui.js`, `menu.js`, `records.js`, `admin.js`)
+## The Logbook (`gen_book.py`, `ui.js`, `menu.js`, `records.js`, `admin.js`)
 
-The player's menu, inspired by Asa's status book but our own: `truepiece:logbook`.
+The player's menu, `truepiece:logbook`. The user's words: "Make the logbook aesthetic". So it isn't the game's grey buttons: it is our own
+JSON UI screen, an open leather book with parchment pages, brass corners and a painted picture for every fruit, form, skill, sword, ship and
+chapter. Keep every new page in that look.
 
 - **The item:** locked to the inventory and kept on death. `records.js` gives every player one on hotbar slot 9
   (`giveLogbook`) and keeps exactly one (`tidyLogbook`, every 5 s, never on a dead player), unless the world setting
   `logbook` or the player's own pref (`logbook`) is off.
   - Using it opens the hub. Aimed at a player within 8 blocks (`getEntitiesFromViewDirection`), it opens their card.
-- **Forms are the classic ActionForm and ModalForm**, no custom JSON UI. Vanilla draws a button light with dark grey
-  text, so:
-  - a button's first line is plain text. Its second line uses only dark codes: §2 ready or on, §1 active, §4
-    recharging or off, §8 anything else. Never §7, §9 or §a–§f on a button. Bodies sit on a dark panel, so bright
-    codes are fine there.
-  - every button has an icon: `ICON(name)` (`textures/ui/truepiece/<name>`), `itemIcon(id)` or `fruitIcon(fid)`.
-    Skills use `skill/<id>` (`skill/locked_<id>` while locked), unfound fruits `unknown_<fid>`. A new icon goes in `MENU` in `gen_menu.py`.
-  - no `header`, `label` or `divider` controls in a form.
+- **How a form becomes the book:** `ui/server_form.json` wraps the game's `long_form` and `custom_form`. A form whose title starts with the
+  codes in `book_plan.py` (`MAGIC`, then the layout: `COVER`, `SPREAD` or `BOARDS`) is drawn by `truepiece_book`. Every other form keeps
+  the game's look. If the file loses to another pack, the Logbook opens as plain buttons and still works.
+  - After the codes come the parts to leave out (`HIDE`: slips, bar, button, name, crown, which way the page turns), `§r`, and the
+    words.
+  - Bindings use only the four shapes in `bindings()` (`tests/harness.mjs`): contains, doesn't contain, the first N bytes, the rest.
+    See the HUD for what the game doesn't follow. Never compare or show a cut that starts with a digit: put `§r` or a colour before it.
+  - A button's icon is its whole picture, given by the script, so no texture path is ever built in a binding.
+- **The entries of a page** (`Page` in `ui.js`) are always in this order (`SLOTS`): the plate, Back, four slips, the button, the bar, then
+  the rows, padded with blanks to 12. The cover has one per tile (`TILES`).
+  - A text is the name, filled up to `NAME` (48) bytes with `§r`, a line break and the note. The screen shows only the note, because the
+    name is painted. A screen reader reads both.
+  - A row is painted (`page.row(key, note, step)`, `ROWS` in `book_data.js`) or plain, for live data
+    (`page.add(name, note, icon, step, turn)`).
+- **Colours:** on parchment (the text, the slips, the cover's poster) only §l, §4 (headings, `head()`), §t (names and numbers, `mark()`) and
+  §2. On dark wood (row and tile notes) only light ones: §7, §a, §b, §6. The words `Unlocks`, `Recharging` and `Active` in a row's note put
+  the padlock, the hourglass and the glow on it (`STATES`).
 - **Navigation (`ui.js`):** a step is a function that returns the next step (or a promise of one), or nothing to close.
-  - `new Page(title, body).add(text, icon, step)`. `page.open(p)` shows it and returns the chosen row's step;
-    `nav(p, start)` runs steps until one returns nothing.
+  - `new Page(plate, text, title)` with `.fact(kind, value)` (at most 4, `CAPTIONS`), `.bar(share, text)`, `.act(kind, step)` (`ACTS`), `.row`,
+    `.add` and `.back(step)`. `page.open(p)` shows it and returns the chosen entry's step; `nav(p, start)` runs steps until one returns
+    nothing.
   - A page function ends with `return page.open(p)`. An action does its work and returns the page to go back to.
+  - Steps marked `"ahead"` or `"behind"` turn the page. Rows and tiles do it by themselves.
+  - Sliders and switches are modals: `board(title)`.
   - `show()` retries a busy player (`UserBusy`) for 10 s.
   - `PAGES.hub` lets `admin.js` go back to the hub without importing `menu.js`.
-- **Pages (`menu.js`):** the hub, My Devil Fruit (a page per form, with Transform), the Skill Book (a page per skill:
-  read it, pick it in the skill menu), Swords (see Swords), Ships (`shipsPage`, `shipPage`), the Fruit Encyclopedia, Records, Players
-  Online and player cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
-  - A fruit file adds rows to its fruit page with `menuHooks.extra`: `(p) => [[label, act, icon, stay]]`. With `stay`,
+- **Pages (`menu.js`):** the hub, the fruit page (a page per form, with Transform), the Skill Book (a page per skill:
+  read it, pick it in the skill menu), Swords (see Swords), Ships (`shipsPage`, `shipPage`), the Encyclopedia, Records, the
+  Crew and player cards, the Guide (`TOPICS`, written from the live settings) and the player's Settings.
+  - A fruit file adds rows to its fruit page with `menuHooks.extra`: `(p) => [[name, note, icon, act, stay]]`. With `stay`,
     the page opens again after `act`.
 - **Records (`records.js`):** counters in the player key `rec` (`records(p)`, `bump`), saved every 5 s, from the
   hooks listed under `fruits.js`. The encyclopedia is the key `dex`: `see(p, fid, 1 | 2)` (seen, eaten). Holding a
-  fruit, eating one or opening a user's card fills its page. Players Online hides fruits the viewer hasn't found.
+  fruit, eating one or opening a user's card fills its page. The Crew hides fruits the viewer hasn't found.
 - **Admin (`admin.js`):** `openAdmin(p)` has Players (give a fruit item, grant or swap a power, set the level or mastery,
   `resetCooldowns`, take the fruit, give a sword or a ship), Devil Fruits, Swords, Ships, and `openSettings` (a ModalForm built from
   `SETTINGS`). An admin's card on a player adds "Manage this player".
+- **New art comes with new content.** A new fruit, form, skill, sword or ship gets its plate and row by itself, from the models and from its
+  shot in `skill_shots.py`. Give a fruit its colours in `FRUIT_THEME` and a sword in `SWORD_THEME` (`book_scenes.py`), then redraw its parts
+  and the pictures that show all of them (`plate/fruit plate/swords plate/dex row/swords row/dex tile/`). A new chapter needs its words in `PAGES` or `TOPICS`, its theme
+  in `THEME`, a scene in `SCENES`, and a visit in `tests/shelf.mjs`.
+- **Look at every change:** `tests/run.sh shelf forms.json` writes every page as the script sends it, then `python3 book_view.py forms.json -o
+  out.png --only hub,skill_ready --size 427x240` draws them from the shipped JSON UI, art and page turns (`--t` picks the moment, `--font` the
+  smooth font a phone uses, `--touch` hides the scroll bar) and prints every text that doesn't fit. The smallest screens are 427×240 and
+  about 390×293.
 
 ## Tests and build
 
 - `truepiece-addon/tests/run.sh` runs the mock tests (`tests/mock/`, `tests/harness.mjs`, `tests/test*.mjs`), several at
   a time; `run.sh test18_kizaru` runs one. Each
   fruit has its own test (`test2_moves`/`test3_forms` for Seiryu, `test7_hito` and `test8_monster` for Hito,
-  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika, `test28_gura` for Gura); `test5_admin` and `test11_logbook` test the menus, `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test27_gryphon` Gryphon and its haki, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
+  `test9_nika` for Nika, `test10_awakening` for the cutscene, `test12_daibutsu` for Daibutsu, `test13_pika` for Pika, `test28_gura` for Gura); `test5_admin` and `test11_logbook` test the menus, `test29_book` draws every page of the Logbook through the shipped JSON UI (each picture once, every text whole, codes, colours, other add-ons' forms untouched), `test14_poses` the skill poses, `test15_vfx` the heavy effects, `test16_swords` the swords (carrying, the stance and who it's sent to, the combo, every skill, forms, drops, the Logbook pages and the command), `test18_kizaru` Admiral Kizaru, `test22_kaido` Kaido, `test23_spoils` what bosses drop, `test24_edges` what goes wrong between two worlds, in long sessions, with full inventories, swapped powers and players who leave mid-menu, `test27_gryphon` Gryphon and its haki, `test25_idles` the standing poses and gestures of the hybrid and of Kaido, `test26_postures` those of every other form, the reindeer and Kizaru, `test20_camera` the dragon's camera, `test21_skill_menu` the skill menu (every device, taps and holds, locked skills, forms, swords, flying, riding, films, upgraded worlds), `test19_ship` the ship (launching, five riders, steering, shores, posts, bridges, currents, the fallback, packing up, the Logbook and the command) and `test17_stats` the level, energy and HUD (costs, the gate, regeneration, Pika's flights, XP and levelling, damage scaling, the HUD line and when it's sent, the UI files and their textures, the Logbook pages and the command).
 - Skills are cast in tests like a player does: `useSkill(p, id)` holds the right item, picks the skill and uses it;
   `pick(p, id)` only picks, `offers(p, id)` says if the open list has it, `crouch(p, ticks)` crouches and stands up,
   `recharge(p, id)` returns how many ticks its last cooldown lasts, and `p._device` sets the device.
@@ -1667,7 +1692,8 @@ The player's menu, inspired by Asa's status book but our own: `truepiece:logbook
   shows, with its place. It throws on a binding the game may not follow.
 - Menu tests answer forms with `choose(/label/, player)` (the button whose text matches) and `fill(values, player)`
   (a modal's values, or a function of the form), read back with `lastForm(player, /title/)`, and check that every
-  button's icon exists with `iconsExist()`. New vanilla sounds go in the harness's `SOUNDS`; the
+  button's icon exists with `iconsExist()`. All of them see the words a player reads: `bare(text)` strips the codes, `buttonsOf(form)` leaves
+  out a Logbook page's fixed entries, `factsOf(form)` reads its slips and `leaf(form)` draws it through the shipped JSON UI. New vanilla sounds go in the harness's `SOUNDS`; the
   pack's own sounds are read from `sound_definitions.json`. Tests that turn on Gear Fifth for other reasons switch the
   `cutscenes` setting off.
 - The mock behaves like the game where mistakes hide:

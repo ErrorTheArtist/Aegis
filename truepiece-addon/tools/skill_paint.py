@@ -14,7 +14,6 @@ T = P.T
 FONTS = [ROOT / "tools" / "fonts" / "sancreek" / f"sancreek-{part}.woff2" for part in ("latin", "latin-ext")]
 WOOD = [(24, 12, 9), (40, 21, 14), (58, 32, 20), (78, 45, 27), (100, 60, 35), (126, 79, 46), (154, 102, 60)]
 CREAM = (250, 236, 204)
-DULL = (150, 134, 116)
 AMBER = (255, 214, 112)
 LIGHT = np.array([-0.5, -0.72, 0.62])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
@@ -452,23 +451,4 @@ def hint(parts):
     write(img, d, (x, y), size, rim=1.6)
     out = Image.new("RGBA", (P.ROW_W * T, P.ROW_H * T), (0, 0, 0, 0))
     out.alpha_composite(img, (0, 2 * T))
-    return out
-
-
-def card(pic):
-    size = (72, 72)
-    img = Image.new("RGBA", size, (0, 0, 0, 0))
-    body = board(size, (1, 1, 71, 71), 8)
-    img.alpha_composite(tint(INK, body))
-    inner = grown(body, -2)
-    img.alpha_composite(clip(pic.convert("RGBA").resize(size, Image.Resampling.LANCZOS), inner))
-    frame = ring(inner, 4)
-    img.alpha_composite(tint(INK, ring(inner, 5)))
-    img.alpha_composite(clip(relief(frame, GOLD, 2, 1.3), frame))
-    return img
-
-
-def locked(img):
-    out = clip(graded(img, 0.25, 0.42, (14, 11, 18), 0.25), img.getchannel("A"))
-    lock(out, img.width / 2, img.height / 2, 1.3)
     return out

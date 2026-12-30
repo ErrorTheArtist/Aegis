@@ -1,0 +1,2519 @@
+{
+ "namespace": "truepiece_book",
+ "screen": {
+  "type": "panel",
+  "size": [
+   400,
+   240
+  ],
+  "controls": [
+   {
+    "book": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/open",
+     "size": [
+      400,
+      240
+     ],
+     "layer": 1,
+     "bilinear": true
+    }
+   },
+   {
+    "cover": {
+     "type": "panel",
+     "size": [
+      400,
+      240
+     ],
+     "controls": [
+      {
+       "poster": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/poster",
+        "size": [
+         160,
+         196
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         29,
+         22
+        ]
+       }
+      },
+      {
+       "captain": {
+        "type": "panel",
+        "size": [
+         38,
+         38
+        ],
+        "controls": [
+         {
+          "model": {
+           "type": "custom",
+           "renderer": "live_player_renderer",
+           "property_bag": {
+            "#look_at_cursor": true
+           },
+           "layer": 4,
+           "anchor_from": "center",
+           "anchor_to": "center"
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         71.52,
+         58
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "who": {
+        "type": "label",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         37,
+         141
+        ],
+        "size": [
+         144,
+         12
+        ],
+        "text": "#text",
+        "color": [
+         0.216,
+         0.114,
+         0.055
+        ],
+        "font_type": "smooth",
+        "font_scale_factor": 1.1,
+        "text_alignment": "center",
+        "shadow": false,
+        "localize": false,
+        "layer": 3,
+        "max_size": [
+         144,
+         12
+        ],
+        "bindings": [
+         {
+          "binding_name": "#form_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "('%.48s' * #form_text)",
+          "target_property_name": "#text"
+         }
+        ]
+       }
+      },
+      {
+       "about": {
+        "type": "label",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         37,
+         154
+        ],
+        "size": [
+         144,
+         "default"
+        ],
+        "text": "#text",
+        "color": [
+         0.216,
+         0.114,
+         0.055
+        ],
+        "font_type": "smooth",
+        "font_scale_factor": 0.82,
+        "text_alignment": "center",
+        "shadow": false,
+        "localize": false,
+        "layer": 3,
+        "line_padding": 1.2,
+        "bindings": [
+         {
+          "binding_name": "#form_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "(#form_text - ('%.49s' * #form_text))",
+          "target_property_name": "#text"
+         }
+        ]
+       }
+      },
+      {
+       "heading": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/heading",
+        "size": [
+         166,
+         25
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         208,
+         21
+        ]
+       }
+      },
+      {
+       "flourish": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/flourish",
+        "size": [
+         164,
+         20
+        ],
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         198
+        ]
+       }
+      },
+      {
+       "tile_fruit": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         48
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 0
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_skills": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         293,
+         48
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 1
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_swords": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         78
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 2
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_ships": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         293,
+         78
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 3
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_stats": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         108
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 4
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_dex": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         293,
+         108
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 5
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_records": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         138
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 6
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_players": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         293,
+         138
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 7
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_guide": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         209,
+         168
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 8
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_settings": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         293,
+         168
+        ],
+        "size": [
+         80,
+         28
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.tile": {
+           "collection_index": 9
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "tile_admin": {
+        "type": "panel",
+        "size": [
+         400,
+         240
+        ],
+        "controls": [
+         {
+          "spot": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            209,
+            198
+           ],
+           "size": [
+            164,
+            20
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.wide": {
+              "collection_index": 10
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "layer": 2,
+        "$mark": "\u00a7q\u00a7f",
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((#title_text - $mark) = #title_text)",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      }
+     ],
+     "layer": 2,
+     "$mark": "\u00a7t\u00a7p\u00a7b\u00a71",
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - $mark) = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "spread": {
+     "type": "panel",
+     "size": [
+      400,
+      240
+     ],
+     "controls": [
+      {
+       "plate": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         33,
+         26
+        ],
+        "size": [
+         152,
+         100
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.plate": {
+           "collection_index": 0
+          }
+         }
+        ],
+        "layer": 1
+       }
+      },
+      {
+       "frame": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/frame",
+        "size": [
+         164,
+         112
+        ],
+        "layer": 2,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         27,
+         20
+        ]
+       }
+      },
+      {
+       "named": {
+        "type": "panel",
+        "size": [
+         400,
+         240
+        ],
+        "controls": [
+         {
+          "name": {
+           "type": "label",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            39,
+            104
+           ],
+           "size": [
+            140,
+            12
+           ],
+           "text": "#title_text",
+           "color": [
+            1,
+            0.95,
+            0.82
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 1.25,
+           "text_alignment": "center",
+           "shadow": true,
+           "localize": false,
+           "layer": 4,
+           "max_size": [
+            140,
+            12
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "layer": 1,
+        "$mark": "\u00a7q\u00a7e",
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((#title_text - $mark) = #title_text)",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "facts": {
+        "type": "panel",
+        "size": [
+         400,
+         240
+        ],
+        "controls": [
+         {
+          "fact0": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            29,
+            134
+           ],
+           "size": [
+            79,
+            21
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.fact": {
+              "collection_index": 2
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fact1": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            110,
+            134
+           ],
+           "size": [
+            79,
+            21
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.fact": {
+              "collection_index": 3
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fact2": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            29,
+            156
+           ],
+           "size": [
+            79,
+            21
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.fact": {
+              "collection_index": 4
+             }
+            }
+           ]
+          }
+         },
+         {
+          "fact3": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            110,
+            156
+           ],
+           "size": [
+            79,
+            21
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.fact": {
+              "collection_index": 5
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "layer": 2,
+        "$mark": "\u00a7q\u00a7a",
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((#title_text - $mark) = #title_text)",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "bar": {
+        "type": "panel",
+        "size": [
+         400,
+         240
+        ],
+        "controls": [
+         {
+          "spot": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            29,
+            179
+           ],
+           "size": [
+            160,
+            11
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.bar": {
+              "collection_index": 7
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "layer": 2,
+        "$mark": "\u00a7q\u00a7d",
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((#title_text - $mark) = #title_text)",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "act": {
+        "type": "panel",
+        "size": [
+         400,
+         240
+        ],
+        "controls": [
+         {
+          "spot": {
+           "type": "stack_panel",
+           "orientation": "horizontal",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            91,
+            193
+           ],
+           "size": [
+            98,
+            22
+           ],
+           "collection_name": "form_buttons",
+           "controls": [
+            {
+             "it@truepiece_book.act": {
+              "collection_index": 6
+             }
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ],
+        "layer": 2,
+        "$mark": "\u00a7q\u00a7c",
+        "bindings": [
+         {
+          "binding_name": "#title_text"
+         },
+         {
+          "binding_type": "view",
+          "source_property_name": "((#title_text - $mark) = #title_text)",
+          "target_property_name": "#visible"
+         }
+        ]
+       }
+      },
+      {
+       "back": {
+        "type": "stack_panel",
+        "orientation": "horizontal",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         28,
+         193
+        ],
+        "size": [
+         60,
+         22
+        ],
+        "collection_name": "form_buttons",
+        "controls": [
+         {
+          "it@truepiece_book.back": {
+           "collection_index": 1
+          }
+         }
+        ],
+        "layer": 2
+       }
+      },
+      {
+       "scroll@common.scrolling_panel": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         210,
+         24
+        ],
+        "size": [
+         164,
+         192
+        ],
+        "layer": 3,
+        "$show_background": false,
+        "$scrolling_content": "truepiece_book.content",
+        "$allow_scrolling_even_when_content_fits": false,
+        "$scroll_size": [
+         5,
+         "100%"
+        ],
+        "$scrolling_pane_size": [
+         "100%",
+         "100%"
+        ],
+        "$scroll_bar_left_padding_size": [
+         1,
+         0
+        ],
+        "$scroll_bar_right_padding_size": [
+         0,
+         0
+        ],
+        "$scroll_track_image_control": "truepiece_book.rail",
+        "$scroll_box_mouse_image_control": "truepiece_book.knob"
+       }
+      }
+     ],
+     "layer": 2,
+     "$mark": "\u00a7t\u00a7p\u00a7b\u00a72",
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#title_text - $mark) = #title_text))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "lamp": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/lamp",
+     "size": [
+      400,
+      240
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "alpha": "@truepiece_book.lamp_up"
+    }
+   },
+   {
+    "ahead": {
+     "type": "panel",
+     "size": [
+      400,
+      240
+     ],
+     "controls": [
+      {
+       "lift": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/open",
+        "size": "@truepiece_book.lift_r",
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         205,
+         13
+        ],
+        "uv": [
+         615,
+         39
+        ],
+        "uv_size": [
+         528,
+         636
+        ],
+        "alpha": "@truepiece_book.lifted"
+       }
+      },
+      {
+       "lay": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/open",
+        "size": "@truepiece_book.wait_l",
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_right",
+        "offset": [
+         197,
+         13
+        ],
+        "uv": [
+         57,
+         39
+        ],
+        "uv_size": [
+         534,
+         636
+        ],
+        "alpha": "@truepiece_book.laid"
+       }
+      }
+     ],
+     "layer": 30,
+     "$mark": "\u00a7q\u00a7g",
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#title_text - $mark) = #title_text)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "behind": {
+     "type": "panel",
+     "size": [
+      400,
+      240
+     ],
+     "controls": [
+      {
+       "lift": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/open",
+        "size": "@truepiece_book.lift_l",
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_right",
+        "offset": [
+         197,
+         13
+        ],
+        "uv": [
+         57,
+         39
+        ],
+        "uv_size": [
+         534,
+         636
+        ],
+        "alpha": "@truepiece_book.lifted"
+       }
+      },
+      {
+       "lay": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/open",
+        "size": "@truepiece_book.wait_r",
+        "layer": 1,
+        "bilinear": true,
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         205,
+         13
+        ],
+        "uv": [
+         615,
+         39
+        ],
+        "uv_size": [
+         528,
+         636
+        ],
+        "alpha": "@truepiece_book.laid"
+       }
+      }
+     ],
+     "layer": 30,
+     "$mark": "\u00a7q\u00a7h",
+     "bindings": [
+      {
+       "binding_name": "#title_text"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#title_text - $mark) = #title_text)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "close@common.button": {
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      370,
+      5
+     ],
+     "size": [
+      23,
+      23
+     ],
+     "layer": 40,
+     "$pressed_button_name": "button.menu_exit",
+     "$button_tts_name": "accessibility.button.close",
+     "controls": [
+      {
+       "default": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "hover": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close_hover",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "pressed": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close_hover",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "layer": 2,
+  "$mark": "\u00a7t\u00a7p\u00a7b",
+  "bindings": [
+   {
+    "binding_name": "#title_text"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#title_text - $mark) = #title_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "desk": {
+  "type": "panel",
+  "size": [
+   250,
+   226
+  ],
+  "controls": [
+   {
+    "wood": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/desk",
+     "size": [
+      250,
+      226
+     ],
+     "layer": 1,
+     "bilinear": true
+    }
+   },
+   {
+    "name": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      30,
+      13
+     ],
+     "size": [
+      190,
+      12
+     ],
+     "text": "#title_text",
+     "color": [
+      1,
+      0.88,
+      0.6
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 1.1,
+     "text_alignment": "center",
+     "shadow": true,
+     "localize": false,
+     "layer": 2,
+     "max_size": [
+      190,
+      12
+     ]
+    }
+   },
+   {
+    "form": {
+     "type": "panel",
+     "size": [
+      222,
+      184
+     ],
+     "controls": [
+      {
+       "fields@server_form.custom_form_panel": {}
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      14,
+      30
+     ],
+     "layer": 2
+    }
+   },
+   {
+    "close@common.button": {
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      224,
+      4
+     ],
+     "size": [
+      23,
+      23
+     ],
+     "layer": 40,
+     "$pressed_button_name": "button.menu_exit",
+     "$button_tts_name": "accessibility.button.close",
+     "controls": [
+      {
+       "default": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "hover": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close_hover",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      },
+      {
+       "pressed": {
+        "type": "image",
+        "texture": "textures/ui/truepiece/book/close_hover",
+        "size": [
+         23,
+         23
+        ],
+        "layer": 1,
+        "bilinear": true
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "anchor_from": "center",
+  "anchor_to": "center",
+  "layer": 2,
+  "$mark": "\u00a7t\u00a7p\u00a7b",
+  "bindings": [
+   {
+    "binding_name": "#title_text"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "(not ((#title_text - $mark) = #title_text))",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "content": {
+  "type": "stack_panel",
+  "orientation": "vertical",
+  "size": [
+   154,
+   "100%c"
+  ],
+  "anchor_from": "top_left",
+  "anchor_to": "top_left",
+  "offset": [
+   0,
+   0
+  ],
+  "controls": [
+   {
+    "words": {
+     "type": "panel",
+     "size": [
+      154,
+      "100%c + 4px"
+     ],
+     "controls": [
+      {
+       "body": {
+        "type": "label",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         2,
+         1
+        ],
+        "size": [
+         150,
+         "default"
+        ],
+        "text": "#form_text",
+        "color": [
+         0.216,
+         0.114,
+         0.055
+        ],
+        "font_type": "smooth",
+        "font_scale_factor": 0.88,
+        "text_alignment": "left",
+        "shadow": false,
+        "localize": false,
+        "layer": 3,
+        "line_padding": 1.4
+       }
+      }
+     ]
+    }
+   },
+   {
+    "rows": {
+     "type": "stack_panel",
+     "orientation": "vertical",
+     "size": [
+      154,
+      "100%c"
+     ],
+     "collection_name": "form_buttons",
+     "factory": {
+      "name": "buttons",
+      "control_ids": {
+       "button": "@truepiece_book.entry",
+       "label": "@truepiece_book.nothing",
+       "header": "@truepiece_book.nothing",
+       "divider": "@truepiece_book.nothing"
+      }
+     },
+     "bindings": [
+      {
+       "binding_name": "#form_button_contents",
+       "binding_name_override": "#collection_length"
+      }
+     ]
+    }
+   },
+   {
+    "foot": {
+     "type": "panel",
+     "size": [
+      154,
+      3
+     ]
+    }
+   }
+  ]
+ },
+ "entry": {
+  "type": "panel",
+  "size": [
+   154,
+   28
+  ],
+  "controls": [
+   {
+    "painted": {
+     "type": "panel",
+     "size": [
+      154,
+      26
+     ],
+     "controls": [
+      {
+       "press@common.button": {
+        "size": [
+         154,
+         26
+        ],
+        "$pressed_button_name": "button.form_button_click",
+        "$button_tts_name": "#form_button_text",
+        "sound_name": "item.book.page_turn",
+        "sound_volume": 1,
+        "sound_pitch": 1,
+        "$button_bindings": [
+         {
+          "binding_name": "#form_button_text",
+          "binding_type": "collection",
+          "binding_collection_name": "form_buttons"
+         },
+         {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+         }
+        ],
+        "controls": [
+         {
+          "default": {
+           "type": "panel",
+           "size": [
+            154,
+            26
+           ]
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/glow_row",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 6,
+           "bilinear": true
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/press_row",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 6,
+           "bilinear": true
+          }
+         },
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/fix/none",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 1,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            }
+           ]
+          }
+         },
+         {
+          "locked": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/over_locked",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#form_button_text - 'Unlocks') = #form_button_text))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "wait": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/over_wait",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#form_button_text - 'Recharging') = #form_button_text))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "active": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/over_active",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(not ((#form_button_text - 'Active') = #form_button_text))",
+             "target_property_name": "#visible"
+            }
+           ]
+          }
+         },
+         {
+          "note": {
+           "type": "label",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            8,
+            15
+           ],
+           "size": [
+            104,
+            9
+           ],
+           "text": "#text",
+           "color": [
+            0.9,
+            0.81,
+            0.64
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.76,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "layer": 3,
+           "max_size": [
+            104,
+            9
+           ],
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            },
+            {
+             "binding_type": "view",
+             "source_property_name": "(#form_button_text - ('%.49s' * #form_button_text))",
+             "target_property_name": "#text"
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(not ((#form_button_texture - 'book/row/') = #form_button_texture))",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   },
+   {
+    "plain": {
+     "type": "panel",
+     "size": [
+      154,
+      26
+     ],
+     "controls": [
+      {
+       "press@common.button": {
+        "size": [
+         154,
+         26
+        ],
+        "$pressed_button_name": "button.form_button_click",
+        "$button_tts_name": "#form_button_text",
+        "sound_name": "item.book.page_turn",
+        "sound_volume": 1,
+        "sound_pitch": 1,
+        "$button_bindings": [
+         {
+          "binding_name": "#form_button_text",
+          "binding_type": "collection",
+          "binding_collection_name": "form_buttons"
+         },
+         {
+          "binding_type": "collection_details",
+          "binding_collection_name": "form_buttons"
+         }
+        ],
+        "controls": [
+         {
+          "default": {
+           "type": "panel",
+           "size": [
+            154,
+            26
+           ]
+          }
+         },
+         {
+          "hover": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/glow_row",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 6,
+           "bilinear": true
+          }
+         },
+         {
+          "pressed": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/press_row",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 6,
+           "bilinear": true
+          }
+         },
+         {
+          "art": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/plain",
+           "size": [
+            154,
+            26
+           ],
+           "layer": 1,
+           "bilinear": true
+          }
+         },
+         {
+          "icon": {
+           "type": "image",
+           "texture": "textures/ui/truepiece/book/fix/none",
+           "size": [
+            20,
+            20
+           ],
+           "layer": 2,
+           "bilinear": true,
+           "bindings": [
+            {
+             "binding_name": "#form_button_texture",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture"
+            },
+            {
+             "binding_name": "#form_button_texture_file_system",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons",
+             "binding_name_override": "#texture_file_system"
+            }
+           ],
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            5,
+            3
+           ]
+          }
+         },
+         {
+          "words": {
+           "type": "label",
+           "anchor_from": "top_left",
+           "anchor_to": "top_left",
+           "offset": [
+            30,
+            4
+           ],
+           "size": [
+            118,
+            19
+           ],
+           "text": "#form_button_text",
+           "color": [
+            0.98,
+            0.91,
+            0.76
+           ],
+           "font_type": "smooth",
+           "font_scale_factor": 0.84,
+           "text_alignment": "left",
+           "shadow": false,
+           "localize": false,
+           "layer": 3,
+           "max_size": [
+            118,
+            19
+           ],
+           "line_padding": 0.6,
+           "bindings": [
+            {
+             "binding_name": "#form_button_text",
+             "binding_type": "collection",
+             "binding_collection_name": "form_buttons"
+            }
+           ]
+          }
+         }
+        ],
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [
+         0,
+         0
+        ]
+       }
+      }
+     ],
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      0,
+      0
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "((#form_button_texture - 'book/row/') = #form_button_texture)",
+       "target_property_name": "#visible"
+      }
+     ]
+    }
+   }
+  ],
+  "bindings": [
+   {
+    "binding_name": "#form_button_texture",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "view",
+    "source_property_name": "((#form_button_texture - 'book/fix/') = #form_button_texture)",
+    "target_property_name": "#visible"
+   }
+  ]
+ },
+ "nothing": {
+  "type": "panel",
+  "size": [
+   0,
+   0
+  ]
+ },
+ "plate": {
+  "type": "image",
+  "texture": "textures/ui/truepiece/book/fix/none",
+  "size": [
+   152,
+   100
+  ],
+  "layer": 1,
+  "bilinear": true,
+  "bindings": [
+   {
+    "binding_name": "#form_button_texture",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons",
+    "binding_name_override": "#texture"
+   },
+   {
+    "binding_name": "#form_button_texture_file_system",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons",
+    "binding_name_override": "#texture_file_system"
+   }
+  ]
+ },
+ "bar": {
+  "type": "panel",
+  "size": [
+   160,
+   11
+  ],
+  "controls": [
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      160,
+      11
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   },
+   {
+    "words": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      4,
+      1.4
+     ],
+     "size": [
+      152,
+      9
+     ],
+     "text": "#form_button_text",
+     "color": [
+      1,
+      0.95,
+      0.84
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.72,
+     "text_alignment": "center",
+     "shadow": true,
+     "localize": false,
+     "layer": 3,
+     "max_size": [
+      152,
+      9
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "fact": {
+  "type": "panel",
+  "size": [
+   79,
+   21
+  ],
+  "controls": [
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      79,
+      21
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   },
+   {
+    "value": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      20,
+      10
+     ],
+     "size": [
+      57,
+      10
+     ],
+     "text": "#text",
+     "color": [
+      0.216,
+      0.114,
+      0.055
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.84,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "layer": 3,
+     "max_size": [
+      57,
+      10
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.49s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "back@common.button": {
+  "size": [
+   60,
+   22
+  ],
+  "$pressed_button_name": "button.form_button_click",
+  "$button_tts_name": "#form_button_text",
+  "sound_name": "item.book.page_turn",
+  "sound_volume": 1,
+  "sound_pitch": 1,
+  "$button_bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "collection_details",
+    "binding_collection_name": "form_buttons"
+   }
+  ],
+  "controls": [
+   {
+    "default": {
+     "type": "panel",
+     "size": [
+      60,
+      22
+     ]
+    }
+   },
+   {
+    "hover": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/glow_back",
+     "size": [
+      60,
+      22
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "pressed": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/press_back",
+     "size": [
+      60,
+      22
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      60,
+      22
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "act@common.button": {
+  "size": [
+   98,
+   22
+  ],
+  "$pressed_button_name": "button.form_button_click",
+  "$button_tts_name": "#form_button_text",
+  "sound_name": "item.book.page_turn",
+  "sound_volume": 1,
+  "sound_pitch": 1,
+  "$button_bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "collection_details",
+    "binding_collection_name": "form_buttons"
+   }
+  ],
+  "controls": [
+   {
+    "default": {
+     "type": "panel",
+     "size": [
+      98,
+      22
+     ]
+    }
+   },
+   {
+    "hover": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/glow_act",
+     "size": [
+      98,
+      22
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "pressed": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/press_act",
+     "size": [
+      98,
+      22
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      98,
+      22
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "tile@common.button": {
+  "size": [
+   80,
+   28
+  ],
+  "$pressed_button_name": "button.form_button_click",
+  "$button_tts_name": "#form_button_text",
+  "sound_name": "item.book.page_turn",
+  "sound_volume": 1,
+  "sound_pitch": 1,
+  "$button_bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "collection_details",
+    "binding_collection_name": "form_buttons"
+   }
+  ],
+  "controls": [
+   {
+    "default": {
+     "type": "panel",
+     "size": [
+      80,
+      28
+     ]
+    }
+   },
+   {
+    "hover": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/glow_tile",
+     "size": [
+      80,
+      28
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "pressed": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/press_tile",
+     "size": [
+      80,
+      28
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      80,
+      28
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   },
+   {
+    "note": {
+     "type": "label",
+     "anchor_from": "top_left",
+     "anchor_to": "top_left",
+     "offset": [
+      6,
+      17
+     ],
+     "size": [
+      60,
+      8
+     ],
+     "text": "#text",
+     "color": [
+      0.9,
+      0.81,
+      0.64
+     ],
+     "font_type": "smooth",
+     "font_scale_factor": 0.66,
+     "text_alignment": "left",
+     "shadow": false,
+     "localize": false,
+     "layer": 3,
+     "max_size": [
+      60,
+      8
+     ],
+     "bindings": [
+      {
+       "binding_name": "#form_button_text",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons"
+      },
+      {
+       "binding_type": "view",
+       "source_property_name": "(#form_button_text - ('%.49s' * #form_button_text))",
+       "target_property_name": "#text"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "wide@common.button": {
+  "size": [
+   164,
+   20
+  ],
+  "$pressed_button_name": "button.form_button_click",
+  "$button_tts_name": "#form_button_text",
+  "sound_name": "item.book.page_turn",
+  "sound_volume": 1,
+  "sound_pitch": 1,
+  "$button_bindings": [
+   {
+    "binding_name": "#form_button_text",
+    "binding_type": "collection",
+    "binding_collection_name": "form_buttons"
+   },
+   {
+    "binding_type": "collection_details",
+    "binding_collection_name": "form_buttons"
+   }
+  ],
+  "controls": [
+   {
+    "default": {
+     "type": "panel",
+     "size": [
+      164,
+      20
+     ]
+    }
+   },
+   {
+    "hover": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/glow_wide",
+     "size": [
+      164,
+      20
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "pressed": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/press_wide",
+     "size": [
+      164,
+      20
+     ],
+     "layer": 6,
+     "bilinear": true
+    }
+   },
+   {
+    "art": {
+     "type": "image",
+     "texture": "textures/ui/truepiece/book/fix/none",
+     "size": [
+      164,
+      20
+     ],
+     "layer": 1,
+     "bilinear": true,
+     "bindings": [
+      {
+       "binding_name": "#form_button_texture",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture"
+      },
+      {
+       "binding_name": "#form_button_texture_file_system",
+       "binding_type": "collection",
+       "binding_collection_name": "form_buttons",
+       "binding_name_override": "#texture_file_system"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "rail": {
+  "type": "image",
+  "texture": "textures/ui/truepiece/book/rail",
+  "size": [
+   5,
+   "100%"
+  ],
+  "layer": 1,
+  "bilinear": true
+ },
+ "knob": {
+  "type": "image",
+  "texture": "textures/ui/truepiece/book/knob",
+  "size": [
+   5,
+   "100%"
+  ],
+  "layer": 2,
+  "bilinear": true
+ },
+ "lifted": {
+  "anim_type": "alpha",
+  "duration": 0.15,
+  "from": 1,
+  "to": 1,
+  "next": "@truepiece_book.gone"
+ },
+ "gone": {
+  "anim_type": "alpha",
+  "duration": 0.02,
+  "from": 0,
+  "to": 0
+ },
+ "laid": {
+  "anim_type": "alpha",
+  "duration": 0.3,
+  "from": 1,
+  "to": 1,
+  "next": "@truepiece_book.fade"
+ },
+ "fade": {
+  "anim_type": "alpha",
+  "duration": 0.12,
+  "easing": "out_quad",
+  "from": 1,
+  "to": 0,
+  "next": "@truepiece_book.gone"
+ },
+ "lamp_up": {
+  "anim_type": "alpha",
+  "duration": 2.3,
+  "easing": "in_out_sine",
+  "from": 0.25,
+  "to": 0.85,
+  "next": "@truepiece_book.lamp_down"
+ },
+ "lamp_down": {
+  "anim_type": "alpha",
+  "duration": 1.7,
+  "easing": "in_out_sine",
+  "from": 0.85,
+  "to": 0.25,
+  "next": "@truepiece_book.lamp_up"
+ },
+ "lift_r": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "easing": "in_quad",
+  "from": [
+   176,
+   212
+  ],
+  "to": [
+   0,
+   212
+  ]
+ },
+ "wait_r": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "from": [
+   0,
+   212
+  ],
+  "to": [
+   0,
+   212
+  ],
+  "next": "@truepiece_book.lay_r"
+ },
+ "lay_r": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "easing": "out_quad",
+  "from": [
+   0,
+   212
+  ],
+  "to": [
+   176,
+   212
+  ]
+ },
+ "lift_l": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "easing": "in_quad",
+  "from": [
+   178,
+   212
+  ],
+  "to": [
+   0,
+   212
+  ]
+ },
+ "wait_l": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "from": [
+   0,
+   212
+  ],
+  "to": [
+   0,
+   212
+  ],
+  "next": "@truepiece_book.lay_l"
+ },
+ "lay_l": {
+  "anim_type": "size",
+  "duration": 0.15,
+  "easing": "out_quad",
+  "from": [
+   0,
+   212
+  ],
+  "to": [
+   178,
+   212
+  ]
+ }
+}

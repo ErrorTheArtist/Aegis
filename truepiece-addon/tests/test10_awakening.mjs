@@ -188,11 +188,11 @@ check("and takes the gear off", ![x._equip.Head, x._equip.Chest].some((i) => i?.
 const y = await nika("Jinbe", at(160, 0));
 C.pset(y, "awoken_sun", true);
 const rows = F.menuHooks.extra.flatMap((f) => f(y));
-check("the menu offers a replay and a switch", rows.length === 2 && /^Watch the awakening/.test(rows[0][0])
-  && /^Awakening cutscene\n§2On/.test(rows[1][0]) && rows[0][2] === "film" && rows[1][2] === "on" && rows[1][3] === true);
-rows[1][1]();
+check("the menu offers a replay and a switch", rows.length === 2 && rows[0][0] === "Watch the awakening" && rows[1][0] === "Awakening cutscene"
+  && /On/.test(rows[1][1]) && rows[0][2] === "film" && rows[1][2] === "on" && rows[1][4] === true, rows);
+rows[1][3]();
 check("the switch turns it off for you", C.pget(y, "cine_off", false) === true && /switched off/.test(msgs(y)));
-rows[0][1]();
+rows[0][3]();
 await tick(2);
 check("the replay plays", CI.watching(y));
 await until(y, 121.3);

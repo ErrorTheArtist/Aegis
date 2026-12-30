@@ -1,7 +1,7 @@
 import { GameMode, HudElement, ItemStack } from "@minecraft/server";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { ROOT, boot, check, choose, command, done, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, paint, pick, recharge, spawn, tick, useSkill } from "./harness.mjs";
+import { bare, boot, buttonsOf, check, choose, command, done, factsOf, fill, fire, flush, iconsExist, join, lastBar, lastForm, look, mkPlayer, msgs, paint, pick, recharge, ROOT, spawn, tick, useSkill } from "./harness.mjs";
 
 const reg = await boot();
 const C = await import("./core.mjs");
@@ -390,31 +390,29 @@ check("equal levels fight as before", near(even, 3), even);
 
 await M.openHub(usopp);
 const hub = lastForm("Usopp", /^TruePiece Logbook$/);
-check("the Logbook shows level, HP and energy", /Level §6100§7\/100/.test(hub._body) && /HP §c\d+§7\/1100/.test(hub._body) && /Energy §b\d+§7\/1100/.test(hub._body), hub._body);
-check("and a My Stats page", hub.buttons.some((b) => /^My Stats\n§8Level 100/.test(b.text)));
+check("the Logbook shows level and HP", /Level 100 · HP [\d,]+ of 1,100/.test(bare(hub._body)), hub._body);
+check("and a My Stats page", buttonsOf(hub).some((b) => /^My Stats\nLevel 100/.test(b.text)));
 choose(/^My Stats/, "Usopp");
-choose(/^Hide the HUD/, "Usopp");
+choose(/^Hide the bars/, "Usopp");
 choose(/^Back/, "Usopp");
 await M.openHub(usopp);
-const stats = lastForm("Usopp", /^My Stats$/);
-check("My Stats explains the numbers", /Mobs deal §b30%/.test(stats._body) && /Energy: §b/.test(stats._body), stats._body);
+const stats = lastForm("Usopp", /^Level and Stats$/);
+check("My Stats explains the numbers", /Mobs deal 30%/.test(bare(stats._body)) && factsOf(stats).Level === "100 of 100" && / of 1,100$/.test(factsOf(stats).Energy) && /a second$/.test(factsOf(stats).Recovery), [stats._body, factsOf(stats)]);
 check("and switches the HUD", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "n");
 choose(/^My Stats/, "Usopp");
-choose(/^Show the HUD/, "Usopp");
-choose(/^How levels work/, "Usopp");
+choose(/^Show the bars/, "Usopp");
+choose(/^Level and Stats\n/, "Usopp");
 await M.openHub(usopp);
 check("back on", C.pget(usopp, "hud", true) === true && hudOf(usopp).show === "y");
-const guide = lastForm("Usopp", /^Level, HP and energy$/);
-check("the Guide explains levels", /1100 at level 100/.test(guide?._body ?? "") && /Levels don't change in this world/.test(guide?._body ?? ""), guide?._body);
+const guide = bare(lastForm("Usopp", /^Level and Stats$/)?._body);
+check("the Guide explains levels", /1,100 at level 100/.test(guide) && /Levels don't change/.test(guide), guide);
 
 choose(/^Settings/, "Usopp");
-fill((form) => {
-  check("Settings has a HUD switch", form.fields.length === 4 && /TruePiece HUD/.test(form.fields[2].label) && form.fields[2].value === true, form.fields);
-  return [true, true, false];
-}, "Usopp");
+choose(/^TruePiece bars\nOn/, "Usopp");
 await M.openHub(usopp);
 await tick(2);
-check("which hides it", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "n");
+check("Settings has a switch for the bars", buttonsOf(lastForm("Usopp", /^Settings$/)).some((b) => /^TruePiece bars\nOff/.test(b.text)));
+check("which hides them", C.pget(usopp, "hud", true) === false && hudOf(usopp).show === "n");
 C.pset(usopp, "hud", true);
 U.refreshHud(usopp);
 
@@ -422,7 +420,7 @@ choose(/^Skill Book/, "Nami");
 choose(/Kaifu/, "Nami");
 await M.openHub(nami);
 const skill = lastForm("Nami", /^Kaifu$/);
-check("a skill's page shows its energy cost", /Energy: §b25/.test(skill?._body ?? ""), skill?._body);
+check("a skill's page shows its energy cost", factsOf(skill).Energy === "25", factsOf(skill));
 
 choose(/^Set level/, "Admin");
 fill([50], "Admin");

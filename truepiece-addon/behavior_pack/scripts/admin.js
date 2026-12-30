@@ -1,5 +1,4 @@
 import { world, ItemStack } from "@minecraft/server";
-import { ModalFormData } from "@minecraft/server-ui";
 import { SETTINGS, setSetting, setting, tell, valid } from "./core.js";
 import { spawnDrop } from "./drops.js";
 import {
@@ -19,7 +18,7 @@ import {
 import { dexOf, records } from "./records.js";
 import { GRADES, SWORDS, carried, giveSword } from "./swords.js";
 import { SHIPS, afloat, giveShip } from "./ships.js";
-import { ICON, PAGES, Page, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
+import { ICON, PAGES, Page, board, clock, fruitIcon, isAdmin, itemIcon, nav, num, plain, shortName, show } from "./ui.js";
 import { MAX_PLV, energyOf, hpOf, maxEnergy, plvOf, pxpNeeded, pxpOf, setPlv } from "./stats.js";
 
 const everyone = () => world.getAllPlayers().sort((a, b) => a.name.localeCompare(b.name));
@@ -41,30 +40,19 @@ export async function openAdmin(p) {
 export function adminHub(p) {
   if (!isAdmin(p)) return undefined;
   const list = everyone();
-  const users = list.filter((q) => fruitOf(q)).length;
-  const page = new Page(
-    "TruePiece · Admin",
-    ["§7Tools for running Devil Fruits in your world.", "", `§7Players online: §b${list.length}`, `§7Devil Fruit users online: §b${users}`].join("\n"),
-  );
-  page.add(`Players\n§8${list.length} online`, ICON("players"), () => playerList(p));
-  page.add(`Devil Fruits\n§8${Object.keys(FRUITS).length} in the game`, ICON("fruits"), () => fruitList(p));
-  page.add(`Swords\n§8${Object.keys(SWORDS).length} in the game`, ICON("swords"), () => swordList(p));
-  page.add(`Ships\n§8${afloat().length} on the water near players`, ICON("ships"), () => shipList(p));
-  page.add("World settings\n§8Rules for everyone", ICON("settings"), async () => {
+  const here = () => adminHub(p);
+  const page = new Page("admin", ["Tools for running TruePiece in your world."])
+    .fact("online", `${list.length}`)
+    .fact("users", `${list.filter((q) => fruitOf(q)).length}`)
+    .back(() => PAGES.hub?.(p));
+  page.add("Players", "§7Powers, levels and gifts", ICON("players"), () => playerList(p), "ahead");
+  page.add("Devil Fruits", "§7Who holds which", ICON("fruits"), () => fruitList(p), "ahead");
+  page.add("Swords", "§7Give a sword", ICON("swords"), () => swordList(p), "ahead");
+  page.add("Ships", `§7${afloat().length} near players now`, ICON("ships"), () => shipList(p), "ahead");
+  page.add("World settings", "§7Rules for everyone", ICON("settings"), async () => {
     await openSettings(p);
-    return () => adminHub(p);
+    return here;
   });
-  page.add("Back", ICON("back"), () => PAGES.hub?.(p));
-  return page.open(p);
-}
-
-function playerList(p) {
-  const page = new Page("Admin · Players", "§7Pick a player to manage.");
-  for (const q of everyone()) {
-    const f = FRUITS[fruitOf(q)];
-    page.add(`${q.name}\n§8${f ? `${shortName(f)} · mastery ${levelOf(q)}` : "No Devil Fruit"}`, f ? fruitIcon(f.id) : ICON("profile"), () => playerPage(p, q));
-  }
-  page.add("Back", ICON("back"), () => adminHub(p));
   return page.open(p);
 }
 
@@ -73,115 +61,119 @@ function gone(p, back) {
   return back();
 }
 
+function people(p, title, text, then, back) {
+  const page = new Page("panel", [text], title).back(back);
+  for (const q of everyone()) {
+    const f = FRUITS[fruitOf(q)];
+    page.add(q.name, `§7${f ? `${shortName(f)} · mastery ${levelOf(q)}` : "No Devil Fruit"}`, f ? fruitIcon(f.id) : ICON("profile"), () => (valid(q) ? then(q) : gone(p, back)), "ahead");
+  }
+  return page.open(p);
+}
+
+function fruits(p, title, text, then, back) {
+  const page = new Page("panel", [text], title).back(back);
+  for (const [fid, f] of Object.entries(FRUITS)) {
+    const n = usersOf(fid).length;
+    page.row(`fruit_${fid}`, `§7${/Model/.test(f.title) ? plain(f.title).replace(/^.*, /, "") : f.kind}${n ? ` · ${n} online` : ""}`, () => then(fid));
+  }
+  return page.open(p);
+}
+
+function swords(p, title, text, then, back) {
+  const page = new Page("panel", [text], title).back(back);
+  for (const [sid, sw] of Object.entries(SWORDS)) {
+    const n = everyone().filter((q) => carried(q).includes(sid)).length;
+    page.row(`sword_${sid}`, `§7${GRADES[sw.grade].name}${n ? ` · ${n} carried` : ""}`, () => then(sid));
+  }
+  return page.open(p);
+}
+
+const playerList = (p) => people(p, "Players", "Pick a player to manage.", (q) => playerPage(p, q), () => adminHub(p));
+
 export function playerPage(p, q) {
   if (!isAdmin(p)) return undefined;
-  if (!valid(q)) return gone(p, () => playerList(p));
+  const list = () => playerList(p);
+  if (!valid(q)) return gone(p, list);
   const fid = fruitOf(q);
   const f = FRUITS[fid];
   const r = records(q);
   const hp = hpOf(q);
-  const lines = [
-    `§l§f${q.name}§r`,
-    `§7Level §6${plvOf(q)}§7/${MAX_PLV} §8(${Math.floor(pxpOf(q))}/${pxpNeeded(plvOf(q))} XP)`,
-    `§7HP §c${hp.now}§7/${hp.max} §7· Energy §b${Math.floor(energyOf(q))}§7/${maxEnergy(q)}`,
-    f ? `§7Devil Fruit: ${f.title}` : "§7No Devil Fruit",
-  ];
-  if (f) {
-    lines.push(`§7Mastery §b${levelOf(q)}§7/${MAX_LEVEL} §8(${Math.floor(xpOf(q))}/${xpNeeded(levelOf(q))} XP)`, `§7Form: §3${formLabel(fid, formOf(q))}`);
-  }
-  lines.push(
-    "",
-    `§7Foes defeated: §b${num(r.foes)} §7· Players defeated: §b${num(r.players)}`,
-    `§7Skills used: §b${num(r.used)} §7· Deaths: §b${num(r.deaths)}`,
-    `§7Time played: §b${clock(r.play)}`,
-    `§7Encyclopedia: §b${Object.keys(dexOf(q)).filter((k) => FRUITS[k]).length}§7/${Object.keys(FRUITS).length}`,
-  );
   const blades = carried(q);
-  if (blades.length) lines.push(`§7Swords: ${blades.map((sid) => SWORDS[sid].title).join("§7, ")}`);
-  const page = new Page(`Admin · ${q.name}`, lines.join("\n"));
+  const mark = (t) => `§t${t}§r`;
+  const lines = [
+    f ? `${mark(plain(f.title))}\nForm: ${plain(formLabel(fid, formOf(q)))}\nMastery XP: ${Math.floor(xpOf(q))} of ${xpNeeded(levelOf(q))}` : "No Devil Fruit",
+    `Level XP: ${Math.floor(pxpOf(q))} of ${pxpNeeded(plvOf(q))}`,
+    `Energy: ${Math.floor(energyOf(q))} of ${maxEnergy(q)}`,
+    "",
+    `Foes defeated: ${mark(num(r.foes))}`,
+    `Players defeated: ${mark(num(r.players))}`,
+    `Deaths: ${mark(num(r.deaths))}`,
+    `Skills used: ${mark(num(r.used))}`,
+    `Fruits found: ${mark(Object.keys(dexOf(q)).filter((k) => FRUITS[k]).length)} of ${Object.keys(FRUITS).length}`,
+    `Time played: ${mark(clock(r.play))}`,
+  ];
+  if (blades.length) lines.push(`Swords: ${blades.map((sid) => mark(SWORDS[sid].name)).join(", ")}`);
   const here = () => playerPage(p, q);
-  const live = (step) => () => (valid(q) ? step() : gone(p, () => playerList(p)));
-  page.add("Give a Devil Fruit\n§8As an item to eat", ICON("give"), live(async () => {
-    const pick = await pickFruit(p, `Give ${q.name} a Devil Fruit`);
-    if (pick && valid(q) && giveFruitItem(q, pick)) tell(p, `§aGave the ${FRUITS[pick].title}§a to ${q.name}.`);
+  const live = (step) => () => (valid(q) ? step() : gone(p, list));
+  const page = new Page("card", lines, q.name)
+    .fact("level", `${plvOf(q)} of ${MAX_PLV}`)
+    .fact("health", `${num(hp.now)} of ${num(hp.max)}`)
+    .fact("fruit", f ? plain(f.title).replace(/^.*Model: | no Mi$/g, "") : "None")
+    .fact("mastery", f ? `${levelOf(q)} of ${MAX_LEVEL}` : "None")
+    .back(list);
+  const add = (name, note, icon, step, turn) => page.add(name, `§7${note}`, ICON(icon), live(step), turn);
+  add("Give a Devil Fruit", "As an item to eat", "give", () => fruits(p, "Give a fruit", `Which Devil Fruit should ${q.name} get?`, (id) => {
+    if (!valid(q)) return gone(p, list);
+    if (giveFruitItem(q, id)) tell(p, `§aGave the ${FRUITS[id].title}§a to ${q.name}.`);
     return here;
-  }));
-  page.add(f ? "Swap their power\n§8Replace their fruit" : "Grant a power\n§8No eating needed", ICON("grant"), live(async () => {
-    const pick = await pickFruit(p, `Grant ${q.name} a power`);
-    return pick ? () => grantPage(p, q, pick, here) : here;
-  }));
-  page.add("Give a sword\n§8As an item", ICON("swords"), live(async () => {
-    const pick = await pickSword(p, `Give ${q.name} a sword`);
-    if (pick && valid(q) && handSword(q, pick)) tell(p, `§aGave the ${SWORDS[pick].title}§a to ${q.name}.`);
+  }, here), "ahead");
+  add(f ? "Swap their power" : "Grant a power", f ? "Replace their fruit" : "No eating needed", "grant", () => fruits(p, "Grant a power", `Which power should ${q.name} get?`, (id) => grantPage(p, q, id, here), here), "ahead");
+  add("Give a sword", "As an item", "swords", () => swords(p, "Give a sword", `Which sword should ${q.name} get?`, (sid) => {
+    if (!valid(q)) return gone(p, list);
+    if (handSword(q, sid)) tell(p, `§aGave the ${SWORDS[sid].title}§a to ${q.name}.`);
     return here;
-  }));
-  page.add("Give a ship\n§8As an item", ICON("ships"), live(async () => {
+  }, here), "ahead");
+  add("Give a ship", "As an item", "ships", async () => {
     const pick = await pickShip(p, `Give ${q.name} a ship`);
     if (pick && valid(q) && handShip(q, pick)) tell(p, `§aGave the ${SHIPS[pick].title}§a to ${q.name}.`);
     return here;
-  }));
-  page.add(`Set level\n§8Now ${plvOf(q)}`, ICON("stats"), live(async () => {
-    const form = new ModalFormData()
-      .title(`${q.name}'s level`)
-      .slider("Level", 1, MAX_PLV, { defaultValue: plvOf(q), valueStep: 1 })
-      .submitButton("Set");
-    const res = await show(p, form);
-    if (res.canceled || !res.formValues || !valid(q)) return here;
-    const lv = setPlv(q, Number(res.formValues[0]));
-    tell(p, `§a${q.name} is now level ${lv}.`);
-    tell(q, `§6Your level is now ${lv}. §7Max HP and energy: §f${maxEnergy(q)}`);
+  });
+  add("Set level", `Now ${plvOf(q)}`, "stats", async () => {
+    const lv = await number(p, `${q.name}'s level`, "Level", MAX_PLV, plvOf(q));
+    if (!lv || !valid(q)) return here;
+    const now = setPlv(q, lv);
+    tell(p, `§a${q.name} is now level ${now}.`);
+    tell(q, `§6Your level is now ${now}. §7Max HP and energy: §f${maxEnergy(q)}`);
     return here;
-  }));
+  });
   if (f || blades.length) {
-    page.add("Reset recharges\n§8Every skill ready", ICON("hourglass"), live(() => {
+    add("Reset recharges", "Every skill ready", "hourglass", () => {
       const n = resetCooldowns(q);
       tell(p, n ? `§aEvery skill of ${q.name} is ready again.` : `§7${q.name} had nothing recharging.`);
       return here;
-    }));
+    });
   }
   if (f) {
-    page.add(`Set mastery\n§8Now ${levelOf(q)}`, ICON("mastery"), live(async () => {
-      const form = new ModalFormData()
-        .title(`${q.name}'s mastery`)
-        .slider("Mastery", 1, MAX_LEVEL, { defaultValue: levelOf(q), valueStep: 1 })
-        .submitButton("Set");
-      const res = await show(p, form);
-      if (res.canceled || !res.formValues || !valid(q)) return here;
+    add("Set mastery", `Now ${levelOf(q)}`, "mastery", async () => {
+      const lv = await number(p, `${q.name}'s mastery`, "Mastery", MAX_LEVEL, levelOf(q));
+      if (!lv || !valid(q)) return here;
       if (!fruitOf(q)) {
         tell(p, `§c${q.name} has no Devil Fruit.`);
         return here;
       }
-      setLevel(q, Number(res.formValues[0]));
+      setLevel(q, lv);
       tell(p, `§a${q.name}'s mastery is now ${levelOf(q)}.`);
       tell(q, `§bYour mastery is now ${levelOf(q)}.`);
       return here;
-    }));
-    page.add("Take their fruit\n§8Remove the power", ICON("take"), live(() => takePage(p, q)));
+    });
+    add("Take their fruit", "Remove the power", "take", () => takePage(p, q), "ahead");
   }
-  page.add("Back", ICON("back"), () => playerList(p));
   return page.open(p);
 }
 
-async function pickFruit(p, title) {
-  const ids = Object.keys(FRUITS);
-  const form = new ModalFormData()
-    .title(title)
-    .dropdown("Devil Fruit", ids.map((id) => plain(FRUITS[id].title)))
-    .submitButton("Choose");
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return ids[r.formValues[0]];
-}
-
-async function pickSword(p, title) {
-  const ids = Object.keys(SWORDS);
-  const form = new ModalFormData()
-    .title(title)
-    .dropdown("Sword", ids.map((id) => `${plain(SWORDS[id].title)} (${GRADES[SWORDS[id].grade].name})`))
-    .submitButton("Choose");
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return ids[r.formValues[0]];
+async function number(p, title, label, max, now) {
+  const r = await show(p, board(title).slider(label, 1, max, { defaultValue: now, valueStep: 1 }).submitButton("Set"));
+  return r.canceled || !r.formValues ? 0 : Number(r.formValues[0]) || 0;
 }
 
 export function handSword(target, sid) {
@@ -190,42 +182,32 @@ export function handSword(target, sid) {
   return true;
 }
 
-function swordList(p) {
-  const page = new Page("Swords", "§7Every sword in the game. A sword is an item: anyone who carries one gets its three skills.");
-  for (const [sid, sw] of Object.entries(SWORDS)) {
-    const n = everyone().filter((q) => carried(q).includes(sid)).length;
-    page.add(`${plain(sw.title)}\n§8${GRADES[sw.grade].name}${n ? ` · ${n} carried` : ""}`, itemIcon(sid), () => swordAdmin(p, sid));
-  }
-  page.add("Back", ICON("back"), () => adminHub(p));
-  return page.open(p);
-}
+const swordList = (p) => swords(p, "Swords", "Every sword in the game. Anyone who carries one gets its three skills.", (sid) => swordAdmin(p, sid), () => adminHub(p));
 
 function swordAdmin(p, sid) {
   const sw = SWORDS[sid];
   const holders = everyone().filter((q) => carried(q).includes(sid));
-  const lines = [`§l${sw.title}§r`, `§6${GRADES[sw.grade].name} §8· ${GRADES[sw.grade].label}`, "", holders.length ? `§7Carried by: §f${holders.map((q) => q.name).join(", ")}` : "§7Nobody online carries it."];
-  const page = new Page(plain(sw.title), lines.join("\n"));
   const here = () => swordAdmin(p, sid);
-  page.add("Give me this sword\n§8As an item", ICON("give"), () => {
-    handSword(p, sid);
+  const page = new Page(`sword_${sid}`, [`§l§4${GRADES[sw.grade].name}§r`, GRADES[sw.grade].label, "", holders.length ? `Carried by: §t${holders.map((q) => q.name).join(", ")}` : "Nobody online carries it."])
+    .fact("carried", `${holders.length}`)
+    .fact("damage", `${GRADES[sw.grade].damage} a hit`)
+    .act("take", () => {
+      handSword(p, sid);
+      return here;
+    })
+    .back(() => swordList(p));
+  page.add("Give it to a player", "§7As an item", ICON("players"), () => people(p, "Give a sword", `Who gets the ${plain(sw.title)}?`, (q) => {
+    if (handSword(q, sid)) tell(p, `§aGave the ${sw.title}§a to ${q.name}.`);
     return here;
-  });
-  page.add("Give it to a player\n§8As an item", ICON("players"), async () => {
-    const q = await pickPlayer(p, `Give the ${plain(sw.title)}`);
-    if (q && valid(q) && handSword(q, sid)) tell(p, `§aGave the ${sw.title}§a to ${q.name}.`);
-    return here;
-  });
-  page.add("Back", ICON("back"), () => swordList(p));
+  }, here), "ahead");
   return page.open(p);
 }
 
 async function pickShip(p, title) {
   const ids = Object.keys(SHIPS);
   if (ids.length === 1) return ids[0];
-  const form = new ModalFormData().title(title).dropdown("Ship", ids.map((id) => SHIPS[id].name)).submitButton("Choose");
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return ids[r.formValues[0]];
+  const r = await show(p, board(title).dropdown("Ship", ids.map((id) => SHIPS[id].name)).submitButton("Choose"));
+  return r.canceled || !r.formValues ? undefined : ids[r.formValues[0]];
 }
 
 export function handShip(target, type) {
@@ -235,31 +217,19 @@ export function handShip(target, type) {
 }
 
 function shipList(p) {
-  const page = new Page("Ships", "§7Every ship in the game. A ship is an item that launches on open water.");
+  const here = () => shipList(p);
+  const page = new Page("ships", ["Every ship in the game. A ship is an item that launches on open water."]).fact("sea", `${afloat().length} near players`).back(() => adminHub(p));
   for (const [type, k] of Object.entries(SHIPS)) {
-    page.add(`Give me the ${k.name}\n§8As an item`, itemIcon(k.item), () => {
+    page.add(`Take the ${k.name}`, "§7For yourself", itemIcon(k.item), () => {
       handShip(p, type);
-      return () => shipList(p);
+      return here;
     });
-    page.add(`Give the ${k.name} to a player\n§8As an item`, ICON("players"), async () => {
-      const q = await pickPlayer(p, `Give the ${k.name}`);
-      if (q && valid(q) && handShip(q, type)) tell(p, `§aGave the ${k.title}§a to ${q.name}.`);
-      return () => shipList(p);
-    });
+    page.add(`Give the ${k.name}`, "§7To a player", ICON("players"), () => people(p, "Give a ship", `Who gets the ${k.name}?`, (q) => {
+      if (handShip(q, type)) tell(p, `§aGave the ${k.title}§a to ${q.name}.`);
+      return here;
+    }, here), "ahead");
   }
-  page.add("Back", ICON("back"), () => adminHub(p));
   return page.open(p);
-}
-
-async function pickPlayer(p, title) {
-  const list = everyone();
-  const form = new ModalFormData()
-    .title(title)
-    .dropdown("Player", list.map((q) => `${q.name} (${FRUITS[fruitOf(q)] ? shortName(FRUITS[fruitOf(q)]) : "no fruit"})`))
-    .submitButton("Choose");
-  const r = await show(p, form);
-  if (r.canceled || !r.formValues) return undefined;
-  return list[r.formValues[0]];
 }
 
 function grant(p, q, fid) {
@@ -275,17 +245,18 @@ function grantPage(p, q, fid, back) {
   const had = FRUITS[fruitOf(q)];
   if (!had) {
     grant(p, q, fid);
-    return back();
+    return back;
   }
   const page = new Page(
+    `fruit_${fid}`,
+    [`§t${q.name}§r has the §t${plain(had.title)}§r at mastery ${levelOf(q)}.`, "", `Replace it with the §t${plain(FRUITS[fid].title)}§r? Their mastery starts over at 1.`],
     "Swap a power",
-    `§f${q.name}§7 has the ${had.title}§7 at mastery §b${levelOf(q)}§7.\n\n§7Replace it with the ${FRUITS[fid].title}§7? Their mastery starts over at 1.`,
-  );
-  page.add(`Replace it\n§8With ${shortName(FRUITS[fid])}`, ICON("grant"), () => {
+  ).back(back);
+  page.add("Replace it", `§7With the ${shortName(FRUITS[fid])}`, ICON("grant"), () => {
     grant(p, q, fid);
     return back;
   });
-  page.add("Cancel", ICON("back"), back);
+  page.add("Cancel", "§7Keep their power", ICON("back"), back, "behind");
   return page.open(p);
 }
 
@@ -293,67 +264,52 @@ function takePage(p, q) {
   if (!valid(q)) return gone(p, () => playerList(p));
   const fid = fruitOf(q);
   const f = FRUITS[fid];
-  if (!f) return playerPage(p, q);
+  const back = () => playerPage(p, q);
+  if (!f) return back();
   const take = (drop) => () => {
-    if (!valid(q) || fruitOf(q) !== fid) return () => playerPage(p, q);
+    if (!valid(q) || fruitOf(q) !== fid) return back;
     clearFruit(q);
     if (drop) spawnDrop(q.dimension, q.location, f.item, 1);
     tell(p, `§aTook the ${f.title}§a from ${q.name}.`);
     tell(q, `§cThe power of the ${f.title}§c left you.`);
-    return () => playerPage(p, q);
+    return back;
   };
-  const page = new Page("Take a fruit", `§7Take the ${f.title}§7 from §f${q.name}§7?\n\n§7Their mastery (§b${levelOf(q)}§7) is lost.`);
-  page.add("Take it\n§8The fruit is gone", ICON("take"), take(false));
-  page.add("Take it and drop it\n§8The fruit lands at their feet", ICON("give"), take(true));
-  page.add("Cancel", ICON("back"), () => playerPage(p, q));
+  const page = new Page(`fruit_${fid}`, [`Take the §t${plain(f.title)}§r from §t${q.name}§r?`, "", `Their mastery (${levelOf(q)}) is lost.`], "Take a fruit").back(back);
+  page.add("Take it", "§7The fruit is gone", ICON("take"), take(false));
+  page.add("Take it and drop it", "§7It lands at their feet", ICON("give"), take(true));
+  page.add("Cancel", "§7Keep their power", ICON("back"), back, "behind");
   return page.open(p);
 }
 
-function fruitList(p) {
-  const page = new Page("Admin · Devil Fruits", "§7Every Devil Fruit and who holds it right now.");
-  for (const [fid, f] of Object.entries(FRUITS)) {
-    const n = usersOf(fid).length;
-    page.add(`${shortName(f)}\n§8${n ? `${n} user${n > 1 ? "s" : ""} online` : "Nobody online has it"}`, fruitIcon(fid), () => fruitPage(p, fid));
-  }
-  page.add("Back", ICON("back"), () => adminHub(p));
-  return page.open(p);
-}
+const fruitList = (p) => fruits(p, "Devil Fruits", "Every Devil Fruit and who holds it right now.", (fid) => fruitPage(p, fid), () => adminHub(p));
 
 function fruitPage(p, fid) {
   const f = FRUITS[fid];
   const users = usersOf(fid);
-  const page = new Page(
-    `Admin · ${shortName(f)}`,
-    [
-      f.title,
-      `§7${f.kind}`,
-      "",
-      `§7${f.lore}`,
-      "",
-      users.length ? `§7Users online: §f${users.map((q) => `${q.name} §8(${levelOf(q)})§f`).join(", ")}` : "§7Nobody online has it.",
-    ].join("\n"),
-  );
   const here = () => fruitPage(p, fid);
-  page.add("Give me this fruit\n§8As an item", ICON("give"), () => {
-    giveFruitItem(p, fid);
+  const page = new Page(
+    `fruit_${fid}`,
+    [`§l§4${f.kind}§r`, f.lore, "", users.length ? `Users online: §t${users.map((q) => `${q.name} (${levelOf(q)})`).join(", ")}` : "Nobody online has it."],
+    plain(f.title),
+  )
+    .fact("users", `${users.length}`)
+    .fact("skills", `${Object.keys(f.moves).length}`)
+    .act("take", () => {
+      giveFruitItem(p, fid);
+      return here;
+    })
+    .back(() => fruitList(p));
+  page.add("Give it to a player", "§7As an item to eat", ICON("give"), () => people(p, "Give a fruit", `Who gets the ${plain(f.title)}?`, (q) => {
+    if (giveFruitItem(q, fid)) tell(p, `§aGave the ${f.title}§a to ${q.name}.`);
     return here;
-  });
-  page.add("Give it to a player\n§8As an item", ICON("players"), async () => {
-    const q = await pickPlayer(p, `Give the ${plain(f.title)}`);
-    if (q && valid(q) && giveFruitItem(q, fid)) tell(p, `§aGave the ${f.title}§a to ${q.name}.`);
-    return here;
-  });
-  page.add("Grant its power\n§8To a player", ICON("grant"), async () => {
-    const q = await pickPlayer(p, `Grant the ${plain(f.title)}`);
-    return q ? () => grantPage(p, q, fid, here) : here;
-  });
-  page.add("Back", ICON("back"), () => fruitList(p));
+  }, here), "ahead");
+  page.add("Grant its power", "§7No eating needed", ICON("grant"), () => people(p, "Grant a power", `Who gets the power of the ${plain(f.title)}?`, (q) => grantPage(p, q, fid, here), here), "ahead");
   return page.open(p);
 }
 
 export async function openSettings(p) {
   const keys = Object.keys(SETTINGS);
-  const form = new ModalFormData().title("TruePiece · World settings");
+  const form = board("World settings");
   for (const k of keys) {
     const s = SETTINGS[k];
     if (typeof s.def === "boolean") form.toggle(s.label, { defaultValue: setting(k) });

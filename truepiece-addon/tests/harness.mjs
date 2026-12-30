@@ -20,7 +20,7 @@ import { join as pjoin } from "node:path";
 
 export const ROOT = process.env.TP_ROOT;
 const BP = pjoin(ROOT, "behavior_pack");
-const RP = pjoin(ROOT, "resource_pack");
+export const RP = pjoin(ROOT, "resource_pack");
 const readJson = (f) => JSON.parse(readFileSync(f, "utf8"));
 
 let lib;
@@ -1237,13 +1237,18 @@ export function answer(reply, player) {
   answers.push({ reply, player });
 }
 
+export const bare = (t) => String(t ?? "").replace(/§./g, "").replace(/ +(?=\n|$)/g, "");
+const still = (b) => /\/book\/fix\/(plate_|fact_|bar_|none$)/.test(b.icon ?? "");
+export const buttonsOf = (form) => form.buttons.map((b, i) => ({ i, text: bare(b.text), raw: b.text, icon: b.icon })).filter((b) => !still(b));
+export const factsOf = (form) => Object.fromEntries(form.buttons.filter((b) => /\/book\/fix\/fact_/.test(b.icon ?? "")).map((b) => bare(b.text).split("\n")));
+
 export function choose(re, player) {
   answers.push({
     player,
     reply: (form) => {
-      const i = form.buttons.findIndex((b) => re.test(b.text));
-      if (i < 0) fail(`no button ${re} on "${form._title}": ${form.buttons.map((b) => b.text.split("\n")[0]).join(" | ")}`);
-      return { selection: i };
+      const b = buttonsOf(form).find((x) => re.test(x.text));
+      if (!b) fail(`no button ${re} on "${bare(form._title)}": ${buttonsOf(form).map((x) => x.text.split("\n")[0]).join(" | ")}`);
+      return { selection: b.i };
     },
   });
 }
@@ -1252,7 +1257,7 @@ export function fill(values, player) {
   answers.push({ player, reply: (form) => ({ formValues: typeof values === "function" ? values(form) : values }) });
 }
 
-export const lastForm = (name, title) => [...shown].reverse().find((s) => s.player === name && (!title || title.test(s.form._title)))?.form;
+export const lastForm = (name, title) => [...shown].reverse().find((s) => s.player === name && (!title || title.test(bare(s.form._title))))?.form;
 
 export function iconsExist() {
   const bad = [];
@@ -1384,4 +1389,91 @@ export function paint(line, panel) {
   };
   visit(panel, hudFile()[panel], 0, 0);
   return out;
+}
+
+let bookUi;
+const ASK = "(#[a-z_]+) - ('[^']*'|\\$[a-z_]+)";
+const LACKS = new RegExp(`^\\(\\(${ASK}\\) = \\1\\)$`);
+const HAS = new RegExp(`^\\(not \\(\\(${ASK}\\) = \\1\\)\\)$`);
+const FIRST = /^\('%\.(\d+)s' \* (#[a-z_]+)\)$/;
+const REST = /^\((#[a-z_]+) - \('%\.(\d+)s' \* \1\)\)$/;
+const PARENTS = ["common.button", "common.scrolling_panel", "server_form.custom_form_panel", "common_dialogs.main_panel_no_buttons"];
+
+export function bookFile() {
+  bookUi ??= readJson(pjoin(RP, "ui", "truepiece_book.json"));
+  return bookUi;
+}
+
+export function bindings(c, form, index, held) {
+  const props = {};
+  const from = { "#title_text": form._title, "#form_text": form._body ?? "", "#form_button_contents": form.buttons.length };
+  const it = form.buttons[index];
+  const lists = it && { "#form_button_text": it.text, "#form_button_texture": it.icon ?? "", "#form_button_texture_file_system": "InPack" };
+  const word = (w) => (w.startsWith("$") ? c[w] : w.slice(1, -1));
+  const cut = (text, n) => Buffer.from(String(text)).subarray(0, n).toString();
+  const answer = (e) => {
+    let m = LACKS.exec(e);
+    if (m) return !props[m[1]].includes(word(m[2]));
+    if ((m = HAS.exec(e))) return props[m[1]].includes(word(m[2]));
+    const text = (m = FIRST.exec(e)) ? cut(props[m[2]], Number(m[1])) : (m = REST.exec(e)) ? props[m[1]].split(cut(props[m[1]], Number(m[2]))).join("") : fail(`a binding the game may not follow: ${e}`);
+    return /^\d/.test(text) ? fail(`the game would read this as a number: ${text}`) : text;
+  };
+  for (const b of [...(c.bindings ?? []), ...(c.$button_bindings ?? [])]) {
+    if (b.binding_type === "view") props[b.target_property_name] = answer(b.source_property_name);
+    else if (b.binding_collection_name && (b.binding_collection_name !== held || !it)) fail(`${b.binding_name ?? b.binding_type} outside its list`);
+    else if (b.binding_type !== "collection_details") {
+      const value = (b.binding_type === "collection" ? lists : from)?.[b.binding_name];
+      if (value === undefined) fail(`no such binding: ${b.binding_name}`);
+      props[b.binding_name_override ?? b.binding_name] = value;
+    }
+  }
+  return props;
+}
+
+export function leaf(form) {
+  const ui = bookFile();
+  const full = Object.fromEntries(Object.keys(ui).map((k) => [k.split("@")[0], k]));
+  const out = [];
+  const spec = (key, body) => {
+    const base = key.split("@")[1];
+    if (!base) return body;
+    if (PARENTS.includes(base)) return { type: base, ...body };
+    const up = full[base.replace("truepiece_book.", "")];
+    return up ? { ...spec(up, ui[up]), ...body } : fail(`no such control: ${base}`);
+  };
+  const visit = (key, body, index, held) => {
+    const c = spec(key, body);
+    const at = c.collection_index ?? index;
+    const props = bindings(c, form, at, held);
+    if (props["#visible"] === false) return;
+    const name = key.split("@")[0];
+    const list = c.collection_name ?? held;
+    if (c.type === "label") out.push({ name, index: at, text: c.text.startsWith("#") ? (props[c.text] ?? { "#title_text": form._title, "#form_text": form._body }[c.text]) : c.text, size: c.size, scale: c.font_scale_factor, lines: c.max_size ? Math.max(1, Math.round(c.max_size[1] / (10 * c.font_scale_factor + (c.line_padding ?? 0)))) : 99 });
+    if (c.type === "image") out.push({ name, index: at, texture: props["#texture"] ?? c.texture });
+    if (c.type === "custom" || c.type === "server_form.custom_form_panel") out.push({ name });
+    const kids = (c.controls ?? []).flatMap((e) => Object.entries(e)).filter(([k]) => c.type !== "common.button" || (k !== "hover" && k !== "pressed"));
+    if (c.type === "common.scrolling_panel") kids.push([`content@${c.$scrolling_content}`, {}]);
+    for (const [k, b] of kids) visit(k, b, at, list);
+    if (c.factory) form.buttons.forEach((_, i) => visit(`item${c.factory.control_ids.button}`, {}, i, list));
+  };
+  const root = form.kind === "modal" ? "desk" : "screen";
+  visit(root, ui[root]);
+  return out;
+}
+
+const EMS = { 22: "'", 26: " ijl", 27: "!,.:;J·", 28: "`", 30: "()", 32: "-", 33: "[]", 34: "If", 36: "t", 37: "/\\", 38: "{}", 41: "\"r", 43: "?", 44: "_", 47: "z", 48: "cs", 51: "vy", 52: "FL", 53: "kx", 55: "*S|",
+  56: "ETaeé", 59: "X", 60: "PVoō", 62: "KRbdghnpquūñ", 63: "C", 64: "A", 65: "#B", 73: "&DGUŪ", 74: "H", 76: "N", 78: "OQŌ", 79: "w", 83: "%", 90: "@", 91: "M", 93: "W", 94: "m" };
+const WIDE = Object.fromEntries(Object.entries(EMS).flatMap(([w, t]) => [...t].map((ch) => [ch, w / 100])));
+
+export function textWidth(text, scale = 1) {
+  let w = 0;
+  let bold = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "§") {
+      i++;
+      if (text[i] === "l") bold = true;
+      if (text[i] === "r") bold = false;
+    } else w += (WIDE[text[i]] ?? 0.57) + (bold ? 0.06 : 0);
+  }
+  return w * 8.4 * scale;
 }

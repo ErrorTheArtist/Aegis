@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { H, ROOT, boot, check, choose, done, flush, hp, join, lastForm, look, mkPlayer, msgs, spawn, system, tick } from "./harness.mjs";
+import { bare, boot, check, choose, done, flush, H, hp, join, lastForm, look, mkPlayer, msgs, ROOT, spawn, system, tick } from "./harness.mjs";
 
 const seeded = (n) => () => {
   n = (n * 1103515245 + 12345) % 2147483648;
@@ -463,13 +463,13 @@ Math.random = seeded(99);
 
 const M = await import("./menu.mjs");
 choose(/^Guide/, "Momo");
-choose(/^Kaido of the Beasts/, "Momo");
+choose(/^Kaido\n/, "Momo");
 await M.openHub(p);
 await tick(2);
-const page = lastForm("Momo", /^Kaido of the Beasts$/)?._body ?? "";
-check("the Guide explains him and his settings", /Azure Dragon/.test(page) && /spawn in this world: §b100%/.test(page) && /level 70/.test(page), page);
+const page = bare(lastForm("Momo", /^Kaido$/)?._body);
+check("the Guide explains him and his settings", /Azure Dragon/.test(page) && /spawn in this world: 100%/.test(page) && /level 70/.test(page), page);
 choose(/^Records/, "Momo");
 await M.openHub(p);
 await tick(2);
-check("the Records count emperors", /Emperors defeated: §b2/.test(lastForm("Momo", /^Records$/)?._body ?? ""), lastForm("Momo", /^Records$/)?._body);
+check("the Records count emperors", /Emperors defeated: 2/.test(bare(lastForm("Momo", /^Records$/)?._body)), lastForm("Momo", /^Records$/)?._body);
 done();

@@ -1,4 +1,4 @@
-import { H, answer, boot, check, choose, done, fire, fireBefore, flush, items, join, look, mkPlayer, msgs, respawn, setBlock, spawn, system, tick } from "./harness.mjs";
+import { answer, boot, buttonsOf, check, choose, done, fire, fireBefore, flush, H, items, join, look, mkPlayer, msgs, respawn, setBlock, spawn, system, tick } from "./harness.mjs";
 import { ItemStack } from "@minecraft/server";
 
 await boot();
@@ -233,7 +233,7 @@ for (const row of [/^Set level/, /^Set mastery/, /^Give a sword/]) {
   choose(/^Quitter\n/, "Admin");
   answer((form) => {
     q._valid = false;
-    return { selection: form.buttons.findIndex((b) => row.test(b.text)) };
+    return { selection: buttonsOf(form).find((b) => row.test(b.text)).i };
   }, "Admin");
   choose(/^Back/, "Admin");
   choose(/^Close|^Back/, "Admin");

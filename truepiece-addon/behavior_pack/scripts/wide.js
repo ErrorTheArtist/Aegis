@@ -5,7 +5,7 @@ import { VIEW } from "./dragon_view.js";
 
 const FREE = "minecraft:free";
 const wide = new Map();
-export const VIEWS = ["Far behind the dragon", "Far behind the dragon (backup camera)", "The game's own camera"];
+export const VIEWS = ["Far behind the dragon", "Far behind, backup camera", "The game's own camera"];
 export const viewOf = (p) => Math.min(VIEWS.length - 1, Math.max(0, Math.floor(Number(pget(p, "dragon_view", 0)) || 0)));
 export const wideNow = (p) => wide.has(p?.id);
 

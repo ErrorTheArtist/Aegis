@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import hud_art as art
 import skill_plan as plan
-from tp_kit import BP, RP, save, wjson
+from tp_kit import BP, RP, UI_FILES, save, wjson
 
 TEX = "textures/ui/truepiece/hud"
 HUD = RP / "textures" / "ui" / "truepiece" / "hud"
@@ -477,7 +477,7 @@ def write():
     for folder in sorted(HUD.iterdir()):
         if folder.is_dir() and not any(folder.iterdir()):
             folder.rmdir()
-    wjson(UI / "_ui_defs.json", {"ui_defs": ["ui/truepiece_hud.json"]})
+    wjson(UI / "_ui_defs.json", {"ui_defs": UI_FILES})
     wjson(UI / "truepiece_hud.json", hud_ui())
     wjson(UI / "hud_screen.json", screen_ui())
     LAYOUT_JS.write_text(layout_js())

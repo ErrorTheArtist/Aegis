@@ -8,6 +8,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 BP = ROOT / "behavior_pack"
 RP = ROOT / "resource_pack"
+UI_FILES = ["ui/truepiece_hud.json", "ui/truepiece_book.json"]
 NS = "truepiece"
 ENTITY_FORMAT = "1.26.70"
 ITEM_FORMAT = "1.26.70"

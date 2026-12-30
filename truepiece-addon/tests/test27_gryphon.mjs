@@ -1,7 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import { readFileSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { H, Ent, ROOT, boot, check, choose, command, done, fire, flush, iconsExist, items, join, kill, lastBar, lastForm, look, mkPlayer, offers, recharge, setBlock, slotOf, spawn, tick, useSkill } from "./harness.mjs";
+import { boot, buttonsOf, check, choose, command, done, Ent, fire, flush, H, iconsExist, items, join, kill, lastBar, lastForm, look, mkPlayer, offers, recharge, ROOT, setBlock, slotOf, spawn, tick, useSkill } from "./harness.mjs";
 
 const reg = await boot();
 const F = await import("./fruits.mjs");
@@ -281,7 +281,7 @@ choose(/^Haoshoku Haki/, "Shanks");
 await M.openHub(shanks);
 await tick(2);
 const page = lastForm("Shanks", /^Gryphon$/);
-check("the Logbook shows Gryphon, its grade and its skills", /Saijō Ō Wazamono/.test(page._body) && /Kamusari/.test(page._body) && page.buttons.filter((b) => /skill\/gryphon_/.test(b.icon)).length === 3, page._body);
+check("the Logbook shows Gryphon, its grade and its skills", /Saijō Ō Wazamono/.test(page._body) && buttonsOf(page).some((b) => /^Kamusari\n/.test(b.text)) && page.buttons.filter((b) => /book\/row\/skill_gryphon_/.test(b.icon)).length === 3, page._body);
 check("and explains each skill", /Weak creatures collapse/.test(lastForm("Shanks", /^Haoshoku Haki$/)._body));
 const op = mkPlayer("Rayleigh", at(0, 120));
 op.commandPermissionLevel = 2;

@@ -194,8 +194,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 - The camera pulls far back while you're the dragon, so you see all of it, from horns to tail. Your skills fly at what
   you look at from there. Choose the camera in the Logbook's **Settings**, even in mid-flight:
   - **Far behind the dragon** is the normal one;
-  - **Far behind the dragon (backup camera)** shows the same view another way, for a game that doesn't move the
-    camera with the first one;
+  - **Far behind, backup camera** shows the same view another way, for a game that doesn't move the camera with the
+    first one;
   - **The game's own camera** leaves your view as it is.
 - Your whole body moves with your skills: it rears up to roar and breathe fire, snaps to rake with its claws and rolls
   like a corkscrew for the twister.
@@ -759,25 +759,30 @@ anywhere in your inventory, or put it away in its Settings.
 - **Use** it to open it. **Aim** it at a player up to 8 blocks away to see their card instead.
 - `/truepiece:fruit` and `/truepiece:logbook` open it too.
 
-Its pages:
+It opens as a real book on your screen, painted for TruePiece from cover to cover:
 
-| Page | What's in it |
+- **The first page** is a wanted poster with you on it, your level, HP, fruit and mastery. Beside it, a painted tile leads to
+  each chapter.
+- **Every other page** has a large picture on the left with its numbers on slips of paper below, and the text on the
+  right with painted rows to open. Every fruit, form, skill, sword, ship and chapter has its own picture.
+- The pages turn as you go on and back. **Back** is the ribbon at the bottom left, and the cross closes the book.
+- It works by touch, with a mouse and with a controller.
+
+| Chapter | What's in it |
 |---|---|
-| Front page | Your level, HP and energy, your fruit, mastery bar, form and power, how many skills are ready, your encyclopedia, and a tip |
-| My Devil Fruit | Your fruit's story, mastery and next unlock. A button per form shows if it's ready, recharging, active or locked, and opens a page about it with its power, recharge, time limit and skills, and a **Transform** button. Also **Put my power back** |
+| Devil Fruit | Your fruit's story, mastery, power, next unlock and forms. A form's page has its power, energy, time limit and skills, and a **Transform** button. **Get my power back** returns a lost power item. Without a fruit, it explains what fruits are |
 | Skill Book | Every skill of your fruit, locked ones too, with its state: ready, recharging, active, for another form, or the mastery it unlocks at. Open one to read it, see its recharge and energy cost, and **pick it in the skill menu** |
-| My Stats | Your level and level XP, HP, energy and how fast it comes back now, what the next level brings, how much of a mob's damage reaches you, and a switch for the HUD |
 | Swords | Every sword and its grade, and the grades from finest down. A sword's page shows its damage, skill power and skills; open a skill to read it and pick it in the skill menu |
-| Ships | How ships work, every ship with its recipe, where each of yours lies, and a button to pack up one that's near |
-| Fruit Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank (a dark silhouette and ???) until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, every skill and the mastery it needs, and who has it online |
+| Ships | Every ship with its recipe and seats, where each of yours lies, how to sail, and a button to pack up one that's near |
+| My Stats | Your level and level XP, HP, energy and how fast it comes back now, what the next level brings, how much of a mob's damage reaches you, and a switch for the HUD |
+| Encyclopedia | A page for every Devil Fruit. A fruit's page stays blank until you hold one, eat one, or see the card of a player who has it. A filled page shows the fruit's forms, its skills and the mastery they need, and who has it online |
 | Records | Skills used, skill damage dealt, foes and players defeated with your skills, admirals and emperors defeated, transformations, time transformed, highest mastery, fruits eaten, deaths and time played |
-| Players Online | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
+| Crew | Everyone in the world with their level, the strongest first. Fruits you haven't found stay secret until you open that player's card |
 | Guide | How the skill menu, fruits, levels and energy, mastery, forms, swords and their grades, ships, Admiral Kizaru and Kaido, the sea and fighting players work, with this world's own settings, and the commands you can use |
 | Settings | Carry a Logbook, play awakening cutscenes, show the TruePiece HUD, choose the camera of the Dragon Form |
 | Admin Panel | Admins only, see [Admin](#admin) |
 
-A player's card shows their level, HP and energy, fruit, mastery, form, the swords they carry, foes and players defeated, highest mastery
-and time played.
+A player's card is their own page: level, HP, fruit, mastery, form, the swords they carry and their records.
 
 ## 3D fruits on the ground
 
@@ -790,12 +795,12 @@ and time played.
 ## Admin
 
 Admins are operators, or players with command permission level Game Directors or higher. They see an **Admin Panel**
-button in the Logbook (or use `/truepiece:admin`):
+on the first page of the Logbook (or use `/truepiece:admin`):
 
-- **Players:** everyone online with their fruit and mastery. A player's page shows their level, HP, energy and records
-  and can give them a Devil Fruit item, grant or swap a fruit's power (a swap asks first), set their level or mastery,
-  make all their skills ready again, and take their fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets
-  **Manage this player** on the card.
+- **Players:** everyone online with their fruit and mastery. A player's page can give them a Devil Fruit item, grant or
+  swap a fruit's power (a swap asks first), set their level or mastery, make all their skills ready again, and take their
+  fruit, optionally dropping it at their feet. An admin who aims their Logbook at a player gets **Manage this player** on
+  the card.
 - **Devil Fruits:** every fruit and who has it online. Give yourself one, give one to a player, or grant its power.
 - **Swords:** every sword, its grade and who carries it online. Give yourself one or give one to a player. A player's
   page can give them a sword too.
@@ -859,6 +864,8 @@ Settings (Admin Panel → World settings, saved with the world):
   for everyone in the world settings) and the vanilla bars come back.
 - The HUD gets its numbers from the script through the screen's title, which it never shows. Titles from other
   add-ons still show, but a change to your bars can end one early.
+- The Logbook's book is drawn in Minecraft's own form screen (`server_form`). Forms of other add-ons keep the look they
+  had. If another pack rebuilds that screen and wins, the Logbook still works as a plain list of buttons.
 - Everything else uses its own `truepiece:` names.
 
 ## Coming later

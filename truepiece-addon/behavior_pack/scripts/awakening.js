@@ -113,24 +113,26 @@ menuHooks.extra.push((p) => {
   const rows = [];
   if (awoken(p)) {
     rows.push([
-      "Watch the awakening\n§8Gear Fifth's cutscene",
+      "Watch the awakening",
+      "§7Gear Fifth's cutscene",
+      "film",
       () =>
         system.run(() => {
           const why = whyNot(p);
           if (why) say(p, why);
           else awaken(p, true);
         }),
-      "film",
       false,
     ]);
   }
   rows.push([
-    `Awakening cutscene\n${off ? "§4Off" : "§2On"}`,
+    "Awakening cutscene",
+    off ? "§cOff" : "§aOn",
+    off ? "off" : "on",
     () => {
       pset(p, "cine_off", !off);
       tell(p, off ? "§bThe Gear Fifth awakening will play." : "§7The Gear Fifth awakening is switched off for you.");
     },
-    off ? "off" : "on",
     true,
   ]);
   return rows;

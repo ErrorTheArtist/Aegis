@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { H, ROOT, boot, check, choose, done, flush, hp, join, lastForm, look, mkPlayer, msgs, spawn, system, tick } from "./harness.mjs";
+import { bare, boot, check, choose, done, flush, H, hp, join, lastForm, look, mkPlayer, msgs, ROOT, spawn, system, tick } from "./harness.mjs";
 
 const seeded = (n) => () => {
   n = (n * 1103515245 + 12345) % 2147483648;
@@ -413,10 +413,10 @@ choose(/^Guide/, "Usopp");
 choose(/^Admiral Kizaru/, "Usopp");
 await M.openHub(p);
 await tick(2);
-const page = lastForm("Usopp", /^Admiral Kizaru$/)?._body ?? "";
-check("the Guide explains him and his settings", /Pure Light/.test(page) && /spawn in this world: §b100%/.test(page) && /level 50/.test(page), page);
+const page = bare(lastForm("Usopp", /^Admiral Kizaru$/)?._body);
+check("the Guide explains him and his settings", /Pure Light/.test(page) && /spawn in this world: 100%/.test(page) && /level 50/.test(page), page);
 choose(/^Records/, "Usopp");
 await M.openHub(p);
 await tick(2);
-check("the Records count admirals", /Admirals defeated: §b2/.test(lastForm("Usopp", /^Records$/)?._body ?? ""), lastForm("Usopp", /^Records$/)?._body);
+check("the Records count admirals", /Admirals defeated: 2/.test(bare(lastForm("Usopp", /^Records$/)?._body)), lastForm("Usopp", /^Records$/)?._body);
 done();

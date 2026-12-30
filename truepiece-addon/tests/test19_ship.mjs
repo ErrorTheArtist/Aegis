@@ -1,7 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import { readFileSync } from "node:fs";
 import { join as pjoin } from "node:path";
-import { H, ROOT, board, boot, check, choose, command, dismount, done, fire, flush, hit, hold, iconsExist, items, join, lastBar, lastForm, look, mkPlayer, msgs, setBlock, slotOf, spawn, steer, tick, use } from "./harness.mjs";
+import { bare, board, boot, buttonsOf, check, choose, command, dismount, done, factsOf, fire, flush, H, hit, hold, iconsExist, items, join, lastBar, lastForm, look, mkPlayer, msgs, ROOT, setBlock, slotOf, spawn, steer, tick, use } from "./harness.mjs";
 
 const reg = await boot();
 const F = await import("./fruits.mjs");
@@ -502,11 +502,11 @@ choose(/^Copper Narwhal/, nami.name);
 choose(/^Pack it up/, nami.name);
 await M.openHub(nami);
 const hub = lastForm("Nami", /TruePiece Logbook/);
-check("the hub counts your ships", /1 of yours on the water/.test(hub.buttons.find((b) => /^Ships/.test(b.text)).text));
+check("the hub counts your ships", buttonsOf(hub).some((b) => /^Ships\n1 at sea/.test(b.text)), buttonsOf(hub).map((b) => b.text));
 const ships = lastForm("Nami", /^Ships$/);
-check("the Ships page explains boarding, sailing and packing", ["Face open water", "board it like any boat", "takes the wheel", "pull back", "Sneak to get off", "only you can pack it up", "×1"].every((t) => ships._body.includes(t)), ships._body);
+check("the Ships page shows yours", factsOf(ships)["At sea"] === "1 ship" && factsOf(ships).Speed === "×1" && buttonsOf(ships).some((b) => /^Copper Narwhal\n1 ship on the water/.test(b.text)), factsOf(ships));
 const page = lastForm("Nami", /^Copper Narwhal$/);
-check("a ship's page shows its recipe and where yours is", kind.recipe.every((r) => page._body.includes(r)) && /blocks away at/.test(page._body) && !/Give me/.test(page.buttons.map((b) => b.text).join()), page._body);
+check("a ship's page shows its recipe and where yours is", kind.recipe.every((r) => r.split(" · ").every((x) => page._body.includes(x))) && /blocks away, at/.test(bare(page._body)) && !buttonsOf(page).some((b) => /^Take one|^Give me/.test(b.text)), page._body);
 await tick(30);
 check("and packs it up from there", !ship._valid && slotOf(nami, "copper_narwhal") >= 0);
 
@@ -519,7 +519,7 @@ choose(/^Ships/, nami.name);
 choose(/^Copper Narwhal/, nami.name);
 await M.openHub(nami);
 const away = lastForm("Nami", /^Copper Narwhal$/);
-check("from afar it says where to look instead", /get closer/.test(away._body) && !away.buttons.some((b) => /^Pack/.test(b.text)), away._body);
+check("from afar it says where to look instead", /Get closer/.test(away._body) && !buttonsOf(away).some((b) => /^Pack/.test(b.text)), away._body);
 ship._valid = false;
 await tick(25);
 check("a ship out of loaded range keeps its place on the list", S.fleet(nami).length === 1 && !S.fleet(nami)[0].live);
@@ -528,7 +528,8 @@ await tick(25);
 choose(/^Guide/, nami.name);
 choose(/^Ships/, nami.name);
 await M.openHub(nami);
-check("the Guide has a page about ships", /Nothing can sink a ship/.test(lastForm("Nami", /^Ships$/)._body));
+const sail = lastForm("Nami", /^Ships$/)._body;
+check("the Guide explains launching, sailing and packing up", ["on open water to launch it", "board it like any boat", "takes the wheel", "pull back", "sneak to get off", "Nothing can sink a ship", "only you can pack it up"].every((t) => sail.includes(t)), sail);
 check("every menu icon exists", !iconsExist().length, iconsExist());
 
 const op = mkPlayer("Dragon", { x: X, y: 64, z: -40 });
@@ -542,7 +543,7 @@ check("it refuses an unknown ship", (await command(reg, "truepiece:giveship", op
 check("players can't run it", (await command(reg, "truepiece:giveship", usopp, [usopp], "copper_narwhal")).message === "permission denied");
 choose(/^Admin Panel/, op.name);
 choose(/^Ships/, op.name);
-choose(/^Give me the Copper Narwhal/, op.name);
+choose(/^Take the Copper Narwhal/, op.name);
 await M.openHub(op);
 check("an admin can take one from the panel", slotOf(op, "copper_narwhal") >= 0);
 choose(/^Admin Panel/, op.name);

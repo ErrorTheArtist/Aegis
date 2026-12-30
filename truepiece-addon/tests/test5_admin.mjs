@@ -1,4 +1,4 @@
-import { H, answer, boot, check, choose, command, done, fill, iconsExist, items, lastForm, mkPlayer, msgs, offers, shown, tick, world } from "./harness.mjs";
+import { answer, bare, boot, buttonsOf, check, choose, command, done, fill, H, iconsExist, items, lastForm, mkPlayer, msgs, offers, shown, tick, world } from "./harness.mjs";
 import { FormCancelationReason } from "@minecraft/server-ui";
 
 const reg = await boot();
@@ -20,14 +20,14 @@ const other = mkPlayer("Sanji", { x: 9, y: 64, z: 0 });
 
 const n0 = shown.length;
 await command(reg, "truepiece:fruit", user);
-check("/truepiece:fruit opens the Logbook", shown.length === n0 + 1 && shown[n0].player === "Usopp" && shown[n0].form._title === "TruePiece Logbook");
-check("without a fruit the menu explains fruits", /haven't eaten a Devil Fruit/.test(shown[n0].form._body));
+check("/truepiece:fruit opens the Logbook", shown.length === n0 + 1 && shown[n0].player === "Usopp" && bare(shown[n0].form._title) === "TruePiece Logbook");
+check("without a fruit the menu says how to get one", /No Devil Fruit yet/.test(shown[n0].form._body));
 check("players don't see the admin panel", !shown[n0].form.buttons.some((b) => /Admin/.test(b.text)));
 await command(reg, "truepiece:fruit", op);
 check("admins see the admin panel", shown[shown.length - 1].form.buttons.some((b) => /^Admin Panel/.test(b.text)));
 const n00 = shown.length;
 await command(reg, "truepiece:logbook", user);
-check("/truepiece:logbook opens it too", shown.length === n00 + 1 && shown[n00].form._title === "TruePiece Logbook");
+check("/truepiece:logbook opens it too", shown.length === n00 + 1 && bare(shown[n00].form._title) === "TruePiece Logbook");
 
 check("players can't give fruits", (await command(reg, "truepiece:givefruit", user, [user], "seiryu")).status === 1);
 check("nothing was given", !items(user).length);
@@ -59,11 +59,12 @@ r = await command(reg, "truepiece:removefruit", op, [user]);
 check("/truepiece:removefruit takes the power", r.status === 0 && F.fruitOf(user) === "" && !offers(user, "seiryu_bolo"));
 
 await command(reg, "truepiece:admin", user);
-check("players can't open the admin panel", shown.every((s) => !(s.player === "Usopp" && /Admin/.test(s.form._title))));
+check("players can't open the admin panel", shown.every((s) => !(s.player === "Usopp" && /Admin/.test(bare(s.form._title)))));
 
-const plain = (t) => t.replace(/§./g, "");
+const plain = bare;
 const fruitItems = (q) => items(q).filter((s) => /fruit_/.test(s)).length;
 const [first, second] = Object.keys(F.FRUITS);
+const rowOf = (fid) => new RegExp(`^${bare(F.FRUITS[fid].title).replace(/, Model: /, "\nModel: ")}`);
 const toSanji = () => {
   choose(/^Players/, "Admin");
   choose(/^Sanji\n/, "Admin");
@@ -71,16 +72,16 @@ const toSanji = () => {
 
 toSanji();
 choose(/^Give a Devil Fruit/, "Admin");
-fill([0], "Admin");
+choose(rowOf(first), "Admin");
 const before = fruitItems(other);
 await M.openAdmin(op);
 await tick(2);
 check("the admin panel gives fruit items", fruitItems(other) === before + 1, items(other));
-check("the player page is the admin's", lastForm("Admin")._title === "Admin · Sanji");
+check("the player page is the admin's", bare(lastForm("Admin")._title) === "Sanji");
 
 toSanji();
 choose(/^Grant a power/, "Admin");
-fill([0], "Admin");
+choose(rowOf(first), "Admin");
 await M.openAdmin(op);
 await tick(2);
 check("the admin panel grants a fruit's power", F.fruitOf(other) === first);
@@ -88,14 +89,14 @@ check("the admin panel grants a fruit's power", F.fruitOf(other) === first);
 F.setLevel(other, 12);
 toSanji();
 choose(/^Swap their power/, "Admin");
-fill([1], "Admin");
+choose(rowOf(second), "Admin");
 choose(/^Cancel/, "Admin");
 await M.openAdmin(op);
 await tick(2);
-check("swapping a power asks first", F.fruitOf(other) === first && F.levelOf(other) === 12 && shown.some((s) => s.form._title === "Swap a power"));
+check("swapping a power asks first", F.fruitOf(other) === first && F.levelOf(other) === 12 && shown.some((s) => bare(s.form._title) === "Swap a power"));
 toSanji();
 choose(/^Swap their power/, "Admin");
-fill([1], "Admin");
+choose(rowOf(second), "Admin");
 choose(/^Replace it/, "Admin");
 await M.openAdmin(op);
 await tick(2);
@@ -123,16 +124,16 @@ await M.openAdmin(op);
 await tick(2);
 check("the admin panel takes a fruit", F.fruitOf(other) === "");
 check("and can drop it at their feet", H.entities.some((e) => e._valid && e.typeId === "truepiece:drop"));
-check("a player without a fruit has no fruit tools", !lastForm("Admin", /Sanji/).buttons.some((b) => /^(Set mastery|Take their fruit|Reset recharges)/.test(b.text)));
+check("a player without a fruit has no fruit tools", !buttonsOf(lastForm("Admin", /Sanji/)).some((b) => /^(Set mastery|Take their fruit|Reset recharges)/.test(b.text)));
 
 choose(/^Devil Fruits/, "Admin");
-choose(new RegExp(`^${plain(F.FRUITS[first].title).replace(/ no Mi, Model: /, ": ")}\n`), "Admin");
-choose(/^Give me this fruit/, "Admin");
+choose(rowOf(first), "Admin");
+choose(/^Take one/, "Admin");
 const mine = fruitItems(op);
 await M.openAdmin(op);
 await tick(2);
 check("admins can give themselves any fruit", fruitItems(op) === mine + 1);
-check("the fruit page lists who holds it", /Users online: .*Usopp|Nobody online/.test(lastForm("Admin")._body));
+check("the fruit page lists who holds it", /Users online: .*Usopp|Nobody online/.test(bare(lastForm("Admin")._body)));
 
 choose(/^World settings/, "Admin");
 fill((form) => form.fields.filter((f) => f.type === "slider" || f.type === "toggle").map((f) => (f.label.startsWith("Mastery XP") ? 2.5 : f.label.startsWith("Lose your fruit") ? true : f.value)), "Admin");
@@ -151,28 +152,27 @@ choose(/^Back/, "Admin");
 const n1 = shown.length;
 await M.openAdmin(op);
 await tick(2);
-check("Back returns to the Logbook", shown.length === n1 + 2 && shown[n1 + 1].form._title === "TruePiece Logbook");
+check("Back returns to the Logbook", shown.length === n1 + 2 && bare(shown[n1 + 1].form._title) === "TruePiece Logbook");
 
 answer({ cancelationReason: FormCancelationReason.UserBusy, canceled: true }, "Usopp");
-choose(/^My Devil Fruit/, "Usopp");
-choose(/^Put my power back/, "Usopp");
+choose(/^Devil Fruit/, "Usopp");
+choose(/^Get my power back/, "Usopp");
 F.grantFruit(user, "seiryu");
 user._msgs.length = 0;
 const n2 = shown.length;
 const opened = M.openFruitMenu(user);
 await tick(8);
 await opened;
-check("a busy player gets the Logbook again a moment later", shown.length >= n2 + 3 && shown[n2 + 1].form._title === "TruePiece Logbook");
-check("Put my power back puts it in the inventory", /power of the .* is in your inventory/.test(msgs(user)));
+check("a busy player gets the Logbook again a moment later", shown.length >= n2 + 3 && bare(shown[n2 + 1].form._title) === "TruePiece Logbook");
+check("Get my power back puts it in the inventory", /power of the .* is in your inventory/.test(msgs(user)));
 
 choose(/^Skill Book/, "Usopp");
 await M.openFruitMenu(user);
 const book = lastForm("Usopp", /^Skill Book$/);
 const own = Object.values(F.MOVES).filter((m) => m.fruit === F.fruitOf(user));
-check("the Skill Book lists every skill of your fruit", own.length >= 8 && own.every((m) => book.buttons.some((b) => b.text.startsWith(`${plain(m.name)}\n`))));
-check("and no other fruit's skills", Object.values(F.MOVES).filter((m) => m.fruit !== F.fruitOf(user)).every((m) => !book.buttons.some((b) => b.text.startsWith(`${plain(m.name)}\n`))));
+check("the Skill Book lists every skill of your fruit", own.length >= 8 && own.every((m) => buttonsOf(book).some((b) => b.text.startsWith(`${plain(m.name)}\n`))));
+check("and no other fruit's skills", Object.values(F.MOVES).filter((m) => m.fruit !== F.fruitOf(user)).every((m) => !buttonsOf(book).some((b) => b.text.startsWith(`${plain(m.name)}\n`))));
 check("no broken text in menus", shown.every((s) => !/undefined|NaN|\[object/.test(s.form._title + s.form._body + s.form.buttons.map((b) => b.text).join("|"))));
 check("every button has an icon that exists", shown.every((s) => s.form.buttons.every((b) => b.icon)) && !iconsExist().length, iconsExist());
-check("button labels use dark colours", shown.every((s) => s.form.buttons.every((b) => !/§[79a-f]/.test(b.text))), shown.flatMap((s) => s.form.buttons.map((b) => b.text)).filter((t) => /§[79a-f]/.test(t)));
 
 done();

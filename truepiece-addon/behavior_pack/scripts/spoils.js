@@ -22,8 +22,8 @@ export function registerBoss(id, def) {
 export function spoilsText(id) {
   const b = BOSSES[id];
   const chance = setting(b.chance);
-  const fruit = chance >= 100 ? ` and the §b${b.fruitName}§7` : chance > 0 ? ` and, §b${chance}%§7 of the time, the §b${b.fruitName}§7` : "";
-  return `§7Beat him and he drops treasure, his coat to wear${fruit}. Everyone who fought him gets level XP.`;
+  const fruit = chance >= 100 ? ` and the §t${b.fruitName}§r` : chance > 0 ? ` and, §t${chance}%§r of the time, the §t${b.fruitName}§r` : "";
+  return `Beat him and he drops treasure, his coat to wear${fruit}. Everyone who fought him gets level XP.`;
 }
 
 function open(dim, at) {

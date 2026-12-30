@@ -1,4 +1,4 @@
-import { H, boot, check, choose, dmgFrom, done, hold, hp, items, lastBar, look, mkPlayer, press, recharge, setBlock, shown, spawn, tick, use, useSkill, world } from "./harness.mjs";
+import { bare, boot, buttonsOf, check, choose, dmgFrom, done, H, hold, hp, items, lastBar, look, mkPlayer, press, recharge, setBlock, shown, spawn, tick, use, useSkill, world } from "./harness.mjs";
 import { GameMode } from "@minecraft/server";
 
 await boot();
@@ -182,11 +182,11 @@ const n = shown.length;
 choose(/^Skill Book/);
 await use(p, "truepiece:logbook");
 await tick(3);
-check("the Logbook opens on its hub", shown.length === n + 2 && shown[n].form._title === "TruePiece Logbook");
+check("the Logbook opens on its hub", shown.length === n + 2 && bare(shown[n].form._title) === "TruePiece Logbook");
 check("the Logbook shows your mastery", /Mastery/.test(shown[n].form._body) && /Uo Uo no Mi/.test(shown[n].form._body));
 const book = shown[n + 1].form;
-check("the Skill Book shows each skill and when it unlocks", book._title === "Skill Book" && book.buttons.some((b) => /^Kaifu\n/.test(b.text))
-  && book.buttons.some((b) => /^Hybrid Form\n§8Unlocks at mastery 40/.test(b.text)), book.buttons.map((b) => b.text));
+check("the Skill Book shows each skill and when it unlocks", bare(book._title) === "Skill Book" && buttonsOf(book).some((b) => /^Kaifu\n/.test(b.text))
+  && buttonsOf(book).some((b) => /^Hybrid Form\nUnlocks at mastery 40/.test(b.text)), buttonsOf(book).map((b) => b.text));
 p.isSneaking = false;
 
 check("particles get their variables", H.particles.every((x) => Object.values(x.v).every(Number.isFinite)));

@@ -81,7 +81,7 @@ for (const [id, m] of Object.entries(F.MOVES)) {
   else if (!old["minecraft:tags"]?.tags.includes("truepiece:move")) moveIssues.push(`${id}: its old item is never swept`);
   if (attach[`truepiece:${id}`]) moveIssues.push(`${id}: still has a held model`);
   if (!menuIds.includes(id)) moveIssues.push(`${id}: in no list`);
-  for (const t of [`skill/${id}`, `skill/locked_${id}`, `skills/pick/${id}`]) if (!png(`textures/ui/truepiece/${t}`) && !(m.sword && t.includes("locked_"))) moveIssues.push(`${id}: no texture ${t}`);
+  for (const t of [`book/fix/plate_skill_${id}`, `book/row/skill_${id}`, `skills/pick/${id}`]) if (!png(`textures/ui/truepiece/${t}`)) moveIssues.push(`${id}: no texture ${t}`);
 }
 for (const id of [...retired, ...menuIds.map((x) => `truepiece:${x}`)]) if (!F.MOVES[id.slice(10)]) moveIssues.push(`${id}: no such skill`);
 const codeOf = {};

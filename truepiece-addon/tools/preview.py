@@ -299,7 +299,7 @@ GEAR = {"seiryu": ("hybrid_horns", "hybrid_scales", "seiryu_hybrid", "animation.
                 [("huddle 0.3 s", 0.3), ("laugh 0.6 s", 0.6), ("laugh 1.2 s", 1.2)]),
         "daibutsu": ("buddha_head", "buddha_body", "daibutsu_golden", "animation.truepiece.player.golden",
                      [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
-        "great": ("buddha_head", "buddha_great", "daibutsu_golden", "animation.truepiece.player.golden",
+        "great": ("buddha_head", "buddha_great", ("daibutsu_golden", "daibutsu_great"), "animation.truepiece.player.golden",
                   [("pray 0.5 s", 0.5), ("bless 1.0 s", 1.0), ("bless 1.3 s", 1.3)]),
         "monster": ("monster_head", "monster_body", "hito_monster", "animation.truepiece.player.monster_burst",
                     [("curl 0.35 s", 0.35), ("bellow 0.55 s", 0.55), ("bellow 1.0 s", 1.0)]),
@@ -321,14 +321,18 @@ def subtree(bones, roots):
                 names.add(b["name"])
                 grew = True
     return names
-PLATES = ("laugh", "sleep")
+PLATES = ("grin", "laugh", "sleep")
+
+
+def off_faces(shown=()):
+    mood = next((m for m in ("laugh", "sleep") if m in shown), "grin")
+    return [m for m in PLATES if m != mood]
 
 
 def gear_models(fruit):
     head, body, tex, _, _ = GEAR[fruit]
-    tex = RP / f"textures/models/armor/truepiece/{tex}.png"
-    return (CP.load_geo(RP / f"models/entity/{head}.geo.json", tex),
-            CP.load_geo(RP / f"models/entity/{body}.geo.json", tex))
+    skins = [RP / f"textures/models/armor/truepiece/{t}.png" for t in ((tex, tex) if isinstance(tex, str) else tex)]
+    return tuple(CP.load_geo(RP / f"models/entity/{geo}.geo.json", skin) for geo, skin in zip((head, body), skins))
 
 
 POSES = {
@@ -379,7 +383,7 @@ def hybrid_job(job):
     for g in gear_models(fruit):
         g.scale = body.scale
         hidden = subtree(g.bones, HIDE.get(fruit, ()))
-        g.bones = [dict(b, cubes=[]) if (b["name"] in PLATES and b["name"] not in name) or b["name"] in hidden else b
+        g.bones = [dict(b, cubes=[]) if b["name"] in off_faces([m for m in PLATES if m in name]) or b["name"] in hidden else b
                    for b in g.bones]
         fs += zfaces(g, bound_xforms(g, anim, t or 0, xf, own=[]), pl)
     if name.startswith("next to"):
@@ -835,7 +839,7 @@ FP_GEAR = {"light": ("light_body", "pika_light", "pika", "animation.truepiece.li
            "bound": ("bound_body", "nika_bound", "nika", "animation.truepiece.bound.first_person"),
            "sun": ("sun_body", "nika_sun", "nika", "animation.truepiece.sun.body_fp"),
            "golden": ("buddha_body", "daibutsu_golden", "daibutsu", "animation.truepiece.buddha.body_fp"),
-           "great": ("buddha_great", "daibutsu_golden", "daibutsu", "animation.truepiece.buddha.body_fp")}
+           "great": ("buddha_great", "daibutsu_great", "daibutsu", "animation.truepiece.buddha.body_fp")}
 
 
 def fp_job(job):
@@ -911,7 +915,7 @@ def anim_job(job):
         for g in gear_models(fruit):
             g.scale = body.scale
             shown = ("laugh",) if label.startswith("gear5") else ()
-            g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in shown else b for b in g.bones]
+            g.bones = [dict(b, cubes=[]) if b["name"] in off_faces(shown) else b for b in g.bones]
             fs += zfaces(g, bound_xforms(g, anim, t, xf, own=[]), place())
     c = CP.Camera(cam[0], cam[1], 260, 260, 55)
     return zrender(c, fs), label
@@ -1010,7 +1014,7 @@ def reach_job(job):
     if fruit in GEAR:
         for g in gear_models(fruit):
             g.scale = body.scale
-            g.bones = [dict(b, cubes=[]) if b["name"] in PLATES else b for b in g.bones]
+            g.bones = [dict(b, cubes=[]) if b["name"] in off_faces() else b for b in g.bones]
             fs += zfaces(g, bound_xforms(g, anims, t, xf, env, own=[]), place())
     if step:
         a = math.radians(look)
@@ -1253,7 +1257,7 @@ def idle_job(job):
     for g in gear_models(IDLE_GEAR[kind]):
         g.scale = body.scale
         shown = ("laugh",) if name in ("laugh", "dance") else ()
-        g.bones = [dict(b, cubes=[]) if b["name"] in PLATES and b["name"] not in shown else b for b in g.bones]
+        g.bones = [dict(b, cubes=[]) if b["name"] in off_faces(shown) else b for b in g.bones]
         fs += zfaces(g, bound_xforms(g, anims, 0, xf, env, own=[]), place())
     c = CP.Camera(cam[0][0], cam[0][1], size[0], size[1], cam[1])
     return zrender(c, fs), label

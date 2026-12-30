@@ -14,12 +14,9 @@
       "geometry": {
         "default": "geometry.truepiece.buddha_body"
       },
-      "render_controllers": [
-        "controller.render.armor"
-      ],
       "animations": {
-        "fp": "animation.truepiece.buddha.body_fp",
-        "sway": "animation.truepiece.buddha.body"
+        "sway": "animation.truepiece.buddha.body",
+        "fp": "animation.truepiece.buddha.body_fp"
       },
       "scripts": {
         "animate": [
@@ -28,7 +25,10 @@
             "fp": "c.is_first_person"
           }
         ]
-      }
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
     }
   }
 }

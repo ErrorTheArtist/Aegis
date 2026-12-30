@@ -1,12 +1,38 @@
 {
   "format_version": "1.10.0",
   "animations": {
+    "animation.truepiece.buddha.head": {
+      "loop": true,
+      "bones": {
+        "bangs": {
+          "rotation": [
+            "-q.modified_move_speed * 7 + math.sin(q.life_time * 90 + 0) * 1.5",
+            "0",
+            "0"
+          ]
+        },
+        "bang_r": {
+          "rotation": [
+            "-q.modified_move_speed * 7 + math.sin(q.life_time * 115 + 70) * 1.5",
+            "0",
+            "0"
+          ]
+        },
+        "bang_l": {
+          "rotation": [
+            "-q.modified_move_speed * 7 + math.sin(q.life_time * 140 + 140) * 1.5",
+            "0",
+            "0"
+          ]
+        }
+      }
+    },
     "animation.truepiece.buddha.body": {
       "loop": true,
       "bones": {
         "cape": {
           "rotation": [
-            "6 + q.modified_move_speed * 46 + math.sin(q.life_time * 110) * 2.5",
+            "3 + q.modified_move_speed * 46 + math.sin(q.life_time * 110) * 2.5",
             "0",
             "math.sin(q.life_time * 80) * 1.5"
           ]

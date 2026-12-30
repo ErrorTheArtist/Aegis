@@ -334,8 +334,8 @@ Both Gears work the same way:
 
 ### Gear Fourth: Boundman
 
-- You blow up into Boundman: your arms and legs swell and harden with black haki laced with red flames, steam rises off
-  your shoulders and you grit your teeth in a fierce grin. You bounce on the spot as you stand, and now and then you
+- You blow up into Boundman: your arms swell up huge and harden with black haki laced with red flames,
+  your hair bristles up in spikes, steam rolls over your shoulders and you grit your teeth under a fierce red-eyed scowl. You bounce on the spot as you stand, and now and then you
   shadow-box, fold your huge arms, roll your neck or puff out steam.
 - You gain Jump Boost III, Resistance II and Strength II.
 - In this form, your skill menu holds the form's three skills:
@@ -349,7 +349,7 @@ Both Gears work the same way:
 ### Gear Fifth
 
 - The drums of liberation beat and the Sun God awakens: white hair that flickers like flames, a ring of white cloud
-  behind your head, an open white coat with a purple sash, and a wide grin. You throw your head back and laugh as you
+  behind your head, an open white coat over a scarred chest, a purple sash, round pink eyes and a grin from ear to ear. You throw your head back and laugh as you
   change, then sway loosely to the beat. Left alone, you laugh until you slap your knee, dance to the drums, lie back in
   the air with your hands behind your head, or jump into a twirl.
 - You gain Speed II, Jump Boost II, Resistance II and Strength II.
@@ -398,8 +398,8 @@ Damage values are at mastery 1 in human form. Against players, skills deal 60% (
 
 ### Golden Buddha
 
-- Your skin turns to gold with dark cel shading: a ring of curls around your hair, long earlobes, fierce brows and
-  gritted teeth. You wear a rope sash, dark trousers and a coat over your shoulders whose sleeves rise behind them. You
+- Your skin turns to gold with dark cel shading: a crown of snail curls over dark bangs, long earlobes, fierce brows,
+  gritted teeth and a chest of carved muscle. You wear a rope sash, dark trousers and a coat over your shoulders whose sleeves rise behind them. You
   join your hands in prayer as you change.
 - You stand upright with one hand raised in half a prayer. Left alone, you bow, flow through a slow palm form, sit down in
   the air to meditate, or give a blessing.

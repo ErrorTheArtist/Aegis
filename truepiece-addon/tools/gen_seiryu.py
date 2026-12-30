@@ -5,18 +5,11 @@ from PIL import Image
 
 import seiryu_dragon as SD
 import seiryu_hybrid as SH
+from tp_form import Worn
 from tp_kit import (BP, RP, ENTITY_FORMAT, FACES6, Atlas, Geo, blend, bx, clamp01, fixed_flip, flip_x, jitter, mirror, mix,
                     paint_fur, paint_plates, paint_solid, put, r2, save, shade, smooth, solid, turned, wjson)
 
 T = Image.Transpose
-
-class Worn:
-    def __init__(self, sheet, model):
-        self.sheet, self.model = sheet, model
-
-    def json(self):
-        return self.sheet.json(self.model)
-
 
 def dragon_parts():
     sheet, head, body = SD.built()

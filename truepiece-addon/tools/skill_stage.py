@@ -250,7 +250,7 @@ def held(pose, sid="wado_ichimonji", skin=None):
 STANCE = {"hybrid": ("seiryu", "hybrid"), "monster": ("monster", "monster"), "great": ("great", "great")}
 
 
-def cast(gear, pose, skin, faces=("laugh",), up=0.0, jaw=0.0, env=None, sway=1.3):
+def cast(gear, pose, skin, faces=(), up=0.0, jaw=0.0, env=None, sway=1.3):
     lib = player_anims()
     env = {"_v_gliding_speed_value": 1.0, "_q_modified_move_speed": 0.0, "_q_modified_distance_moved": 0.0, "_lt": sway, "_v_tcos0": 0.0, **(env or {})}
     if gear == "wado":
@@ -274,7 +274,7 @@ def cast(gear, pose, skin, faces=("laugh",), up=0.0, jaw=0.0, env=None, sway=1.3
         snarl = [({"bones": {"jaw": {"rotation": [jaw, 0, 0]}}}, 0)] if jaw else []
         for g in PV.gear_models(key):
             g.scale = body.scale
-            g.bones = [dict(b, cubes=[]) if b["name"] in PV.PLATES and b["name"] not in faces else b for b in g.bones]
+            g.bones = [dict(b, cubes=[]) if b["name"] in PV.off_faces(faces) else b for b in g.bones]
             out += PV.zfaces(g, PV.bound_xforms(g, anims + snarl, 0, xf, env, own=snarl), pl)
     return out
 

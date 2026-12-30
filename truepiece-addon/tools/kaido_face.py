@@ -3,7 +3,9 @@ import math
 import numpy as np
 
 import seiryu_dragon as SD
-from tp_sculpt import INDEX, Blob, col, ease, grain, hair, hash1, lerp, noise, tones
+import tp_form as TF
+from tp_form import bump, ragged, rects, stroke
+from tp_sculpt import INDEX, Blob, col, ease, grain, hair, lerp, noise, tones
 
 SKIN = {"light": (246, 208, 164), "base": (222, 170, 124), "shade": (188, 132, 94), "deep": (146, 94, 68), "line": (70, 40, 34)}
 JET = {"light": (76, 80, 114), "base": (41, 41, 58), "shade": (26, 26, 39), "deep": (15, 15, 24), "line": (6, 6, 11)}
@@ -31,36 +33,6 @@ BANGS = {1: (((6.2, 118.6, 0.9), (9.6, 117.6, 1.1), (12.2, 113.8, 0.85), (13.0, 
          -1: (((5.4, 118.6, 0.9), (9.0, 117.8, 1.2), (11.8, 114.4, 0.95), (13.2, 109.6, 0.05)), ((9.0, 118.2, 0.8), (12.0, 116.0, 0.9), (13.7, 111.4, 0.05)),
               ((0.4, 118.8, 0.6), (1.7, 116.4, 0.62), (1.5, 113.6, 0.05)))}
 FOLD = ((3.9, 104.4, 0.12), (6.2, 102.8, 0.34), (8.4, 100.0, 0.3), (9.2, 97.6, 0.1))
-
-
-def curve(pts, n=14):
-    p = np.array(pts, float)
-    q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
-    t = np.linspace(0, 1, n, endpoint=False)[:, None]
-    out = [0.5 * (2 * q[i] + (q[i + 1] - q[i - 1]) * t + (2 * q[i - 1] - 5 * q[i] + 4 * q[i + 1] - q[i + 2]) * t ** 2
-                  + (3 * q[i] - q[i - 1] - 3 * q[i + 1] + q[i + 2]) * t ** 3) for i in range(1, len(q) - 2)]
-    return np.vstack(out + [p[-1:]])
-
-
-def along(x, y, pts, saw=0.0, teeth=9.0):
-    c = curve(pts)
-    d = np.hypot(x[:, None] - c[None, :, 0], y[:, None] - c[None, :, 1])
-    k = d.argmin(1)
-    g = np.gradient(c[:, :2], axis=0)
-    g /= np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]
-    side = g[k, 0] * (y - c[k, 1]) - g[k, 1] * (x - c[k, 0])
-    s = k / (len(c) - 1)
-    hw = np.maximum(c[k, 2], 0.02)
-    return hw * (1 + saw * (np.mod(s * teeth, 1.0) - 0.5)) - d.min(1), s, side / hw
-
-
-def stroke(c, x, y, pts, tone, k=1.0):
-    e, _, _ = along(x, y, pts)
-    return np.where((e > 0)[:, None], lerp(c, col(tone), k), c)
-
-
-def bump(x, y, cx, cy, rx, ry):
-    return np.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2))
 
 
 def width(y):
@@ -107,27 +79,12 @@ def height(x, y):
     return np.where(nose & (y > 102.5) & (y < 110.6), 12.5 + 0.46 * (110.6 - y) - 0.5 * np.maximum(103.6 - y, 0), out)
 
 
-def strands(u, v, seed=0, freq=1.0, lift=0.0):
-    w = v * freq + 0.45 * np.sin(u * 0.55 + v * 0.9) + 0.25 * np.sin(u * 1.3 + 2)
-    k = np.floor(w)
-    f = w - k
-    t = 0.30 + 0.36 * hash1(k, 40 + seed) + 0.20 * (0.5 - np.abs(f - 0.42)) + lift
-    c = tones(JET, t)
-    return np.where((f > 0.86)[:, None], col(JET["line"]), c)
-
-
 def hairline(a):
     return 117.6 - 1.9 * np.exp(-(a / 1.5) ** 2) + 0.55 * ease((a - 3) / 4) - 4.4 * ease((a - 9.4) / 2.8)
 
 
 def beardline(a):
     return 95.6 + 0.9 * np.exp(-(a / 1.1) ** 2) + 1.7 * ease((a - 6.0) / 4.0) + 7.4 * ease((a - 10.7) / 1.4)
-
-
-def ragged(v, seed, much, freq=1.4):
-    w = v * freq
-    k = np.floor(w)
-    return much * (hash1(k, seed) - 0.5) * 2 * (1 - np.abs(w - k - 0.5) * 1.6)
 
 
 def paint_skin(x, y, P):
@@ -204,14 +161,14 @@ def front(P, x, y):
     c = paint_eye(c, x, y)
     c = paint_mouth(c, x, y)
     for locks, seed, lift in ((BROW, 90, 0.02), (STACHE, 80, 0.05)):
-        k = comb(locks, a, y, seed, lift)
+        k = TF.comb(locks, a, y, JET, seed, lift)
         c = np.where((k[:, 3] > 0)[:, None], k[:, :3], c)
     fuzz = y < beardline(a) + ragged(x, 71, 0.6)
     _, low = lips(a)
     fuzz &= ~((y > low - 1.35) & (a < 5.0))
-    c = np.where(fuzz[:, None], strands(y, x * 0.9 + 0.05 * y * np.sign(x), 5, 1.15, 0.02), c)
+    c = np.where(fuzz[:, None], TF.strands(y, x * 0.9 + 0.05 * y * np.sign(x), JET, 5, 1.15, 0.02), c)
     mop = y > hairline(a) + ragged(x, 72, 0.7)
-    return np.where(mop[:, None], strands(y, x * (1 - 0.02 * (y - 117)), 6, 0.95, 0.03), c)
+    return np.where(mop[:, None], TF.strands(y, x * (1 - 0.02 * (y - 117)), JET, 6, 0.95, 0.03), c)
 
 
 def profile(P, z, y):
@@ -221,8 +178,8 @@ def profile(P, z, y):
     burn = (z > -6.6 + 0.10 * (y - 104) + ragged(y, 73, 0.5)) & (y > 100)
     jaw = y < 101.4 + 0.75 * (z + 8.5) + ragged(z, 74, 0.8)
     top = y > 113.6 + ragged(z, 75, 0.8) - 0.5 * (z + 7)
-    c = np.where((burn | jaw)[:, None], strands(y, z * 1.0 - 0.12 * y, 7, 1.1, 0.0), c)
-    return np.where(top[:, None], strands(z, y * 1.0 - 0.25 * z, 8, 1.0, 0.03), c)
+    c = np.where((burn | jaw)[:, None], TF.strands(y, z * 1.0 - 0.12 * y, JET, 7, 1.1, 0.0), c)
+    return np.where(top[:, None], TF.strands(z, y * 1.0 - 0.25 * z, JET, 8, 1.0, 0.03), c)
 
 
 def visage(t):
@@ -236,31 +193,6 @@ def visage(t):
         c[flank] = profile(P[flank], z[flank], y[flank])
     k = np.where(up, 1.04, np.where(down, 0.92, np.where(side & ~flank, 0.93, 1.0)))
     return c * (k * (1 + (grain(P) - 0.5) * 0.03))[:, None]
-
-
-def rects(level):
-    h, w = level.shape
-    left = level != 0
-    out = []
-    while left.any():
-        j, i = np.argwhere(left)[0]
-        v = level[j, i]
-        best = None
-        run = w
-        for jj in range(j, h):
-            if level[jj, i] != v or not left[jj, i]:
-                break
-            n = 0
-            while n < run and i + n < w and left[jj, i + n] and level[jj, i + n] == v:
-                n += 1
-            run = n
-            area = run * (jj - j + 1)
-            if best is None or area > best[0]:
-                best = (area, run, jj - j + 1)
-        _, n, m = best
-        left[j:j + m, i:i + n] = False
-        out.append((i, j, n, m, v))
-    return out
 
 
 def relief(g):
@@ -309,45 +241,11 @@ def ears(g):
             g.box("head", (12.0 if sx > 0 else -x1, y0, z0), (x1 - 12.0, y1 - y0, z1 - z0), paint, dens=DENS, keep=True)
 
 
-def comb(locks, x, y, seed, lift=0.0, ink=0.26):
-    c = np.zeros((len(x), 4))
-    for n, pts in enumerate(locks):
-        e, s, side = along(x, y, pts, 0.10, 5.0 + n)
-        on = e > 0
-        v = 0.40 + 0.10 * float(hash1(n, seed)[0]) + 0.22 * side + 0.24 * np.exp(-((s - 0.32) / 0.14) ** 2) + lift
-        rib = (np.abs(np.abs(side - 0.1 * np.sin(s * 9 + n)) - 0.36) < 0.10) & (e > ink * 1.6) & (s > 0.08) & (s < 0.8)
-        k = np.where(((e < ink) | rib)[:, None], col(JET["line"]), tones(JET, v))
-        c[on, :3], c[on, 3] = k[on], 255
-    return c
-
-
-def tufts(locks, sx, seed, lift=0.0):
-    return lambda t: comb(locks, t.P[:, 0] * sx, t.P[:, 1], seed, lift)
-
-
-def plate(g, bone, lo, hi, z, paint, share=None):
-    g.box(bone, (lo[0], lo[1], z), (hi[0] - lo[0], hi[1] - lo[1], 0.1), paint, only=("north", "south"), dens=DENS, keep=True, twin=True)
-
-
-def spread(locks, pad=0.6):
-    p = np.vstack([curve(l) for l in locks])
-    return (max(0.0, float((p[:, 0] - p[:, 2]).min()) - pad), float((p[:, 1] - p[:, 2]).min()) - pad,
-            float((p[:, 0] + p[:, 2]).max()) + pad, float((p[:, 1] + p[:, 2]).max()) + pad)
-
-
-def fringe(g, name, sx, locks, z, yaw, tilt, seed, lift=0.0, layers=1, pivot=None):
-    x0, y0, x1, y1 = spread(locks)
-    at = pivot or (0.0, y1, z)
-    g.bone(name, "head", at, (tilt, -sx * yaw, 0))
-    for n in range(layers):
-        plate(g, name, (x0 if sx > 0 else -x1, y0), (x1 if sx > 0 else -x0, y1), z + 0.55 * n, tufts(locks[n:], sx, seed + n, lift - 0.12 * n))
-
-
 def whiskers(g):
     for k, sx in enumerate((-1, 1)):
-        fringe(g, f"stache{k}", sx, STACHE, -15.1, 21, -2, 80, 0.05, 1, (0.0, 101.4, -15.1))
-        fringe(g, f"brow{k}", sx, BROW, -14.7, 17, 0, 90, 0.02, 1, (0.6 * sx, 111.0, -14.7))
-        fringe(g, f"bang{k}", sx, BANGS[sx], -13.3, 14, 0, 100, 0.06, 1, (0.0, 118.6, -13.3))
+        TF.fringe(g, f"stache{k}", sx, STACHE, -15.1, 21, -2, JET, 80, 0.05, 1, (0.0, 101.4, -15.1))
+        TF.fringe(g, f"brow{k}", sx, BROW, -14.7, 17, 0, JET, 90, 0.02, 1, (0.6 * sx, 111.0, -14.7))
+        TF.fringe(g, f"bang{k}", sx, BANGS[sx], -13.3, 14, 0, JET, 100, 0.06, 1, (0.0, 118.6, -13.3))
 
 
 def bundle(length, width_, seed, **more):
@@ -366,7 +264,7 @@ BEARD_ROOTS = (("long", 0.0, 94.8, -13.2, -8, 0), ("long", -3.2, 95.2, -12.6, -7
 
 
 def beard_paint(t):
-    c = strands(t.P[:, 1], np.arctan2(t.P[:, 0], -t.P[:, 2] - 4) * 7.5, 9, 1.0, -0.06)
+    c = TF.strands(t.P[:, 1], np.arctan2(t.P[:, 0], -t.P[:, 2] - 4) * 7.5, JET, 9, 1.0, -0.06)
     return c
 
 

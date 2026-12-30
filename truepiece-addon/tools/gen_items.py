@@ -214,10 +214,7 @@ NIKA = {}
 
 def nika_parts():
     if not NIKA:
-        ba = GN.bound_atlas()
-        NIKA["bound"] = (ba.img, GN.bound_head(ba), GN.bound_body(ba))
-        sa = GN.sun_atlas()
-        NIKA["sun"] = (sa.img, GN.sun_head(sa), GN.sun_body(sa))
+        NIKA["bound"], NIKA["sun"] = GN.worn("bound"), GN.worn("sun")
         NIKA["fx"] = GN.fx_atlases()
     return NIKA
 
@@ -335,34 +332,33 @@ DAI = {}
 
 def dai_parts():
     if not DAI:
-        a = GD.golden_atlas()
-        DAI["golden"] = (a.img, GD.buddha_head(a), GD.golden_body(a))
-        DAI["great"] = GD.great_body(a)
+        parts = GD.worn()
+        DAI["golden"], DAI["great"] = parts[:3], parts[3:]
         la = GD.fx_atlases()[1]
         DAI["lotus"] = (la.img, GD.lotus_geo(la))
         DAI["gold"] = GN.gomu_atlas(GD.PAL, 7750)
     return DAI
 
 
+def bust(parts, view, cut=(), hide=()):
+    tex, g = parts
+    return inked(portrait([(bones_of(g, hide, cut), tex, None)], 31, view))
+
+
 def icon_nika_bound_head():
-    tex, hg, _ = nika_parts()["bound"]
-    return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+    return bust(nika_parts()["bound"][:2], (-0.55, 0.15, -1.0))
 
 
 def icon_nika_bound_body():
-    tex, _, bg = nika_parts()["bound"]
-    return crisp([(bg, tex, None, (), ("steam", "rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+    return bust(nika_parts()["bound"][::2], (-0.45, 0.15, -1.0), ("steam", "rightLeg", "leftLeg"))
 
 
 def icon_nika_sun_head(mood="grin"):
-    tex, hg, _ = nika_parts()["sun"]
-    hide = tuple(b for b in ("laugh", "sleep") if b != mood)
-    return crisp([(hg, tex, None, hide, ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+    return bust(nika_parts()["sun"][:2], (-0.55, 0.15, -1.0), hide=tuple(b for b in GN.FACES if b != mood))
 
 
 def icon_nika_sun_body():
-    tex, _, bg = nika_parts()["sun"]
-    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg", "halo"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+    return bust(nika_parts()["sun"][::2], (-0.45, 0.15, -1.0), ("rightLeg", "leftLeg", "halo"))
 
 
 MON = {}
@@ -422,18 +418,15 @@ def icon_dragon_body():
 
 
 def icon_daibutsu_head():
-    tex, hg, _ = dai_parts()["golden"]
-    return crisp([(hg, tex, None, (), ())], 32, view=(-0.55, 0.2, -1.0), ink=False)
+    return bust(dai_parts()["golden"][:2], (-0.55, 0.15, -1.0))
 
 
 def icon_daibutsu_body():
-    tex, _, bg = dai_parts()["golden"]
-    return crisp([(bg, tex, None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+    return bust(dai_parts()["golden"][::2], (-0.45, 0.15, -1.0), ("rightLeg", "leftLeg"))
 
 
 def icon_daibutsu_great():
-    tex = dai_parts()["golden"][0]
-    return crisp([(dai_parts()["great"], tex, None, (), ("rightLeg", "leftLeg"))], 32, view=(-0.5, 0.2, -1.0), ink=False)
+    return bust(dai_parts()["great"], (-0.35, 0.15, -1.0), ("rightLeg", "leftLeg"))
 
 
 PK = {}

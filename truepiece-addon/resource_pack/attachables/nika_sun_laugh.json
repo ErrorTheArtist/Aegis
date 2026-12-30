@@ -14,9 +14,6 @@
       "geometry": {
         "default": "geometry.truepiece.sun_head"
       },
-      "render_controllers": [
-        "controller.render.armor"
-      ],
       "animations": {
         "sway": "animation.truepiece.sun.laugh",
         "fp": "animation.truepiece.sun.head_fp"
@@ -28,7 +25,10 @@
             "fp": "c.is_first_person"
           }
         ]
-      }
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
     }
   }
 }

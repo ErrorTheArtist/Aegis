@@ -8,18 +8,15 @@
         "enchanted": "armor_enchanted"
       },
       "textures": {
-        "default": "textures/models/armor/truepiece/daibutsu_golden",
+        "default": "textures/models/armor/truepiece/daibutsu_great",
         "enchanted": "textures/misc/enchanted_item_glint"
       },
       "geometry": {
         "default": "geometry.truepiece.buddha_great"
       },
-      "render_controllers": [
-        "controller.render.armor"
-      ],
       "animations": {
-        "fp": "animation.truepiece.buddha.body_fp",
-        "sway": "animation.truepiece.buddha.great"
+        "sway": "animation.truepiece.buddha.great",
+        "fp": "animation.truepiece.buddha.body_fp"
       },
       "scripts": {
         "animate": [
@@ -28,7 +25,10 @@
             "fp": "c.is_first_person"
           }
         ]
-      }
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
     }
   }
 }

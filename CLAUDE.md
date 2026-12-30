@@ -527,6 +527,9 @@ Run them in this order: `gen_seiryu.py`, `gen_hito.py`, `gen_nika.py`, `gen_daib
 | `gen_seiryu.py` | The files of the Azure Dragon and the hybrid (it calls the two sculpts below), the dragon's camera (`cameras/presets/dragon_view.json` and `scripts/dragon_view.js`), the tornado and wind-blade effect models, `controller.render.truepiece.default` |
 | `seiryu_dragon.py`, `seiryu_hybrid.py` | Not generators: the sculpts of the Azure Dragon and of the hybrid, with their paint and animations, imported by `gen_seiryu.py` |
 | `tp_sculpt.py` | Not a generator: the sculpting kit (numpy). `Blob` (a rotated ellipsoid), `Model` (`box`, `loft`, `stamp`, `shrunk`), `Sheet` (packs and paints every face from a function of its 3D point), hair cards, and `portrait()`, a fast renderer for icons |
+| `tp_form.py` | Not a generator: what the sculpted faces and forms share: painted strokes and hair locks (`stroke`, `comb`, `tufts`, `fringe`, `peaks`), `Face` (a height map cut into boxes with one painted front view across them) and `Worn` (a sculpted model with its sheet) |
+| `nika_face.py`, `nika_bound.py`, `nika_sun.py` | Not generators: the sculpts of Nika's Gears: the four faces (`fury` for Boundman; `grin`, `laugh` and `sleep` for Gear Fifth), Boundman and Gear Fifth. `built()` returns `(sheet, head, body)`. Imported by `gen_nika.py` |
+| `buddha_face.py`, `buddha_sculpt.py` | Not generators: the sculpts of the Buddha's head, the Golden Buddha and the Great Buddha, imported by `gen_daibutsu.py` |
 | `gen_hito.py` | The Hito Hito no Mi: Heavy Point gear (antlers on the Head slot, fur body on the Chest slot), the Walk Point reindeer (model, animation, ridden entity), the Monster Point suit (a head, a snarling head and a body attachable), the Guard Point fur ball, `animations/hito.animation.json` |
 | `gen_nika.py` | The Hito Hito no Mi, Model: Nika: the Gear Fourth (Boundman) and Gear Fifth gear (head and chest attachables, `animations/nika.animation.json`), the effect entities `toon` and `thunder`, and the fist, palm and arm textures the skill icons are drawn with |
 | `gen_daibutsu.py` | The Hito Hito no Mi, Model: Daibutsu: the Golden Buddha and Great Buddha gear (one head and two chest attachables), the effect entities `shockwave` and `lotus`, `animations/daibutsu.animation.json` |
@@ -604,6 +607,9 @@ applies bone scale |
   - Lofts on one bone that overlap need different phases (`PHASE` in the hybrid), and never a phase that lands on the
     grid of another (`FINE`): faces 0.02 px apart flicker.
   - The hybrid is designed in units of a quarter pixel (`U`) and shrunk onto the player by `Model.shrunk()`.
+  - **Rules every sculpted form follows:** hand-placed core boxes (the ones that enclose the skin) are `keep=True`, or culling drops them
+    and the skin shows; and they stay off the loft phases' planes (twelfths of a unit), or faces share a plane. `g.cap` (130 for
+    heads, 90 for bodies) limits how many points are tested along each side of a face. When `geo_check.py` finds a pair, move one part by 0.1 to 0.3 units.
   - Both hybrid models set `g.probe = 0.06`, like Kaido's human form. The default (0.3) culled faces that still showed, which left hairline
     cracks between the scales.
 - **The hybrid form is gear worn over the player's own skin**, like armour. The look follows the user's reference: periwinkle
@@ -760,18 +766,23 @@ applies bone scale |
   (`truepiece:nika_sun_head`, `truepiece:nika_sun_body`) are worn gear, built and checked like the Seiryu hybrid:
   `python3 geo_check.py bound sun`, `python3 preview.py leaks --fruit bound` (and `sun`), `python3 preview.py hybrid
   --fruit bound`.
-  - Boundman's swollen arms are extra bones `rArmBig`/`lArmBig` under the arms, and its steam puffs `st0`…`st5` rise on
-    a loop. In first person the big arms shrink to 0.55 and the hair cards, the body and the legs hide (Gear Fifth
+  - **Both are sculpted** with `tp_sculpt.py` since 1.24 (`nika_bound.py`, `nika_sun.py`), like the hybrid and Kaido, in quarter pixels (`U`).
+    `gen_nika.py`'s `worn(kind)` gives the sheet and the two models to everything that draws them (`geo_check.py`, the icons).
+  - Boundman's swollen arms are extra bones `rArmBig`/`lArmBig` under the arms, and its steam puffs `st0`…`st7` (`STEAM`) rise on
+    a loop. In first person the big arms shrink to 0.55 and the head, the body and the legs hide (Gear Fifth
     hides its body, legs and cloud ring too), so they don't fill the view.
-  - Gear Fifth's cloud ring is `halo` (`hl0`…`hl14`) on the body. The sash and the skirt flaps sway with
+  - Gear Fifth's cloud ring is `halo` (`hl0`…`hl16`, `HALO_PUFFS`) on the body. A puff is one small
+    sculpt (`puff()`) stamped many times: keep it coarse, or the ring alone costs half the model's faces. The sash and the skirt flaps sway with
     `q.modified_move_speed`.
-  - The laugh is a 0.1-px plate (bone `laugh`) just in front of the face, shown 1.4 s in every 6. The previews hide it
-    unless a frame asks for it.
-- **Spiky hair is never chains of boxes** (the user's rule, for every model). It is drawn on hair cards: 0.1-px planes
-  cut out by the texture's alpha (`hair_cards()`, `paint_card()`, `BOUND_CARDS`, `SUN_CARDS`), with a hair shell
-  behind them.
-- **Faces** are painted at 32×32 on the skull's front (`bound_face()`, `sun_face(laugh)`): outlined eyes with a coloured
-  iris and a glint, Boundman's scowl and gritted teeth, Gear Fifth's wide grin and its laughing face.
+  - Gear Fifth's head carries three whole faces on the bones `grin`, `laugh` and `sleep`, and its animations show exactly one:
+    `sun.head` grins and laughs for 1.4 s in every 6, the mood items hold one face. A new animation for that head must hide the
+    other two. The previews show the grin unless a frame asks for another (`off_faces()`), and `geo_check.py` checks each mood alone.
+- **Spiky hair is never chains of boxes** (the user's rule, for every model). It is drawn on hair cards, planes cut out by the texture's
+  alpha, in chains of three that sway (`locks()`, bones `hc<n>`, `hc<n>a`, `hc<n>b`, their roots in `CREST`), over a sculpted mop
+  (`shell()`) painted lock by lock.
+- **Faces are sculpted** (`nika_face.py`): one height map per mood (`height(mood)`: brow ridge, eye sockets, cheekbones, nose, lips, chin)
+  which `Face` cuts into boxes, all sampling one painted front view (`front(mood)`), so the paint runs across the steps. Boundman scowls
+  with gritted teeth and red eyes; Gear Fifth has round pink ringed eyes and a grin from ear to ear.
 - **Stances:** `nika.js` keeps `bound_stance` or `sun_stance` on `truepiece_stance` from the form's `tick`, with `keepStance()` from
   `kit.js`. Every skill pose clears it for the pose's length (`hush()` in `act()`), and its `stopExpression` ends it once the chest piece is
   off. `STANCE_BLEND` zeroes it in first person, sneaking, swimming, riding, sleeping and gliding.
@@ -817,38 +828,29 @@ The look follows a reference the user sent: lemon-yellow gold with dark olive ce
 hair, fierce brows, gritted teeth, long earlobes, a rope sash, dark trousers, and a coat whose empty sleeves rise behind
 the shoulders.
 
-- **Both forms are worn gear** over the player's own skin, built and checked like the Seiryu hybrid, on one 512×512
-  texture of 64-px tiles, `daibutsu_golden.png` (`golden_atlas()`, boxes at `DENS` 4):
-  - `truepiece:daibutsu_head` (Head, `geometry.truepiece.buddha_head`, `buddha_head()`) is shared by both forms.
+- **Both forms are worn gear** over the player's own skin, sculpted with `tp_sculpt.py` since 1.24 (`buddha_sculpt.py`, `buddha_face.py`) in
+  quarter pixels and built like the Seiryu hybrid. Two textures: `daibutsu_golden.png` (the head and the Golden Buddha) and
+  `daibutsu_great.png` (the Great Buddha's body). `gen_daibutsu.py`'s `worn()` gives sheets and models to everything that draws them.
+  - `truepiece:daibutsu_head` (Head, `geometry.truepiece.buddha_head`, `head_model()`) is shared by both forms.
     - **The face is sculpted, not painted flat.** The user found the flat painted face looked like "a copy paste sheet
-      in the head". The face is built from boxes in front of the skull (each a depth in `RELIEF`):
-      - two slanted brow ridges, with the brows and their knots on them (`RIDGE_BOX`, `BROW_BOX`, `KNOT`), all
-        turned by the same tilt;
-      - cheekbones (`CHEEK`);
-      - the nose (bridge, wings, tip; the nostrils on the wings' underside), the muzzle, the lips framing recessed
-        teeth, and the chin.
-    - Every box's front samples one painted front view (`paint_face`) through `front_win()`. Its frame (`FRAME`) is a
-      little larger than the skull, so the paint lines up across the boxes. The paint is only cel shading and lines.
-    - The dark hair frames the face in 3D (`FRINGE`, `TEMPLE`, `SIDELOCK`) and continues on the sides (`paint_side`),
-      so there is no seam at the head's corners.
-    - The head picks its texture windows from its own seed (`a.pick` is swapped while it is built), and the face and
-      side painters use their own seeds, so changing the head doesn't move the body's texture windows or noise.
-    - The afro is a stack of bevelled slabs (`AFRO`) with a curl texture, and the ears flare out (`EAR_FLARE`).
-  - `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, `golden_body()`) is the Golden Buddha: chest,
-    rope sash, trousers and shoes, and a coat on the shoulders (bone `cape`) carrying its sleeves.
-  - `truepiece:daibutsu_great` (Chest, `geometry.truepiece.buddha_great`, `great_body()`) is the Great Buddha's body at
+      in the head". `height(x, y)` is its height map (slanted brow ridges with their knot, cheekbones, nose, muzzle, lips around
+      recessed teeth, chin), cut into boxes that all sample one painted front view (`front`), like Kaido's and Nika's.
+    - About 290 snail curls (`curl`) are stamped over the hair by `curls()`, each lifted a little differently so no two lie in one plane.
+      Dark bangs hang on cards (`bangs()`, bones `bangs`, `bang_l`, `bang_r`, swaying in `buddha.head`), and the long lobes are `lobe()`.
+  - `truepiece:daibutsu_body` (Chest, `geometry.truepiece.buddha_body`, `golden_model()`) is the Golden Buddha: a muscled chest, a
+    twisted rope sash with hanging ends, trousers and shoes, and a coat on the shoulders (bone `cape`) carrying its sleeves.
+  - `truepiece:daibutsu_great` (Chest, `geometry.truepiece.buddha_great`, `great_model()`) is the Great Buddha's body at
     player size:
-    - the belly is a stack of bevelled slabs shaped like an ellipsoid and toon-shaded (`BELLY_C`, `belly_slabs()`,
-      `toon()`);
-    - the rope wraps follow the belly (`rope_wraps()`);
-    - the coat's blades are columns carrying one painted wing image, measured from the reference (`WING_TOP`,
-      `WING_BOT`, `wing()`);
-    - the empty sleeves are two-segment bones (`SLEEVE`, `sleeve()`);
-    - the right hand is open (palm forward, fingers down), the left is a fist.
+    - a round belly with the reference's dark markings (`huge_marks`) and rope wraps that follow it (`wraps()`);
+    - the coat's blades are curved strips (`wing()`, painted by `wing_paint()`) on `coat_r` and `coat_l`;
+    - the empty sleeves are horns in two bones (`horn()`: `sleeve_r`, `sleeve_r2`…);
+    - the right hand is open (`open_hand()`, palm forward, fingers down, sized by `PALM_K` so it stays off the ground), the left is a fist.
   - Run `python3 geo_check.py daibutsu great`, `python3 preview.py leaks --fruit daibutsu` (and `great`) and
     `python3 preview.py hybrid --fruit daibutsu` (and `great`).
   - In first person `animation.truepiece.buddha.head_fp` hides the head and `body_fp` the body and legs, so the coat
     and sleeves don't fill the view. The arm bones have no parent, so the gold arms stay.
+  - The Great Buddha's arms are so thick that the Golden Buddha's hand poses ran them into each other in first person, so its hands
+    are spread by `roomy()` in `gen_anims.py`.
   - `animation.truepiece.buddha.body` and `.great` sway the coats, the sleeves and the sash ends.
 - **The Great Buddha is a transformation, not a mount.** This is the user's rule for every form: "we don't ride
   transformations, we should be transformed". The player's own model grows. `gen_anims.py` scales the player's `root`

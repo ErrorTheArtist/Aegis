@@ -14,9 +14,6 @@
       "geometry": {
         "default": "geometry.truepiece.bound_body"
       },
-      "render_controllers": [
-        "controller.render.armor"
-      ],
       "animations": {
         "sway": "animation.truepiece.bound.body",
         "fp": "animation.truepiece.bound.first_person"
@@ -28,7 +25,10 @@
             "fp": "c.is_first_person"
           }
         ]
-      }
+      },
+      "render_controllers": [
+        "controller.render.armor"
+      ]
     }
   }
 }

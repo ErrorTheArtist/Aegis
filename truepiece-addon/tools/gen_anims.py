@@ -1265,6 +1265,13 @@ def slowed(keys, k):
     return [(round(t * k, 3), e, p) for t, e, p in keys]
 
 
+def roomy(keys, d=4.6, low=1.5):
+    def move(a, p):
+        x = d if a == "ra" else -d
+        return ((p[0][0] + x, p[0][1] - low, p[0][2]), (p[1][0] + x, p[1][1] - low, p[1][2]), *p[2:])
+    return [(t, e, p if p == {} or not isinstance(p, dict) else {a: move(a, v) for a, v in p.items()}) for t, e, p in keys]
+
+
 def held(t0, t1, pose, amp=1.0, step=0.08):
     return [*quiver(t0, t1, pose, amp, step), (t1, "io", pose)]
 
@@ -1350,16 +1357,16 @@ SKILL_FP = {
                   (0.5, "lin", both(R_SHOVE)), (0.8, "io", {})], 0.8),
     "dai_lotus": ([(0.0, "lin", {}), (0.4, "io", both(R_LAP)), (0.5, "lin", both(R_LAP))], 0.5, "hold"),
     "golden": (GOLDEN_FP, 1.65),
-    "great_pray": (GOLDEN_FP, 1.65),
+    "great_pray": (roomy(GOLDEN_FP), 1.65),
     "dai_twin": ([(0.0, "lin", {}), (0.14, "io", both(R_DRAW)), (0.24, "out", both(R_PALM)), (0.5, "lin", both(R_PALM)),
                   (0.78, "io", {})], 0.78),
     "dai_barrage": ([(0.0, "lin", {"ra": R_PALM, "la": left(R_BACK)}), (0.25, "io", {"ra": R_BACK, "la": left(R_PALM)}),
                      (0.5, "io", {"ra": R_PALM, "la": left(R_BACK)})], 0.5, True),
     "dai_roar": ([(0.0, "lin", {}), (0.25, "io", both(R_DRAW)), (0.38, "out", both(R_FRAME)), *held(0.38, 1.1, both(R_FRAME), 1.2),
                   (1.4, "io", {})], 1.4),
-    "great_palm": (slowed(DAI_PALM_FP, GIANT_TEMPO), round(0.7 * GIANT_TEMPO, 3)),
-    "great_clap": (slowed(DAI_CLAP_FP, GIANT_TEMPO), round(0.8 * GIANT_TEMPO, 3)),
-    "great_seal": (slowed(SEAL_FP, GIANT_TEMPO), round(0.9 * GIANT_TEMPO, 3)),
+    "great_palm": (roomy(slowed(DAI_PALM_FP, GIANT_TEMPO)), round(0.7 * GIANT_TEMPO, 3)),
+    "great_clap": (roomy(slowed(DAI_CLAP_FP, GIANT_TEMPO)), round(0.8 * GIANT_TEMPO, 3)),
+    "great_seal": (roomy(slowed(SEAL_FP, GIANT_TEMPO), 1.4, 0.8), round(0.9 * GIANT_TEMPO, 3)),
 }
 
 

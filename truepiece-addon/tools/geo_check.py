@@ -165,23 +165,19 @@ def hito_gear():
 
 
 def bound_gear():
-    a = GN.bound_atlas()
-    return GN.bound_head(a), GN.bound_body(a)
+    return GN.worn("bound")[1:]
 
 
 def sun_gear():
-    a = GN.sun_atlas()
-    return GN.sun_head(a), GN.sun_body(a)
+    return GN.worn("sun")[1:]
 
 
 def daibutsu_gear():
-    a = GD.golden_atlas()
-    return GD.buddha_head(a), GD.golden_body(a)
+    return GD.worn()[1:3]
 
 
 def great_gear():
-    a = GD.golden_atlas()
-    return GD.buddha_head(a), GD.great_body(a)
+    return GD.worn()[1], GD.worn()[4]
 
 
 def dragon_gear():
@@ -203,6 +199,16 @@ GEARS = {"seiryu": seiryu_gear, "hito": hito_gear, "bound": bound_gear, "sun": s
          "light": light_gear}
 
 
+MOODS = ("grin", "laugh", "sleep")
+
+
+def clash(job):
+    head, body, mood = job
+    fh, sh = faces([b for b in head if b["name"] not in MOODS or b["name"] == mood], "head")
+    fs, ss = faces(body, "body")
+    return zfight(fh + fs, sh + ss)
+
+
 def check(name):
     head, body = (g.json()["minecraft:geometry"][0]["bones"] for g in GEARS[name]())
     ok = True
@@ -210,9 +216,9 @@ def check(name):
         bad = uncovered(part, bone_boxes(head if part == "head" else body, part))
         ok &= bad == 0
         print(f"{name} skin {part}: {'enclosed' if bad == 0 else f'{bad} surface points uncovered'}")
-    fh, sh = faces(head, "head")
-    fs, ss = faces(body, "body")
-    hits = zfight(fh + fs, sh + ss)
+    moods = [m for m in MOODS if any(b["name"] == m for b in head)] or [None]
+    with Pool(min(len(moods), cpu_count())) as pool:
+        hits = sorted({h for found in pool.map(clash, [(head, body, m) for m in moods]) for h in found}, reverse=True)
     for h in hits[:20]:
         print(name, "coplanar", h)
     print(f"{name} visible coplanar faces: {len(hits)}")
